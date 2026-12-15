@@ -26,7 +26,7 @@ export const fixedAssetDepreciationEn = {
   "depreciation.method.straightLine": "Straight line",
   "depreciation.method.doubleDeclining": "Double declining",
   "depreciation.method.sumOfYears": "Sum of the years' digits",
-  "depreciation.sample": "Fill in teaching sample FA-20",
+  "depreciation.sample": "Load teaching sample FA-20",
   "depreciation.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "depreciation.issue.invalid_integer": "Enter a whole number.",
   "depreciation.issue.too_small": "Must be at least {min}.",

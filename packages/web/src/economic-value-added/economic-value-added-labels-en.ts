@@ -32,7 +32,7 @@ export const economicValueAddedEn = {
   "eva.debt": "Average interest-bearing debt D",
   "eva.construction": "Average construction in progress C",
   "eva.costRate": "Cost of capital rate W (%)",
-  "eva.sample": "Load MA-24",
+  "eva.sample": "Load teaching sample MA-24",
   "eva.explain": "Interpret the economic value added",
   "eva.pending": "Interpreting.",
   "eva.fixFields": "Fix the inputs first",

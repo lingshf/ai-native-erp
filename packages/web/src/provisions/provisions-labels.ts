@@ -42,7 +42,7 @@ export const provisionsZh = {
   "prov.rate": "年折现率 %",
   "prov.reimbursement": "预期补偿金额",
   "prov.reimbursementCertainty": "补偿确定程度 %",
-  "prov.sample": "载入 FA-24",
+  "prov.sample": "载入教学样例 FA-24",
   "prov.results": "预计负债",
   "prov.explain": "解读预计负债",
   "prov.pending": "正在解读。",

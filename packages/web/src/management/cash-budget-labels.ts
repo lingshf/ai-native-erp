@@ -35,7 +35,7 @@ export const cashBudgetZh = {
   "cash.field.minimumCash": "最低现金余额",
   "cash.field.borrowUnit": "借款单位",
   "cash.field.interestRate": "季利率（%）",
-  "cash.sample": "载入 MA-19",
+  "cash.sample": "载入教学样例 MA-19",
   "cash.issue.required": "请填写。",
   "cash.issue.invalid": "请输入数字，最多 2 位小数。",
   "cash.issue.too_large": "不能超过 999,999,999.99。",

@@ -22,7 +22,7 @@ export const governmentGrantEn = {
   "gg.residual": "Residual value R",
   "gg.life": "Useful life n (years)",
   "gg.grant": "Grant G",
-  "gg.sample": "Load FA-26",
+  "gg.sample": "Load teaching sample FA-26",
   "gg.explain": "Interpret the government grant",
   "gg.pending": "Interpreting.",
   "gg.fixFields": "Fix the inputs first",

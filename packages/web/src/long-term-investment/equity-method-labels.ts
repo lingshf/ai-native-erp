@@ -32,7 +32,7 @@ export const equityMethodZh = {
   "equityMethod.field.investeeNetIncome": "被投资单位本年净利润（亏损为负）",
   "equityMethod.field.investeeOci": "被投资单位本年其他综合收益变动（减少为负）",
   "equityMethod.field.investeeDividends": "被投资单位本年宣告分派的现金股利",
-  "equityMethod.sample": "填入教学样例 FA-12",
+  "equityMethod.sample": "载入教学样例 FA-12",
   "equityMethod.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "equityMethod.issue.too_small": "不能小于 {min}。",
   "equityMethod.issue.too_large": "不能超过 {max}。",

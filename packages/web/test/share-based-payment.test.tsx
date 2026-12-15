@@ -168,7 +168,7 @@ describe("FAMA-58 share-based payment page", () => {
   it.each([
     ["3", sampleKeys],
     ["1", ["left.0"]],
-  ])("Tab goes FV, Q, G, n, the rows of n = %s, X, par, M, then 载入 FA-29", async (n, rows) => {
+  ])("Tab goes FV, Q, G, n, n = %s rows, X, par, M, then 载入教学样例 FA-29", async (n, rows) => {
     await open("?sample=FA-29");
     type(input("vestingYears"), n);
     input("fairValue").focus();
@@ -184,7 +184,7 @@ describe("FAMA-58 share-based payment page", () => {
     expectNoResult(zh["sbp.incomplete"]);
   });
 
-  it("Enter on 载入 FA-29 fills the sample and keeps the focus on the button", async () => {
+  it("Enter on 载入教学样例 FA-29 fills the sample and keeps the focus on the button", async () => {
     await open();
     const load = screen.getByRole("button", { name: zh["sbp.sample"] });
     load.focus();

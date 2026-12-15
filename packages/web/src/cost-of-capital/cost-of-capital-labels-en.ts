@@ -33,7 +33,7 @@ export const costOfCapitalEn = {
   "coc.taxRate": "Tax rate T (%)",
   "coc.debtValue": "Market value of debt D",
   "coc.equityValue": "Market value of equity E",
-  "coc.sample": "Load MA-23",
+  "coc.sample": "Load teaching sample MA-23",
   "coc.explain": "Interpret the weighted average cost of capital",
   "coc.pending": "Interpreting.",
   "coc.fixFields": "Fix the inputs first",

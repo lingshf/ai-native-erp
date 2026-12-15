@@ -27,7 +27,7 @@ export const highLowEn = {
   "hl.forecastGroup": "Forecast",
   "hl.forecast": "Forecast activity x0",
   "hl.forecastNote": "Leave blank for no forecast.",
-  "hl.sample": "Load MA-21",
+  "hl.sample": "Load teaching sample MA-21",
   "hl.explain": "Interpret the high-low method",
   "hl.pending": "Interpreting.",
   "hl.fixFields": "Fix the inputs first",

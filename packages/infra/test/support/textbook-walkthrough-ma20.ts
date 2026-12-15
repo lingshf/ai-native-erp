@@ -1,12 +1,12 @@
-// FAMA-49 (D1142 AC) MA-20, the economic order quantity step of the management-accounting walk
-// (en, green), by keyboard alone: "Open MA-20" in the companies list opens by Tab and Enter and
-// fills the sample; Tab reaches the 7 inputs and "Load MA-20"; the cost table shows 2,520.00 at
-// Q 600 beside 2,720.00 at 400 and the reorder point is 80. Rules 24 and 26: clearing Qu by
-// keyboard drops the custom column, typing it back brings it back, the Tab order and ✦ unchanged
-// both times. ✦ opened by Enter quotes Q, the total, the reorder point and the extra 200.00
-// without covering the cost table (PANEL-01); Esc returns focus to ✦. At 390 px, in English and in
-// Chinese, case 8 with Qu 1 scrolls inside its tables only, nothing overflows and no number or
-// header word is broken across lines (rule 28). Nothing is written.
+// FAMA-49 (D1142 AC) MA-20, the economic order quantity step of the management-accounting walk (en,
+// green), by keyboard alone: "Open MA-20" in the companies list opens by Tab and Enter and fills
+// the sample; Tab reaches the 7 inputs and "Load teaching sample MA-20"; the cost table shows
+// 2,520.00 at Q 600 beside 2,720.00 at 400 and the reorder point is 80. Rules 24 and 26: clearing
+// Qu by keyboard drops the custom column, typing it back brings it back, the Tab order and ✦
+// unchanged both times. ✦ opened by Enter quotes Q, the total, the reorder point and the extra
+// 200.00 without covering the cost table (PANEL-01); Esc returns focus to ✦. At 390 px, in English
+// and in Chinese, case 8 with Qu 1 scrolls inside its tables only, nothing overflows and no number
+// or header word is broken across lines (rule 28). Nothing is written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
@@ -135,7 +135,7 @@ export async function walkMa20(page: Page, writes: WriteGuard, list: string) {
   await page.waitForURL((url) => url.hash.startsWith("#/management/economic-order-quantity"));
   await expectFigures(page);
   const order = await tabOrder(page);
-  assert.equal(order.length, 8, "MA-20: 7 inputs and Load MA-20");
+  assert.equal(order.length, 8, "MA-20: 7 inputs and Load teaching sample MA-20");
   await clearAndRefillCustom(page, order);
   const quotes = [expected.quantity, expected.total, expected.reorderPoint, "200.00"];
   const clear = keepsCostsClear(page);

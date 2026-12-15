@@ -29,7 +29,7 @@ export const investmentPropertyZh = {
   "ip.life": "使用年限 n（年）",
   "ip.years": "比较年数 m",
   "ip.fairValue": "第 {n} 年末公允价值",
-  "ip.sample": "载入 FA-27",
+  "ip.sample": "载入教学样例 FA-27",
   "ip.explain": "解读投资性房地产",
   "ip.pending": "正在解读。",
   "ip.fixFields": "先修正输入",

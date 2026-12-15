@@ -39,7 +39,7 @@ export const provisionsEn = {
   "prov.rate": "Discount rate %",
   "prov.reimbursement": "Expected reimbursement",
   "prov.reimbursementCertainty": "Certainty of reimbursement %",
-  "prov.sample": "Load FA-24",
+  "prov.sample": "Load teaching sample FA-24",
   "prov.results": "Provision",
   "prov.explain": "Interpret provision",
   "prov.pending": "Interpreting.",

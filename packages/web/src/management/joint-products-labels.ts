@@ -25,7 +25,7 @@ export const jointProductsZh = {
   "joint.field.finalPrice": "加工后单价",
   "joint.remove": "删除 {code}",
   "joint.add": "添加联产品",
-  "joint.sample": "载入 MA-18",
+  "joint.sample": "载入教学样例 MA-18",
   "joint.issue.required": "请填写。",
   "joint.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "joint.issue.too_large": "不能超过 {max}。",

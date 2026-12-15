@@ -27,7 +27,7 @@ export const fvociDebtEn = {
   "fvociDebt.field.fairValue": "Fair value at the end of period {period}",
   "fvociDebt.field.disposalPrice": "Sale price",
   "fvociDebt.noFairValues": "There is no closing fair value before the disposal.",
-  "fvociDebt.sample": "Fill in teaching sample FA-16",
+  "fvociDebt.sample": "Load teaching sample FA-16",
   "fvociDebt.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "fvociDebt.issue.invalid_integer": "Enter a whole number.",
   "fvociDebt.issue.too_small": "Must be at least {min}.",

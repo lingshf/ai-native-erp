@@ -27,7 +27,7 @@ export const economicOrderQuantityZh = {
   "eoq.field.leadDays": "交货期（天）",
   "eoq.field.safetyStock": "安全库存（件）",
   "eoq.field.customQuantity": "自定批量（件）",
-  "eoq.sample": "载入 MA-20",
+  "eoq.sample": "载入教学样例 MA-20",
   "eoq.issue.required": "请填写。",
   "eoq.issue.invalid": "请输入数字；数量为整数，金额最多 2 位小数。",
   "eoq.issue.too_large": "不能超过 999,999,999。",

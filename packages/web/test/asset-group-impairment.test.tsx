@@ -1,6 +1,6 @@
 // FAMA-55 (D1192): the asset group impairment page — FA-28's deep link with its summary and
 // allocation table, what the page discloses, the field rules (case 15) with no stale result, the
-// three keyboard operations on k (rules 24, 26), "载入 FA-28" by keyboard and the English page.
+// three keyboard operations on k (rules 24, 26), "载入教学样例 FA-28" by keyboard and the English page.
 // The claim notes are in -claims, the ✦ state table in -state and the async events in -races and
 // -loading.
 import { fa28Inputs } from "@erp/core/textbook";
@@ -164,7 +164,7 @@ describe("FAMA-55 asset group impairment page", () => {
     expect(rowCount()).toBe(2);
   });
 
-  it("③ Tab goes G, GNF, PV, k, CA_1, NF_1 … CA_k, NF_k, then 载入 FA-28", async () => {
+  it("③ Tab goes G, GNF, PV, k, CA_1, NF_1 … CA_k, NF_k, then 载入教学样例 FA-28", async () => {
     await open("?sample=FA-28");
     field("count").focus();
     typeHere("4");
@@ -181,7 +181,7 @@ describe("FAMA-55 asset group impairment page", () => {
     expectNoResult(zh["agi.incomplete"]);
   });
 
-  it("Enter on 载入 FA-28 fills the sample and keeps the focus on the button", async () => {
+  it("Enter on 载入教学样例 FA-28 fills the sample and keeps the focus on the button", async () => {
     await open();
     const load = screen.getByRole("button", { name: zh["agi.sample"] });
     load.focus();

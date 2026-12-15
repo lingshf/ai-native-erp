@@ -34,7 +34,7 @@ export const economicValueAddedZh = {
   "eva.debt": "平均带息负债 D",
   "eva.construction": "平均在建工程 C",
   "eva.costRate": "资本成本率 W（%）",
-  "eva.sample": "载入 MA-24",
+  "eva.sample": "载入教学样例 MA-24",
   "eva.explain": "解读经济增加值",
   "eva.pending": "正在解读。",
   "eva.fixFields": "先修正输入",

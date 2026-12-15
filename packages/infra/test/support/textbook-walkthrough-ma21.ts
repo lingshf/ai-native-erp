@@ -1,11 +1,10 @@
-// FAMA-51 (D1166 AC 9, 10) MA-21, the high-low step of the management-accounting walk (en,
-// green), by keyboard alone: "Open MA-21" in the companies list opens by Tab and Enter and fills
-// the sample; the breakdown shows b 2.1000, a 6,300.00 and y0 19,950.00; Tab reaches every
-// input, button and "Load MA-21" in page order. ✦ opened by Enter quotes b, a and y0 without
-// covering the breakdown (PANEL-01); Esc returns focus to ✦. At 390 px, in English and in
-// Chinese, the 12-row widest input and the widest results (cases 14, 15) scroll inside their
-// tables only, nothing overflows and no number or header word is broken (rule 28). Nothing is
-// written.
+// FAMA-51 (D1166 AC 9, 10) MA-21, the high-low step of the management-accounting walk (en, green),
+// by keyboard alone: "Open MA-21" in the companies list opens by Tab and Enter and fills the
+// sample; the breakdown shows b 2.1000, a 6,300.00 and y0 19,950.00; Tab reaches every input,
+// button and "Load teaching sample MA-21" in page order. ✦ opened by Enter quotes b, a and y0
+// without covering the breakdown (PANEL-01); Esc returns focus to ✦. At 390 px, in English and in
+// Chinese, the 12-row widest input and the widest results (cases 14, 15) scroll inside their tables
+// only, nothing overflows and no number or header word is broken (rule 28). Nothing is written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
@@ -126,7 +125,7 @@ export async function walkMa21(page: Page, writes: WriteGuard, list: string) {
   await page.waitForURL((url) => url.hash.startsWith("#/management/high-low"));
   await expectFigures(page);
   const order = await tabOrder(page);
-  // 6 periods × (activity, cost, remove), add, the forecast and Load MA-21.
+  // 6 periods × (activity, cost, remove), add, the forecast and Load teaching sample MA-21.
   assert.equal(order.length, 21, "MA-21: every input and button");
   const quotes = [expected.variableRate, expected.fixedCost, expected.forecastCost ?? ""];
   const clear = keepsBreakdownClear(page);

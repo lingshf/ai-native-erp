@@ -1,7 +1,7 @@
-// FAMA-52 (D1173): the government-grant page — FA-26's deep link with its year table, what the
-// page discloses, the field rules (cases 7–9, a cost of three places) with no stale result, the
-// "载入 FA-26" button by keyboard and the English page. The claim notes are in -claims, the ✦ state
-// table in -state and the async events in -races and -loading.
+// FAMA-52 (D1173): the government-grant page — FA-26's deep link with its year table, what the page
+// discloses, the field rules (cases 7–9, a cost of three places) with no stale result, the
+// "载入教学样例 FA-26" button by keyboard and the English page. The claim notes are in -claims, the ✦
+// state table in -state and the async events in -races and -loading.
 import { fa26FieldErrors, fa26Inputs } from "@erp/core/textbook";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -106,7 +106,7 @@ describe("FAMA-52 government-grant page", () => {
     expect(explain().title).toBe(zh["gg.incomplete"]);
   });
 
-  it("Enter on 载入 FA-26 fills the sample and keeps the focus on the button", async () => {
+  it("Enter on 载入教学样例 FA-26 fills the sample and keeps the focus on the button", async () => {
     await open();
     const load = screen.getByRole("button", { name: zh["gg.sample"] });
     load.focus();

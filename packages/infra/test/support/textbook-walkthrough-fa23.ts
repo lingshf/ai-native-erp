@@ -49,7 +49,7 @@ const removeButton = (page: Page, code: string) =>
 /**
  * Tab alone reaches every enabled control in the inputs card, in page order: 3 head inputs, per
  * change an input, a month select and a Remove, per option or bond 3 inputs and a Remove, each
- * list's Add while below its maximum, and "载入 FA-23".
+ * list's Add while below its maximum, and "载入教学样例 FA-23".
  */
 async function tabThroughInputs(page: Page, rows: Rows = sampleRows) {
   const controls = page.locator(".eps-inputs :is(input, select, button):not([disabled])");
@@ -109,7 +109,8 @@ async function fillChanges(page: Page) {
 
 /**
  * State changes 2 and 3: Add a second option (bond) disables Add; removing it enables Add; removing
- * the first leaves only the other kind in the trials; Add brings a row back, "载入 FA-23" the sample.
+ * the first leaves only the other kind in the trials; Add brings a row back, "载入教学样例 FA-23" the
+ * sample.
  */
 async function fillAndEmpty(page: Page, list: "options" | "convertibles", prefix: "O" | "C") {
   const other = prefix === "O" ? "C1" : "O1";

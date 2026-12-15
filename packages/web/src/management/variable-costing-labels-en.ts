@@ -33,7 +33,7 @@ export const variableCostingEn = {
   "variableCosting.field.beginningFixedOverheadPerUnit": "Beginning fixed overhead per unit",
   "variableCosting.field.productionUnits": "Units made this period",
   "variableCosting.field.salesUnits": "Units sold this period",
-  "variableCosting.sample": "Fill in teaching sample MA-16",
+  "variableCosting.sample": "Load teaching sample MA-16",
   "variableCosting.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "variableCosting.issue.invalid_integer": "Enter a whole number.",
   "variableCosting.issue.too_small": "Must be at least {min}.",

@@ -1,13 +1,13 @@
 // FAMA-47 (D1136 AC7, AC8) MA-19, the quarterly cash budget step of the management-accounting walk
 // (en, green), by keyboard alone: "Open MA-19" in the companies list opens by Tab and Enter and
-// fills the sample; Tab reaches the 25 inputs and "Load MA-19"; the budget's year column shows
-// interest 3,400.00 and ending cash 111,600.00. The page has no state-changing control (rule 24),
-// so the walk leaves the default state twice by typing: case 4 (a loan still owed at year end) and
-// case 3 (no borrowing at all), each time with the Tab order and ✦ unchanged, then reloads MA-19.
-// ✦ opened by Enter quotes the loan, its repayments and the ending cash without covering the
-// budget (PANEL-01); Esc returns focus to ✦. At 390 px, in English and in Chinese, case 9's
-// widest amounts scroll inside their table only, nothing overflows and no amount or header word is
-// broken across lines (S59 rule 3). Nothing is written.
+// fills the sample; Tab reaches the 25 inputs and "Load teaching sample MA-19"; the budget's year
+// column shows interest 3,400.00 and ending cash 111,600.00. The page has no state-changing control
+// (rule 24), so the walk leaves the default state twice by typing: case 4 (a loan still owed at
+// year end) and case 3 (no borrowing at all), each time with the Tab order and ✦ unchanged, then
+// reloads MA-19. ✦ opened by Enter quotes the loan, its repayments and the ending cash without
+// covering the budget (PANEL-01); Esc returns focus to ✦. At 390 px, in English and in Chinese,
+// case 9's widest amounts scroll inside their table only, nothing overflows and no amount or header
+// word is broken across lines (S59 rule 3). Nothing is written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import { expect } from "vitest";
@@ -74,7 +74,8 @@ async function typeQ2Capital(page: Page, value: string) {
 
 /**
  * Rule 24 by keyboard: case 4 shows the loan owed at year end, case 3 borrows nothing; the Tab
- * order and ✦ stay as in the default state, and Enter on "Load MA-19" brings the sample back.
+ * order and ✦ stay as in the default state, and Enter on "Load teaching sample MA-19" brings the
+ * sample back.
  */
 async function leaveDefaultTwice(page: Page, order: string[]) {
   const yearEnd = page.getByRole("table", { name: en["cash.yearEnd"], exact: true });
@@ -155,7 +156,7 @@ export async function walkMa19(page: Page, writes: WriteGuard, list: string) {
   await page.waitForURL((url) => url.hash.startsWith("#/management/cash-budget"));
   await expectFigures(page);
   const order = await tabOrder(page);
-  assert.equal(order.length, 26, "MA-19: 25 inputs and Load MA-19");
+  assert.equal(order.length, 26, "MA-19: 25 inputs and Load teaching sample MA-19");
   await leaveDefaultTwice(page, order);
   const [, q2, q3, q4] = quarters;
   const quotes = [q2?.borrowed, q3?.interest, q4?.interest, endingCash].map((v) => v ?? "");

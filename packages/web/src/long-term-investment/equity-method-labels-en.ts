@@ -29,7 +29,7 @@ export const equityMethodEn = {
   "equityMethod.field.investeeNetIncome": "Investee's net income (loss negative)",
   "equityMethod.field.investeeOci": "Investee's other comprehensive income (decrease negative)",
   "equityMethod.field.investeeDividends": "Cash dividends declared by the investee",
-  "equityMethod.sample": "Fill in teaching sample FA-12",
+  "equityMethod.sample": "Load teaching sample FA-12",
   "equityMethod.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "equityMethod.issue.too_small": "Must be at least {min}.",
   "equityMethod.issue.too_large": "Must be at most {max}.",

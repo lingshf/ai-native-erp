@@ -27,7 +27,7 @@ export const salesMixEn = {
   "sm.fixedCosts": "Fixed costs F",
   "sm.targetProfit": "Target profit T",
   "sm.targetNote": "Leave the target blank for break-even only.",
-  "sm.sample": "Load MA-22",
+  "sm.sample": "Load teaching sample MA-22",
   "sm.explain": "Interpret the sales mix",
   "sm.pending": "Interpreting.",
   "sm.fixFields": "Fix the inputs first",

@@ -36,7 +36,7 @@ export const consolidationZh = {
   "consolidation.field.intraSales": "母公司对子公司的内部销售收入",
   "consolidation.field.intraCost": "这批货母公司的销售成本",
   "consolidation.field.unsoldPercent": "期末子公司仍持有的比例（%）",
-  "consolidation.sample": "填入教学样例 FA-13",
+  "consolidation.sample": "载入教学样例 FA-13",
   "consolidation.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "consolidation.issue.too_small": "不能小于 {min}。",
   "consolidation.issue.too_large": "不能超过 {max}。",

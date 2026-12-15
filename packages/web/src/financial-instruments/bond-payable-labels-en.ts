@@ -29,7 +29,7 @@ export const bondPayableEn = {
   "bondPayable.field.proceeds": "Proceeds",
   "bondPayable.field.conversionPeriod": "Conversion at the end of period c",
   "bondPayable.field.shareCapital": "Par value of shares issued S",
-  "bondPayable.sample": "Fill in teaching sample FA-19",
+  "bondPayable.sample": "Load teaching sample FA-19",
   "bondPayable.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "bondPayable.issue.invalid_integer": "Enter a whole number.",
   "bondPayable.issue.too_small": "Must be at least {min}.",

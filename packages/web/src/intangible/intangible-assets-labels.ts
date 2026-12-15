@@ -26,7 +26,7 @@ export const intangibleAssetsZh = {
   "intangible.field.tested": "年末减值测试",
   "intangible.field.testYear": "测试年份（第几年年末）",
   "intangible.field.recoverable": "可收回金额",
-  "intangible.sample": "载入 FA-22",
+  "intangible.sample": "载入教学样例 FA-22",
   "intangible.issue.required": "请填写。",
   "intangible.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "intangible.issue.too_small": "不能小于 {min}。",

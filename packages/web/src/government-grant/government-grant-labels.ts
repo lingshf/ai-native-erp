@@ -25,7 +25,7 @@ export const governmentGrantZh = {
   "gg.residual": "预计净残值 R",
   "gg.life": "使用年限 n（年）",
   "gg.grant": "补助金额 G",
-  "gg.sample": "载入 FA-26",
+  "gg.sample": "载入教学样例 FA-26",
   "gg.explain": "解读政府补助",
   "gg.pending": "正在解读。",
   "gg.fixFields": "先修正输入",

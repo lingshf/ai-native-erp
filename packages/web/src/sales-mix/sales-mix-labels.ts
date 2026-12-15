@@ -30,7 +30,7 @@ export const salesMixZh = {
   "sm.fixedCosts": "固定成本 F",
   "sm.targetProfit": "目标利润 T",
   "sm.targetNote": "目标利润留空表示只算保本。",
-  "sm.sample": "载入 MA-22",
+  "sm.sample": "载入教学样例 MA-22",
   "sm.explain": "解读多产品本量利",
   "sm.pending": "正在解读。",
   "sm.fixFields": "先修正输入",

@@ -30,7 +30,7 @@ export const revenueRecognitionZh = {
   "revenue.field.progress": "累计进度 %（仅时段）",
   "revenue.addRow": "添加履约义务",
   "revenue.removeRow": "删除履约义务 {n}",
-  "revenue.sample": "载入 FA-21",
+  "revenue.sample": "载入教学样例 FA-21",
   "revenue.issue.required": "请填写。",
   "revenue.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "revenue.issue.too_small": "不能小于 {min}。",

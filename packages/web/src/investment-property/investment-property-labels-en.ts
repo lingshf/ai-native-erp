@@ -24,7 +24,7 @@ export const investmentPropertyEn = {
   "ip.life": "Useful life n (years)",
   "ip.years": "Years compared m",
   "ip.fairValue": "Fair value, end of year {n}",
-  "ip.sample": "Load FA-27",
+  "ip.sample": "Load teaching sample FA-27",
   "ip.explain": "Interpret the investment property",
   "ip.pending": "Interpreting.",
   "ip.fixFields": "Fix the inputs first",

@@ -40,7 +40,7 @@ export const fairValueInvestmentZh = {
   "fairValueInvestment.noFairValues": "买入当期即出售，没有期末公允价值。",
   "fairValueInvestment.periodCount":
     "共 {count} 期期末公允价值（至多 {max} 期），第 {sale} 期出售。",
-  "fairValueInvestment.sample": "填入教学样例 FA-17",
+  "fairValueInvestment.sample": "载入教学样例 FA-17",
   "fairValueInvestment.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "fairValueInvestment.issue.too_small": "不能小于 {min}。",
   "fairValueInvestment.issue.too_large": "不能超过 {max}。",

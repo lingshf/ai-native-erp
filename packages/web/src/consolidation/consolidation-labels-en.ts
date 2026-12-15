@@ -36,7 +36,7 @@ export const consolidationEn = {
   "consolidation.field.intraSales": "Parent's sale to the subsidiary",
   "consolidation.field.intraCost": "Parent's cost of those goods",
   "consolidation.field.unsoldPercent": "Share still held by the subsidiary at year end (%)",
-  "consolidation.sample": "Fill in teaching sample FA-13",
+  "consolidation.sample": "Load teaching sample FA-13",
   "consolidation.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "consolidation.issue.too_small": "Must be at least {min}.",
   "consolidation.issue.too_large": "Must be at most {max}.",

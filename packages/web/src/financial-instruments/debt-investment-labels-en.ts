@@ -22,7 +22,7 @@ export const debtInvestmentEn = {
   "debtInvestment.field.periods": "Number of periods",
   "debtInvestment.field.price": "Price paid",
   "debtInvestment.field.transactionCosts": "Transaction costs",
-  "debtInvestment.sample": "Fill in teaching sample FA-15",
+  "debtInvestment.sample": "Load teaching sample FA-15",
   "debtInvestment.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "debtInvestment.issue.invalid_integer": "Enter a whole number.",
   "debtInvestment.issue.too_small": "Must be at least {min}.",

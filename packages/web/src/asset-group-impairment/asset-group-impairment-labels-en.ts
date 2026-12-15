@@ -26,7 +26,7 @@ export const assetGroupImpairmentEn = {
   "agi.count": "Number of assets k",
   "agi.carrying": "Asset {n} carrying amount",
   "agi.netFairValue": "Asset {n} fair value less costs of disposal (optional)",
-  "agi.sample": "Load FA-28",
+  "agi.sample": "Load teaching sample FA-28",
   "agi.explain": "Interpret the asset group impairment",
   "agi.pending": "Interpreting.",
   "agi.fixFields": "Fix the inputs first",

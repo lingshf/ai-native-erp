@@ -42,7 +42,7 @@ export const borrowingCostsEn = {
   "bc.removeExpenditure": "Remove expenditure {n}",
   "bc.field.month": "Month",
   "bc.field.amount": "Amount",
-  "bc.sample": "Load FA-25",
+  "bc.sample": "Load teaching sample FA-25",
   "bc.explain": "Interpret borrowing costs",
   "bc.pending": "Interpreting.",
   "bc.fixFields": "Fix the inputs first",

@@ -1,6 +1,6 @@
 // FAMA-56 (D1195): the cost of capital page — MA-23's deep link with its estimates table and
 // summary, what the page discloses, the field rules (case n) with no stale result, the shown
-// weights adding to 100.00% (cases f, k), the Tab order, "载入 MA-23" by keyboard and the English
+// weights adding to 100.00% (cases f, k), the Tab order, "载入教学样例 MA-23" by keyboard and the English
 // page. Rules 24 and 26 do not apply: the page has a fixed set of fields and no rows to add or
 // remove. The claim notes are in -claims, the ✦ state table in -state and the async events in
 // -races and -loading.
@@ -143,7 +143,7 @@ describe("FAMA-56 cost of capital page", () => {
     },
   );
 
-  it("Tab goes Rf, β, Rm, D1, P0, g, rd, T, D, E, then 载入 MA-23", async () => {
+  it("Tab goes Rf, β, Rm, D1, P0, g, rd, T, D, E, then 载入教学样例 MA-23", async () => {
     await open("?sample=MA-23");
     field("riskFree").focus();
     for (const next of tabOrder.slice(1)) expect(tab()).toBe(field(next));
@@ -157,7 +157,7 @@ describe("FAMA-56 cost of capital page", () => {
     expectNoResult(zh["coc.incomplete"]);
   });
 
-  it("Enter on 载入 MA-23 fills the sample and keeps the focus on the button", async () => {
+  it("Enter on 载入教学样例 MA-23 fills the sample and keeps the focus on the button", async () => {
     await open();
     const load = screen.getByRole("button", { name: zh["coc.sample"] });
     load.focus();

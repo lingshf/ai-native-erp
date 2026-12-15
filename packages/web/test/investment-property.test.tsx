@@ -1,6 +1,6 @@
 // FAMA-54 (D1183): the investment-property page — FA-27's deep link with its year table, what the
 // page discloses, the field rules (cases 7–9) with no stale result, the three keyboard operations
-// on m (rules 24, 26), "载入 FA-27" by keyboard and the English page. The claim notes are in
+// on m (rules 24, 26), "载入教学样例 FA-27" by keyboard and the English page. The claim notes are in
 // -claims, the ✦ state table in -state and the async events in -races and -loading.
 import { fa27Inputs } from "@erp/core/textbook";
 import { cleanup, screen } from "@testing-library/react";
@@ -167,7 +167,7 @@ describe("FAMA-54 investment-property page", () => {
     expect(yearCount()).toBe(2);
   });
 
-  it("③ Tab goes C, R, n, m, FV_1..FV_m, then 载入 FA-27", async () => {
+  it("③ Tab goes C, R, n, m, FV_1..FV_m, then 载入教学样例 FA-27", async () => {
     await open("?sample=FA-27");
     field("years").focus();
     typeHere("4");
@@ -185,7 +185,7 @@ describe("FAMA-54 investment-property page", () => {
     expect(explain().title).toBe(zh["ip.incomplete"]);
   });
 
-  it("Enter on 载入 FA-27 fills the sample and keeps the focus on the button", async () => {
+  it("Enter on 载入教学样例 FA-27 fills the sample and keeps the focus on the button", async () => {
     await open();
     const load = screen.getByRole("button", { name: zh["ip.sample"] });
     load.focus();

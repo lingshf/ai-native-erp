@@ -1,9 +1,9 @@
-// FAMA-53 (D1174 AC 9, 10) MA-22, the sales-mix step of the management-accounting walk (en,
-// green), by keyboard alone: "Open MA-22" in the companies list opens by Tab and Enter and fills
-// the sample; the mix-unit table shows W 245.00, Q 600.00 and the break-even revenue 414,000.00;
-// Tab reaches every input, button and "Load MA-22" in page order. ✦ opened by Enter quotes W, Q
-// and the revenue without covering the mix-unit table (PANEL-01); Esc returns focus to ✦. At
-// 390 px, in English and in Chinese, case 11 (the widest figures) and the 6-row widest loss
+// FAMA-53 (D1174 AC 9, 10) MA-22, the sales-mix step of the management-accounting walk (en, green),
+// by keyboard alone: "Open MA-22" in the companies list opens by Tab and Enter and fills the
+// sample; the mix-unit table shows W 245.00, Q 600.00 and the break-even revenue 414,000.00; Tab
+// reaches every input, button and "Load teaching sample MA-22" in page order. ✦ opened by Enter
+// quotes W, Q and the revenue without covering the mix-unit table (PANEL-01); Esc returns focus to
+// ✦. At 390 px, in English and in Chinese, case 11 (the widest figures) and the 6-row widest loss
 // scroll inside their tables only, nothing overflows and no number or header word is broken
 // (rule 28). Nothing is written.
 import assert from "node:assert/strict";
@@ -120,7 +120,7 @@ export async function walkMa22(page: Page, writes: WriteGuard, list: string) {
   await page.waitForURL((url) => url.hash.startsWith("#/management/sales-mix"));
   await expectFigures(page);
   const order = await tabOrder(page);
-  // 3 products × (price, variable cost, mix, remove), add, F, T and Load MA-22.
+  // 3 products × (price, variable cost, mix, remove), add, F, T and Load teaching sample MA-22.
   assert.equal(order.length, 16, "MA-22: every input and button");
   const { breakEven } = expected;
   const quotes = [expected.compositeMargin, breakEven?.composite ?? "", breakEven?.revenue ?? ""];
