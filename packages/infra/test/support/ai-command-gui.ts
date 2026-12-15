@@ -19,7 +19,7 @@ export const prompt = (page: Page) => bar(page).getByLabel(text.prompt, { exact:
  * Opens the journals page with "New journal" focused, then the bar with Ctrl+K: a Ctrl+K before the
  * workspace is up opens nothing. `title` is the bar's title in the case's language.
  */
-export async function openBar(page: Page, address: string, t: T, title = text.title) {
+export async function openBar(page: Page, address: string, t: T, title: string = text.title) {
   await page.goto(`${address}/#/journals?company=DEFAULT`);
   const opener = button(page, t("journal.new"));
   await opener.focus();
