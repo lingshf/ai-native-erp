@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
+import { menuHref } from "./nav-href.ts";
 import { NavSearchBox, NavSearchResults } from "./nav-search-box.tsx";
 import { groupId, linksTo, type NavState, navLinks, ownerGroup, toggled } from "./nav-state.ts";
 import { labelOf, type NavGroup, type NavItem, navigation } from "./navigation.ts";
@@ -50,11 +51,7 @@ export function Sidebar({ language, pathname, keep, reportSearch, nav, onNav }: 
   }, [pathname]);
 
   const link = (item: NavItem) => (
-    <NavLink
-      key={item.to}
-      to={item.reportSearch ? { pathname: item.to, search: reportSearch || keep } : item.to + keep}
-      end={item.end}
-    >
+    <NavLink key={item.to} to={menuHref(item, keep, reportSearch)} end={item.end}>
       {t(labelOf(item))}
     </NavLink>
   );

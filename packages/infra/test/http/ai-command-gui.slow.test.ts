@@ -1,5 +1,5 @@
-// AI-02 AC11/AC12 (D851): the Ctrl+K command bar in real Chrome. Off: only the setup guide, input
-// disabled, Esc returns focus. Demo: badge and examples; a candidate is bound to the company and
+// AI-02 AC11/AC12 (D851): the Ctrl+K command bar in real Chrome. Off: the setup guide, and the
+// prompt still opens pages by name (NAV-01e, D1218 e7/e8). Demo: badge and examples; a candidate is bound to the company and
 // month it was asked for (FAMA-02c, D842: the bar shows the workspace company read-only, and a
 // switch under an open bar says "候选属于另一家公司"); the journal example fills a new unsaved
 // journal (leave guard asks, a reload drops the hand-off); saving goes through the normal save and
@@ -9,6 +9,8 @@ import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Dialog } from "playwright";
 import { aiIntentDemoExamples } from "@erp/core/contracts/ai-intent";
+import { aiCommandLabels } from "../../../web/src/ai-command/ai-command-labels.ts";
+import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { ask, bar, filledText, openBar, prompt, status, text } from "../support/ai-command-gui.ts";
 import {
   accountsLink,
@@ -50,16 +52,38 @@ afterAll(async () => {
 const zhRed = (name: string) =>
   ({ launching: harness.launching, phase, log, name, language: "zh", theme: "red" }) as const;
 
-test("off: Ctrl+K shows only the setup guide with the input disabled; Esc returns focus", async () => {
+test("off: Ctrl+K, a page name, ↓ and Enter open the page; the setup guide stays (NAV-01e e8)", async () => {
   await runCase(zhRed("ai-command-off"), async (page, t) => {
-    const opener = await openBar(page, off, t);
+    await openBar(page, off, t);
     await visible(bar(page).getByRole("link", { name: status.off, exact: true }));
-    assert.equal(await prompt(page).isDisabled(), true);
     assert.equal(await bar(page).getByText(status.demo).count(), 0);
     assert.equal(await bar(page).getByText(`${text.examples}:`).count(), 0);
-    await page.keyboard.press("Escape");
+    await prompt(page).fill("银行");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
     await bar(page).waitFor({ state: "detached" });
-    assert.equal(await opener.evaluate((element) => element === document.activeElement), true);
+    await page.waitForURL(/#\/bank-statements\?company=DEFAULT$/u);
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "workspace-main");
+  });
+}, 60_000);
+
+test("off, en, green, 390 px: the hint, the guide and long page names fit the bar (NAV-01e e7)", async () => {
+  const options = { ...zhRed("ai-command-off-narrow"), language: "en", theme: "green" } as const;
+  await runCase(options, async (page) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${off}/#/journals?company=DEFAULT`);
+    await page.keyboard.press("Control+K");
+    const dialog = page.getByRole("dialog", { name: aiCommandLabels.en.title, exact: true });
+    await visible(dialog.getByText(aiCommandLabels.en.offJump));
+    await visible(dialog.getByRole("link", { name: aiStatusLabels.en.off, exact: true }));
+    await dialog.getByLabel(aiCommandLabels.en.prompt, { exact: true }).fill("report");
+    await visible(dialog.getByRole("region", { name: aiCommandLabels.en.pages, exact: true }));
+    const box = await dialog.evaluate((element) => ({
+      right: element.getBoundingClientRect().right,
+      scroll: element.scrollWidth,
+      client: element.clientWidth,
+    }));
+    assert.ok(box.right <= 390 && box.scroll <= box.client, JSON.stringify(box));
   });
 }, 60_000);
 

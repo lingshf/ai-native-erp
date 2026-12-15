@@ -11,6 +11,7 @@ import type { T } from "../ai-panel/ai-text.ts";
 import { aiCommandLabels } from "./ai-command-labels.ts";
 import { type Candidate, IntentResult } from "./intent-result.tsx";
 import { type IntentState, useIntent } from "./use-intent.ts";
+import { PageMatches } from "./page-matches.tsx";
 import "./ai-command.css";
 
 const candidatePaths = {
@@ -43,8 +44,9 @@ function candidateHandoff(candidate: Candidate, company: string): AiHandoff {
 }
 
 /**
- * AI-02 (D851): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows only the setup guide
- * with the input disabled; demo shows the badge, the demo wording and "Run demo". A journal candidate
+ * AI-02 (D851): the lazy Ctrl+K command bar. Off (or no `intent` mode) shows the setup guide and
+ * keeps only the prompt, which still finds pages (NAV-01e, D1218); demo shows the badge, the demo
+ * wording and "Run demo". A journal candidate
  * is handed to the journals page, an invoice candidate (AI-03, D853) to the trade invoices page, each
  * as a new unsaved entry; AI-07 (D865) adds orders and quotes, handed over without their number,
  * and AI-13 (D906) settlements, without their payment id. NAV-01c (D1199 §5) may open it with a
@@ -56,7 +58,8 @@ export default function CommandBar({
   prompt,
 }: {
   language: Language;
-  close: () => void;
+  /** `toPage`: a page opened, so focus moves to it rather than back to the opener. */
+  close: (toPage?: boolean) => void;
   prompt?: string;
 }) {
   const dialog = useModalDialog(close);
@@ -70,8 +73,8 @@ export default function CommandBar({
   const demo = intent.provider === "demo";
   const badge = demo && <span className="badge">{status.demo}</span>;
   useEffect(() => {
-    if (intent.ready) input.current?.focus();
-  }, [intent.ready]);
+    if (!intent.loading) input.current?.focus();
+  }, [intent.loading]);
   function fill(candidate: Candidate) {
     const company = intent.resultCompany;
     // A candidate is filled only into the company it was asked for (FAMA-02c, D842).
@@ -98,13 +101,13 @@ export default function CommandBar({
       <header>
         <h2 id="ai-command-title">{text.title}</h2>
         {badge}
-        <button type="button" className="btn btn-subtle btn-sm" onClick={close}>
+        <button type="button" className="btn btn-subtle btn-sm" onClick={() => close()}>
           {text.close}
         </button>
       </header>
       {intent.off ? (
         <AiStatusBar>
-          <a href={aiGuideUrl}>{status.off}</a>
+          {text.offJump} <a href={aiGuideUrl}>{status.off}</a>
         </AiStatusBar>
       ) : (
         <details>
@@ -120,6 +123,7 @@ export default function CommandBar({
         t={t}
         input={input}
         sendLabel={demo ? status.send : text.send}
+        opened={() => close(true)}
       />
       {intent.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
       {intent.error !== undefined && <AiErrorBar t={t} error={intent.error} />}
@@ -146,11 +150,15 @@ type FormProps = {
   t: T;
   input: React.RefObject<HTMLInputElement | null>;
   sendLabel: string;
+  opened: () => void;
 };
 
-function IntentForm({ intent, language, t, input, sendLabel }: FormProps) {
+function IntentForm({ intent, language, t, input, sendLabel, opened }: FormProps) {
   const text = aiCommandLabels[language];
   const locked = !intent.ready || intent.pending;
+  // With AI not set up the prompt still finds pages (NAV-01e, D1218 ②).
+  const promptLocked = intent.loading || intent.pending;
+  const pagesShown = !promptLocked && !intent.result && intent.prompt.trim() !== "";
   return (
     <form
       onSubmit={(event) => {
@@ -178,7 +186,7 @@ function IntentForm({ intent, language, t, input, sendLabel }: FormProps) {
         <input
           ref={input}
           maxLength={4000}
-          disabled={locked}
+          disabled={promptLocked}
           value={intent.prompt}
           onChange={(event) => intent.setPrompt(event.target.value)}
         />
@@ -198,6 +206,15 @@ function IntentForm({ intent, language, t, input, sendLabel }: FormProps) {
             </button>
           ))}
         </p>
+      )}
+      {pagesShown && (
+        <PageMatches
+          language={language}
+          query={intent.prompt}
+          input={input}
+          jump={intent.off}
+          opened={opened}
+        />
       )}
       <div className="ai-command-actions">
         <button type="submit" className="btn btn-primary" disabled={!intent.sendable}>

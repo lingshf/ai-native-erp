@@ -12,7 +12,8 @@ declare global {
 
 /**
  * AI-02 (D851): the resident appbar entry. Ctrl+K (⌘K on macOS), a click or an `ask-ai` window
- * event opens the lazy command bar; on close, focus returns to whatever held it when the bar opened.
+ * event opens the lazy command bar; on close, focus returns to whatever held it when the bar opened,
+ * or moves to the main area when a page opened from the bar (NAV-01e).
  */
 export function AskAiButton({ language }: { language: Language }) {
   // The prompt the bar opens with (the bar reads it once, on mount); undefined while it is closed.
@@ -59,7 +60,14 @@ export function AskAiButton({ language }: { language: Language }) {
       </button>
       {prompt !== undefined && (
         <Suspense fallback={null}>
-          <CommandBar language={language} prompt={prompt} close={() => setPrompt(undefined)} />
+          <CommandBar
+            language={language}
+            prompt={prompt}
+            close={(toPage) => {
+              if (toPage) opener.current = document.getElementById("workspace-main");
+              setPrompt(undefined);
+            }}
+          />
         </Suspense>
       )}
     </>

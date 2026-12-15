@@ -12,6 +12,7 @@ import "./health.ts";
 import "./ai-command/ask-ai-button.tsx";
 import { useWorkspacePreferences } from "./app/use-workspace-preferences.ts";
 import { AppBar } from "./app/AppBar.tsx";
+import { isSnapshotReport, linkKeep } from "./app/nav-href.ts";
 import { useNavState } from "./app/nav-state.ts";
 import { Sidebar } from "./app/Sidebar.tsx";
 import { WorkspaceBody } from "./app/WorkspaceBody.tsx";
@@ -45,10 +46,9 @@ export function App() {
 
 function Workspace() {
   const { pathname, search } = useLocation();
-  const snapshotReports = pathname === "/reports" || pathname.startsWith("/reports/");
+  const snapshotReports = isSnapshotReport(pathname);
   // FAMA-02c (D842): links keep the open company; a company switch remounts the page.
-  const company = new URLSearchParams(search).get("company");
-  const keep = company === null ? "" : `?company=${encodeURIComponent(company)}`;
+  const { keep, reportSearch } = linkKeep(pathname, search);
   const [epoch, remount] = useReducer((count: number) => count + 1, 0);
   const { preferences, issues, changePreferences } = useWorkspacePreferences();
   // Shared by the sidebar and the appbar's favourite toggle (NAV-01d).
@@ -69,7 +69,7 @@ function Workspace() {
           language={preferences.language}
           pathname={pathname}
           keep={keep}
-          reportSearch={snapshotReports ? search : ""}
+          reportSearch={reportSearch}
           nav={nav}
           onNav={onNav}
         />
@@ -77,7 +77,7 @@ function Workspace() {
           preferences={preferences}
           issues={issues}
           epoch={epoch}
-          sandboxBanner={company !== null}
+          sandboxBanner={keep !== ""}
         />
       </div>
     </div>
