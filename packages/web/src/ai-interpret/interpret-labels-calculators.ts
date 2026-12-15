@@ -42,6 +42,7 @@ import { assetGroupImpairmentInterpretLabels } from "./interpret-labels-asset-gr
 import { costOfCapitalInterpretLabels } from "./interpret-labels-cost-of-capital.ts";
 import { economicValueAddedInterpretLabels } from "./interpret-labels-economic-value-added.ts";
 import { shareBasedPaymentInterpretLabels } from "./interpret-labels-share-based-payment.ts";
+import { debtRestructuringInterpretLabels } from "./interpret-labels-debt-restructuring.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -96,6 +97,7 @@ export const calculatorInterpretLabels = {
     costOfCapital: costOfCapitalInterpretLabels.zh,
     economicValueAdded: economicValueAddedInterpretLabels.zh,
     shareBasedPayment: shareBasedPaymentInterpretLabels.zh,
+    debtRestructuring: debtRestructuringInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -149,6 +151,7 @@ export const calculatorInterpretLabels = {
     costOfCapital: costOfCapitalInterpretLabels.en,
     economicValueAdded: economicValueAddedInterpretLabels.en,
     shareBasedPayment: shareBasedPaymentInterpretLabels.en,
+    debtRestructuring: debtRestructuringInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

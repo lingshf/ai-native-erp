@@ -144,6 +144,9 @@ const domainContracts = [
   "share-based-payment",
   "share-based-payment-claims",
   "share-based-payment-schema",
+  "debt-restructuring",
+  "debt-restructuring-claims",
+  "debt-restructuring-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

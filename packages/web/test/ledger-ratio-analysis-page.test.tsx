@@ -87,6 +87,7 @@ const changed = {
   "MA-23": "#/management/cost-of-capital?company=TB01&sample=MA-23",
   "MA-24": "#/management/economic-value-added?company=TB01&sample=MA-24",
   "FA-29": "#/share-based-payment?company=TB01&sample=FA-29",
+  "FA-30": "#/debt-restructuring?company=TB01&sample=FA-30",
 };
 
 it("links FA-3..FA-5 to their view and month, FA-6 to its calculator, and leaves 9 links unchanged", async () => {

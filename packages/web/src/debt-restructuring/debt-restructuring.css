@@ -1,0 +1,105 @@
+/* FAMA-59 (D1225): the debt restructuring page. Shared looks live in components.css; this lays
+ * out the method, the input groups and the two sides, and keeps every figure on one line: each
+ * table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.dr,
+.dr-inputs,
+.dr-results,
+.dr-results-body,
+.dr-side {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.dr h3,
+.dr h4,
+.dr-note {
+  margin: 0;
+}
+.dr-note {
+  color: var(--color-text-muted);
+}
+.dr-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.dr-group {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.dr-method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.dr-method legend {
+  float: left;
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
+}
+.dr-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.dr-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.dr-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.dr-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* The two sides: side by side when there is room, else one below the other. */
+.dr-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+/* An amount up to −99,999,989,999,999.99 and 1,000,000,000 shares stay on one line (rule 28). */
+.dr-table th,
+.dr-table td {
+  white-space: nowrap;
+}
+.dr .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.dr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A loss: its amount has a minus sign and (损失), its claim says 借记, not only the colour. */
+.dr .dr-loss,
+.dr .dr-emphasis {
+  color: var(--color-primary);
+}
+.dr .dr-emphasis,
+.dr-stale {
+  font-weight: 600;
+}
+.dr-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.dr-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
