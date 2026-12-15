@@ -1249,3 +1249,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1217 | 表 | FAMA-58 设计：新增 FA-29 股份支付计算器 `/share-based-payment`（导航“财务会计专题… | [design/tasks/FAMA-58-share-based-payment.md:425](tasks/FAMA-58-share-based-payment.md) |
 | D1218 | 表 | NAV-01e 设计：Ctrl+K 命令栏增加“页面”本地匹配 | [design/tasks/NAV-01e-command-bar-page-jump.md:147](tasks/NAV-01e-command-bar-page-jump.md) |
 | D1219 | 表 | FAMA-58 ✦ 回答长度（TL 裁定，修订 D1217 回答顺序）：按 D1217 原顺序，英文 + 教学下 w3 … | [design/tasks/FAMA-58-share-based-payment.md:426](tasks/FAMA-58-share-based-payment.md)；[design/tasks/FAMA-58-share-based-payment.md:242](tasks/FAMA-58-share-based-payment.md) |
+| D1220 | 表 | NAV-01e bundle（TL 裁定，补充 D1218 验收 e9）：非 ±0 项的漂移来自懒加载命令栏导入 `li`… | [design/tasks/NAV-01e-command-bar-page-jump.md:148](tasks/NAV-01e-command-bar-page-jump.md) |
