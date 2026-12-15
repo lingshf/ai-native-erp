@@ -156,6 +156,12 @@ class Loc {
     if (/role\(button,(确认冲销|Confirm reversal)/u.test(this.desc)) this.page.reversed = true;
     if (/section\[aria-label="(预览|Preview)"\]\)>role\(button,(确认|Confirm)\)/u.test(this.desc)) this.page.hash = `#/deferral-schedules/accruals/acc-new?company=${/company=(\w+)/u.exec(this.page.hash ?? "")?.[1] ?? "X"}`;
     if (/role\(button,\/(问 AI|Ask AI)/u.test(this.desc)) this.page.askPanel = true;
+    if (/role\(button,\/✦ (问 AI|Ask AI)\[：:\]\\s\*zzqx/u.test(this.desc)) {
+      const typed = Object.entries(this.page.fills ?? {}).find(([key]) => /nav-search/u.test(key))?.[1];
+      if (typed !== "zzqx") throw new Error("fake: Ask AI clicked before the sidebar search was typed");
+      this.page.askPanel = true;
+      this.page.askPrompt = typed;
+    }
     if (/role\(button,\/?(解读对账单|Interpret the statement)/u.test(this.desc)) this.page.bankPanel = true;
     if (/role\(button,(生成演示解读|Run demo interpretation)/u.test(this.desc)) this.page.answered = true;
     const company = /company=(\w+)/u.exec(this.page.hash ?? "")?.[1] ?? "X";
@@ -185,6 +191,7 @@ class Loc {
     if (/costing-sourceRef/u.test(this.desc)) this.page.batch = value;
   }
   async inputValue() {
+    if (/ai-command-prompt/u.test(this.desc)) return this.page.askPrompt ?? "";
     return this.page.fills?.[this.desc] ?? "";
   }
   async focus() {}
@@ -328,6 +335,7 @@ class Loc {
   async innerText() {
     const d = this.desc;
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
+    if (/css\(\.nav-results\)/u.test(d)) return "搜索结果（0） 没有匹配的页面。 Results (0) No matching pages.";
     if (/#\/(deferral-schedules\/|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;
     if (process.env.ERP_FAKE_NOTABLEFIGURE && /eps-table|cash-table|prov-table|eoq-costs-table|bc-totals-table/u.test(d)) return "no figures";
     if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
@@ -476,6 +484,7 @@ class Page extends Loc {
     this.log.push(`goto ${url}`);
     this.lastGoto = url;
     this.askPanel = false;
+    this.askPrompt = undefined;
     this.hash = url.slice(url.indexOf("#"));
   }
   async waitForTimeout() {}

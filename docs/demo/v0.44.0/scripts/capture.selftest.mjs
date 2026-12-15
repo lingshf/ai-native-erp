@@ -1,6 +1,6 @@
 // D1036 ① gate 1: runs capture-v0.44.0.mjs against fake-browser.mjs (no browser, no server, no account), cwd = repo root.
 //   node --test docs/demo/v0.44.0/scripts/capture.selftest.mjs   (not collected by Vitest)
-// It walks all 95 scenes (01 plus 26-95 of the catalogue; the base scenes 02-25 are folded into scenes 01 and 26+) in both languages; the count is asserted below: scenes 50, 55, 57, 59, 66, 71 and 74 take a second shot as before (83 x 2 = 166 base shots), v0.44.0 adds 27 shots per language (scenes 76-89b) and S66 adds 11 (scenes 90-95), and the fake records 2 more scrolled shots because it overflows scene 28 in both languages. The real count is for gate 2.
+// It walks all 96 scenes (01 plus 26-96 of the catalogue; the base scenes 02-25 are folded into scenes 01 and 26+) in both languages; the count is asserted below: scenes 50, 55, 57, 59, 66, 71 and 74 take a second shot as before (83 x 2 = 166 base shots), v0.44.0 adds 27 shots per language (scenes 76-89b) and S66 adds 13 (scenes 90-96), and the fake records 2 more scrolled shots because it overflows scene 28 in both languages. The real count is for gate 2.
 // The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -51,18 +51,18 @@ function run(extra = {}) {
   return { result, dir };
 }
 
-test("walks all 95 scenes in both languages and records every shot", () => {
+test("walks all 96 scenes in both languages and records every shot", () => {
   const { result, dir } = run();
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
-    assert.equal(shots.length, 244, "75 scenes of v0.42.0 (83 x 2 languages + 2 scrolled shots, the fake overflows scene 28 in both) + 27 x 2 shots of scenes 76-89b + 11 x 2 shots of scenes 90-95");
-    for (const prefix of ["01-catalogue-51-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-", "32-fa12-", "33-fa13-", "34-fa14-", "35-costing-preview-", "36-costing-post-reverse-", "37-fa15-", "38-fa16-", "39-fa17-", "40-fa18-", "41-fa19-", "42-fa20-", "43-costing-process-", "44-costing-activity-", "45-costing-job-", "46-settlement-", "47-adjustment-", "48-ledger-", "49-ma16-", "50-fa20-units-", "50b-fa20-units-stale-", "51-fa21-", "52-event-", "53-fx-rate-", "54-account-", "55-ma17-", "55b-ma17-reordered-stale-", "56-dimension-", "57-fa22-", "57b-fa22-no-asset-impairment-", "58-ma18-", "59-fa23-", "59b-fa23-eps-stale-", "60-ma19-", "61-fa24-", "62-ma20-", "63-fa25-", "64-fa9-net-offset-", "65-ma19-no-borrowing-", "66-ma21-high-low-", "66b-ma21-high-low-stale-", "67-ma21-tie-", "68-trade-terms-interpret-", "69-trade-panel-blocks-", "70-fa8-answer-length-", "71-ma22-sales-mix-", "71b-ma22-sales-mix-stale-", "72-ma22-not-positive-", "73-fa26-grant-", "74-fa26-widest-", "74b-fa26-widest-notes-", "75-fa11-direction-", "76-fa27-investment-property-", "76b-fa27-investment-property-stale-", "77-fa27-years-exceed-", "78-fa28-asset-group-impairment-", "79-ma23-cost-of-capital-", "79b-ma23-cost-of-capital-stale-", "80-cash-forecast-base-", "81-cash-forecast-gap-", "82-cash-forecast-overdue-excluded-", "83-bank-import-preview-", "83b-bank-statement-imported-", "84-bank-import-balance-mismatch-", "84b-bank-import-opening-mismatch-", "85-bank-auto-match-", "85b-bank-match-dialog-", "85c-bank-matched-", "86-bank-adjust-preview-", "86b-bank-correct-preview-", "86c-bank-reconciled-", "87-bank-march-completed-", "87b-bank-april-completed-", "87c-bank-reopen-reason-", "87d-bank-april-reopened-", "88-bank-complete-refused-", "88b-bank-reverse-preview-", "89-bank-interpret-", "89b-bank-voided-", "90-accrual-paired-preview-", "90b-accrual-paired-detail-", "91-accrual-year-end-preview-", "91b-accrual-pending-detail-", "91c-accrual-list-pending-", "91d-close-december-", "91e-accrual-auto-reversed-", "92-close-blocked-by-accrual-", "93-schedule-interpret-", "94-accrual-journal-interpret-", "95-accrual-ask-ai-"])
+    assert.equal(shots.length, 248, "75 scenes of v0.42.0 (83 x 2 languages + 2 scrolled shots, the fake overflows scene 28 in both) + 27 x 2 shots of scenes 76-89b + 13 x 2 shots of scenes 90-96");
+    for (const prefix of ["01-catalogue-51-", "26-fa11-", "27-ma15-", "28-ma14-", "29-order-list-", "30-quote-list-", "31-invoice-detail-", "32-fa12-", "33-fa13-", "34-fa14-", "35-costing-preview-", "36-costing-post-reverse-", "37-fa15-", "38-fa16-", "39-fa17-", "40-fa18-", "41-fa19-", "42-fa20-", "43-costing-process-", "44-costing-activity-", "45-costing-job-", "46-settlement-", "47-adjustment-", "48-ledger-", "49-ma16-", "50-fa20-units-", "50b-fa20-units-stale-", "51-fa21-", "52-event-", "53-fx-rate-", "54-account-", "55-ma17-", "55b-ma17-reordered-stale-", "56-dimension-", "57-fa22-", "57b-fa22-no-asset-impairment-", "58-ma18-", "59-fa23-", "59b-fa23-eps-stale-", "60-ma19-", "61-fa24-", "62-ma20-", "63-fa25-", "64-fa9-net-offset-", "65-ma19-no-borrowing-", "66-ma21-high-low-", "66b-ma21-high-low-stale-", "67-ma21-tie-", "68-trade-terms-interpret-", "69-trade-panel-blocks-", "70-fa8-answer-length-", "71-ma22-sales-mix-", "71b-ma22-sales-mix-stale-", "72-ma22-not-positive-", "73-fa26-grant-", "74-fa26-widest-", "74b-fa26-widest-notes-", "75-fa11-direction-", "76-fa27-investment-property-", "76b-fa27-investment-property-stale-", "77-fa27-years-exceed-", "78-fa28-asset-group-impairment-", "79-ma23-cost-of-capital-", "79b-ma23-cost-of-capital-stale-", "80-cash-forecast-base-", "81-cash-forecast-gap-", "82-cash-forecast-overdue-excluded-", "83-bank-import-preview-", "83b-bank-statement-imported-", "84-bank-import-balance-mismatch-", "84b-bank-import-opening-mismatch-", "85-bank-auto-match-", "85b-bank-match-dialog-", "85c-bank-matched-", "86-bank-adjust-preview-", "86b-bank-correct-preview-", "86c-bank-reconciled-", "87-bank-march-completed-", "87b-bank-april-completed-", "87c-bank-reopen-reason-", "87d-bank-april-reopened-", "88-bank-complete-refused-", "88b-bank-reverse-preview-", "89-bank-interpret-", "89b-bank-voided-", "90-accrual-paired-preview-", "90b-accrual-paired-detail-", "91-accrual-year-end-preview-", "91b-accrual-pending-detail-", "91c-accrual-list-pending-", "91d-close-december-", "91e-accrual-auto-reversed-", "92-close-blocked-by-accrual-", "93-schedule-interpret-", "94-accrual-journal-interpret-", "95-accrual-ask-ai-", "96a-sidebar-search-none-", "96-sidebar-ask-ai-panel-"])
       assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, prefix === "28-ma14-" ? 4 : 2, prefix);
     assert.equal(shots.filter((entry) => entry.shot.includes("-scrolled")).length, 2);
     for (const entry of shots) assert.match(entry.sha256, /^[0-9a-f]{64}$/u, `${entry.shot} has no sha256`);
     assert.equal(new Set(shots.map((entry) => entry.sha256)).size, shots.length, "every shot has its own bytes");
-    assert.deepEqual(readdirSync(join(dir, "shots")).filter((name) => name.endsWith(".png")).length, 244);
+    assert.deepEqual(readdirSync(join(dir, "shots")).filter((name) => name.endsWith(".png")).length, 248);
     const raw = readFileSync(join(dir, "shots", "capture-log.json"), "utf8");
     assert.doesNotMatch(raw, /[A-Za-z]:[\\/]{1,2}(?:Users|GithubCopilot|Windows|Temp)|\/(?:home|tmp|Users)\//iu, "the evidence carries no absolute local path");
   } finally {
@@ -70,12 +70,12 @@ test("walks all 95 scenes in both languages and records every shot", () => {
   }
 });
 
-test("walks the S66 accrual scenes 90-95 in both languages", () => {
-  const { result, dir } = run({ ERP_CAPTURE_SCENES: "accrualPaired,accrualYearEnd,accrualCloseBlock,scheduleInterpret,accrualJournalInterpret,accrualAskAi" });
+test("walks the S66 accrual scenes 90-96 in both languages", () => {
+  const { result, dir } = run({ ERP_CAPTURE_SCENES: "accrualPaired,accrualYearEnd,accrualCloseBlock,scheduleInterpret,accrualJournalInterpret,accrualAskAi,sidebarAskAi" });
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout);
     const shots = JSON.parse(readFileSync(join(dir, "shots", "capture-log.json"), "utf8")).log.filter((entry) => entry.shot);
-    for (const prefix of ["90-accrual-paired-preview-", "90b-accrual-paired-detail-", "91-accrual-year-end-preview-", "91b-accrual-pending-detail-", "91c-accrual-list-pending-", "91d-close-december-", "91e-accrual-auto-reversed-", "92-close-blocked-by-accrual-", "93-schedule-interpret-", "94-accrual-journal-interpret-", "95-accrual-ask-ai-"])
+    for (const prefix of ["90-accrual-paired-preview-", "90b-accrual-paired-detail-", "91-accrual-year-end-preview-", "91b-accrual-pending-detail-", "91c-accrual-list-pending-", "91d-close-december-", "91e-accrual-auto-reversed-", "92-close-blocked-by-accrual-", "93-schedule-interpret-", "94-accrual-journal-interpret-", "95-accrual-ask-ai-", "96a-sidebar-search-none-", "96-sidebar-ask-ai-panel-"])
       assert.equal(shots.filter((entry) => entry.shot.startsWith(prefix)).length, 2, prefix);
   } finally {
     rmSync(dir, { recursive: true, force: true });

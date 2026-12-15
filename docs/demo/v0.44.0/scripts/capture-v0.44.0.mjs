@@ -345,7 +345,7 @@ let browser;
 async function main() {
 browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const scenes = [catalogue, flexibleBudget, capitalBudgeting, fa4Indirect, paymentCandidate, teachingOff, focusAnswer, fa5Ratios, ma7ActivityCosting, fa6BankReconciliation, ma8ProcessCosting, fa7BadDebtAllowance, ma9SpecialOrder, fa8InventoryCosting, ma10MakeOrBuy, ma11KeepOrDrop, ma12ProductMix, fa9WriteDown, fa10Appropriation, ma13InvestmentCenter, orderInterpret, journalInterpret, inventoryInterpret, quoteInterpret, invoiceListInterpret, fa11DeferredTax, ma15JobCosting, ma14TransferPricing, orderListInterpret, quoteListInterpret, invoiceDetailInterpret, fa12EquityMethod, fa13Consolidation, fa14LeaseLiability, costingPreview, costingPostReverse, fa15DebtInvestment, fa16FvociDebt, fa17FairValueInvestment, fa18ExpectedCreditLoss, fa19BondPayable, fa20Depreciation, processCostingPreview, activityCostingPostJournal, jobCostingGlCheck, settlementInterpret, adjustmentInterpret, ledgerInterpret, ma16VariableCosting, fa20UnitsOfProduction, fa21RevenueRecognition, eventInterpret, fxRateInterpret, accountInterpret, ma17SupportAllocation, dimensionInterpret, fa22IntangibleAssets, ma18JointProducts, fa23EarningsPerShare, ma19CashBudget, fa24Provisions, ma20EconomicOrderQuantity, fa25BorrowingCosts, fa9NetOffset, ma19NoBorrowing, ma21HighLow, ma21Tie, tradeTermsInterpret, tradeOtherRowBlocked, fa8AnswerLength, ma22SalesMix, ma22NotPositive, fa26Grant, fa26Widest, fa11Direction, fa27InvestmentProperty, fa27YearsExceed, fa28AssetGroupImpairment, ma23CostOfCapital, cashForecastBase, cashForecastGap, cashForecastExclude, bankImport, bankImportErrors, bankMatching, bankAdjustments, bankCompleteReopen, bankRefusalReverse, bankInterpret, bankVoided, accrualPaired, accrualYearEnd, accrualCloseBlock, scheduleInterpret, accrualJournalInterpret, accrualAskAi];
+  const scenes = [catalogue, flexibleBudget, capitalBudgeting, fa4Indirect, paymentCandidate, teachingOff, focusAnswer, fa5Ratios, ma7ActivityCosting, fa6BankReconciliation, ma8ProcessCosting, fa7BadDebtAllowance, ma9SpecialOrder, fa8InventoryCosting, ma10MakeOrBuy, ma11KeepOrDrop, ma12ProductMix, fa9WriteDown, fa10Appropriation, ma13InvestmentCenter, orderInterpret, journalInterpret, inventoryInterpret, quoteInterpret, invoiceListInterpret, fa11DeferredTax, ma15JobCosting, ma14TransferPricing, orderListInterpret, quoteListInterpret, invoiceDetailInterpret, fa12EquityMethod, fa13Consolidation, fa14LeaseLiability, costingPreview, costingPostReverse, fa15DebtInvestment, fa16FvociDebt, fa17FairValueInvestment, fa18ExpectedCreditLoss, fa19BondPayable, fa20Depreciation, processCostingPreview, activityCostingPostJournal, jobCostingGlCheck, settlementInterpret, adjustmentInterpret, ledgerInterpret, ma16VariableCosting, fa20UnitsOfProduction, fa21RevenueRecognition, eventInterpret, fxRateInterpret, accountInterpret, ma17SupportAllocation, dimensionInterpret, fa22IntangibleAssets, ma18JointProducts, fa23EarningsPerShare, ma19CashBudget, fa24Provisions, ma20EconomicOrderQuantity, fa25BorrowingCosts, fa9NetOffset, ma19NoBorrowing, ma21HighLow, ma21Tie, tradeTermsInterpret, tradeOtherRowBlocked, fa8AnswerLength, ma22SalesMix, ma22NotPositive, fa26Grant, fa26Widest, fa11Direction, fa27InvestmentProperty, fa27YearsExceed, fa28AssetGroupImpairment, ma23CostOfCapital, cashForecastBase, cashForecastGap, cashForecastExclude, bankImport, bankImportErrors, bankMatching, bankAdjustments, bankCompleteReopen, bankRefusalReverse, bankInterpret, bankVoided, accrualPaired, accrualYearEnd, accrualCloseBlock, scheduleInterpret, accrualJournalInterpret, accrualAskAi, sidebarAskAi];
   const only = FAKE ? (process.env.ERP_CAPTURE_SCENES ?? '').split(',').filter(Boolean) : [];
   for (const name of only) must(scenes.some((scene) => scene.name === name), `unknown scene ${name}`);
   for (const combo of COMBOS) {
@@ -3322,6 +3322,39 @@ async function accrualAskAi({ page, combo, tag }) {
   await page.getByRole("button", { name: new RegExp(L.askAi[combo.lang], "u") }).first().click();
   await page.getByText(L.badge[combo.lang]).first().waitFor();
   await shoot(page, combo, `95-accrual-ask-ai-${tag}`, { check: bare });
+}
+
+// Scene 96 (NAV-01c, D1199 §5): a sidebar search with no match offers "✦ Ask AI: <term>"; clicking it opens the ✦ panel with the term typed as the prompt. Selectors come from packages/web/src/app/nav-search.tsx and ai-command/command-bar.tsx; proven only at Gate 2.
+const NO_MATCH = "zzqx";
+async function sidebarAskAi({ page, combo, tag }) {
+  await page.goto(accrualUrl(combo, "ai"));
+  await page.locator("h2#accrual-list").waitFor();
+  const box = page.locator(".nav-search input");
+  await mustBeOnScreen(page, box, `${tag} scene 96 sidebar search box`);
+  await box.fill(NO_MATCH);
+  const results = page.locator(".nav-results");
+  await results.waitFor();
+  const ask = page.getByRole("button", { name: new RegExp(`✦ ${L.askAi[combo.lang]}[：:]\\s*${NO_MATCH}`, "u") });
+  const none = async () => {
+    await mustBeOnScreen(page, results, `${tag} scene 96 search results`);
+    const text = await textOf(results);
+    must(/（0）|\(0\)/u.test(text) && /没有匹配的页面|No matching pages/u.test(text), `${tag} scene 96: the search does not show zero results: ${text}`);
+    await mustBeOnScreen(page, ask, `${tag} scene 96 ✦ Ask AI button`);
+  };
+  await none();
+  await shoot(page, combo, `96a-sidebar-search-none-${tag}`, { noBadge: noBadgeBecause("the sidebar search before ✦ is opened"), check: none });
+  await ask.click();
+  const dialog = page.locator("dialog.ai-command");
+  await dialog.waitFor();
+  await page.getByText(L.badge[combo.lang]).first().waitFor();
+  const opened = async () => {
+    must(await dialog.isVisible(), `${tag} scene 96: the ✦ panel is not open`);
+    await mustBeOnScreen(page, dialog, `${tag} scene 96 ✦ panel`);
+    const typed = await page.locator("dialog.ai-command .ai-command-prompt input").inputValue();
+    must(typed === NO_MATCH, `${tag} scene 96: the panel prompt is "${typed}", not the searched term`);
+  };
+  await opened();
+  await shoot(page, combo, `96-sidebar-ask-ai-panel-${tag}`, { check: opened });
 }
 
 await main();
