@@ -270,18 +270,18 @@ FR-132 对这一类的要求是“自动冲回”“跨期可追”，以及“�
 | --- | --- | --- | --- | --- |
 | 首屏 | 首屏闭包 | **±0**（不改导航、路由表与 `ui/labels.ts`；现余量 873 B 低于 D1076 ④ 的 1,024 B，任何首屏增长都先报 TL）。例外：**仅** D1211 ① 所述的命名空间展开导致的 gzip 下降可接受；任何增长仍不接受 | D1208 ⑦；D1211 ① | 153,827 → 153,826（−1 gz；raw +13） |
 | `src/DeferralSchedules.tsx` | `--route` 与 `--chunk` | 各 ≤ +600 B（页签两项、中英标签、懒加载入口）。**保留，不被 D1211 替换** | D1208 ⑦ | route +535（21,570 → 22,105）；chunk +535（9,692 → 10,227） |
-| `src/deferral/accruals/accruals-page.tsx`（新） | `--route`（闭包总量，含整个 `DeferralSchedules` 块） | ≤ +29,200 B | D1211 ② | +29,094（raw 80,349） |
+| `src/deferral/accruals/accruals-page.tsx`（新） | `--route`（闭包总量，含整个 `DeferralSchedules` 路由闭包） | ≤ +29,200 B | D1211 ② | +29,094（raw 80,349） |
 | `src/deferral/accruals/accruals-page.tsx`（新） | `--chunk`（应计块自身） | ≤ +10,240 B（FG32-A 自身代码约 10.6 KB 且更复杂，本项列表 / 表单 / 明细更少） | D1208 ⑦ | +6,989（raw 21,538） |
 | `src/PeriodClose.tsx`（`lazy-pages.ts:53–54`） | `--route` 与 `--chunk` | 各 ≤ +500 B（待冲回列表、禁用条件、中英文案与链接） | D1209 ①；D1211 ③ | route +498；chunk +498 |
 | `src/period-close/close-checklist.tsx` | `--route` | ≤ +500 B | D1211 ③ | +498 |
 | `src/period-close/close-checklist.tsx` | `--chunk` | ±0 | — | ±0 |
 | 其余面板与共享块 | — | ±0 | — | — |
 
-+29,200 B 是新应计路由的闭包总量，不是可以挪给其他 key 的额度。它里面已经包含 `DeferralSchedules` 块（约 22 KB）和应计块自身，所以应计代码的实际上限仍由 `--chunk` 的 10,240 B 约束。
++29,200 B 是新应计路由的闭包总量，不是可以挪给其他 key 的额度。它里面已经包含 `DeferralSchedules` 路由闭包（约 22 KB，本地实测 22,105 B；其中 `DeferralSchedules` chunk 本身为 10,227 B）和应计块自身，所以应计代码的实际上限仍由 `--chunk` 的 10,240 B 约束。
 
 **实测来源（仅供参考，不作为合并证据）：** FG32-B 开发者本地 Windows 测量，Node v26.13.0；base 与 head 的 package-lock 相同，两侧都用 `npm ci` 加 `npm run build --workspace @erp/web -- --manifest` 构建。产品 base 为 `1e6f1f970c8d33faed487ab33b8703e90858fcb2`，head 为 `d31a1de0b3630f5b67a1087bac3ff32fdb5352cc`（分支 `lingshf-fg32-b-accruals`）。命令是 `node scripts/measure/bundle-measure.mjs`，带上表全部 `--route` / `--chunk` 参数。结果为 `RESULT: FAIL (1)`，只有首屏一项未过，即上述 −1 gz。原报告保存在开发者本机的 `meas-fg32b-3.log`，将完整贴入实现 PR 正文。早先报告的 +596 B / 7,020 B 来自未进入分支的试验构建，作废。PO 另在 Linux 上对同一 base/head 跑了 [Bundle measure 49473508445](https://github.com/lingshf/ai-native-erp/actions/runs/49473508445)（未带预算参数，所以各项按 ±0 判为 FAIL），各 key 的 gzip 增量与上表逐项相同，仅作交叉核对。
 
-**合并门禁：** 最终实现 head 必须另跑一次 Linux `bundle-measure.yml`，参数与上表一致（首屏按 D1211 ① 只接受该下降）。本地数字不能代替这次测量。
+**合并门禁：** 最终实现 head 必须另跑一次 Linux `bundle-measure.yml`。该工作流只接收 base 与 head，不接收预算参数；门禁做法是把它的报告逐行与上表对照（首屏按 D1211 ① 只接受该下降）。本地数字不能代替这次测量。
 
 新块与路由在 `bundle-measure` 上分别以 `--chunk` / `--route` 给出预算；若工具无法为新块命名预算，停下报 TL，不放宽首屏。
 

@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 25 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 26 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1240,4 +1240,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1208 | 表 | FG32-B 设计：<br>① 单笔应计，`kind` 为 expense / revenue，必填无默认 | [design/tasks/FG32-B-accruals.md:317](tasks/FG32-B-accruals.md) |
 | D1209 | 表 | FG32-B 待冲回的了结（TL 裁定）：<br>① 漏冲控制：存在冲回日落在 M+1、仍待冲回的应计时，关闭 M+1 … | [design/tasks/FG32-B-accruals.md:318](tasks/FG32-B-accruals.md) |
 | D1210 | 表 | FG32-B 周转容量预留（TL 裁定，补充 D1209）：<br>① 确认 A 时在同一事务内为 R 预留容量，容量域… | [design/tasks/FG32-B-accruals.md:319](tasks/FG32-B-accruals.md)；[design/tasks/FG32-B-accruals.md:99](tasks/FG32-B-accruals.md) |
-| D1211 | 表 | FG32-B 首屏与路由预算（TL 裁定）：<br>① 首屏实测 −1 B gzip / +13 B raw，原因是应计… | [design/tasks/FG32-B-accruals.md:320](tasks/FG32-B-accruals.md) |
+| D1211 | 表 | FG32-B 首屏与路由预算（TL 裁定）：<br>① 首屏实测 −1 B gzip / +13 B raw，原因是应计… | [design/tasks/FG32-B-accruals.md:320](tasks/FG32-B-accruals.md)；[design/tasks/S66.md:159](tasks/S66.md) |
+| D1212 | 表 | S67 范围、顺序、人员、首屏目标与 S66 回顾改进项：<br>① **顺序**：NAV-01t（首屏瘦身，必做）→ … | [design/tasks/S67.md:149](tasks/S67.md)；[design/tasks/FAMA-57-economic-value-added.md:265](tasks/FAMA-57-economic-value-added.md) |
+| D1213 | 表 | FAMA-57 设计：新增 MA-24 经济增加值计算器 `/management/economic-value-add`… | [design/tasks/FAMA-57-economic-value-added.md:463](tasks/FAMA-57-economic-value-added.md) |
