@@ -160,7 +160,7 @@ const L = {
   explainFa14: { zh: "解读这项租赁", en: "Explain this lease" },
   fa14Schedule: { zh: "租赁负债摊销表", en: "Lease liability schedule" },
   costNew: { zh: "新建过账", en: "New posting" },
-  costSample: { zh: "填入教学样例 MA-15", en: "Fill in teaching sample MA-15" },
+  costSample: { zh: "载入教学样例 MA-15", en: "Load teaching sample MA-15" },
   costPreview: { zh: "预览", en: "Preview" },
   costPost: { zh: "过账", en: "Post" },
   costExplain: { zh: "解读", en: "Explain" },
