@@ -14,12 +14,25 @@ export type SampleId = "FA-1" | "FA-2" | "FA-3" | "MA-3" | "MA-4";
 export type Hosts = Readonly<Record<SampleId, string>>;
 export type WriteGuard = ReturnType<typeof guardWrites>;
 
-/** Thousands separators, two decimals and a true minus sign (D886 ②), computed independently. */
-const twoDecimals = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-export const money = (value: string) => twoDecimals.format(Number(value)).replace("-", "\u2212");
+const decimal = /^(-?)(\d+)(?:\.(\d+))?$/u;
+const grouping = new Intl.NumberFormat("en-US");
+
+/**
+ * `value` as the pages show money: rounded half away from zero to cents, thousands separators and
+ * a true minus sign (D886 ②), computed independently. D1228: exact on the decimal string, since
+ * `Number` loses cents beyond 2^53 (FA-30 w1); anything but a plain decimal throws.
+ */
+export function money(value: string): string {
+  const match = decimal.exec(value);
+  if (!match) throw new Error(`money: not a decimal: ${JSON.stringify(value)}`);
+  const [, sign = "", integer = "", fraction = ""] = match;
+  const digits = fraction.padEnd(3, "0");
+  const roundsUp = (digits[2] ?? "0") >= "5";
+  const cents = BigInt(`${integer}${digits.slice(0, 2)}`) + (roundsUp ? 1n : 0n);
+  const units = grouping.format(cents / 100n);
+  const hundredths = String(cents % 100n).padStart(2, "0");
+  return `${sign ? "\u2212" : ""}${units}.${hundredths}`;
+}
 
 /** The value of `key` among a sample's hand-calculated figures. */
 export function figure(figures: readonly TextbookFigure[], key: string): string {
