@@ -6,7 +6,69 @@
 
 ## [Unreleased]
 
-（v0.43.0 的范围止于 `f05d42f10326157c5af8e3e7d6a024ad2a78a284`。其后 main 又合并了下列产品或 CI 改动，不属于 v0.43.0，也未写入其发布说明：FG32-A 预付费用/递延收入摊销计划（[#984](https://github.com/lingshf/ai-native-erp/pull/984)，迁移 038）；NAV-01a 侧栏按任务分 8 组（[#986](https://github.com/lingshf/ai-native-erp/pull/986)）；NAV-01b 侧栏分组可折叠并记住状态（[#993](https://github.com/lingshf/ai-native-erp/pull/993)）；CI-06 PR verify 全量测试分片（[#989](https://github.com/lingshf/ai-native-erp/pull/989)，只改 CI）。它们的用户文档与发布说明另行整理。）
+（`bfee80d61bde18f6dc01076be02bff4ff6af9f94` 之后尚无新的产品改动。）
+
+## [0.44.0] - 候选（未发布）
+
+> **状态：候选，未发布。** 没有日期、没有 tag、没有 Release；Demo 窗口尚未运行，tag 目标待 Demo 之后按 D1022 ③ 确定，须用户授权。v0.40.0 至 v0.43.0 也尚未打 tag 或发布。
+>
+> **版本号**：minor（0.43.0 → 0.44.0）：0.x 阶段，有新的用户可见功能（Sprint S66：摊销计划 FG32-A、应计与自动冲回 FG32-B、侧栏重新分组 / 折叠 / 搜索 / 收藏与最近使用 NAV-01a–d），含两个数据库迁移。
+>
+> **范围**：自 v0.43.0 的窗口应用树 `f05d42f10326157c5af8e3e7d6a024ad2a78a284` 起，到 main `bfee80d61bde18f6dc01076be02bff4ff6af9f94`；`git log --first-parent --oneline f05d42f10326157c5af8e3e7d6a024ad2a78a284..bfee80d61bde18f6dc01076be02bff4ff6af9f94` 为 25 个提交，其中产品或 CI 提交 9 个，其余 16 个只改文档。排除文档、CHANGELOG 与 `design/` 下 Markdown 之后的 `git diff --shortstat`：195 files changed, 14712 insertions(+), 641 deletions(-)。产品或 CI 提交：
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#984](https://github.com/lingshf/ai-native-erp/pull/984) | FG32-A 摊销计划 | `72bfd39988effdd065a111804ae596479a42264c` |
+> | [#986](https://github.com/lingshf/ai-native-erp/pull/986) | NAV-01a 侧栏 8 组 | `dd7ddd40a4071f0abdc38dbce37061f95832ce65` |
+> | [#989](https://github.com/lingshf/ai-native-erp/pull/989) | CI-06 verify 分片（只改 CI） | `4e2608a7eb0087428bc38475599d85335b52a234` |
+> | [#993](https://github.com/lingshf/ai-native-erp/pull/993) | NAV-01b 折叠 | `9ca57667f09a61984e97121aaeca6ca6c3de5077` |
+> | [#999](https://github.com/lingshf/ai-native-erp/pull/999) | NAV-01c 菜单搜索 | `4891a4cadd118bb89272036654bc3b819dbfc552` |
+> | [#1002](https://github.com/lingshf/ai-native-erp/pull/1002) | FLAKY-06（只改测试） | `3b1deb063336beda30e74f32f729210dc6f8f0a8` |
+> | [#1004](https://github.com/lingshf/ai-native-erp/pull/1004) | NAV-01s 首屏瘦身 | `df264e9c332feccfd0893fdf3f0a5709d3796827` |
+> | [#1006](https://github.com/lingshf/ai-native-erp/pull/1006) | NAV-01d 收藏与最近使用 | `1b8a5c45ee0966924f72d05fa13d3d1b8deaeef0` |
+> | [#1011](https://github.com/lingshf/ai-native-erp/pull/1011) | FG32-B 应计与自动冲回 | `bfee80d61bde18f6dc01076be02bff4ff6af9f94` |
+>
+> **迁移与依赖**：**有 2 个数据库迁移**：`git diff --name-only f05d42f10326157c5af8e3e7d6a024ad2a78a284 bfee80d61bde18f6dc01076be02bff4ff6af9f94 -- packages/infra/migrations` 输出 `038-deferral-schedules.sql` 与 `039-accruals.sql`。回滚不是反向脚本：升级前的备份用上一版的 `restore` 恢复到 037。依赖声明与锁文件不变；`packages/core/package.json` 只新增 4 个 `exports` 子路径（见下）。
+
+### Added（用户可见）
+
+- **摊销计划**（FG32-A，[#984](https://github.com/lingshf/ai-native-erp/pull/984)，D1197、D1198）：新页面 `#/deferral-schedules`。把预付费用或递延收益按受益月份分摊，方法为“按月均摊”或“按日摊”（没有默认值，须自己选）；预览后确认，每期过账一张凭证；计划建立后不能修改；只能冲销最近一期的过账再重新过账；来源凭证被冲销或更正后不能再过账新期间。“✦ 解读这个摊销计划”（新增 ✦ 范围 `deferralSchedule`，范围 75 → 76）。
+- **应计与自动冲回**（FG32-B，[#1011](https://github.com/lingshf/ai-native-erp/pull/1011)，D1208–D1211）：摊销计划页顶部新增页签“摊销计划 | 应计与冲回”（子路径 `/deferral-schedules/accruals`）。新建应计费用或应计收入，选择期间 M，预览后确认：在 M 月末记计提凭证；下一期已开放时同一次确认再记下月 1 日的冲回凭证；下一期尚未开放时状态为“待冲回”，开放该期间时自动冲回。待冲回的应计可手动“生成冲回”或“作废”。冲回日落在某期间的待冲回应计未了结时不能关闭该期间（含年度模式年末关闭覆盖的各期）。教学模式开时显示“两期影响”表。
+- **侧栏**（NAV-01a–d，[#986](https://github.com/lingshf/ai-native-erp/pull/986)、[#993](https://github.com/lingshf/ai-native-erp/pull/993)、[#999](https://github.com/lingshf/ai-native-erp/pull/999)、[#1006](https://github.com/lingshf/ai-native-erp/pull/1006)，D1199）：71 个链接由 7 组改为 8 组；组可折叠并记住状态；“搜索菜单…”框（`/` 聚焦，无结果时“✦ 问 AI：<查询>”）；顶栏“☆ 收藏此页”（最多 20 页）与“收藏”“最近使用”两个组。详见[界面指南](docs/user/ui-guide.md)。
+
+### Changed
+
+- 首屏体积（gzip）：NAV-01s（[#1004](https://github.com/lingshf/ai-native-erp/pull/1004)，D1205）用 react-router 生产别名（−462 B）与关闭 `modulePreload.polyfill`（−211 B）共减 673 B；该设置只影响不支持 modulepreload 的旧浏览器（如 Safari < 17），它们不再预加载动态依赖，功能不变。最终首屏 153,826 B，绝对上限 154,700 B（数字来自 #1011 正文，见“候选记录”）。
+
+### 流程（无用户可见变化）
+
+- CI-06（[#989](https://github.com/lingshf/ai-native-erp/pull/989)，D1200）：`ci.yml` 拆为 plan / checks / 5 个测试分片 / 汇总 `verify`，按 `scripts/test-shard-weights.json` 分配。
+- FLAKY-06（[#1002](https://github.com/lingshf/ai-native-erp/pull/1002)）：GL-COST-03 冲销用例在同一个 worker 会话里运行，只改测试。
+- 其余 16 个提交只改文档：设计任务书与决定、v0.43.0 的 Demo 脚本、证据与日期。
+
+### 已知限制
+
+- 摊销计划：计划建立后不能改删；只能冲销最近一期；方法没有默认值；见[摊销计划与应计](docs/user/deferrals-accruals.md)。
+- 应计：一次一笔；没有撤销已冲回一对、按月重复计提或批量计提（任务书“以后”）；首页“需要关注”的计数不含待冲回应计（任务书记为已知差异）；期间维护仍不能把期间设为 `closed`（既有行为）。
+- ✦ 没有应计专用范围（任务书 §8）：计提与冲回凭证走既有 `journalEntry` 解读。
+- **版本管理角色尚未对这些页面运行 Demo**；下面的数字来自 PR 正文，不是我方测量。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。
+
+- **数据库**：迁移 038（摊销计划，4 张不可变表）与 039（`accruals`、`accrual_settlements`，触发器）；`@erp/infra` 导出 `accrualMigrationVersion`。
+- **过账适配器**：新增模块 `DEFER` 与 `ACCRUE`（`ACCRUE` 的凭证不能走通用更正通道）。
+- **既有接口：成功响应只加字段，但有新增拒绝**：期末关闭预览新增 `pendingAccruals`、`pendingAccrualCount`，`openNext` 与期间维护改为 `open` 的响应新增可选 `accrualReversals`；**期末关闭确认在有冲回日落在本次拟关闭期间的待冲回应计时新增 409 `accrual_pending`（不写库），调用方须处理**。
+- **`ai-interpret`**：请求联合类型新增 `deferralSchedule`；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 `./contracts/deferral-schedule`、`./contracts/deferral-schedule-schema`、`./contracts/accrual`、`./contracts/accrual-schema`。
+- **路由**：`/deferral-schedules`、`/deferral-schedules/accruals`、`/deferral-schedules/accruals/:id`。
+- **本地存储**：浏览器键 `erp.workspace.nav.v1` 记折叠、收藏与最近使用；清除站点数据即恢复默认。
+
+### 候选记录
+
+- 首屏体积来自各 PR 正文，**未为候选重新测量**：#984 +75 B，路由 +21,580 B（D1198 上限 22,528 B，Bundle run 49213699013）；#1004 −673 B；#1006 153,449 → 153,827（+378 B，D1206 限 +380 B，Bundle run 49457611177）；#1011 153,827 → 153,826（−1 B），raw +13 B（D1211 例外，路由 chunk 7,003 B）。#986、#993、#999 的首屏数字未在此核对。
+- 迁移文件、导出子路径与页面文案已对照 `bfee80d` 的代码；PR 正文里的计划名称“摊销与应计 / Deferrals and accruals”实际是页签栏的无障碍名称，侧栏菜单项仍叫“摊销计划 / Deferral schedules”（以代码为准）。
 
 ## [0.43.0] - 2026-12-14
 
