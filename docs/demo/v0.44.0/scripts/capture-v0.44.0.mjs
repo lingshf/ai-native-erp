@@ -554,7 +554,7 @@ async function capitalBudgeting({ page, combo, tag }) {
 async function fa4Indirect({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-4");
-  await page.getByRole("link", { name: L.ledgerNav[combo.lang], exact: true }).click();
+  await page.getByRole("link", { name: L.ledgerNav[combo.lang], exact: true }).first().click();
   for (const [label, value] of [
     [L.period[combo.lang], MONTH],
     [L.view[combo.lang], "cash-flow"],
