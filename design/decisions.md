@@ -1234,6 +1234,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1202 | 表 | S64 评审与回顾（评审在 v0.42.0 Demo 之后补写）：<br>① 计划目标 ①–③ 全部达成：FA11-SI… | [design/tasks/S64.md:131](tasks/S64.md) |
 | D1203 | 表 | NAV-01b 首屏预算由 +400 B 调为 +700 B（#993 Linux Bundle 49320557571… | [design/tasks/NAV-01-main-menu-ia.md:454](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:390](tasks/NAV-01-main-menu-ia.md) |
 | D1204 | 表 | NAV-01c 首屏预算由 +200 B 调为 +420 B，其中 `assets/index.css` ≤ +100 … | [design/tasks/NAV-01-main-menu-ia.md:455](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:391](tasks/NAV-01-main-menu-ia.md) |
-| D1205 | 表 | S66 范围、顺序、人员与 NAV-01s 下降目标：<br>① 顺序：FLAKY-06（开发 fedb845a，#10… | [design/tasks/S66.md:122](tasks/S66.md)；[design/tasks/FLAKY-06-costing-reversal-timeout.md:8](tasks/FLAKY-06-costing-reversal-timeout.md)；[design/tasks/NAV-01-main-menu-ia.md:403](tasks/NAV-01-main-menu-ia.md) |
-| D1206 | 表 | NAV-01d 首屏预算由 +300 B 调为 +380 B（开发会话在 head `bc5e178`、base 首屏 … | [design/tasks/NAV-01-main-menu-ia.md:456](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:404](tasks/NAV-01-main-menu-ia.md)；[design/tasks/S66.md:83](tasks/S66.md) |
+| D1205 | 表 | S66 范围、顺序、人员与 NAV-01s 下降目标：<br>① 顺序：FLAKY-06（开发 fedb845a，#10… | [design/tasks/S66.md:124](tasks/S66.md)；[design/tasks/FLAKY-06-costing-reversal-timeout.md:8](tasks/FLAKY-06-costing-reversal-timeout.md)；[design/tasks/NAV-01-main-menu-ia.md:403](tasks/NAV-01-main-menu-ia.md) |
+| D1206 | 表 | NAV-01d 首屏预算由 +300 B 调为 +380 B（开发会话在 head `bc5e178`、base 首屏 … | [design/tasks/NAV-01-main-menu-ia.md:456](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:404](tasks/NAV-01-main-menu-ia.md) |
 | D1207 | 表 | NAV-01d 的 `assets/index.css` 增长 ≤ +20 B（#1006 实际 +17 B，来自修复 … | [design/tasks/NAV-01-main-menu-ia.md:457](tasks/NAV-01-main-menu-ia.md) |
+| D1208 | 表 | FG32-B 设计：<br>① 单笔应计，`kind` 为 expense / revenue，必填无默认 | [design/tasks/FG32-B-accruals.md:301](tasks/FG32-B-accruals.md) |
+| D1209 | 表 | FG32-B 待冲回的了结（TL 裁定）：<br>① 漏冲控制：存在冲回日落在 M+1、仍待冲回的应计时，关闭 M+1 … | [design/tasks/FG32-B-accruals.md:302](tasks/FG32-B-accruals.md) |
+| D1210 | 表 | FG32-B 周转容量预留（TL 裁定，补充 D1209）：<br>① 确认 A 时在同一事务内为 R 预留容量，容量域… | [design/tasks/FG32-B-accruals.md:303](tasks/FG32-B-accruals.md)；[design/tasks/FG32-B-accruals.md:98](tasks/FG32-B-accruals.md) |
