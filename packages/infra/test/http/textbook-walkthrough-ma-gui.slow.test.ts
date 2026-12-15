@@ -7,6 +7,7 @@
 // sample goes at the end of the last case; split again once a case passes 60 s.
 // FAMA-57 (D1213): MA-24, economic value added, by keyboard after MA-23; 390 px in en green and zh red.
 // FAMA-60 (D1232): MA-25, the credit policy decision, by keyboard after MA-24; 390 px in both, 1180 px zh.
+// FAMA-61 (D1233): MA-26, the optimal cash balance, by keyboard after MA-25; 390 px in both, 1180 px zh.
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import type { Page } from "playwright";
@@ -173,7 +174,7 @@ walkthroughCase("walkthrough-ma", "MA-1 to MA-12", async (page, writes) => {
   await samples.walkMa12(page, writes, list);
 });
 
-walkthroughCase("walkthrough-ma-2", "MA-13 to MA-25", async (page, writes) => {
+walkthroughCase("walkthrough-ma-2", "MA-13 to MA-26", async (page, writes) => {
   const list = companies();
   await samples.walkMa13(page, writes, list);
   await samples.walkMa14(page, writes, list);
@@ -188,6 +189,7 @@ walkthroughCase("walkthrough-ma-2", "MA-13 to MA-25", async (page, writes) => {
   await samples.walkMa23(page, writes, list);
   await samples.walkMa24(page, writes, list);
   await samples.walkMa25(page, writes, list);
+  await samples.walkMa26(page, writes, list);
 });
 
 test("teaching off: the MA-1 answer has no accounting principles (zh, red)", async () => {

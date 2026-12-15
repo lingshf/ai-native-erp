@@ -375,6 +375,16 @@ export {
 } from "./ma25-credit-policy.ts";
 export { ma25Contrasts } from "./ma25-credit-policy-contrasts.ts";
 export { ma25Figures } from "./figures-ma25.ts";
+export type * from "./optimal-cash-balance-types.ts";
+export {
+  ma26Column,
+  ma26FieldErrors,
+  ma26Inputs,
+  ma26OptimalCashBalance,
+  withMa26,
+} from "./ma26-optimal-cash-balance.ts";
+export { ma26Contrasts } from "./ma26-optimal-cash-balance-contrasts.ts";
+export { ma26Figures } from "./figures-ma26.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

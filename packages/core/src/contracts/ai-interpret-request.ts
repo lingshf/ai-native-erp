@@ -57,6 +57,7 @@ import { economicValueAddedInputSchema } from "./economic-value-added-schema.ts"
 import { shareBasedPaymentInputSchema } from "./share-based-payment-schema.ts";
 import { debtRestructuringInputSchema } from "./debt-restructuring-schema.ts";
 import { creditPolicyInputSchema } from "./credit-policy-schema.ts";
+import { optimalCashBalanceInputSchema } from "./optimal-cash-balance-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -181,6 +182,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-58 (D1217) swaps `shareBasedPayment`.
 // FAMA-59 (D1225) swaps `debtRestructuring`.
 // FAMA-60 (D1232) swaps `creditPolicy`.
+// FAMA-61 (D1233) swaps `optimalCashBalance`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -306,6 +308,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("shareBasedPayment"), input: shareBasedPaymentInputSchema }),
   z.strictObject({ kind: z.literal("debtRestructuring"), input: debtRestructuringInputSchema }),
   z.strictObject({ kind: z.literal("creditPolicy"), input: creditPolicyInputSchema }),
+  z.strictObject({ kind: z.literal("optimalCashBalance"), input: optimalCashBalanceInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

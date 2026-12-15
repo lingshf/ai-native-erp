@@ -345,6 +345,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-61 (D1233): appended after credit-policy.
+  [
+    "/management/optimal-cash-balance",
+    "/management/optimal-cash-balance",
+    "../src/optimal-cash-balance/OptimalCashBalance.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -670,6 +678,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.creditPolicy",
     "/management/credit-policy",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.optimalCashBalance",
+    "/management/optimal-cash-balance",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

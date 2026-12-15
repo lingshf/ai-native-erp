@@ -69,6 +69,7 @@ import { demoEconomicValueAdded } from "./demo-ai-economic-value-added.ts";
 import { demoShareBasedPayment } from "./demo-ai-share-based-payment.ts";
 import { demoDebtRestructuring } from "./demo-ai-debt-restructuring.ts";
 import { demoCreditPolicy } from "./demo-ai-credit-policy.ts";
+import { demoOptimalCashBalance } from "./demo-ai-optimal-cash-balance.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
@@ -184,6 +185,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "shareBasedPayment") return demoShareBasedPayment(context);
   if (context.scope === "debtRestructuring") return demoDebtRestructuring(context);
   if (context.scope === "creditPolicy") return demoCreditPolicy(context);
+  if (context.scope === "optimalCashBalance") return demoOptimalCashBalance(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

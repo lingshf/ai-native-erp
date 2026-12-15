@@ -150,6 +150,9 @@ const domainContracts = [
   "credit-policy",
   "credit-policy-claims",
   "credit-policy-schema",
+  "optimal-cash-balance",
+  "optimal-cash-balance-claims",
+  "optimal-cash-balance-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

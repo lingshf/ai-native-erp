@@ -44,6 +44,7 @@ import { economicValueAddedInterpretLabels } from "./interpret-labels-economic-v
 import { shareBasedPaymentInterpretLabels } from "./interpret-labels-share-based-payment.ts";
 import { debtRestructuringInterpretLabels } from "./interpret-labels-debt-restructuring.ts";
 import { creditPolicyInterpretLabels } from "./interpret-labels-credit-policy.ts";
+import { optimalCashBalanceInterpretLabels } from "./interpret-labels-optimal-cash-balance.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -100,6 +101,7 @@ export const calculatorInterpretLabels = {
     shareBasedPayment: shareBasedPaymentInterpretLabels.zh,
     debtRestructuring: debtRestructuringInterpretLabels.zh,
     creditPolicy: creditPolicyInterpretLabels.zh,
+    optimalCashBalance: optimalCashBalanceInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -155,6 +157,7 @@ export const calculatorInterpretLabels = {
     shareBasedPayment: shareBasedPaymentInterpretLabels.en,
     debtRestructuring: debtRestructuringInterpretLabels.en,
     creditPolicy: creditPolicyInterpretLabels.en,
+    optimalCashBalance: optimalCashBalanceInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

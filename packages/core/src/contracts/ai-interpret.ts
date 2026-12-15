@@ -329,6 +329,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("creditPolicy"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-61 (D1233): MA-26's optimal cash balance inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("optimalCashBalance"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
