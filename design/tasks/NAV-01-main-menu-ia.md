@@ -400,7 +400,7 @@ flowchart LR
   - 去掉菜单数据中可以由路由推出的重复文字（例如 `navigation.ts` 中与标签键重复的字段）。
   - 验收只看实测：首屏下降量达到门槛缺口，其他路由 ±0，全部测试通过。
 - 按预算全部用满后的剩余（D1203 后预计约 510 B）**预计低于** D1076 ④ 的 1,024 B 触发线，是否触发以 Sprint 合并后的实测为准。TL 已裁定（D1203）把首屏瘦身 NAV-01s 列入 S66 之后的下一个 Sprint；手段同上方 NAV-01s，验收只看实测首屏下降、其他路由 ±0 与全部测试通过，下降目标在该 Sprint 计划中按届时实测余量写明。D1204 起 NAV-01s 排在 d 之前，其下降量至少补足 d 派发门槛的缺口（按 c 合并后的实际 base 计算）。本任务不改变 D1076 ④。
-- **D1205（S66）**：NAV-01s 提前到 S66，任务书见 [NAV-01s](NAV-01s-first-screen-slimming.md)。合并条件为实际 base 上实测首屏 ≤ 154,100 B（满足 d 的派发门槛），目标 ≤ 153,376 B（d 用满后余量仍 ≥ 1,024 B）。NAV-01s 已由 [#1004](https://github.com/lingshf/ai-native-erp/pull/1004) 合并（`df264e9`）：据其 PR 正文，Linux Bundle [49449055995](https://github.com/lingshf/ai-native-erp/actions/runs/49449055995) 实测首屏 154,122 → 153,449 B（−673 B），满足合并条件，距目标差 73 B。
+- **D1205（S66）**：NAV-01s 提前到 S66，任务书见 [NAV-01s](NAV-01s-first-screen-slimming.md)。合并条件为实际 base 上实测首屏 ≤ 154,100 B（满足 d 的派发门槛），目标 ≤ 153,376 B（按当时 d 的 +300 B 预算推算，d 用满后余量仍 ≥ 1,024 B；D1206 后为 944 B，现行推算见下条）。NAV-01s 已由 [#1004](https://github.com/lingshf/ai-native-erp/pull/1004) 合并（`df264e9`）：据其 PR 正文，Linux Bundle [49449055995](https://github.com/lingshf/ai-native-erp/actions/runs/49449055995) 实测首屏 154,122 → 153,449 B（−673 B），满足合并条件，距目标差 73 B。
 - **D1206（NAV-01d 预算）**：d 的首屏预算由 +300 B 调为 +380 B。开发在 head `bc5e178`（base 首屏 153,449 B）做了两处不改行为的压缩后本地实测 +371 B；余下约 260 B 逻辑与约 110 B 中英标签，再压会破坏 d1b 或最近使用列表。不采用把收藏按钮与两个组改为懒加载（弹入、新增 chunk），也不删减行为。154,700 B 硬上限不变，d 的合并条件为本预算加硬上限，以 d 的 PR 在实际 base 上的 Linux 实测为准。
   - d 合并后**预计**余量约 880 B（154,700 − 153,449 − 371；用满 +380 B 为 871 B），低于 D1076 ④ 的 1,024 B。是否触发以 Sprint 合并后的实测为准；触发则在下一个 Sprint 的 Backlog 再列一个首屏瘦身项。
 - 每片只允许列出的 chunk 变化。路由 chunk 可能因入口模块拆分而缩小，届时用 `--chunk <routeKey>=+0` 配合 `--route <routeKey>=+0` 表达（见 `scripts/measure/README.md`）。
