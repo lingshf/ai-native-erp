@@ -34,7 +34,7 @@ export const costOfCapitalZh = {
   "coc.taxRate": "所得税税率 T（%）",
   "coc.debtValue": "债务市场价值 D",
   "coc.equityValue": "股权市场价值 E",
-  "coc.sample": "载入 MA-23",
+  "coc.sample": "载入教学样例 MA-23",
   "coc.explain": "解读加权平均资本成本",
   "coc.pending": "正在解读。",
   "coc.fixFields": "先修正输入",

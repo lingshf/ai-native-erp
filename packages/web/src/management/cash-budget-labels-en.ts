@@ -32,7 +32,7 @@ export const cashBudgetEn = {
   "cash.field.minimumCash": "Minimum cash balance",
   "cash.field.borrowUnit": "Borrowing unit",
   "cash.field.interestRate": "Interest rate per quarter (%)",
-  "cash.sample": "Load MA-19",
+  "cash.sample": "Load teaching sample MA-19",
   "cash.issue.required": "Required.",
   "cash.issue.invalid": "Enter a number with at most 2 decimal places.",
   "cash.issue.too_large": "Must not exceed 999,999,999.99.",

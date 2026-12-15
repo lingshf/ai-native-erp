@@ -30,7 +30,7 @@ export const assetGroupImpairmentZh = {
   "agi.count": "资产项数 k",
   "agi.carrying": "资产 {n} 账面价值",
   "agi.netFairValue": "资产 {n} 公允价值减处置费用后的净额（可留空）",
-  "agi.sample": "载入 FA-28",
+  "agi.sample": "载入教学样例 FA-28",
   "agi.explain": "解读资产组减值",
   "agi.pending": "正在解读。",
   "agi.fixFields": "先修正输入",

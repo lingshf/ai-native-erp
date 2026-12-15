@@ -33,7 +33,7 @@ export const variableCostingZh = {
   "variableCosting.field.beginningFixedOverheadPerUnit": "期初存货单位固定制造费用",
   "variableCosting.field.productionUnits": "本期产量（件）",
   "variableCosting.field.salesUnits": "本期销量（件）",
-  "variableCosting.sample": "填入教学样例 MA-16",
+  "variableCosting.sample": "载入教学样例 MA-16",
   "variableCosting.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "variableCosting.issue.invalid_integer": "请输入整数。",
   "variableCosting.issue.too_small": "不能小于 {min}。",

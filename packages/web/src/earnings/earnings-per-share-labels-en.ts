@@ -31,7 +31,7 @@ export const earningsPerShareEn = {
   "eps.add.options": "Add a share option",
   "eps.add.convertibles": "Add a convertible bond",
   "eps.remove": "Remove {code}",
-  "eps.sample": "Load FA-23",
+  "eps.sample": "Load teaching sample FA-23",
   "eps.assumptions":
     "Options and convertible bonds are assumed outstanding all year. Bonus issues and share splits, the control number of continuing profit and contingently issuable shares are out of scope.",
   "eps.issue.required": "Required.",

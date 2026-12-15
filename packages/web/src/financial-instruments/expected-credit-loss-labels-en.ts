@@ -40,7 +40,7 @@ export const expectedCreditLossEn = {
   "expectedCreditLoss.onePeriod": "At least 2 periods are needed to assess before maturity.",
   "expectedCreditLoss.openingNote":
     "The opening loss allowance is taken as 0 and the first assessment is entered at the end of period 1. This simplifies the sample: 12-month expected credit losses are due at initial recognition.",
-  "expectedCreditLoss.sample": "Fill in teaching sample FA-18",
+  "expectedCreditLoss.sample": "Load teaching sample FA-18",
   "expectedCreditLoss.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "expectedCreditLoss.issue.invalid_integer": "Enter a whole number.",
   "expectedCreditLoss.issue.too_small": "Must be at least {min}.",

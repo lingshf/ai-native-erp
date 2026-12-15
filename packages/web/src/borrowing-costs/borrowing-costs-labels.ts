@@ -45,7 +45,7 @@ export const borrowingCostsZh = {
   "bc.removeExpenditure": "删除支出 {n}",
   "bc.field.month": "月份",
   "bc.field.amount": "金额",
-  "bc.sample": "载入 FA-25",
+  "bc.sample": "载入教学样例 FA-25",
   "bc.explain": "解读借款费用资本化",
   "bc.pending": "正在解读。",
   "bc.fixFields": "先修正输入",

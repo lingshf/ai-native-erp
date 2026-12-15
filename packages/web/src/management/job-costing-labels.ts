@@ -48,7 +48,7 @@ export const jobCostingZh = {
   "jobCosting.status.sold": "已售",
   "jobCosting.status.finished": "完工未售",
   "jobCosting.status.inProcess": "在产",
-  "jobCosting.sample": "填入教学样例 MA-15",
+  "jobCosting.sample": "载入教学样例 MA-15",
   "jobCosting.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "jobCosting.issue.invalid_integer": "请输入整数。",
   "jobCosting.issue.too_large": "不能超过 {limit}。",

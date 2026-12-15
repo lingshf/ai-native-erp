@@ -29,7 +29,7 @@ export const leaseLiabilityZh = {
   "leaseLiability.timing.start": "期初付款",
   "leaseLiability.unpaidPeriods": "尚未支付的期数：",
   "leaseLiability.unpaidUnknown": "填好期数并选择付款时点后显示",
-  "leaseLiability.sample": "填入教学样例 FA-14",
+  "leaseLiability.sample": "载入教学样例 FA-14",
   "leaseLiability.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "leaseLiability.issue.invalid_integer": "请输入整数。",
   "leaseLiability.issue.invalid_timing": "请选择期末付款或期初付款。",

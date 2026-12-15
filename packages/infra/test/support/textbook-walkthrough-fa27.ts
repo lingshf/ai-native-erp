@@ -1,11 +1,11 @@
-// FAMA-54 (D1183 AC 8, 9) FA-27, the investment property step of the financial-accounting walk
-// (zh, red), by keyboard alone: "打开 FA-27" in the companies list fills the sample; year 3 shows
-// the cost model's depreciation 500,000.00 and carrying amount 8,500,000.00 and a cumulative
-// difference of 2,700,000.00; Tab reaches the four inputs, the three fair values and "载入 FA-27";
-// ✦ opened by Enter quotes the figures with the table clear of the panel (rule 28) and Esc returns
-// focus to ✦. At 390 px with case 11 (ten years swinging by 14-character amounts), in Chinese
-// (red) and in English (green), the falls are in the accent colour, the table scrolls inside its
-// frame, nothing overflows and no amount or header word is broken across lines. Nothing is written.
+// FAMA-54 (D1183 AC 8, 9) FA-27, the investment property step of the financial-accounting walk (zh,
+// red), by keyboard alone: "打开 FA-27" in the companies list fills the sample; year 3 shows the cost
+// model's depreciation 500,000.00 and carrying amount 8,500,000.00 and a cumulative difference of
+// 2,700,000.00; Tab reaches the four inputs, the three fair values and "载入教学样例 FA-27"; ✦ opened by
+// Enter quotes the figures with the table clear of the panel (rule 28) and Esc returns focus to ✦.
+// At 390 px with case 11 (ten years swinging by 14-character amounts), in Chinese (red) and in
+// English (green), the falls are in the accent colour, the table scrolls inside its frame, nothing
+// overflows and no amount or header word is broken across lines. Nothing is written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import {
@@ -58,7 +58,7 @@ const inAccent = (target: Locator) =>
     return getComputedStyle(element).color === accent;
   });
 
-/** Tab alone reaches the four inputs, the fair values and "载入 FA-27" in page order. */
+/** Tab alone reaches the four inputs, the fair values and "载入教学样例 FA-27" in page order. */
 async function tabThroughInputs(page: Page) {
   const controls = page.locator(".ip-inputs :is(input, button):not([disabled])");
   const reached: string[] = [];

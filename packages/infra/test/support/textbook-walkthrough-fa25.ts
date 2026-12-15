@@ -67,7 +67,7 @@ async function expectFigures(page: Page, t: Text) {
 /**
  * Tab alone reaches every enabled control of the inputs card in page order: the form's fields,
  * per row two fields and Remove (none on the last expenditure), each list's Add below its
- * maximum, and "载入 FA-25".
+ * maximum, and "载入教学样例 FA-25".
  */
 async function tabThroughInputs(page: Page, rows: Rows = SAMPLE_ROWS) {
   const controls = page.locator(".bc-inputs :is(input, button):not([disabled])");

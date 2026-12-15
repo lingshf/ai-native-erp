@@ -26,7 +26,7 @@ export const supportAllocationZh = {
   "support.remove": "删除 {code}",
   "support.addService": "添加辅助生产部门",
   "support.addProduction": "添加基本生产部门",
-  "support.sample": "载入 MA-17",
+  "support.sample": "载入教学样例 MA-17",
   "support.issue.required": "请填写。",
   "support.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "support.issue.too_small": "不能小于 {min}。",

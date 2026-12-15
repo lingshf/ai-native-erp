@@ -25,7 +25,7 @@ export const debtInvestmentZh = {
   "debtInvestment.field.periods": "期数",
   "debtInvestment.field.price": "支付价款",
   "debtInvestment.field.transactionCosts": "交易费用",
-  "debtInvestment.sample": "填入教学样例 FA-15",
+  "debtInvestment.sample": "载入教学样例 FA-15",
   "debtInvestment.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "debtInvestment.issue.invalid_integer": "请输入整数。",
   "debtInvestment.issue.too_small": "不能小于 {min}。",

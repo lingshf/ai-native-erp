@@ -3,7 +3,7 @@
 // accent colour and the figures show C 100,000.00 and A 30,000.00; Tab reaches every control. The
 // three state changes (rules 24, 26): Add to five rows disables Add with the focus on the new
 // amount, Remove moves the focus to the row before (the next for row 1) down to one row whose
-// Remove is disabled (then "载入 FA-24" restores the sample), and switching to the range basis
+// Remove is disabled (then "载入教学样例 FA-24" restores the sample), and switching to the range basis
 // swaps the rows for the range and back restores them; ✦ opened by Enter quotes the figures with
 // the tables clear of the panel (rule 28), and Esc returns focus to ✦. At 390 px with case 11, in
 // Chinese (red) and in English (green), nothing overflows and no amount or header word is broken
@@ -62,7 +62,7 @@ async function expectFigures(page: Page, t: Text) {
 /**
  * Tab alone reaches every enabled control of the inputs card in page order: the basis select,
  * per row an amount, a probability and Remove (none when one row is left), Add below five rows,
- * the five common inputs and "载入 FA-24"; with the range basis, its two bounds instead of rows.
+ * the five common inputs and "载入教学样例 FA-24"; with the range basis, its two bounds instead of rows.
  */
 async function tabThroughInputs(page: Page, rows: number | "range" = SAMPLE_ROWS) {
   const controls = page.locator(".prov-inputs :is(input, select, button):not([disabled])");
@@ -115,7 +115,7 @@ async function removeToThree(page: Page) {
 /**
  * State change 2, continued: Remove row 3 (focus to row 2), then row 1 (focus to the next row,
  * now row 1); the last row's Remove is disabled and ✦ waits for the probabilities to add to 100.
- * "载入 FA-24" then restores the sample for the rest of the walk.
+ * "载入教学样例 FA-24" then restores the sample for the rest of the walk.
  */
 async function removeToOneAndReload(page: Page) {
   await removeRowByKeys(page, SAMPLE_ROWS, SAMPLE_ROWS, SAMPLE_ROWS - 1);

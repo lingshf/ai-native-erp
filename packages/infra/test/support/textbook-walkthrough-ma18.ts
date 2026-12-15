@@ -58,9 +58,9 @@ async function speak(page: Page, language: "zh" | "en") {
 /**
  * Tab alone reaches every enabled control in the inputs card, in page order: the joint cost, each
  * product's name, quantity, price, further cost and final price, and the enabled buttons. With
- * MA-18's two products that is 11 inputs, "Add joint product" and "Load MA-18" (removing is
- * disabled at two); with a third product, 16 inputs, three Removes and "Load MA-18" (adding is
- * disabled at three).
+ * MA-18's two products that is 11 inputs, "Add joint product" and "Load teaching sample MA-18"
+ * (removing is disabled at two); with a third product, 16 inputs, three Removes and
+ * "Load teaching sample MA-18" (adding is disabled at three).
  */
 async function tabThroughInputs(page: Page, expected: { inputs: number; buttons: number }) {
   const controls = page.locator(".joint-inputs :is(input, button):not([disabled])");

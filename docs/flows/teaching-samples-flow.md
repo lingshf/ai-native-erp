@@ -47,7 +47,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   A[打开差异页] --> B[填标准成本卡与实际数]
-  A --> C[载入教材例题 MA-2]
+  A --> C[载入教学样例 MA-2]
   B --> D[计算]
   C --> D
   D --> E[四项差异 + 有利 不利 持平]

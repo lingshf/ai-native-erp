@@ -1,7 +1,7 @@
 // FAMA-52 (D1173 AC 8, 9) FA-26, the government-grant step of the financial-accounting walk (zh,
 // red), by keyboard alone: "打开 FA-26" in the companies list fills the sample; year 1 shows gross
 // depreciation 120,000.00, release 60,000.00 and a net 60,000.00 equal to the net method's; Tab
-// reaches the four inputs and "载入 FA-26"; ✦ opened by Enter quotes the figures with the table
+// reaches the four inputs and "载入教学样例 FA-26"; ✦ opened by Enter quotes the figures with the table
 // clear of the panel (rule 28) and Esc returns focus to ✦. At 390 px with case 10 (50 years,
 // 14-character amounts), in Chinese (red) and in English (green), the rounding differences are in
 // the accent colour, the table scrolls inside its frame, nothing overflows and no amount or
@@ -51,7 +51,7 @@ const inAccent = (target: Locator) =>
     return getComputedStyle(element).color === accent;
   });
 
-/** Tab alone reaches the four inputs and "载入 FA-26" in page order. */
+/** Tab alone reaches the four inputs and "载入教学样例 FA-26" in page order. */
 async function tabThroughInputs(page: Page) {
   const controls = page.locator(".gg-inputs :is(input, button):not([disabled])");
   const reached: string[] = [];

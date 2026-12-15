@@ -30,7 +30,7 @@ export const bondPayableZh = {
   "bondPayable.field.proceeds": "发行价款",
   "bondPayable.field.conversionPeriod": "转股期 c（第 c 期末）",
   "bondPayable.field.shareCapital": "转股股本面值 S",
-  "bondPayable.sample": "填入教学样例 FA-19",
+  "bondPayable.sample": "载入教学样例 FA-19",
   "bondPayable.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "bondPayable.issue.invalid_integer": "请输入整数。",
   "bondPayable.issue.too_small": "不能小于 {min}。",

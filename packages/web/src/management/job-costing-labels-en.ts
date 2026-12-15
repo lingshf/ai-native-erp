@@ -46,7 +46,7 @@ export const jobCostingEn = {
   "jobCosting.status.sold": "Sold",
   "jobCosting.status.finished": "Finished, unsold",
   "jobCosting.status.inProcess": "In process",
-  "jobCosting.sample": "Fill in teaching sample MA-15",
+  "jobCosting.sample": "Load teaching sample MA-15",
   "jobCosting.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "jobCosting.issue.invalid_integer": "Enter a whole number.",
   "jobCosting.issue.too_large": "Must not exceed {limit}.",

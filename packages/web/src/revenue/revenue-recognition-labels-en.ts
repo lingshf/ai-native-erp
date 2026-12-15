@@ -27,7 +27,7 @@ export const revenueRecognitionEn = {
   "revenue.field.progress": "Progress % (over time only)",
   "revenue.addRow": "Add obligation",
   "revenue.removeRow": "Remove obligation {n}",
-  "revenue.sample": "Load FA-21",
+  "revenue.sample": "Load teaching sample FA-21",
   "revenue.issue.required": "Required.",
   "revenue.issue.invalid_decimal": "Enter a number with at most 2 decimals.",
   "revenue.issue.too_small": "Must be at least {min}.",

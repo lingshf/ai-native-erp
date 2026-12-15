@@ -34,7 +34,7 @@ export const earningsPerShareZh = {
   "eps.add.options": "添加认股期权",
   "eps.add.convertibles": "添加可转换债券",
   "eps.remove": "删除 {code}",
-  "eps.sample": "载入 FA-23",
+  "eps.sample": "载入教学样例 FA-23",
   "eps.assumptions":
     "本页假定期权与可转换债券全年在外流通；不含送股、拆股的追溯调整、持续经营净利润的控制数与或有可发行股份。",
   "eps.issue.required": "请填写。",

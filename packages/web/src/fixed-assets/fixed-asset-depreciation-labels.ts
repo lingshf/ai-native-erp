@@ -31,7 +31,7 @@ export const fixedAssetDepreciationZh = {
   "depreciation.method.straightLine": "直线法",
   "depreciation.method.doubleDeclining": "双倍余额递减法",
   "depreciation.method.sumOfYears": "年数总和法",
-  "depreciation.sample": "填入教学样例 FA-20",
+  "depreciation.sample": "载入教学样例 FA-20",
   "depreciation.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "depreciation.issue.invalid_integer": "请输入整数。",
   "depreciation.issue.too_small": "不能小于 {min}。",

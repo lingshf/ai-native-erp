@@ -55,7 +55,7 @@ export const deferredTaxEn = {
   "deferredTax.item.fixedAsset": "Fixed assets",
   "deferredTax.item.tradingFinancialAsset": "Trading financial assets",
   "deferredTax.item.provision": "Provisions (a liability)",
-  "deferredTax.sample": "Fill in teaching sample FA-11",
+  "deferredTax.sample": "Load teaching sample FA-11",
   "deferredTax.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "deferredTax.issue.too_large": "At most 999,999,999.99.",
   "deferredTax.issue.too_large_rate": "At most 50%.",

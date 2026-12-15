@@ -29,7 +29,7 @@ export const highLowZh = {
   "hl.forecastGroup": "预测",
   "hl.forecast": "预测业务量 x0",
   "hl.forecastNote": "留空表示不预测。",
-  "hl.sample": "载入 MA-21",
+  "hl.sample": "载入教学样例 MA-21",
   "hl.explain": "解读高低点法",
   "hl.pending": "正在解读。",
   "hl.fixFields": "先修正输入",

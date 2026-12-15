@@ -25,7 +25,7 @@ export const economicOrderQuantityEn = {
   "eoq.field.leadDays": "Lead time (days)",
   "eoq.field.safetyStock": "Safety stock (units)",
   "eoq.field.customQuantity": "Custom order size (units)",
-  "eoq.sample": "Load MA-20",
+  "eoq.sample": "Load teaching sample MA-20",
   "eoq.issue.required": "Required.",
   "eoq.issue.invalid": "Enter a number: quantities are whole, amounts have at most 2 decimals.",
   "eoq.issue.too_large": "At most 999,999,999.",

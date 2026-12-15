@@ -24,7 +24,7 @@ export const supportAllocationEn = {
   "support.remove": "Remove {code}",
   "support.addService": "Add support department",
   "support.addProduction": "Add production department",
-  "support.sample": "Load MA-17",
+  "support.sample": "Load teaching sample MA-17",
   "support.issue.required": "Required.",
   "support.issue.invalid_decimal": "Enter a number with at most 2 decimals.",
   "support.issue.too_small": "Must be at least {min}.",

@@ -28,7 +28,7 @@ export const leaseLiabilityEn = {
   "leaseLiability.timing.start": "Start of each period",
   "leaseLiability.unpaidPeriods": "Payments not yet paid:",
   "leaseLiability.unpaidUnknown": "shown once the periods and the timing are set",
-  "leaseLiability.sample": "Fill in teaching sample FA-14",
+  "leaseLiability.sample": "Load teaching sample FA-14",
   "leaseLiability.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "leaseLiability.issue.invalid_integer": "Enter a whole number.",
   "leaseLiability.issue.invalid_timing":

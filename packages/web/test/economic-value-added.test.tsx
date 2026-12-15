@@ -1,8 +1,8 @@
 // FAMA-57 (D1213): the economic value added page — MA-24's deep link with its figures table, what
 // the page discloses, the field rules (case n) with no stale result, the ROIC beyond the display
-// range (m2), the Tab order, "载入 MA-24" by keyboard and the English page. Rules 24 and 26 do not
-// apply: the page has a fixed set of fields and no rows to add or remove. The claim notes are in
-// -claims, the ✦ state table in -state and the async events in -races and -loading.
+// range (m2), the Tab order, "载入教学样例 MA-24" by keyboard and the English page. Rules 24 and 26 do
+// not apply: the page has a fixed set of fields and no rows to add or remove. The claim notes are
+// in -claims, the ✦ state table in -state and the async events in -races and -loading.
 import {
   type EconomicValueAddedField,
   economicValueAddedPrinciple,
@@ -151,7 +151,7 @@ describe("FAMA-57 economic value added page", () => {
     expect(figures()).toHaveLength(6);
   });
 
-  it("Tab goes NI, I, R, T, E, D, C, W, then 载入 MA-24", async () => {
+  it("Tab goes NI, I, R, T, E, D, C, W, then 载入教学样例 MA-24", async () => {
     await open("?sample=MA-24");
     field("netProfit").focus();
     for (const next of tabOrder.slice(1)) expect(tab()).toBe(field(next));
@@ -165,7 +165,7 @@ describe("FAMA-57 economic value added page", () => {
     expectNoResult(zh["eva.incomplete"]);
   });
 
-  it("Enter on 载入 MA-24 fills the sample and keeps the focus on the button", async () => {
+  it("Enter on 载入教学样例 MA-24 fills the sample and keeps the focus on the button", async () => {
     await open();
     const load = screen.getByRole("button", { name: zh["eva.sample"] });
     load.focus();

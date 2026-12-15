@@ -23,7 +23,7 @@ export const jointProductsEn = {
   "joint.field.finalPrice": "Unit price after processing",
   "joint.remove": "Remove {code}",
   "joint.add": "Add joint product",
-  "joint.sample": "Load MA-18",
+  "joint.sample": "Load teaching sample MA-18",
   "joint.issue.required": "Required.",
   "joint.issue.invalid_decimal": "Enter a number with at most 2 decimals.",
   "joint.issue.too_large": "Must be at most {max}.",

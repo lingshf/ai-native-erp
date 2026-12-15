@@ -30,7 +30,7 @@ export const fvociDebtZh = {
   "fvociDebt.field.fairValue": "第 {period} 期期末公允价值",
   "fvociDebt.field.disposalPrice": "出售价款",
   "fvociDebt.noFairValues": "处置前没有期末公允价值。",
-  "fvociDebt.sample": "填入教学样例 FA-16",
+  "fvociDebt.sample": "载入教学样例 FA-16",
   "fvociDebt.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "fvociDebt.issue.invalid_integer": "请输入整数。",
   "fvociDebt.issue.too_small": "不能小于 {min}。",

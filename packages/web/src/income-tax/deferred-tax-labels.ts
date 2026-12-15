@@ -55,7 +55,7 @@ export const deferredTaxZh = {
   "deferredTax.item.fixedAsset": "固定资产",
   "deferredTax.item.tradingFinancialAsset": "交易性金融资产",
   "deferredTax.item.provision": "预计负债",
-  "deferredTax.sample": "填入教学样例 FA-11",
+  "deferredTax.sample": "载入教学样例 FA-11",
   "deferredTax.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "deferredTax.issue.too_large": "不能超过 999,999,999.99。",
   "deferredTax.issue.too_large_rate": "不能超过 50%。",

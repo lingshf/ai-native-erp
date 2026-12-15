@@ -23,7 +23,7 @@ export const intangibleAssetsEn = {
   "intangible.field.tested": "Year-end impairment test",
   "intangible.field.testYear": "Tested at the end of year",
   "intangible.field.recoverable": "Recoverable amount",
-  "intangible.sample": "Load FA-22",
+  "intangible.sample": "Load teaching sample FA-22",
   "intangible.issue.required": "Required.",
   "intangible.issue.invalid_decimal": "Enter a number with at most 2 decimals.",
   "intangible.issue.too_small": "Must be at least {min}.",

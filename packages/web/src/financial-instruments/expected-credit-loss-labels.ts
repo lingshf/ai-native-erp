@@ -42,7 +42,7 @@ export const expectedCreditLossZh = {
   "expectedCreditLoss.onePeriod": "期数至少为 2，才能在到期前评估。",
   "expectedCreditLoss.openingNote":
     "期初损失准备按 0 处理，第一次评估在第 1 期末录入；这是样例的简化，初始确认时就应确认 12 个月的预期信用损失。",
-  "expectedCreditLoss.sample": "填入教学样例 FA-18",
+  "expectedCreditLoss.sample": "载入教学样例 FA-18",
   "expectedCreditLoss.issue.invalid_decimal": "请输入数字，最多 2 位小数。",
   "expectedCreditLoss.issue.invalid_integer": "请输入整数。",
   "expectedCreditLoss.issue.too_small": "不能小于 {min}。",

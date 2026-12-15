@@ -36,7 +36,7 @@ export const fairValueInvestmentEn = {
   "fairValueInvestment.noFairValues": "Sold in the period of purchase: no closing fair value.",
   "fairValueInvestment.periodCount":
     "{count} closing fair values (at most {max}); sold in period {sale}.",
-  "fairValueInvestment.sample": "Fill in teaching sample FA-17",
+  "fairValueInvestment.sample": "Load teaching sample FA-17",
   "fairValueInvestment.issue.invalid_decimal": "Enter a number with at most 2 decimal places.",
   "fairValueInvestment.issue.too_small": "Must be at least {min}.",
   "fairValueInvestment.issue.too_large": "Must be at most {max}.",
