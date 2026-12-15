@@ -889,9 +889,9 @@ async function fa10Appropriation({ page, combo, tag }) {
   await page.getByRole("button", { name: L.interpretSend[combo.lang] }).click();
   await waitAnswer(page, combo);
   const cells = resultCells(page, `${tag} FA-10`, { cells: [{ selector: FA10_ENDING, expected: "50,500.00" }] });
-  // UI-16 (D996): the app-bar "✦ Ask AI" button (.appbar .appbar-ai) keeps one line; text boxes of its visible nodes must share one horizontal band (as in packages/infra/test/support/appbar-fit.ts), and the page must not overflow sideways.
+  // UI-16 (D996): the app-bar "✦ Ask AI" button (.appbar .appbar-ai[aria-haspopup="dialog"]; since NAV-01 the favourite button shares the class) keeps one line; text boxes of its visible nodes must share one horizontal band (as in packages/infra/test/support/appbar-fit.ts), and the page must not overflow sideways.
   const oneLine = async () => {
-    const bar = await page.locator(".appbar .appbar-ai").evaluate((button) => {
+    const bar = await page.locator(".appbar .appbar-ai[aria-haspopup=\"dialog\"]").evaluate((button) => {
       const span = button.querySelector("span");
       const hidden = span ? getComputedStyle(span).clipPath !== "none" : false;
       const boxes = [];
