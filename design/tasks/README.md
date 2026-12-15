@@ -1055,6 +1055,17 @@ S37 的可派任务除 PERF-AGE 外已全部合并。S38 的有序 Backlog、冲
 
 FX-13b 等 FX-08c 合并后再派（共用重估页文件）。D685 迁移槽空出，但当前没有就绪的迁移任务：FX-09（迁移 D）等 OQ-06 用户决定，M2-05 等前置输入 P1–P7（D635）。
 
+## S66：FLAKY-06 排查、NAV-01 首屏瘦身与收尾、FG32-B 任务书（D1205）
+
+S40–S65 的计划、评审与回顾见各 Sprint 文件（[S40](S40.md) … [S65](S65.md)），本表未逐项同步。S66 的目标、有序 Backlog、人员与首屏预算见 [S66](S66.md#有序-backlogd1205)（D1205）。S65 收尾后已合并的 S66 准备项：FG32-A [#984](https://github.com/lingshf/ai-native-erp/pull/984)（`72bfd39`，迁移 038）、NAV-01a [#986](https://github.com/lingshf/ai-native-erp/pull/986)（`dd7ddd4`）、NAV-01b [#993](https://github.com/lingshf/ai-native-erp/pull/993)（`9ca5766`）、NAV-01c [#999](https://github.com/lingshf/ai-native-erp/pull/999)（`4891a4c`）、CI-06 [#989](https://github.com/lingshf/ai-native-erp/pull/989)（`4e2608a`）。下表状态按 main `3b1deb0`。
+
+| ID | 标题 | 类型 | 优先级 | 依赖 | 冲突域 | 迁移 | 独立 QA | 状态 | PR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [FLAKY-06](FLAKY-06-costing-reversal-timeout.md) | 成本结转冲销 HTTP 用例 15 s 超时排查与修复（[#1001](https://github.com/lingshf/ai-native-erp/issues/1001)，D1201 ②） | 测试 | P1 | — | `packages/infra/test/http/costing-posting-activity-reversal.test.ts`（#1002 另改了两个共享 support 文件，见任务书 AC5） | 不加 | 不需要 | 修复已合并；observing（30 次 main Full 未满，#1001 未关） | [#1002](https://github.com/lingshf/ai-native-erp/pull/1002) |
+| [NAV-01s](NAV-01s-first-screen-slimming.md) | 首屏瘦身：合并条件首屏 ≤ 154,100 B，目标 ≤ 153,376 B，行为不变（D1205 ③） | 页面 | P1 | S66 计划合并 | NAV-01 冲突域 | 不加 | 需要（最小行为核对） | todo（S66 计划合并后派发） | — |
+| [NAV-01d](NAV-01-main-menu-ia.md#nav-01d-收藏与最近使用) | 收藏与最近使用（首屏 ≤ +300 B，D1199 ④） | 页面 | P2 | NAV-01s 合并；d 的实际 base 上满足派发门槛（D1204） | NAV-01 冲突域 | 不加 | 需要 | todo | — |
+| FG32-B | 预提费用 / 收入与下期首日自动冲回（任务书另开 PR） | 设计 → 迁移 + 服务 + 页面 | P2 | 任务书合并；有空开发位 | 迁移 039；摊销计划相关文件 | 039（规划） | 需要 | todo（任务书待写） | — |
+
 ## 知识与文档待办（KDOC，D556）
 
 已移至 [backlog/KDOC.md](backlog/KDOC.md)（MCF-16，D584）。
