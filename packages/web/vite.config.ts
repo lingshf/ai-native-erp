@@ -25,5 +25,7 @@ export default defineConfig(({ command, isSsrBuild }) => ({
     command === "build" && !isSsrBuild
       ? { alias: [{ find: /^react-router$/, replacement: reactRouter }] }
       : {},
-  build: { outDir: "dist", emptyOutDir: true, modulePreload: { polyfill: false } },
+  // NAV-01t: no JS preload table or helper in the entry chunk; a lazy page's imports load when its
+  // chunk runs. Its CSS still loads with it.
+  build: { outDir: "dist", emptyOutDir: true, modulePreload: false },
 }));
