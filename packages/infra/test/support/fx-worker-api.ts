@@ -9,7 +9,7 @@ import { createMasterDataStore } from "../../src/storage/master-data.ts";
 import { SqliteExecutor } from "../../src/workers/executor.ts";
 import type { InventoryTestLedger } from "./inventory-ledger.ts";
 
-export type Call = (method: "GET" | "POST", url: string, body?: unknown) => Promise<Reply>;
+export type Call = (method: "GET" | "POST" | "PUT", url: string, body?: unknown) => Promise<Reply>;
 export interface Reply {
   readonly status: number;
   readonly body: unknown;

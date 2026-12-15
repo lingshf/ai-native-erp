@@ -13,6 +13,7 @@ import { journalTools } from "../../src/storage/journals.ts";
 import { activityRequest } from "../support/costing-posting-activity.ts";
 import {
   costingHttp,
+  costingLedgerHttp,
   costingLedgerSteps,
   costingRequest,
   derivedReversal,
@@ -20,7 +21,7 @@ import {
   processRequest,
   seedCostingTemplate,
 } from "../support/costing-posting-ledger.ts";
-import { expectFxError, overApi } from "../support/fx-worker-api.ts";
+import { type Call, expectFxError, overApi } from "../support/fx-worker-api.ts";
 import { useInventoryLedger } from "../support/inventory-ledger.ts";
 
 const env = useInventoryLedger("erp-glcost03-reversal", seedCostingTemplate);
@@ -29,64 +30,81 @@ const request = activityRequest();
 const REVERSAL_DATE = "2026-12-01";
 const receiptOf = (body: unknown) => body as CostingPostingReceipt;
 
+interface Sent {
+  readonly url: string;
+  readonly body: object;
+  readonly reply: unknown;
+}
+
+/** Sends a new command and expects it to be created. */
+async function sendOnce(call: Call, url: string, body: object): Promise<Sent> {
+  const created = await call("POST", url, body);
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  return { url, body, reply: created.body };
+}
+
+/** Previews and posts the activity costing run in company A. */
+async function postOnce(call: Call) {
+  const http = costingHttp(call, "A");
+  const { fingerprint } = await http.preview(request);
+  return sendOnce(call, http.url, { ...request, fingerprint });
+}
+
+/** Previews the run's reversal with its pool lines, reverses it once and refuses a second one. */
+async function reverseOnce(call: Call, runId: string) {
+  const http = costingHttp(call, "A");
+  const shown = await http.previewReversal(runId, REVERSAL_DATE);
+  expect(costingReversalPreviewSchema.parse(shown)).toEqual(shown);
+  expect(shown).toMatchObject({ status: "ok", sourceType: "activityCosting" });
+  expect(shown.status === "ok" && shown.lines.map((each) => each.role)).toEqual([
+    "workInProcess",
+    "activityPool",
+    "activityPool",
+    "activityPool",
+  ]);
+  const fingerprint = shown.status === "ok" ? shown.fingerprint : "";
+  const url = `${http.url}/${runId}/reversal`;
+  const sent = await sendOnce(call, url, { accountingDate: REVERSAL_DATE, fingerprint });
+  const { journalId } = derivedReversal("A", runId, REVERSAL_DATE);
+  expect(sent.reply).toEqual({ runId, journalId });
+  await expectCostingJournal(call, "A", journalId, `ABCCOST:${runId}:reversal`, "ABCCOST");
+  expectFxError(await http.reverse(runId, "2026-12-02"), 409, {
+    reason: "already_reversed",
+    runId,
+  });
+  return sent;
+}
+
+/** Each command replays its first reply with 200 and writes nothing. */
+async function expectReplays(call: Call, commands: readonly Sent[]) {
+  const counts = await steps.counts();
+  for (const { url, body, reply } of commands) {
+    const replayed = await call("POST", url, body);
+    expect(replayed.status, JSON.stringify(replayed.body)).toBe(200);
+    expect(replayed.body).toEqual(reply);
+  }
+  expect(await steps.counts()).toEqual(counts);
+}
+
 describe("GL-COST-03 reversal (AC5)", () => {
   it("reverses once with pool lines; both receipts replay after close and retirement", async () => {
-    const posting = { body: {} as CostingPostingReceipt, fingerprint: "" };
-    const reversal = { body: {}, fingerprint: "" };
+    const posted = { receipt: {} as CostingPostingReceipt };
+    // One worker session: each `overApi` pays a worker cold start (FLAKY-06).
     await overApi(env, async (call) => {
-      const http = costingHttp(call, "A");
-      posting.fingerprint = (await http.preview(request)).fingerprint;
-      const created = await call("POST", http.url, {
-        ...request,
-        fingerprint: posting.fingerprint,
-      });
-      posting.body = receiptOf(created.body);
+      const posting = await postOnce(call);
+      posted.receipt = receiptOf(posting.reply);
+      const reversal = await reverseOnce(call, posted.receipt.runId);
+      const ledger = costingLedgerHttp(call);
+      await ledger.closePeriod("A", "2026-12");
+      await ledger.changeAccount("A", "5101", { active: false });
+      await expectReplays(call, [posting, reversal]);
     });
-    const { runId, journalId } = posting.body;
-    const derived = derivedReversal("A", runId, REVERSAL_DATE);
-    await overApi(env, async (call) => {
-      const http = costingHttp(call, "A");
-      const shown = await http.previewReversal(runId, REVERSAL_DATE);
-      expect(costingReversalPreviewSchema.parse(shown)).toEqual(shown);
-      expect(shown).toMatchObject({ status: "ok", sourceType: "activityCosting" });
-      expect(shown.status === "ok" && shown.lines.map((each) => each.role)).toEqual([
-        "workInProcess",
-        "activityPool",
-        "activityPool",
-        "activityPool",
-      ]);
-      reversal.fingerprint = shown.status === "ok" ? shown.fingerprint : "";
-      const sent = { accountingDate: REVERSAL_DATE, fingerprint: reversal.fingerprint };
-      const created = await call("POST", `${http.url}/${runId}/reversal`, sent);
-      expect(created.status, JSON.stringify(created.body)).toBe(201);
-      expect(created.body).toEqual({ runId, journalId: derived.journalId });
-      reversal.body = created.body as object;
-      const sourceRef = `ABCCOST:${runId}:reversal`;
-      await expectCostingJournal(call, "A", derived.journalId, sourceRef, "ABCCOST");
-      expectFxError(await http.reverse(runId, "2026-12-02"), 409, {
-        reason: "already_reversed",
-        runId,
-      });
-    });
+    const { runId, journalId } = posted.receipt;
+    const reversalId = derivedReversal("A", runId, REVERSAL_DATE).journalId;
     const chain = await env.store.read((repo) => repo.journalChain("A", journalId));
     expect(
       chain.map(({ originalId, outputId, operation }) => [originalId, outputId, operation]),
-    ).toEqual([[journalId, derived.journalId, "reverse"]]);
-    await steps.closePeriod("A", "2026-11");
-    await steps.closePeriod("A", "2026-12");
-    await steps.changeAccount("A", "5101", { active: false });
-    const counts = await steps.counts();
-    await overApi(env, async (call) => {
-      const { url } = costingHttp(call, "A");
-      const posted = await call("POST", url, { ...request, fingerprint: posting.fingerprint });
-      expect(posted.status, JSON.stringify(posted.body)).toBe(200);
-      expect(posted.body).toEqual(posting.body);
-      const sent = { accountingDate: REVERSAL_DATE, fingerprint: reversal.fingerprint };
-      const reversed = await call("POST", `${url}/${runId}/reversal`, sent);
-      expect(reversed.status, JSON.stringify(reversed.body)).toBe(200);
-      expect(reversed.body).toEqual(reversal.body);
-    });
-    expect(await steps.counts()).toEqual(counts);
+    ).toEqual([[journalId, reversalId, "reverse"]]);
   });
 
   it("refuses a manual correction of an ABCCOST journal through the existing module check", async () => {
