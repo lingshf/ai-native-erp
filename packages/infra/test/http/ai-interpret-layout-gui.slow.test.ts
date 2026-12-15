@@ -3,13 +3,18 @@
 // takes its width out of the content: FA-5's four ratio tables (zh red, en green) and MA-8's
 // comparison (en) end left of it, the page does not overflow, and closing gives the width back.
 // Below 1180 px (1179, 1024, 390) the panel covers the content as before, and Esc or Collapse
-// returns the focus to ✦.
+// returns the focus to ✦. #1058: the side-by-side tables of FA-30 (creditor, debtor) and MA-1
+// (CVP result, sensitivity), zh red and en green, keep every amount in view, unscrolled, beside
+// the open panel at 1440 px and 1180 px.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Locator, Page } from "playwright";
 import { MasterDataService } from "@erp/core/application";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
+import { debtRestructuringZh } from "../../../web/src/debt-restructuring/debt-restructuring-labels.ts";
+import { debtRestructuringEn } from "../../../web/src/debt-restructuring/debt-restructuring-labels-en.ts";
+import { cvpEn, cvpZh } from "../../../web/src/management/cvp-labels.ts";
 import { ratioLabels } from "../../../web/src/ledger-reports/ratio-analysis-labels.ts";
 import { processCostingEn } from "../../../web/src/management/process-costing-labels.ts";
 import { companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
@@ -17,6 +22,7 @@ import type { Language } from "../../../web/src/ui/index.ts";
 import {
   expectClear,
   expectFrameClear,
+  expectInView,
   expectNoOverflow,
   expectOverlay,
   mainRight,
@@ -134,6 +140,53 @@ test("MA-8 (en, green): the comparison ends at the open panel at 1440 px", async
     await expectNoOverflow(page, "MA-8 at 1440 px");
   });
 }, 90_000);
+
+/** #1058: two tables side by side beside the open panel; no amount may be cut by its frame. */
+const sideBySide = (language: Language) => {
+  const dr = { zh: debtRestructuringZh, en: debtRestructuringEn }[language];
+  const cvp = { zh: cvpZh, en: cvpEn }[language];
+  return [
+    {
+      sample: "FA-30",
+      ledger: true,
+      opener: dr["dr.explain"],
+      tables: [dr["dr.creditor"], dr["dr.debtor"]],
+    },
+    {
+      sample: "MA-1",
+      ledger: false,
+      opener: `✦ ${cvp["cvp.explain"]}`,
+      tables: [cvp["cvp.result"], cvp["cvp.sensitivity"]],
+    },
+  ];
+};
+
+test.each([
+  { language: "zh", theme: "red" },
+  { language: "en", theme: "green" },
+] as const)(
+  "FA-30 and MA-1 ($language, $theme): every amount of the side-by-side tables is in view",
+  async ({ language, theme }) => {
+    await runCase(options(`layout-sides-${language}`, language, theme), async (page) => {
+      const table = (name: string) => page.getByRole("table", { name, exact: true });
+      for (const { sample, ledger, opener, tables } of sideBySide(language)) {
+        await page.setViewportSize({ width: 1440, height: 1000 });
+        await openSample(page, language, sample, ledger);
+        await visible(table(tables[0]));
+        const panel = await openAnswer(page, language, button(page, opener));
+        for (const width of [1440, YIELD_FROM]) {
+          await page.setViewportSize({ width, height: 1000 });
+          for (const name of tables)
+            await expectInView(table(name), panel, `${name} at ${width} px`);
+          await expectNoOverflow(page, `${sample} at ${width} px`);
+        }
+        await button(panel, interpretLabels[language].collapse).click();
+        await panel.waitFor({ state: "detached" });
+      }
+    });
+  },
+  90_000,
+);
 
 /** The two ways to close the panel; each must hand the focus back to ✦. */
 const closers = [

@@ -68,10 +68,14 @@
   gap: var(--space-4);
   align-items: start;
 }
-/* An amount up to −99,999,989,999,999.99 and 1,000,000,000 shares stay on one line (rule 28). */
+/* An amount up to −99,999,989,999,999.99 and 1,000,000,000 shares stay on one line (rule 28).
+   #1058: a figure row's label wraps instead, so the Amount column stays in view beside ✦. */
 .dr-table th,
 .dr-table td {
   white-space: nowrap;
+}
+.dr-table tbody th {
+  white-space: normal;
 }
 .dr .ui-error-text {
   display: block;
