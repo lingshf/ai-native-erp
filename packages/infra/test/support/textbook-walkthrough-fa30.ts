@@ -42,18 +42,11 @@ const unsigned = (amount: string) => amount.replace(/^-/u, "");
 const tables = (page: Page) => page.locator(".dr-table");
 const shown = (page: Page) => tables(page).locator("tbody td.num").allTextContents();
 
-/** `amount` grouped as the page shows it, exactly: w1's figures exceed 2^53 cents. */
-const exactMoney = (amount: string) => {
-  const [integer = "0", fraction = "00"] = unsigned(amount).split(".");
-  const grouped = integer.replace(/\B(?=(\d{3})+$)/gu, ",");
-  return `${amount.startsWith("-") ? "\u2212" : ""}${grouped}.${fraction}`;
-};
-
 /** Every amount of `amounts` appears in the result's tables. */
 async function expectShown(page: Page, at: string, amounts: readonly string[]) {
   await visible(tables(page).first());
   const cells = await shown(page);
-  for (const amount of amounts) assert.ok(cells.includes(exactMoney(amount)), `${at}: ${amount}`);
+  for (const amount of amounts) assert.ok(cells.includes(money(amount)), `${at}: ${amount}`);
 }
 
 /** The sample's cost, loss (shown signed) and the debtor's gain. */
