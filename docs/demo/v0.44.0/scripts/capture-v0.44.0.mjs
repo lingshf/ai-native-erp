@@ -3272,6 +3272,8 @@ async function accrualYearEnd({ page, combo, tag }) {
   const status = () => page.evaluate(async (path) => (await (await fetch(path)).json()).status, `/api/v1/companies/${encodeURIComponent(company)}/accruals/${id}`);
   await until(page, async () => (await status()) === "reversed", `${tag} scene 91e: opening 2027-01 reversed the accrual automatically`);
   await page.goto(`${base}/#/deferral-schedules/accruals/${id}?${new URLSearchParams({ company })}`);
+  // The detail of this accrual was loaded in scene 91b; a reload makes the page read the reversed state (Gate 2 run 5 showed the stale pending detail).
+  await page.reload();
   await page.locator("h2#accrual-detail").waitFor();
   const reversed = async () => {
     const facts = await textOf(accrualFacts(page));
