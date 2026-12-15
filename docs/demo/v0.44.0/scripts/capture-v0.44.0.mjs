@@ -374,6 +374,45 @@ function withoutLocalPaths(text) {
   return result;
 }
 
+/** A probe that must answer within 5 s whatever the page does; its timer is always cleared. */
+function within(promise, label) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out`)), 5000);
+  });
+  return Promise.race([promise, limit])
+    .catch((reason) => `unavailable: ${String(reason?.message ?? reason).slice(0, 200)}`)
+    .finally(() => clearTimeout(timer));
+}
+
+/** Gate 2 of v0.44.0 died on a click timeout with no screenshot. Every probe has its own short timeout, and nothing here may replace the scene's own error: the caller rethrows that whatever happens in this function. */
+async function failureDiagnostics(page, scene, tag, error, pageErrors, consoleTail) {
+  try {
+    await writeDiagnostics(page, scene, tag, error, pageErrors, consoleTail);
+  } catch {
+    // diagnostics are best effort
+  }
+}
+
+async function writeDiagnostics(page, scene, tag, error, pageErrors, consoleTail) {
+  const shot = await within(page.screenshot({ path: join(out, `FAILED-${scene}-${tag}.png`), timeout: 5000 }).then(() => "written"), "screenshot");
+  const dom = await within(
+    page.evaluate(() => ({
+      url: location.hash,
+      readyState: document.readyState,
+      animations: document.getAnimations().length,
+      buttons: [...document.querySelectorAll("button")].slice(0, 25).map((button) => {
+        const box = button.getBoundingClientRect();
+        return { text: (button.textContent ?? "").trim().slice(0, 60), disabled: button.disabled, box: [box.x, box.y, box.width, box.height].map(Math.round) };
+      }),
+      dialogsOpen: document.querySelectorAll("dialog[open], [role=dialog]").length,
+      mainText: (document.querySelector("main")?.innerText ?? "").slice(0, 600),
+    })),
+    "dom state",
+  );
+  const report = { scene, tag, error: String(error?.message ?? error).split("\n").slice(0, 8).join("\n"), shot, dom, pageErrors: pageErrors.slice(-10), consoleTail };
+  await within(writeFile(join(out, `FAILED-${scene}-${tag}.json`), withoutLocalPaths(JSON.stringify(report, null, 2))), "report write");
+}
 async function inPage(combo, tag, scene) {
   const context = await browser.newContext({ viewport: { width: WIDTH, height: HEIGHT } });
   try {
@@ -384,13 +423,15 @@ async function inPage(combo, tag, scene) {
     const page = await context.newPage();
     const dialogs = watchDialogs(page);
     const pageErrors = [];
+    const consoleTail = [];
     try {
       page.setDefaultTimeout(WAIT_MS);
       page.on("pageerror", (error) => pageErrors.push(String(error)));
+      page.on("console", (message) => { if (message.type() !== "log") consoleTail.push(`${message.type()}: ${message.text()}`.slice(0, 300)); if (consoleTail.length > 20) consoleTail.shift(); });
       await scene({ page, combo, tag });
       must(pageErrors.length === 0, `${tag} ${scene.name}: ${JSON.stringify(pageErrors)}`);
     } catch (error) {
-      await page.screenshot({ path: join(out, `FAILED-${scene.name}-${tag}.png`) }).catch(() => {});
+      await failureDiagnostics(page, scene.name, tag, error, pageErrors, consoleTail);
       throw error;
     } finally {
       dialogs.close();
