@@ -321,6 +321,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-58 (D1217): appended after economic-value-added.
+  [
+    "/share-based-payment",
+    "/share-based-payment",
+    "../src/share-based-payment/ShareBasedPayment.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -536,6 +544,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.liabilities",
     "shell.earningsPerShare",
     "/earnings-per-share",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.shareBasedPayment",
+    "/share-based-payment",
     false,
   ],
   [

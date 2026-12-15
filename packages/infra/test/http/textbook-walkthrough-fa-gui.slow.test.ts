@@ -10,6 +10,7 @@
 // FAMA-52 (D1173): FA-26 follows FA-25 in the fifth case.
 // FAMA-54 (D1183): FA-27 follows FA-26 in the fifth case.
 // FAMA-55 (D1192): FA-28 follows FA-27 in the fifth case.
+// FAMA-58 (D1217): FA-29 follows FA-28 in the fifth case.
 // FLAKY-04 (D1134): the first case timed out at 90 s twice in CI (56e9ac8, ddaa545), so it splits at FA-7 / FA-8.
 import type { Page } from "playwright";
 import { test } from "vitest";
@@ -107,7 +108,7 @@ walkthroughCase("walkthrough-fa-4", "FA-22, FA-23", async (page, _t, writes) => 
 
 walkthroughCase(
   "walkthrough-fa-5",
-  "FA-24, FA-25, FA-26, FA-27, FA-28, FA-2",
+  "FA-24, FA-25, FA-26, FA-27, FA-28, FA-29, FA-2",
   async (page, t, writes) => {
     const { address, hosts } = suite;
     const onFa2Host = { address, host: hosts["FA-2"] };
@@ -117,6 +118,7 @@ walkthroughCase(
     await samples.walkFa26(page, writes, onFa2Host);
     await samples.walkFa27(page, writes, onFa2Host);
     await samples.walkFa28(page, writes, onFa2Host);
+    await samples.walkFa29(page, writes, onFa2Host);
     await fillFa2(page, t, writes, hosts["FA-2"]);
   },
 );

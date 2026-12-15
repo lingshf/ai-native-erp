@@ -69,7 +69,8 @@ const patterns: Readonly<Record<Kind, RegExp>> = {
   amount: /^-?\d+(?:\.\d{1,2})?$/u,
   count: /^-?\d+$/u,
 };
-const valueOf = (kind: Kind, text: string) => (kind === "amount" ? hundredths(text) : BigInt(text));
+const parseUnits = (kind: Kind, text: string) =>
+  kind === "amount" ? hundredths(text) : BigInt(text);
 
 type Code = ShareBasedPaymentFieldCode | undefined;
 
@@ -78,13 +79,13 @@ function ownIssue([kind, low, high]: Rule, value: string): Code {
   const text = shareBasedPaymentText(value);
   if (text === "") return "required";
   if (text.length > SHARE_BASED_PAYMENT_MAX_TEXT || !patterns[kind].test(text)) return "invalid";
-  const units = valueOf(kind, text);
+  const units = parseUnits(kind, text);
   return units < low || units > high ? "out_of_range" : undefined;
 }
 
 /** The field's value when it is valid on its own, else undefined. */
 const validValue = (rule: Rule, value: string | undefined) =>
-  value === undefined || ownIssue(rule, value) ? undefined : valueOf(rule[0], value.trim());
+  value === undefined || ownIssue(rule, value) ? undefined : parseUnits(rule[0], value.trim());
 const scalar = (input: ShareBasedPaymentInput, field: ShareBasedPaymentScalarField) =>
   validValue(scalarRules[field], input[field]);
 
@@ -115,7 +116,9 @@ function expectedIssue(input: ShareBasedPaymentInput, at: number, grantees?: big
   if (own) return own;
   const expected = validValue(yearRule, input.expected[at]);
   if (isOver(expected, grantees)) return "above_grantees";
-  return isBelow(expected, validValue(yearRule, input.left[at])) ? "expected_below_left" : undefined;
+  return isBelow(expected, validValue(yearRule, input.left[at]))
+    ? "expected_below_left"
+    : undefined;
 }
 
 /** Each year row's issues in Tab order: L_1, P_1, …, L_n. */
@@ -188,7 +191,7 @@ export interface ShareBasedPaymentUnits {
 }
 
 const unitOf = (input: ShareBasedPaymentInput, field: ShareBasedPaymentScalarField) =>
-  valueOf(scalarRules[field][0], shareBasedPaymentText(input[field]));
+  parseUnits(scalarRules[field][0], shareBasedPaymentText(input[field]));
 const counts = (values: readonly string[]) => values.map((value) => BigInt(value.trim()));
 
 /** The input as units; only for input without field issues. */

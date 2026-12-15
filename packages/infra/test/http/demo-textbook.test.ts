@@ -146,6 +146,7 @@ describe("/api/v1/demo/textbook", () => {
       ["FA-28", "/asset-group-impairment"],
       ["MA-23", "/management/cost-of-capital"],
       ["MA-24", "/management/economic-value-added"],
+      ["FA-29", "/share-based-payment"],
     ];
     const first = -tail.length;
     for (const [index, [id, route]] of tail.entries())
@@ -159,7 +160,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(52);
+    expect(catalogue.samples).toHaveLength(53);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -285,6 +286,7 @@ describe("/api/v1/demo/textbook", () => {
     ["FA-28", "/asset-group-impairment", "/asset", "FAMA-55"],
     ["MA-23", "/management/cost-of-capital", "/management/cost", "FAMA-56"],
     ["MA-24", "/management/economic-value-added", "/management/economic", "FAMA-57"],
+    ["FA-29", "/share-based-payment", "/share", "FAMA-58"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>

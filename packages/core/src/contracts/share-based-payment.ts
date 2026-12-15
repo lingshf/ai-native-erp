@@ -28,6 +28,7 @@ export function calculateShareBasedPayment(input: ShareBasedPaymentInput): Share
   return shareBasedPaymentFigures(shareBasedPaymentUnits(input));
 }
 
+export { hundredths } from "./job-costing-field-rule.ts";
 export type {
   ShareBasedPaymentExercise,
   ShareBasedPaymentFigures,
