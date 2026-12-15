@@ -3492,13 +3492,10 @@ async function fa30Equity(args) {
     const creditor = await drCreditor(page).innerText();
     must(money("870,000.00").test(creditor), `${tag} FA-30 equity creditor does not carry 870,000.00: ${creditor}`);
   };
+  // Readiness is the rendered figures only; the viewport is checked after revealTop, so a result below the fold cannot stall the poll.
   await until(page, async () => {
-    try {
-      await shown();
-      return true;
-    } catch {
-      return false;
-    }
+    const debtor = await drDebtor(page).innerText();
+    return ["200,000.00", "660,000.00", "140,000.00"].every((figure) => money(figure).test(debtor));
   }, `${tag} FA-30 equity figures`);
   await revealTop(page, drCreditor(page));
   await mustBeOnScreen(page, drCreditor(page), `${tag} FA-30 equity creditor`);
@@ -3539,6 +3536,7 @@ function fa30Interpret(args) {
     also: async (page, _combo, tag) => {
       await mustBeOnScreen(page, drDebtor(page), `${tag} FA-30 debtor`);
       await sideFigures(page, drDebtor(page), tag, "FA-30 debtor", ["300,000.00"]);
+      await sideFigures(page, drCreditor(page), tag, "FA-30 creditor", ["900,000.00", "870,000.00", "40,000.00"]);
     },
   });
 }
