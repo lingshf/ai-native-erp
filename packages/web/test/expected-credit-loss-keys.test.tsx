@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { expectedCreditLossZh as zh } from "../src/financial-instruments/expected-credit-loss-labels.ts";
+import { expectedCreditLossEn as en } from "../src/financial-instruments/expected-credit-loss-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -18,6 +26,7 @@ import {
   field,
   journalTable,
   stage,
+  type Text,
   table,
   tabToInput,
   total,
@@ -46,7 +55,7 @@ describe("Expected credit loss by keyboard (FAMA-36)", () => {
     prefer("zh", false, "red");
     render(<App />);
     await screen.findByLabelText(zh["expectedCreditLoss.field.faceValue"]);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const key of bondKeys) {
       tabToInput(field(zh, key));
       type(fa18.inputs[key]);
@@ -148,9 +157,44 @@ describe("Expected credit loss field bounds (FAMA-36)", () => {
     expect(input().getAttribute("aria-invalid")).toBe("true");
     expect(input().getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(blocked()).toBe(
       `${zh["expectedCreditLoss.fixFields"]} ${zh["expectedCreditLoss.explainBlocked"]}`,
     );
+  });
+});
+
+type Reason = "incomplete" | "fixFields";
+const blockedExplain = (language: Language, t: Text, why: Reason): BlockedExplain => ({
+  language,
+  label: t["expectedCreditLoss.explain"],
+  reasonId: "expected-credit-loss-blocked",
+  reason: `${t[`expectedCreditLoss.${why}`]} ${t["expectedCreditLoss.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("expected credit loss's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab while incomplete, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["expectedCreditLoss.field.faceValue"]);
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when a field goes wrong, then says to fix the fields", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    const page = blockedExplain(language, t, "fixFields");
+    await expectPanelClosesWhenBlocked(page, () =>
+      fireEvent.change(field(t, "faceValue"), { target: { value: "0.00" } }),
+    );
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
   });
 });

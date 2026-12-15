@@ -8,6 +8,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { bondPayableZh as zh } from "../src/financial-instruments/bond-payable-labels.ts";
+import { bondPayableEn as en } from "../src/financial-instruments/bond-payable-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import {
   at,
@@ -15,6 +23,7 @@ import {
   field,
   journalTable,
   summary,
+  type Text,
   table,
   tabToField,
 } from "./bond-payable-support.ts";
@@ -47,7 +56,7 @@ describe("convertible bond by keyboard (FAMA-37)", () => {
     render(<App />);
     await screen.findByLabelText(zh["bondPayable.field.faceValue"]);
     for (const key of fields) expect(field(zh, key).value).toBe("");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const key of fields) {
       tabToField(zh, key);
       type(fa19.inputs[key]);
@@ -133,6 +142,41 @@ describe("convertible bond field bounds (FAMA-37)", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe(issue()?.id);
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+type Reason = "incomplete" | "fixFields";
+const blockedExplain = (language: Language, t: Text, why: Reason): BlockedExplain => ({
+  language,
+  label: t["bondPayable.explain"],
+  reasonId: "bond-payable-blocked",
+  reason: `${t[`bondPayable.${why}`]} ${t["bondPayable.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("convertible bond's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab while incomplete, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["bondPayable.field.faceValue"]);
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when a field goes wrong, then says to fix the fields", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    const page = blockedExplain(language, t, "fixFields");
+    await expectPanelClosesWhenBlocked(page, () =>
+      fireEvent.change(field(t, "faceValue"), { target: { value: "0.00" } }),
+    );
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
   });
 });

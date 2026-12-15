@@ -143,7 +143,7 @@ describe("debt-investment page: the contrasts (FAMA-33)", () => {
       );
       expect(table(zh, "scheduleTable")).toBeNull();
       expect(table(zh, "journalTable")).toBeNull();
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     },
   );
 

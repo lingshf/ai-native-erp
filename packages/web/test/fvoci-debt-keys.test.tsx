@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { fvociDebtZh as zh } from "../src/financial-instruments/fvoci-debt-labels.ts";
+import { fvociDebtEn as en } from "../src/financial-instruments/fvoci-debt-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -16,6 +24,7 @@ import {
   field,
   journalTable,
   summary,
+  type Text,
   table,
   tabToInput,
 } from "./fvoci-debt-support.ts";
@@ -45,7 +54,7 @@ describe("FVOCI debt by keyboard (FAMA-34)", () => {
     prefer("zh", false, "red");
     render(<App />);
     await screen.findByLabelText(zh["fvociDebt.field.faceValue"]);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const key of scalars) {
       tabToInput(field(zh, key));
       type(fa16.inputs[key]);
@@ -127,6 +136,38 @@ describe("FVOCI debt disposal-field bounds (FAMA-34)", () => {
     expect(input().getAttribute("aria-invalid")).toBe("true");
     expect(input().getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["fvociDebt.explain"],
+  reasonId: "fvoci-debt-blocked",
+  reason: `${t["fvociDebt.incomplete"]} ${t["fvociDebt.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("FVOCI debt's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["fvociDebt.field.faceValue"]);
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when a fair value is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(fairValue(t, 2), { target: { value: "" } }),
+    );
   });
 });

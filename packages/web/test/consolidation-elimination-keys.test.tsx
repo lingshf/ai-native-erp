@@ -3,17 +3,27 @@
 // tests hold.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fa13ConsolidationElimination as fa13 } from "@erp/core/textbook";
+import { fa13ConsolidationElimination as fa13, fa13Refusals } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { consolidationZh as zh } from "../src/consolidation/consolidation-labels.ts";
+import { consolidationEn as en } from "../src/consolidation/consolidation-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import {
   at,
   explain,
   field,
+  fill,
   journalTable,
   summaries,
+  type Text,
   table,
   tabToField,
 } from "./consolidation-elimination-support.ts";
@@ -131,6 +141,39 @@ describe("consolidation worksheet field bounds (FAMA-31)", () => {
     expect(input.getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "journalTable")).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+type Reason = "incomplete" | "explainOutOfRange";
+const blockedExplain = (language: Language, t: Text, why: Reason): BlockedExplain => ({
+  language,
+  label: t["consolidation.explain"],
+  reasonId: "consolidation-blocked",
+  reason: `${t[`consolidation.${why}`]} ${t["consolidation.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("consolidation worksheet's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab while incomplete, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["consolidation.field.cost"]);
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when the inputs fall foul of a rule, then says why", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    const page = blockedExplain(language, t, "explainOutOfRange");
+    await expectPanelClosesWhenBlocked(page, () => fill(t, fa13Refusals.bargain.inputs));
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
   });
 });

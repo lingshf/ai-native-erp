@@ -7,6 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { debtInvestmentZh as zh } from "../src/financial-instruments/debt-investment-labels.ts";
+import { debtInvestmentEn as en } from "../src/financial-instruments/debt-investment-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -15,6 +23,7 @@ import {
   field,
   journalTable,
   summary,
+  type Text,
   table,
   tabToField,
 } from "./debt-investment-support.ts";
@@ -38,7 +47,7 @@ describe("debt investment by keyboard (FAMA-33)", () => {
     render(<App />);
     await screen.findByLabelText(zh["debtInvestment.field.faceValue"]);
     for (const key of fields) expect(field(zh, key).value).toBe("");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const key of fields) {
       tabToField(zh, key);
       type(fa15.inputs[key]);
@@ -114,13 +123,45 @@ describe("debt investment field bounds (FAMA-33)", () => {
     input.focus();
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     type(over);
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toBe(message);
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["debtInvestment.explain"],
+  reasonId: "debt-investment-blocked",
+  reason: `${t["debtInvestment.incomplete"]} ${t["debtInvestment.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("debt investment's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["debtInvestment.field.faceValue"]);
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(field(t, "price"), { target: { value: "" } }),
+    );
   });
 });

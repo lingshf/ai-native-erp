@@ -53,7 +53,9 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: ExpectedCreditLossState, t: ExpectedCreditLossText) {
   if (state.result) return undefined;
-  const why = t(state.issues.size ? "expectedCreditLoss.fixFields" : "expectedCreditLoss.incomplete");
+  const why = t(
+    state.issues.size ? "expectedCreditLoss.fixFields" : "expectedCreditLoss.incomplete",
+  );
   return `${why} ${t("expectedCreditLoss.explainBlocked")}`;
 }
 

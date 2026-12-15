@@ -106,7 +106,7 @@ describe("consolidation page: the contrasts (FAMA-31)", () => {
       await journalTable(zh);
       fill(zh, fa13Contrasts[name].inputs);
       await expectPage(zh, "zh", fa13Contrasts[name]);
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     },
   );
 
@@ -135,7 +135,7 @@ describe("consolidation page: the contrasts (FAMA-31)", () => {
       expect(document.getElementById("consolidation-initial")).toBeNull();
       for (const key of initialLabels)
         expect(screen.queryByText(zh[`consolidation.${key}`])).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
       expect(document.getElementById("consolidation-blocked")?.textContent).toBe(
         `${zh["consolidation.explainOutOfRange"]} ${zh["consolidation.explainBlocked"]}`,
       );
