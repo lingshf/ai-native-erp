@@ -45,6 +45,17 @@ S66 中首屏的变化（各次 Linux `bundle-measure` 实测）：
    - 也可提出替代推导（例如为 `/` 设特例），但须证明 16 项的推导结果与 `bfee80d` 的显式键逐项相同，且首屏净下降。
 3. **其他冗余**：开发实测找到的其他入口 chunk 冗余，只要满足下方约束。
 
+**实际采用（D1214，偏离上列候选）**：
+
+- 开发试测把 22 个 `migration.*` 键移入 `Migration.tsx`：首屏 −710 B，但 Migration chunk +839 B，增长超过首屏下降量，违反 t2，**放弃**。
+- 采用 `packages/web/vite.config.ts:28` 的 `build.modulePreload` 由 `{ polyfill: false }` 改为 `false`。开发试测（NAV-01t 开发会话 `a4e5ff7e`，本地 `vite build` 加 bundle 对比；base `9d397f9774060118e9119faba9758122da070a1b`，head `959d1d3ea7023c2168f6fa4f04cf966ad295f6ae`，分支 `lingshf-nav-01t-first-screen-slimming`，该 head 只改 `packages/web/vite.config.ts`）：首屏 −1,283 B（F₁ = 152,543 B），106 项路由 / chunk 全部缩小，无一增长。
+- **以上数字只是试测，不是 t1 / t2 的验收证据。** 合并仍以最终 head 对 PR 实际 base 的 Linux Bundle 原始数据为准（规则 8）；Linux 数字若与试测不同，按 t1 / t2 原条件判定，偏离先报 TL。
+- **机制**（Vite 8.3.8，`modulePreload: false`）：
+  - 不再生成 JS 模块的 preload：入口 HTML 中入口静态依赖的 `modulepreload` 链接被移除；懒加载导入也不再带依赖预加载表。
+  - 懒加载路由的 CSS 依赖仍随该路由加载。
+  - 后果：冷加载（无缓存）时，部分 JS 依赖要等引用它的 chunk 下载并解析后才被发现和请求，可能形成串行等待。等待多少取决于缓存状态与依赖图深度，不是固定的“每层一次往返”，本文不对请求数或延迟做定量断言。
+- **TL 接受的取舍**：本产品为本地优先、单用户部署，以首屏字节为准换取上述冷加载时依赖发现的后移；功能行为与 CSS 加载须由 t3 在最终候选的生产构建上核对，不以本段推理代替。
+
 约束（同 NAV-01s）：
 
 - **行为不变**：NAV-01a–d 的全部验收行为不变，包括：
@@ -76,7 +87,7 @@ S66 中首屏的变化（各次 Linux `bundle-measure` 实测）：
 | --- | --- | --- |
 | t1 | 合并 head 的首屏 F₁ ≤ 153,676 B。PR 正文给出 F₀、F₁、下降量，以及 F₁ 与 153,546 B 目标的差距（F₁ − 153,546） | 最终 head 的 Linux Bundle 原始数据（规则 8），base 为 PR 的实际 base |
 | t2 | 其他路由 ±0（缩小的路由按上文传参）；`nav-search` chunk ≤ 3,072 B；其他懒加载 chunk 的增长逐项列出，合计 ≤ 首屏下降量 | 同上 |
-| t3 | “/”的各项排除条件仍成立（逐条反例）；Ctrl+K 打开命令栏，关闭后焦点回到原处；搜索、无结果 ✦、折叠组、收藏与最近使用行为不变 | 既有 NAV-01c/d 组件测试原样通过。若入口的监听方式改变，补一条覆盖合并后入口的组件测试 |
+| t3 | 若采用 D1214：在**最终合并候选 head 的生产构建**（`vite build` 产物，由生产服务器提供，非 dev server）上，清空缓存后冷打开一个带独立 CSS 的懒加载路由，样式正确、无控制台错误；再经 Ctrl+K 导航到另一个懒加载页面，同样核对。<br>“/”的各项排除条件仍成立（逐条反例）；Ctrl+K 打开命令栏，关闭后焦点回到原处；搜索、无结果 ✦、折叠组、收藏与最近使用行为不变 | 既有 NAV-01c/d 组件测试原样通过。若入口的监听方式改变，补一条覆盖合并后入口的组件测试。D1214 部分：独立 QA 回执（写明所核 head、所开路由、缓存已清空、控制台无错误）；组件测试不走生产构建路径，不能代替 |
 | t4 | 既有测试的断言不改；改导入路径或键名的，逐项说明 | PR diff 与正文清单 |
 | t5 | 中英文的侧栏与顶栏外观不变（红、绿主题） | 1440 px 截图中文红、英文绿各一张，与改动前对照 |
 | t6 | 若用了候选 2：PR 正文列出 16 项的处理（移除 / 保留为例外 / 改名），每项给出推导结果与原显式键；移除项推导结果与原键相同；改名项的旧键在全仓只被 `navigation.ts` 引用，改后 `git grep` 0 行，`labels.ts` 中英文案逐字不变；导航以外的页面不改键 | PR 正文的表格与 grep 输出 |
@@ -87,11 +98,19 @@ S66 中首屏的变化（各次 Linux `bundle-measure` 实测）：
   - 用键盘按“/”聚焦搜索；
   - 在输入框内按“/”照常输入；
   - 按 Ctrl+K 打开并关闭命令栏；
-  - 从搜索打开一个折叠组的页面。
+  - 从搜索打开一个折叠组的页面；
+  - 若采用 D1214：在合并候选 head 的生产构建上清空缓存，冷打开一个带独立 CSS 的懒加载路由，核对样式与控制台无错误；再用 Ctrl+K 导航到另一个懒加载页面并同样核对。回执写明 head、路由名与结果。
 
 ## 冲突域
 
 - 沿用 [NAV-01 冲突域](NAV-01-main-menu-ia.md#冲突域)。
-- **FAMA-57**：在 `navigation.ts` 的 `shell.nav.performance` 子组追加一行。NAV-01t 先合并；FAMA-57 rebase 后在实际 base 上重测首屏（D1212 ①）。如果 NAV-01t 用了候选 2，FAMA-57 的新行也应采用推导后的写法，不加显式 `label:`。
+- **FAMA-57**：在 `navigation.ts` 的 `shell.nav.performance` 子组追加一行。NAV-01t 先合并；FAMA-57 rebase 后在实际 base 上重测首屏（D1212 ①）。FAMA-57 的首屏 ≤ +130 B 仍从含 NAV-01t 的 base 起算，NAV-01t 多下降的字节不转给 FAMA-57（D1214 ④）。
+- **`vite.config.ts`**：D1214 改了 `build.modulePreload`。其他改该文件的 PR 在实际 base 上重测全部路由。如果 NAV-01t 用了候选 2，FAMA-57 的新行也应采用推导后的写法，不加显式 `label:`。
 - **依赖升级**（deps 7377da62：#390、#489、#588、#589）：vite 升级可能改变首屏字节。NAV-01t 与 vite 升级谁后合并，谁就在实际 base 上重测首屏，并按上方合并条件重新判断。
 - **TEST-LOCAL-01**：只改根 `package.json` 的 scripts 段与文档，不相交。
+
+## 决定
+
+| 决定 | 内容 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| D1214 | NAV-01t 偏离任务书候选（TL 裁定）：<br>① 候选 3 试测“把 22 个 `migration.*` 键移入 `Migration.tsx`”：首屏 −710 B、Migration chunk +839 B，违反 t2，放弃；<br>② 采用 `packages/web/vite.config.ts` 的 `build.modulePreload: false`（原为 `{ polyfill: false }`）。开发试测（会话 `a4e5ff7e`，本地 vite build 加 bundle 对比，base `9d397f9`、head `959d1d3`）：首屏 −1,283 B，F₁ = 152,543 B，106 项路由 / chunk 全部缩小；这是试测，t1 / t2 仍以最终 head 的 Linux Bundle 为准；<br>③ 接受的取舍：Vite 8.3.8 下不再生成 JS 模块 preload（含入口 HTML 的入口静态依赖 preload 与懒加载依赖预加载表），懒加载 CSS 依赖保留；冷加载时部分 JS 依赖发现后移，等待取决于缓存与依赖图，不作定量断言；功能与 CSS 由 t3 在最终候选生产构建上核对，并有独立 QA 回执；<br>④ FAMA-57 首屏预算 ≤ +130 B 仍从含 NAV-01t 的 base 起算，节省的字节不转作其他片预算 | 表 | TL 裁定；NAV-01t 实测（开发报告） |
