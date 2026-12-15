@@ -969,7 +969,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/FAMA-59-debt-restructuring.md:294](tasks/FAMA-59-debt-restructuring.md)；[design/tasks/FAMA-60-credit-policy.md:267](tasks/FAMA-60-credit-policy.md) 等 6 处 |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/FAMA-59-debt-restructuring.md:294](tasks/FAMA-59-debt-restructuring.md)；[design/tasks/FAMA-60-credit-policy.md:269](tasks/FAMA-60-credit-policy.md) 等 6 处 |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
 | D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:95](tasks/S42.md) |
@@ -1257,11 +1257,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1225 | 表 | FAMA-59 设计：新增 FA-30 债务重组计算器 `/debt-restructuring`（导航“财务会计专题”… | [design/tasks/FAMA-59-debt-restructuring.md:334](tasks/FAMA-59-debt-restructuring.md) |
 | D1226 | 表 | UI-18 第 1 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“资产”子组… | [design/tasks/S69.md:269](tasks/S69.md) |
 | D1227 | 表 | S70 范围与顺序（PO 提议，TL 裁定采纳）：<br>① **顺序**：FLAKY-08（#1046）→ FAMA-… | [design/tasks/S70.md:131](tasks/S70.md) |
-| D1228 | 表 | 走查金额按精确十进制比较：共享 `textbook-walkthrough.ts` 的 `money()` 改为十进制字… | [design/tasks/S70.md:132](tasks/S70.md)；[design/tasks/FAMA-60-credit-policy.md:236](tasks/FAMA-60-credit-policy.md) |
+| D1228 | 表 | 走查金额按精确十进制比较：共享 `textbook-walkthrough.ts` 的 `money()` 改为十进制字… | [design/tasks/S70.md:132](tasks/S70.md)；[design/tasks/FAMA-60-credit-policy.md:238](tasks/FAMA-60-credit-policy.md) |
 | D1229 | 表 | bundle-measure 接受预算：工作流增加预算输入（或读取 PR 中的预算文件），按任务书的单项上限判定，未列项… | [design/tasks/S70.md:133](tasks/S70.md) |
 | D1230 | 表 | 合并前更新 PR 正文：DoD 加一条，请求合并前 PR 正文的 DoD 勾选与 QA / 评审状态与实际回执一致 | [design/tasks/S70.md:134](tasks/S70.md) |
 | D1231 | 表 | 任务书的重复选择器按完整选择器统计：PO 的复算脚本按完整选择器（含后代、子代组合）统计，命令写进任务书，评审复算 | [design/tasks/S70.md:135](tasks/S70.md) |
-| D1232 | 表 | FAMA-60 设计：新增 MA-25 信用政策决策计算器 `/management/credit-policy`（导航… | [design/tasks/FAMA-60-credit-policy.md:293](tasks/FAMA-60-credit-policy.md) |
+| D1232 | 表 | FAMA-60 设计：新增 MA-25 信用政策决策计算器 `/management/credit-policy`（导航… | [design/tasks/FAMA-60-credit-policy.md:295](tasks/FAMA-60-credit-policy.md) |
 | D1233 | 提及 | | [design/tasks/S70.md](tasks/S70.md) |
 | D1234 | 提及 | | [design/tasks/S70.md](tasks/S70.md) |
-| D1235 | 表 | FLAKY-08 成本过账 GUI 过账后跳转（TL 预留，PO 设计）：<br>① **口径**：Vitest `ex`… | [design/tasks/FLAKY-08-costing-post-redirect.md:104](tasks/FLAKY-08-costing-post-redirect.md) |
+| D1235 | 表 | FLAKY-08 成本过账 GUI 过账后跳转（TL 预留，PO 设计）：<br>① **口径**：Vitest `ex`… | [design/tasks/FLAKY-08-costing-post-redirect.md:110](tasks/FLAKY-08-costing-post-redirect.md) |
