@@ -67,8 +67,14 @@ const groupedYear = (y: Year): Year => ({
   cumulative: grouped(y.cumulative),
   expense: grouped(y.expense),
 });
-const groupedExercise = (e: Exercise): Exercise =>
-  Object.fromEntries(Object.entries(e).map(([key, value]) => [key, grouped(value)])) as Exercise;
+const groupedExercise = (e: Exercise): Exercise => ({
+  shares: grouped(e.shares),
+  cash: grouped(e.cash),
+  transfer: grouped(e.transfer),
+  shareCapital: grouped(e.shareCapital),
+  premium: grouped(e.premium),
+  remaining: grouped(e.remaining),
+});
 
 /** The answer in order: grant, each year, reversals, the identity, the exercise entry and claim. */
 function sentences(language: DemoLanguage, { input, result }: Context): string {
