@@ -47,7 +47,19 @@ export default function ConsolidationElimination({ preferences }: { preferences:
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
-/** The read-only ✦ beside the results heading; without figures it is disabled and says why. */
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: ConsolidationState, t: ConsolidationText) {
+  if (state.result) return undefined;
+  const why = state.rules.length
+    ? t("consolidation.explainOutOfRange")
+    : t("consolidation.incomplete");
+  return `${why} ${t("consolidation.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; without figures it is blocked (D1110) and says why.
+ * The blocked button has its own key, so an open panel closes when the figures go.
+ */
 function ExplainButton({
   company,
   state,
@@ -60,10 +72,11 @@ function ExplainButton({
   t: ConsolidationText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -72,24 +85,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("consolidation.explain")}
+        blocked={blocked}
       />
-    );
-  const why = state.rules.length
-    ? t("consolidation.explainOutOfRange")
-    : t("consolidation.incomplete");
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="consolidation-blocked"
-      >
-        ✦ {t("consolidation.explain")}
-      </button>
-      <span id="consolidation-blocked" className="consolidation-note">
-        {why} {t("consolidation.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="consolidation-blocked" className="consolidation-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }

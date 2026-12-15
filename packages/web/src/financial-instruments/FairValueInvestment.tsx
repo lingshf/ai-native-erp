@@ -52,7 +52,17 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 type Shared = { company: string; preferences: Preferences; t: FairValueInvestmentText };
 
-/** The read-only ✦ beside the results heading; disabled, saying why, until every field is valid. */
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: FairValueInvestmentState, t: FairValueInvestmentText) {
+  if (state.result) return undefined;
+  const reason = state.issues.size ? "fixFields" : "incomplete";
+  return `${t(`fairValueInvestment.${reason}`)} ${t("fairValueInvestment.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; until every field is valid it is blocked (D1110) and
+ * says why. The blocked button has its own key, so an open panel closes when a field breaks.
+ */
 function ExplainButton({
   company,
   state,
@@ -60,10 +70,11 @@ function ExplainButton({
   t,
 }: Shared & { state: FairValueInvestmentState }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -72,22 +83,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("fairValueInvestment.explain")}
+        blocked={blocked}
       />
-    );
-  const reason = state.issues.size ? "fixFields" : "incomplete";
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="fair-value-investment-blocked"
-      >
-        ✦ {t("fairValueInvestment.explain")}
-      </button>
-      <span id="fair-value-investment-blocked" className="fair-value-investment-note">
-        {t(`fairValueInvestment.${reason}`)} {t("fairValueInvestment.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="fair-value-investment-blocked" className="fair-value-investment-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }

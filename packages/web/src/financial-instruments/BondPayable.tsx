@@ -43,7 +43,17 @@ export default function BondPayable({ preferences }: { preferences: Preferences 
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
-/** The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid. */
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: BondPayableState, t: BondPayableText) {
+  if (state.result) return undefined;
+  const why = t(state.issues.size > 0 ? "bondPayable.fixFields" : "bondPayable.incomplete");
+  return `${why} ${t("bondPayable.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; while an input is broken it is blocked (D1110) and
+ * says why. The blocked button has its own key, so an open panel closes when an input breaks.
+ */
 function ExplainButton({
   company,
   state,
@@ -56,10 +66,11 @@ function ExplainButton({
   t: BondPayableText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -68,22 +79,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("bondPayable.explain")}
+        blocked={blocked}
       />
-    );
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="bond-payable-blocked"
-      >
-        ✦ {t("bondPayable.explain")}
-      </button>
-      <span id="bond-payable-blocked" className="bond-payable-note">
-        {t(state.issues.size > 0 ? "bondPayable.fixFields" : "bondPayable.incomplete")}{" "}
-        {t("bondPayable.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="bond-payable-blocked" className="bond-payable-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }

@@ -44,7 +44,15 @@ export default function FvociDebt({ preferences }: { preferences: Preferences })
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
-/** The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid. */
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: FvociDebtState, t: FvociDebtText) {
+  return state.result ? undefined : `${t("fvociDebt.incomplete")} ${t("fvociDebt.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; while an input is broken it is blocked (D1110) and
+ * says why. The blocked button has its own key, so an open panel closes when an input breaks.
+ */
 function ExplainButton({
   company,
   state,
@@ -57,10 +65,11 @@ function ExplainButton({
   t: FvociDebtText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -69,21 +78,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("fvociDebt.explain")}
+        blocked={blocked}
       />
-    );
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="fvoci-debt-blocked"
-      >
-        ✦ {t("fvociDebt.explain")}
-      </button>
-      <span id="fvoci-debt-blocked" className="fvoci-debt-note">
-        {t("fvociDebt.incomplete")} {t("fvociDebt.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="fvoci-debt-blocked" className="fvoci-debt-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }
