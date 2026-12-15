@@ -969,7 +969,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D937 | 表 | FAMA-17 分步法（MA-8）：① 只做计算器，新路由 `/management/process-costing`，… | [design/tasks/S41.md:61](tasks/S41.md) |
 | D938 | 表 | FAMA-16..17 共同规则：沿用 D924——样例在 `core/src/textbook/` 各加一个文件并只追… | [design/tasks/S41.md:62](tasks/S41.md) |
 | D939 | 表 | FLAKE-12：① 目标是结构性的：在新线程中加载 `workers/entry.ts` 与 `workers/mig`… | [design/tasks/S41.md:63](tasks/S41.md) |
-| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/S43.md:78](tasks/S43.md)；[design/tasks/S44.md:78](tasks/S44.md) 等 4 处 |
+| D940 | 表 | #667 评审 6200953263 的补充：① MA-8 的两种单位成本分两行——约当产量单位成本 `unitCost`… | [design/tasks/S41.md:64](tasks/S41.md)；[design/tasks/FAMA-59-debt-restructuring.md:294](tasks/FAMA-59-debt-restructuring.md)；[design/tasks/S43.md:78](tasks/S43.md) 等 5 处 |
 | D941 | 表 | v0.28.0 Demo 首跑失败与重跑（TL 决定，格式参照 D919）：① 首跑（c72580d，端口 4463，d… | [design/tasks/S40.md:62](tasks/S40.md)；[design/tasks/S40.md:63](tasks/S40.md) |
 | D942 | 表 | #669（FLAKE-12）AC4 改判：① AC4 改为**相对 base 判无回归**——在锁定的 base 与 h… | [design/tasks/S41.md:65](tasks/S41.md) |
 | D943 | 表 | S42 目标、顺序与范围：① 教材缺口优先：FAMA-18 坏账准备（FA-7）排第 1，FAMA-19 特殊订单决策（… | [design/tasks/S42.md:95](tasks/S42.md) |
@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 27 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 28 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1210,13 +1210,13 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1178 | 表 | S65 迁移线范围：FG26-A → B → C 串行占一条开发线，迁移 037 只在 A | [design/tasks/FG26-bank-statement-reconciliation.md:351](tasks/FG26-bank-statement-reconciliation.md) |
 | D1179 | 表 | D1176 的细化：单文件耗时只在**有效样本**上判定 | [design/tasks/AUDIT-13-d990-claim-preserving-search.md:114](tasks/AUDIT-13-d990-claim-preserving-search.md) |
 | D1180 | 表 | S63 回顾的改进写成规则 35–37，自 S65 起对所有开发任务书生效（S64 已派发的任务书不追溯），写入 DoD… | [design/tasks/S63.md:143](tasks/S63.md) |
-| D1181 | 表 | S65 范围、顺序与人员：<br>① 线甲 FG-26 三片 FG26-A → B → C 串行（D1177、D1178… | [design/tasks/S65.md:194](tasks/S65.md) |
-| D1182 | 表 | AI-32 规格：`demo-ai-investment-center.ts:51` 英文 `breaksEven` 句… | [design/tasks/S65.md:195](tasks/S65.md) |
+| D1181 | 表 | S65 范围、顺序与人员：<br>① 线甲 FG-26 三片 FG26-A → B → C 串行（D1177、D1178… | [design/tasks/S65.md:197](tasks/S65.md) |
+| D1182 | 表 | AI-32 规格：`demo-ai-investment-center.ts:51` 英文 `breaksEven` 句… | [design/tasks/S65.md:198](tasks/S65.md) |
 | D1183 | 表 | FAMA-54 设计：新增 FA-27 投资性房地产计算器 `/investment-property`（导航“总账与结… | [design/tasks/FAMA-54-investment-property.md:188](tasks/FAMA-54-investment-property.md) |
 | D1184 | 表 | FG26-A bundle 豁免：Rollup 导入重排造成的 ±1 B 噪声（原始字节不变、gzip +1 B），覆盖… | [design/tasks/FG26-bank-statement-reconciliation.md:352](tasks/FG26-bank-statement-reconciliation.md) |
 | D1185 | 表 | FG27-A 设计：只读现金预测 `/cash-forecast`（导航“贸易”组未结项报表之后） | [design/tasks/FG27-cash-forecast.md:174](tasks/FG27-cash-forecast.md) |
 | D1186 | 表 | 共用 HTTP 错误码 422 `UNPROCESSABLE`（由 FG26-B 与 FG27-A 中先合并者带入，见 … | [design/tasks/FG27-cash-forecast.md:175](tasks/FG27-cash-forecast.md) |
-| D1187 | 表 | v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（… | [design/tasks/S65.md:196](tasks/S65.md) |
+| D1187 | 表 | v0.42.0 的 app 树取 `365fa19035daae7f0424c12995aa5be2468e7d00`（… | [design/tasks/S65.md:199](tasks/S65.md) |
 | D1188 | 表 | D1186 的共用 422 `UNPROCESSABLE` 错误码与标签 `api.error.unprocessabl`… | [design/tasks/FG27-cash-forecast.md:176](tasks/FG27-cash-forecast.md) |
 | D1189 | 表 | FG27-A 新路由预算（≤ 16,384 B）的计量口径：计入本路由自己的 JS chunk 及其 CSS | [design/tasks/FG27-cash-forecast.md:177](tasks/FG27-cash-forecast.md) |
 | D1190 | 表 | 现金预测金额上限按最小单位定义：每个渲染槽的绝对值 ≤ 99,999,999,999,999 最小单位，本位币小数位 0… | [design/tasks/FG27-cash-forecast.md:178](tasks/FG27-cash-forecast.md) |
@@ -1230,7 +1230,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1198 | 表 | FG32-A `DeferralSchedules` 路由预算由 ≤ 20,480 B 上调为 ≤ 22,528 B：原… | [design/tasks/FG32-A-deferral-schedules.md:297](tasks/FG32-A-deferral-schedules.md) |
 | D1199 | 表 | NAV-01 左侧主菜单信息架构：<br>① 按任务分为 无标题（运行状态）/ 日常记账 / 采购与销售 / 期末处理 … | [design/tasks/NAV-01-main-menu-ia.md:453](tasks/NAV-01-main-menu-ia.md) |
 | D1200 | 表 | CI-06 采用方案 B：`all=true` 时把 PR verify 的测试拆成按权重的并行分片 job，由汇总 j… | [design/tasks/CI-06-verify-timeout.md:77](tasks/CI-06-verify-timeout.md) |
-| D1201 | 表 | S65 评审与回顾：<br>① 计划目标 1–3 全部达成：FG26-A/B/C（#955、#964、#973，迁移 0… | [design/tasks/S65.md:197](tasks/S65.md) |
+| D1201 | 表 | S65 评审与回顾：<br>① 计划目标 1–3 全部达成：FG26-A/B/C（#955、#964、#973，迁移 0… | [design/tasks/S65.md:200](tasks/S65.md) |
 | D1202 | 表 | S64 评审与回顾（评审在 v0.42.0 Demo 之后补写）：<br>① 计划目标 ①–③ 全部达成：FA11-SI… | [design/tasks/S64.md:131](tasks/S64.md) |
 | D1203 | 表 | NAV-01b 首屏预算由 +400 B 调为 +700 B（#993 Linux Bundle 49320557571… | [design/tasks/NAV-01-main-menu-ia.md:454](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:390](tasks/NAV-01-main-menu-ia.md) |
 | D1204 | 表 | NAV-01c 首屏预算由 +200 B 调为 +420 B，其中 `assets/index.css` ≤ +100 … | [design/tasks/NAV-01-main-menu-ia.md:455](tasks/NAV-01-main-menu-ia.md)；[design/tasks/NAV-01-main-menu-ia.md:391](tasks/NAV-01-main-menu-ia.md) |
@@ -1252,3 +1252,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1220 | 表 | NAV-01e bundle（TL 裁定，补充 D1218 验收 e9）：非 ±0 项的漂移来自懒加载命令栏导入 `li`… | [design/tasks/NAV-01e-command-bar-page-jump.md:148](tasks/NAV-01e-command-bar-page-jump.md) |
 | D1221 | 表 | 关账命令的缓存失效（TL 裁定，PO 记录）：v0.44.0 门 2 第 5 次运行在场景 91e 发现 | [design/tasks/S68.md:192](tasks/S68.md) |
 | D1222 | 表 | v0.44.0 候选应用树（TL 裁定，PO 记录）：<br>① 应用树由 `bfee80d`（S66 终点，原候选）移… | [design/tasks/S68.md:193](tasks/S68.md)；[design/tasks/S68.md:288](tasks/S68.md) |
+| D1223 | 表 | 采纳 S68 回顾的 4 项改进（TL 裁定，PO 记录）：<br>① **门 2 前的捕获脚本静态清扫**：候选应用树… | [design/tasks/S69.md:267](tasks/S69.md)；[design/tasks/S69.md:5](tasks/S69.md) |
+| D1224 | 表 | S69 范围与顺序（TL 裁定，PO 记录）：<br>① **顺序**：FLAKY-07（#1041）→ FAMA-59… | [design/tasks/S69.md:268](tasks/S69.md)；[design/tasks/S69.md:6](tasks/S69.md) |
+| D1225 | 表 | FAMA-59 设计：新增 FA-30 债务重组计算器 `/debt-restructuring`（导航“财务会计专题”… | [design/tasks/FAMA-59-debt-restructuring.md:334](tasks/FAMA-59-debt-restructuring.md) |
+| D1226 | 表 | UI-18 第 1 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“资产”子组… | [design/tasks/S69.md:269](tasks/S69.md) |
