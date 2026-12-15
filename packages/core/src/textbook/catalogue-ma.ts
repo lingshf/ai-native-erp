@@ -18,6 +18,7 @@ import { ma22Figures } from "./figures-ma22.ts";
 import { ma23Figures } from "./figures-ma23.ts";
 import { ma24Figures } from "./figures-ma24.ts";
 import { ma25Figures } from "./figures-ma25.ts";
+import { ma26Figures } from "./figures-ma26.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -54,6 +55,7 @@ import { ma22SalesMix as ma22 } from "./ma22-sales-mix.ts";
 import { ma23CostOfCapital as ma23 } from "./ma23-cost-of-capital.ts";
 import { ma24EconomicValueAdded as ma24 } from "./ma24-economic-value-added.ts";
 import { ma25CreditPolicy as ma25 } from "./ma25-credit-policy.ts";
+import { ma26OptimalCashBalance as ma26 } from "./ma26-optimal-cash-balance.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -167,5 +169,11 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/credit-policy",
     figures: ma25Figures(ma25),
+  },
+  {
+    ...about(ma26),
+    ...calculator,
+    route: "/management/optimal-cash-balance",
+    figures: ma26Figures(ma26),
   },
 ];

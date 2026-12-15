@@ -137,6 +137,7 @@ export * from "./economic-value-added.ts";
 export * from "./share-based-payment.ts";
 export * from "./debt-restructuring.ts";
 export * from "./credit-policy.ts";
+export * from "./optimal-cash-balance.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

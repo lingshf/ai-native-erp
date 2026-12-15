@@ -92,6 +92,9 @@ import {
   type CreditPolicyInput,
   calculateCreditPolicy,
   creditPolicyContextResult,
+  type OptimalCashBalanceInput,
+  calculateOptimalCashBalance,
+  optimalCashBalanceContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -177,6 +180,11 @@ const debtRestructuringClaims = (input: DebtRestructuringInput) => {
 /** MA-25's enum claim, decided inside the calculation (FAMA-60, D1232 ③). */
 const creditPolicyClaims = (input: CreditPolicyInput) => {
   const calculated = calculateCreditPolicy(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** MA-26's enum claim, decided inside the calculation (FAMA-61, D1233 ③). */
+const optimalCashBalanceClaims = (input: OptimalCashBalanceInput) => {
+  const calculated = calculateOptimalCashBalance(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -303,6 +311,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("creditPolicy", "input", calculateCreditPolicy, creditPolicyContextResult),
     claim: creditPolicyClaims,
   },
+  {
+    ...reshaped(
+      "optimalCashBalance",
+      "input",
+      calculateOptimalCashBalance,
+      optimalCashBalanceContextResult,
+    ),
+    claim: optimalCashBalanceClaims,
+  },
 ];
 
 /**
@@ -327,7 +344,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59 and FAMA-60 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60 and FAMA-61 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -337,6 +354,7 @@ export const splitSearchScopes = {
     "shareBasedPayment",
     "debtRestructuring",
     "creditPolicy",
+    "optimalCashBalance",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

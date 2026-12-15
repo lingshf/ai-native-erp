@@ -40,6 +40,7 @@ import { economicValueAddedInstructions } from "./economic-value-added.ts";
 import { shareBasedPaymentInstructions } from "./share-based-payment.ts";
 import { debtRestructuringInstructions } from "./debt-restructuring.ts";
 import { creditPolicyInstructions } from "./credit-policy.ts";
+import { optimalCashBalanceInstructions } from "./optimal-cash-balance.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -91,5 +92,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     shareBasedPayment: joined(shareBasedPaymentInstructions),
     debtRestructuring: joined(debtRestructuringInstructions),
     creditPolicy: joined(creditPolicyInstructions),
+    optimalCashBalance: joined(optimalCashBalanceInstructions),
   };
 }

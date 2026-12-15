@@ -155,6 +155,9 @@ export const EconomicValueAdded = lazy(
 export const ShareBasedPayment = lazy(() => import("../share-based-payment/ShareBasedPayment.tsx"));
 export const DebtRestructuring = lazy(() => import("../debt-restructuring/DebtRestructuring.tsx"));
 export const CreditPolicy = lazy(() => import("../credit-policy/CreditPolicy.tsx"));
+export const OptimalCashBalance = lazy(
+  () => import("../optimal-cash-balance/OptimalCashBalance.tsx"),
+);
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));

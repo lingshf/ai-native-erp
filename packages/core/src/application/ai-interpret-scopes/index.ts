@@ -89,6 +89,7 @@ import type {
   ShareBasedPaymentContext,
   DebtRestructuringContext,
   CreditPolicyContext,
+  OptimalCashBalanceContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -207,7 +208,8 @@ export type AiInterpretContext =
   | EconomicValueAddedContext
   | ShareBasedPaymentContext
   | DebtRestructuringContext
-  | CreditPolicyContext;
+  | CreditPolicyContext
+  | OptimalCashBalanceContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
