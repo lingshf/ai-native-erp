@@ -15,6 +15,10 @@ export const navLinks = (entries: readonly (NavItem | NavGroup)[] = navigation):
 export const linksTo = (routes: string[]) =>
   routes.flatMap((to) => navLinks().filter((item) => item.to === to));
 
+/** `list` with `item` removed, or appended when `add` is set. */
+export const toggled = (list: string[], item: string, add: boolean) =>
+  add ? [...list, item] : list.filter((other) => other !== item);
+
 /** A titled group's id is its heading key without "shell.nav.", e.g. "setup" or "favorites". */
 const groups = navigation.filter((group) => group.heading);
 export const groupId = ({ heading }: NavGroup) => heading?.slice(10) ?? "";
@@ -87,7 +91,7 @@ export function useNavState(pathname: string) {
 export function visit(recent: string[], pathname: string) {
   const to = navOwner(pathname)?.to;
   if (!to || to === "/" || recent[0] === to) return recent;
-  return [to, ...recent.filter((other) => other !== to)].slice(0, 5);
+  return [to, ...toggled(recent, to, false)].slice(0, 5);
 }
 
 /** The menu link a page belongs to: the longest `to` it equals or lies under; `/` matches only itself. */

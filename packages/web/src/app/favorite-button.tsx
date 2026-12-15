@@ -1,5 +1,5 @@
 import type { Language } from "../ui/index.ts";
-import { maxFavorites, type NavState, navOwner } from "./nav-state.ts";
+import { maxFavorites, type NavState, navOwner, toggled } from "./nav-state.ts";
 import { shellText } from "./shell-text.ts";
 
 type FavoriteButtonProps = {
@@ -30,12 +30,7 @@ export function FavoriteButton({ language, pathname, nav, onNav }: FavoriteButto
       aria-pressed={pressed}
       disabled={full}
       title={full ? t("shell.favoritesFull") : undefined}
-      onClick={() =>
-        onNav({
-          ...nav,
-          favorites: pressed ? favorites.filter((other) => other !== to) : [...favorites, to],
-        })
-      }
+      onClick={() => onNav({ ...nav, favorites: toggled(favorites, to, !pressed) })}
     >
       {pressed ? "★" : "☆"} <span>{name}</span>
     </button>

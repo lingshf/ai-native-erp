@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
 import { NavSearchBox, NavSearchResults } from "./nav-search-box.tsx";
-import { groupId, linksTo, type NavState, navLinks, ownerGroup } from "./nav-state.ts";
+import { groupId, linksTo, type NavState, navLinks, ownerGroup, toggled } from "./nav-state.ts";
 import { labelOf, type NavGroup, type NavItem, navigation } from "./navigation.ts";
 import { shellText } from "./shell-text.ts";
 
@@ -29,10 +29,7 @@ export function Sidebar({ language, pathname, keep, reportSearch, nav, onNav }: 
   const toggle = (id: string) => {
     const open = shown(id);
     if (open && id === owner) setClosedAt(pathname);
-    onNav({
-      ...nav,
-      expanded: open ? nav.expanded.filter((other) => other !== id) : [...nav.expanded, id],
-    });
+    onNav({ ...nav, expanded: toggled(nav.expanded, id, !open) });
   };
   // Favourites, then recent pages (§6): titled groups like the others, shown once they hold a page.
   const lists = (
