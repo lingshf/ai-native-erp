@@ -69,10 +69,9 @@ test("off: Ctrl+K, a page name, ↓ and Enter open the page; the setup guide sta
 
 test("off, en, green, 390 px: the hint, the guide and long page names fit the bar (NAV-01e e7)", async () => {
   const options = { ...zhRed("ai-command-off-narrow"), language: "en", theme: "green" } as const;
-  await runCase(options, async (page) => {
+  await runCase(options, async (page, t) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${off}/#/journals?company=DEFAULT`);
-    await page.keyboard.press("Control+K");
+    await openBar(page, off, t, aiCommandLabels.en.title);
     const dialog = page.getByRole("dialog", { name: aiCommandLabels.en.title, exact: true });
     await visible(dialog.getByText(aiCommandLabels.en.offJump));
     await visible(dialog.getByRole("link", { name: aiStatusLabels.en.off, exact: true }));

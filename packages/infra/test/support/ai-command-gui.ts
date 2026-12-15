@@ -15,13 +15,16 @@ export const lockedText = "AI 内容未填入：当前单据正在提交，完�
 export const bar = (page: Page) => page.getByRole("dialog", { name: text.title, exact: true });
 export const prompt = (page: Page) => bar(page).getByLabel(text.prompt, { exact: true });
 
-/** Opens the journals page with "New journal" focused, then the bar with Ctrl+K. */
-export async function openBar(page: Page, address: string, t: T) {
+/**
+ * Opens the journals page with "New journal" focused, then the bar with Ctrl+K: a Ctrl+K before the
+ * workspace is up opens nothing. `title` is the bar's title in the case's language.
+ */
+export async function openBar(page: Page, address: string, t: T, title = text.title) {
   await page.goto(`${address}/#/journals?company=DEFAULT`);
   const opener = button(page, t("journal.new"));
   await opener.focus();
   await page.keyboard.press("Control+K");
-  await visible(bar(page));
+  await visible(page.getByRole("dialog", { name: title, exact: true }));
   return opener;
 }
 
