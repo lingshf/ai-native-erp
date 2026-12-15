@@ -87,7 +87,7 @@ const scriptNumbers = [...readFileSync(new URL("./capture-v0.44.0.mjs", import.m
 const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 5,320.00 26,000.00 23,000.00 10,800.00 100,000.00 30,000.00 20,000.00 50,000.00 42,000.00 40,500.00 102,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00 再订货点（件） 80 Reorder point (units) 80 8 个月 8 months 2241 6610`;
 
 // v0.44.0 (S66): one text that carries every figure the accrual, schedule and period-close scenes read, in both languages (the fake answers from the locator, not from a DOM).
-const S66_TEXT = "1,200.00 2241 6610 2026-01-31 2026-02-01 2026-12-31 2027-01-01 2026-04 2026-05-01 两期影响 Effect on two periods 已冲回 Reversed 待冲回 Awaiting reversal 冲回来源：本笔计提 Reversal source: this accrual 待冲回 1 笔 1 awaiting reversal 冲回日 2027-01-01，待该期间开放后生成 Reversal date 2027-01-01: generated once that period is open. 关闭 Closed 以下应计待冲回，生成冲回或作废后才能关闭： Reverse or void these pending accruals before closing:";
+const S66_TEXT = "年度保险 / Annual insurance 12,000.00 2026-01-01 1,200.00 2241 6610 2026-01-31 2026-02-01 2026-12-31 2027-01-01 2026-04 2026-05-01 两期影响 Effect on two periods 已冲回 Reversed 待冲回 Awaiting reversal 冲回来源：本笔计提 Reversal source: this accrual 待冲回 1 笔 1 awaiting reversal 冲回日 2027-01-01，待该期间开放后生成 Reversal date 2027-01-01: generated once that period is open. 关闭 Closed 以下应计待冲回，生成冲回或作废后才能关闭： Reverse or void these pending accruals before closing:";
 
 const TABLES_BY_PAGE = [
   [/#\/management\/activity-costing/u, ["作业分配率", "Activity rates", "两种方法的单位成本", "Unit cost by method"]],
@@ -328,7 +328,7 @@ class Loc {
   async innerText() {
     const d = this.desc;
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
-    if (/#\/(deferral-schedules\/accruals|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;
+    if (/#\/(deferral-schedules\/|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;
     if (process.env.ERP_FAKE_NOTABLEFIGURE && /eps-table|cash-table|prov-table|eoq-costs-table|bc-totals-table/u.test(d)) return "no figures";
     if (process.env.ERP_FAKE_NOLINEFIGURE && /role\(table,(凭证行|Journal lines)/u.test(d)) return "no figures";
     if (/role\(table,(凭证行|Journal lines)/u.test(d)) return FIGURES.replace("10,800.00 ", "");

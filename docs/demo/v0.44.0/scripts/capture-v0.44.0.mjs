@@ -3269,7 +3269,14 @@ async function scheduleInterpret({ page, combo, tag }) {
   await page.goto(`${base}/#/deferral-schedules/${id}?${new URLSearchParams({ company })}`);
   await askInterpretation(page, combo, L66.explainSchedule);
   await shootInterpretation(page, combo, `93-schedule-interpret-${tag}`, {
-    anchor: async () => mustBeOnScreen(page, page.getByRole("heading", { level: 2 }).first(), `${tag} scene 93 schedule title`),
+    anchor: async () => {
+      const title = page.locator("h2#deferral-detail");
+      await mustBeOnScreen(page, title, `${tag} scene 93 schedule title`);
+      must((await textOf(title)).includes("年度保险 / Annual insurance"), `${tag} scene 93: the page is not the seeded schedule: ${await textOf(title)}`);
+      const facts = page.locator("dl.deferral-facts");
+      await mustBeOnScreen(page, facts, `${tag} scene 93 schedule facts`);
+      for (const figure of ["12,000.00", "2026-01-01", "2026-12-31"]) must((await textOf(facts)).includes(figure), `${tag} scene 93: the schedule facts lack ${figure}`);
+    },
     checkAnswer: (answer) => must(answer.trim().length > 0, `${tag} scene 93: the ✦ answer is empty`),
     withheld: [company, "1123", "6602"],
   });

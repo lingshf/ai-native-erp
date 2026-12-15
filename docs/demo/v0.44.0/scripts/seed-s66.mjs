@@ -60,11 +60,17 @@ async function voucher(company, date, minor, memo, debit = "1000", credit = "400
 
 const EXPENSE = { kind: "expense", name: "1月电费 / January electricity", basis: "Meter reading, invoice not yet received", amountMinor: 120000, period: "2026-01", balanceAccount: "2241", plAccount: "6610" };
 
+/** The accrual and schedule previews answer { status: "ok", preview: { fingerprint } }; anything else stops the seed here, not at a 400 on the create. */
+function fingerprintOf(result, what) {
+  if (result?.status !== "ok" || typeof result.preview?.fingerprint !== "string") throw new Error(`${what} preview was not ok: ${JSON.stringify(result).slice(0, 200)}`);
+  return result.preview.fingerprint;
+}
+
 /** An accrual through preview and confirm (the paired path when the next month is open, otherwise pending). */
 async function accrue(company, request) {
   const path = `/api/v1/companies/${company}/accruals`;
   const preview = await send("POST", `${path}/preview`, request);
-  const created = await send("POST", path, { ...request, commandKey: randomUUID(), fingerprint: preview.fingerprint });
+  const created = await send("POST", path, { ...request, commandKey: randomUUID(), fingerprint: fingerprintOf(preview, "accrual") });
   return created.accrualId;
 }
 
@@ -95,7 +101,7 @@ async function main() {
     const schedule = { kind: "prepaid", method: "monthly", name: "年度保险 / Annual insurance", totalMinor: 1_200_000, startDate: "2026-01-01", endDate: "2026-12-31", balanceAccount: "1123", plAccount: "6602", sourceJournalId: source };
     const schedules = `/api/v1/companies/${ai}/deferral-schedules`;
     const preview = await send("POST", `${schedules}/preview`, schedule);
-    const created = await send("POST", schedules, { ...schedule, commandKey: randomUUID(), fingerprint: preview.fingerprint });
+    const created = await send("POST", schedules, { ...schedule, commandKey: randomUUID(), fingerprint: fingerprintOf(preview, "schedule") });
     accrualIds[key] = { pending, accrual: accrualId, accrualEntry: detail.accrualEntryId, schedule: created.scheduleId };
   }
   await writeFile(seedIdsFile, `${JSON.stringify({ ...ids, accrualCompanies, accrualIds }, null, 2)}\n`);

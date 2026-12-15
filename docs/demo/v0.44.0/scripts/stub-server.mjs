@@ -188,7 +188,9 @@ function route(method, path, body) {
   const accrual = /^\/api\/v1\/companies\/[A-Z0-9][A-Z0-9_.:-]{0,59}\/(accruals|deferral-schedules)(\/preview|\/[^/]+)?$/u.exec(path);
   if (accrual) {
     const [, what, tail] = accrual;
-    if (method === "POST" && tail === "/preview") return [200, { fingerprint: "f".repeat(64) }];
+    // The real contract nests the fingerprint: { status: "ok", preview: { fingerprint, ... } }; a create without a well-formed fingerprint is refused like the service would.
+    if (method === "POST" && tail === "/preview") return [200, { status: "ok", preview: { fingerprint: "f".repeat(64) } }];
+    if (method === "POST" && !tail && !/^[0-9a-f]{64}$/u.test(String(body.fingerprint ?? ""))) return reject("fingerprint", "api.error.fingerprint");
     if (method === "POST" && !tail) return [201, what === "accruals" ? { accrualId: "stub-accrual" } : { scheduleId: "stub-schedule" }];
     if (method === "GET" && what === "accruals" && tail) return [200, { accrualEntryId: "stub-accrual-entry" }];
   }
