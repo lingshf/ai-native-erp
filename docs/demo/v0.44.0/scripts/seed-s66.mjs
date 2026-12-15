@@ -30,7 +30,7 @@ const ACCOUNTS = [
   ["2241", "应付费用 / Accrued expenses", "LIABILITY", "otherLiabilities"],
   ["1132", "应收利息 / Interest receivable", "ASSET", "otherAssets"],
   ["6111", "利息收入 / Interest income", "REVENUE", "otherRevenue"],
-  ["1123", "预付费用 / Prepaid expenses", "ASSET", "otherAssets"],
+  ["1123", "预付费用 / Prepaid expenses", "ASSET", "prepayments"],
   ["6602", "摊销费用 / Amortisation expense", "EXPENSE", "operatingExpense"],
 ];
 
