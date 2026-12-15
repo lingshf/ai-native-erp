@@ -175,6 +175,29 @@ it.each(["demo", "copilot"] as const)(
   },
 );
 
+/** Case a (a reversal year, all vested persons exercised): the D1219 order the SDK is sent. */
+const d1219Order = [
+  "adding the expense only when it is not negative",
+  "the reversal claim listed at the end of this instruction, as one sentence",
+  "that the expenses sum to the total cost for the persons who vested, with no amounts",
+  "the exercise entry without the transfer-out line",
+  "then the exercise claim; then the principles",
+  "Claims allowed for this result: Year 2: a lower vesting estimate cut the cumulative cost",
+  "All 55 vested persons exercised",
+];
+it("copilot: case a is told the D1219 order, not every year's expense or the transfer line", async () => {
+  const { target, adapter } = await start("copilot");
+  expect(await askInterpret(target, body(cases.leaversRise.inputs))).toMatchObject({
+    status: "answer",
+  });
+  const sent = "sent" in adapter ? (adapter.sent()?.instruction ?? "") : "";
+  const at = d1219Order.map((phrase) => sent.indexOf(phrase));
+  expect(at, "every D1219 step, in order").toEqual([...at].sort((a, b) => a - b));
+  expect(at).not.toContain(-1);
+  expect(sent).not.toMatch(/each year's vesting count, cumulative cost and expense/);
+  expect(sent).not.toMatch(/the claims listed at the end of this instruction, that the expenses/);
+});
+
 it("shareBasedPayment rejects a sent result, field issues, a wrong shape, extra or missing keys", async () => {
   const { target, adapter } = await start();
   const { parValue: _, ...noPar } = fa29.inputs;
