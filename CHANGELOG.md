@@ -6,7 +6,74 @@
 
 ## [Unreleased]
 
-（`dc3626fee4a2d99c41e29d67ea2b93ecfffdff81`（v0.45.0 拟定 tag 目标）之后已合并、不属于 v0.45.0：OPS-03 Bundle measure 工作流接受预算（[#1063](https://github.com/lingshf/ai-native-erp/pull/1063)）、FAMA-62 FA-31 非货币性资产交换计算器（[#1064](https://github.com/lingshf/ai-native-erp/pull/1064)）；其条目待下一版整理。）
+（`c62ed8ef77764b09a56f3a7eb1c66a758604a018` 之后尚无新的合并。）
+
+## [0.46.0] - 候选（未发布）
+
+> **状态：候选，未发布。** 没有日期、没有 tag、没有 Release；**Demo 窗口尚未运行**（本版没有我方运行证据，规则 16 须协调者授权窗口）。应用树（预期窗口 SHA）：`c62ed8ef77764b09a56f3a7eb1c66a758604a018`（FAMA-65 [#1078](https://github.com/lingshf/ai-native-erp/pull/1078)，Sprint S71 产品终点；**候选目标以 main Full 绿后的该提交为准，协调者确认前不视为定稿**）。tag 目标须按 D1022 ③ 在证据 PR 合并后核对，并须用户授权。v0.40.0 至 v0.45.0 也尚未打 tag 或发布；v0.45.0 的拟定 tag 目标是 `dc3626fee4a2d99c41e29d67ea2b93ecfffdff81`（已核对）。
+>
+> **版本号**：minor（0.45.0 → 0.46.0）：0.x 阶段，有新的用户可见功能（Sprint S70 增补与 S71：FA-31、FA-32、FA-33、MA-27 四个计算器，UI-18 第 3、4 步，UI-19 换公司往返重置修复，UI-20 教材样例分组），**没有数据库迁移**。
+>
+> **范围**：自 v0.45.0 的拟定 tag 目标 `dc3626fee4a2d99c41e29d67ea2b93ecfffdff81` 起到 `c62ed8ef77764b09a56f3a7eb1c66a758604a018`：`git log --first-parent --oneline dc3626f..c62ed8e` 为 15 个提交，其中 9 个是产品、测试或工具提交，其余 6 个只改文档（#1066 v0.45.0 日期、#1067、#1070、#1071、#1072、#1075 的任务书与评审）。排除文档、CHANGELOG 与 `design/` 下 Markdown 之后的 `git diff --shortstat dc3626f c62ed8e`：256 files changed, 20879 insertions(+), 370 deletions(-)。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1063](https://github.com/lingshf/ai-native-erp/pull/1063) | OPS-03 Bundle measure 工作流接受预算（D1239，只改工具） | `ec283ac` |
+> | [#1064](https://github.com/lingshf/ai-native-erp/pull/1064) | FAMA-62 FA-31 非货币性资产交换（D1240） | `0f890d2` |
+> | [#1068](https://github.com/lingshf/ai-native-erp/pull/1068) | UI-18 第 3 步“负债”子组（D1252） | `3317b4c` |
+> | [#1069](https://github.com/lingshf/ai-native-erp/pull/1069) | FAMA-63 FA-32 外币报表折算（D1251） | `1b1b746` |
+> | [#1073](https://github.com/lingshf/ai-native-erp/pull/1073) | UI-19 换公司往返重置（D1255） | `384589b` |
+> | [#1074](https://github.com/lingshf/ai-native-erp/pull/1074) | FAMA-64 FA-33 持有待售资产（D1256） | `3a8f72b` |
+> | [#1077](https://github.com/lingshf/ai-native-erp/pull/1077) | UI-18 第 4 步“收入与税”子组（D1259） | `a791cce` |
+> | [#1076](https://github.com/lingshf/ai-native-erp/pull/1076) | UI-20 教材样例分组（D1257） | `09f893d` |
+> | [#1078](https://github.com/lingshf/ai-native-erp/pull/1078) | FAMA-65 MA-27 财务杠杆与无差别点（D1258） | `c62ed8ef77764b09a56f3a7eb1c66a758604a018` |
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only dc3626f c62ed8e -- packages/infra/migrations` 无输出，最新仍是 `039-accruals.sql`）；`package.json` 与 `package-lock.json` 不变；`packages/core/package.json` 新增 12 个 `exports` 子路径（FA-31、FA-32、FA-33、MA-27 各 3 个）。
+
+### Added（用户可见）
+
+- **非货币性资产交换 FA-31**（FAMA-62，[#1064](https://github.com/lingshf/ai-native-erp/pull/1064)，D1240）：财务会计专题 → 资产，在“政府补助”之后（`#/nonmonetary-exchange`）。只计算，不读账簿，不生成凭证。输入：“具有商业实质且公允价值能够可靠计量”、换出资产账面价值与公允价值、补价方向（无 / 支付 / 收到）与相关税费；整组规则：补价比例不低于 25%、或按账面价值计量的成本不为正时，结果区只显示规则说明，✦ 不发送。结果：补价比例、“公允价值基础 / 账面价值基础”两列小表、计量基础句与资产处置损益论断、分录预览（零行不显示）。“✦ 解读非货币性资产交换”（范围 `nonmonetaryExchange`）；教学样例“载入教学样例 FA-31”。
+- **外币报表折算 FA-32**（FAMA-63，[#1069](https://github.com/lingshf/ai-native-erp/pull/1069)，D1251）：财务会计专题 → 金融工具与长期投资，在“合并抵销”之后（`#/fx-statement-translation`）。现行汇率法折算全资境外子公司报表：资产、负债按期末汇率，实收资本按历史汇率，利润按平均汇率，外币报表折算差额倒挤并计入其他综合收益；结果为三列表。“✦ 解读外币报表折算”（范围 `fxStatementTranslation`）；教学样例 FA-32。
+- **持有待售资产 FA-33**（FAMA-64，[#1074](https://github.com/lingshf/ai-native-erp/pull/1074)，D1256）：财务会计专题 → 资产，在“非货币性资产交换”之后（`#/held-for-sale`）。按 CAS 42 计量一项单项非流动资产：划分时按账面价值与公允价值减出售费用后净额孰低，持有期间不计提折旧，净额回升只在划分后确认的减值内转回。“✦ 解读持有待售资产”（范围 `heldForSale`）；教学样例 FA-33。
+- **财务杠杆与每股收益无差别点 MA-27**（FAMA-65，[#1078](https://github.com/lingshf/ai-native-erp/pull/1078)，D1258）：管理会计 → 预算与规划，在“最佳现金持有量”之后（`#/management/financial-leverage`）。8 个输入分三组：经营（M、F）、现有资本结构（I、PD、T、N）、筹资方案（ΔN、ΔI）；结果含 EBIT 与 DOL、“两种筹资方案”三列表（年利息、普通股股数、每股收益、财务杠杆系数、总杠杆系数）、无差别点 EBIT\* 与 EPS\* 及结论句；不适用的系数显示“不适用”，M ≤ F 时只显示规则文案。“✦ 解读财务杠杆与无差别点”（范围 `financialLeverage`）；教学样例 MA-27。
+- **UI-20 教材样例分组**（[#1076](https://github.com/lingshf/ai-native-erp/pull/1076)，D1257）：教材样例公司的“教材样例”表按节（财务会计 FA、管理会计 MA）分组，节内再按教材章节分行组；表头、行与 Tab 顺序不变。样例上限由 60 改为 100。
+- **UI-18 第 3、4 步**（[#1068](https://github.com/lingshf/ai-native-erp/pull/1068) D1252；[#1077](https://github.com/lingshf/ai-native-erp/pull/1077) D1259）：租赁负债、利润分配（第 3 步），递延所得税、坏账准备（第 4 步）的被阻断 ✦ 与前两步一致：可 Tab 聚焦、`aria-disabled="true"`、说明为页面可见理由、不打开面板；递延所得税在应纳税所得额为负时也阻断。另合并若干重复 CSS 选择器，计算样式不变。见[界面指南](docs/user/ui-guide.md)。
+- **计数**：教学样例目录 56 → 60 行；✦ 范围 81 → 85；导航 77 → 81；教学样例的迁移仍为 039（计数由 `git grep` 在 `c62ed8e` 上核对：`kind: z.literal(` 85，`{ to: ` 81）。
+
+### Fixed
+
+- **换公司往返后 ✦ 不再阻断**（UI-19，[#1073](https://github.com/lingshf/ai-native-erp/pull/1073)，D1255）：20 个计算页（财务会计 10、管理会计 10）上，在 A 公司按下 ✦、面板未加载完时把输入改成无效，再换到 B 又回到 A，✦ 曾不再阻断且点击会打开空面板；现在照常阻断。20 页改用共享 `useResetOnCompanyChange`；FA-32 与资金预测页行为不变。
+
+### Changed
+
+- 首屏体积（gzip，绝对上限 154,700 B）：#1064 +75 B（152,947 → 153,022）；#1069 +96 B（→ 153,118）；#1074 +55 B（→ 153,173）；#1078 +98 B（→ 153,271）；#1068、#1073、#1076、#1077 首屏 ±0。**数字来自各 PR 正文，我方未为候选重新测量。**
+
+### 流程（无用户可见变化）
+
+- OPS-03（[#1063](https://github.com/lingshf/ai-native-erp/pull/1063)，D1239）：`Bundle measure` 工作流新增可选输入 `budgets`，超预算时作业失败；`bundle-measure.mjs` 新增 `--budget-input`。不改产品代码。
+- 其余 6 个提交只改文档：v0.45.0 日期、S70 增补任务书、S70 评审与 S71 计划、S71 任务书与裁定。
+
+### 已知限制
+
+- FA-31/32/33 与 MA-27 都只计算，不读账簿、不生成凭证；各自范围限制见[总账与结账](docs/user/ledger.md)与[管理会计](docs/user/management-accounting.md)。
+- UI-18 做到第 4 步；其余页面的 ✦ 入口不在本版范围。
+- **Demo 窗口尚未运行**：本版没有门 2 证据。
+- 上面的数字来自 PR 正文，不是我方测量。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。
+
+- **数据库**：无迁移，升级不改库结构。
+- **`ai-interpret`**：请求联合类型新增 `nonmonetaryExchange`、`fxStatementTranslation`、`heldForSale`、`financialLeverage`；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 12 个子路径：`./contracts/nonmonetary-exchange`、`fx-statement-translation`、`held-for-sale`、`financial-leverage`，各带 `-claims` 与 `-schema`。
+- **路由**：`/nonmonetary-exchange`、`/fx-statement-translation`、`/held-for-sale`、`/management/financial-leverage`。
+- **可访问性**：租赁负债、利润分配、递延所得税、坏账准备四页的 ✦ 在阻断态不再有 `disabled` 属性，改为 `aria-disabled="true"`。
+- **API**：教材样例响应体上限由 60 改为 100（D1134 防护）。
+
+### 候选记录
+
+- 没有日期；应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018`；窗口之后的 D1022 ③ 比较待做。
 
 ## [0.45.0] - 2026-12-15
 
