@@ -154,6 +154,36 @@ describe("companies page (FAMA-02b)", () => {
       within(row as HTMLElement).getByRole("button", { name: `✦ ${companyZh["tb.explain"]}` }),
     ).toBeTruthy();
   });
+  it("groups the samples under section titles and chapter headers (UI-20, D1257 ②)", async () => {
+    serve();
+    render(<App />);
+    const list = await screen.findByRole("table", { name: companyZh["tb.list"] });
+    const sections = await within(list).findAllByRole("heading", { level: 4 });
+    expect(sections.map(({ textContent }) => textContent)).toEqual([
+      "财务会计（FA） · 1 个样例",
+      "管理会计（MA） · 1 个样例",
+    ]);
+    const chapters = within(list)
+      .getAllByRole("rowheader")
+      .filter((header) => header.getAttribute("scope") === "rowgroup")
+      .map(({ textContent }) => textContent);
+    expect(chapters).toEqual(["财务会计（FA） · 1 个样例", "3", "管理会计（MA） · 1 个样例", "3"]);
+    expect(within(list).getByRole("rowheader", { name: /^MA-1 ·/u })).toBeTruthy();
+  });
+  it("titles the sections in English (UI-20, D1257 ③)", async () => {
+    serve();
+    window.localStorage.setItem(
+      preferenceStorageKey,
+      JSON.stringify({ language: "en", theme: "green", teaching: false }),
+    );
+    render(<App />);
+    const list = await screen.findByRole("table", { name: companyEn["tb.list"] });
+    const sections = await within(list).findAllByRole("heading", { level: 4 });
+    expect(sections.map(({ textContent }) => textContent)).toEqual([
+      "Financial accounting (FA) · 1 samples",
+      "Management accounting (MA) · 1 samples",
+    ]);
+  });
   it("flags MA-4 of a pre-FAMA-09 host even when it is not on the loaded company page (D886)", async () => {
     const server = serve();
     const budget = { ...calculator, id: "MA-4", route: "/management/budget" };

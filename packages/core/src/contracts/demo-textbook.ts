@@ -131,9 +131,9 @@ export const textbookHostSchema = z.strictObject({
   legacy: z.boolean(),
 });
 export const textbookCatalogueSchema = z.strictObject({
-  // FAMA-45 (D1134): the cap guards the response size; it is not a product rule. At 60 samples,
-  // re-assess whether the textbook page should group samples by FA / MA and chapter.
-  samples: z.array(textbookSampleSchema).max(60),
+  // FAMA-45 (D1134): the cap guards the response size; it is not a product rule. UI-20 (D1257)
+  // groups the page by FA / MA and chapter; at 100 samples, re-assess paging or filtering.
+  samples: z.array(textbookSampleSchema).max(100),
   /** The 200 highest-numbered sandbox `TBnn` companies, highest first. */
   hosts: z.array(textbookHostSchema).max(200),
 });
@@ -147,3 +147,66 @@ export type TextbookHostDto = z.infer<typeof textbookHostSchema>;
 export type TextbookSampleDto = z.infer<typeof textbookSampleSchema>;
 export type TextbookCatalogueDto = z.infer<typeof textbookCatalogueSchema>;
 export type TextbookGeneratedDto = z.infer<typeof textbookGeneratedSchema>;
+
+export type TextbookSampleGroup = {
+  /** The id prefix: "FA", "MA", or any other prefix the sample id pattern allows. */
+  section: string;
+  /** The normalized chapter, or null when the sample has no chapter to group by. */
+  chapter: string | null;
+  samples: TextbookSampleDto[];
+};
+
+/** Each section's books, most preferred first, matched by title prefix (UI-20, D1257 ①). */
+const preferredBooks: Readonly<Record<string, readonly string[]>> = {
+  FA: ["《会计》", "《财务成本管理》"],
+  MA: ["《财务成本管理》", "《会计》"],
+};
+const sectionOrder = Object.keys(preferredBooks);
+const chapterNumber = /^第\s*[0-9〇一二三四五六七八九十百]+\s*章\s*/u;
+const trailingNote = /（[^（）]*）$/u;
+
+const sectionOf = (sample: TextbookSampleDto) => sample.id.slice(0, sample.id.indexOf("-"));
+
+/** "第二章 存货（期末计量）" → "存货"; null when nothing is left. */
+function normalizeChapter(chapter: string) {
+  return chapter.replace(chapterNumber, "").replace(trailingNote, "").trim() || null;
+}
+
+/** The first chapter of the section's preferred book, else the other one, else the first reference. */
+function chapterOf(sample: TextbookSampleDto, section: string) {
+  const { references } = sample;
+  const preferred = (preferredBooks[section] ?? [])
+    .map((title) => references.find(({ book }) => book.startsWith(title)))
+    .find(Boolean);
+  const chapter = (preferred ?? references[0])?.chapters[0];
+  return chapter === undefined ? null : normalizeChapter(chapter);
+}
+
+/** Section rank: FA, MA, then other prefixes in first-appearance order. */
+function rankSections(sections: readonly string[]) {
+  const known = (section: string) => sectionOrder.indexOf(section);
+  const rank = (section: string) => (known(section) >= 0 ? known(section) : sectionOrder.length);
+  return [...sections].sort((a, b) => rank(a) - rank(b));
+}
+
+/**
+ * UI-20 (D1257 ①): the catalogue grouped by section (id prefix) and chapter. Groups keep their first
+ * appearance within a section and samples keep catalogue order; every sample appears exactly once.
+ */
+export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): TextbookSampleGroup[] {
+  const sections = new Map<string, Map<string | null, TextbookSampleDto[]>>();
+  for (const sample of samples) {
+    const section = sectionOf(sample);
+    const chapters = sections.get(section) ?? new Map<string | null, TextbookSampleDto[]>();
+    sections.set(section, chapters);
+    const chapter = chapterOf(sample, section);
+    chapters.set(chapter, [...(chapters.get(chapter) ?? []), sample]);
+  }
+  return rankSections([...sections.keys()]).flatMap((section) =>
+    [...(sections.get(section) ?? [])].map(([chapter, grouped]) => ({
+      section,
+      chapter,
+      samples: grouped,
+    })),
+  );
+}
