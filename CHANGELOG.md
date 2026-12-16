@@ -8,9 +8,9 @@
 
 （`c62ed8ef77764b09a56f3a7eb1c66a758604a018` 之后尚无新的合并。）
 
-## [0.46.0] - 候选（未发布）
+## [0.46.0] - 2026-12-16
 
-> **状态：候选，未发布。** 没有日期、没有 tag、没有 Release；**Demo 已运行**（2026-12-16 门 2 第 3 次实跑通过，314 张截图，见 [Demo 证据](docs/demo/v0.46.0/run-through.md)；无 QA 目检）。应用树（预期窗口 SHA）：`c62ed8ef77764b09a56f3a7eb1c66a758604a018`（FAMA-65 [#1078](https://github.com/lingshf/ai-native-erp/pull/1078)，Sprint S71 产品终点；**候选目标以 main Full 绿后的该提交为准，协调者确认前不视为定稿**）。tag 目标须按 D1022 ③ 在证据 PR 合并后核对，并须用户授权。v0.40.0 至 v0.45.0 也尚未打 tag 或发布；v0.45.0 的拟定 tag 目标是 `dc3626fee4a2d99c41e29d67ea2b93ecfffdff81`（已核对）。
+> **状态：待发布（未打 tag、未发 Release）。** 发布日 2026-12-16。**Demo 已运行**（2026-12-16 门 2 第 3 次实跑通过，314 张截图，见 [Demo 证据](docs/demo/v0.46.0/run-through.md)；无 QA 目检）。应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018`（FAMA-65 [#1078](https://github.com/lingshf/ai-native-erp/pull/1078)，Sprint S71 产品终点；main Full 49819344278 绿），工具树 `23bc8f5`，端口 4410。tag 目标是证据 PR [#1084](https://github.com/lingshf/ai-native-erp/pull/1084) 的合并提交 `dcab8415a151e757da9e34af6900f7eb0a34cf69`；其 `packages/` 树与 `c62ed8e` 相同（`git diff --name-only c62ed8e dcab841 -- packages` 为空，D1022 ③），须用户授权。v0.40.0 至 v0.45.0 也尚未打 tag 或发布；v0.45.0 的拟定 tag 目标是 `dc3626fee4a2d99c41e29d67ea2b93ecfffdff81`（已核对）。
 >
 > **版本号**：minor（0.45.0 → 0.46.0）：0.x 阶段，有新的用户可见功能（Sprint S70 增补与 S71：FA-31、FA-32、FA-33、MA-27 四个计算器，UI-18 第 3、4 步，UI-19 换公司往返重置修复，UI-20 教材样例分组），**没有数据库迁移**。
 >
@@ -73,7 +73,7 @@
 
 ### 候选记录
 
-- 没有日期；应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018`；窗口之后的 D1022 ③ 比较待做。
+- 发布日 2026-12-16；应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018`；D1022 ③ 已核对（见上）。评审遗留（非阻塞）：场景 104b、105b 最底一行被截边，下版调整锚点；`capture-v0.46.0.mjs` 中约 400 字符的单行调用和 `main()` 场景列表过长，择机拆分；74c/74d 桩不产生，跟踪项由 PO 建。
 
 ## [0.45.0] - 2026-12-15
 
