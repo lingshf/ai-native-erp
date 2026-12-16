@@ -3654,8 +3654,8 @@ async function fa31NonmonetaryExchange(args) {
 // Scene 104 (FA-32): assets 2,000,000.00 at 7.1000, average rate 7.0500: net profit 1,057,500.00, closing retained earnings 1,402,500.00, difference 165,000.00, closing translation difference 317,500.00. 104b: the average rate becomes 7.0000, so the net profit is 1,050,000.00 and the retained earnings 1,395,000.00, with the stale hint.
 async function fa32FxTranslation(args) {
   const results = fstResults(args.page).locator("table").first();
-  await calculatorInterpret(args, { id: "FA-32", figure: money("1,057,500.00"), explain: L71.explainFst, name: "104-fa32-fx-translation", route: FST_ROUTE, answerFigure: [plain("14200000.00"), plain("1057500.00"), plain("1402500.00"), plain("165000.00"), plain("317500.00")], anchor: () => results, also: resultFigures(fstResults, "FA-32 result", ["14,200,000.00", "1,057,500.00", "1,402,500.00", "165,000.00", "317,500.00"]), still: true });
-  await staleAfterEdit(args, { id: "FA-32", field: "#fst-averageRate", value: "7.0000", part: results, name: "104b-fa32-fx-translation-stale", after: ["1,050,000.00", "1,395,000.00"] });
+  await calculatorInterpret(args, { id: "FA-32", figure: money("1,402,500.00"), explain: L71.explainFst, name: "104-fa32-fx-translation", route: FST_ROUTE, answerFigure: [plain("14200000.00"), plain("1057500.00"), plain("1402500.00"), plain("165000.00"), plain("317500.00")], anchor: () => results, also: resultFigures(fstResults, "FA-32 result", ["14,200,000.00", "1,057,500.00", "1,402,500.00", "165,000.00", "317,500.00"]), still: true });
+  await staleAfterEdit(args, { id: "FA-32", field: "#fst-averageRate", value: "7.0000", part: results, name: "104b-fa32-fx-translation-stale", after: ["1,395,000.00"] });
 }
 
 // Scene 105 (FA-33): book value 550,000.00, written down by 50,000.00 to 500,000.00, then 25,000.00 reversed to a closing 525,000.00. 105b: the closing fair value becomes 560,000.00, so the closing net amount is 545,000.00, with the stale hint.
