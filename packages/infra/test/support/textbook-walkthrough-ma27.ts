@@ -29,17 +29,14 @@ import {
   expectFrameClear,
   expectNoOverflow,
   expectOverlay,
-  expectTableContained,
   YIELD_FROM,
 } from "./ai-interpret-layout.ts";
 import { button, type Theme, visible } from "./business-events-gui.ts";
 import { activate, interpretStatements, isFocused, tabTo } from "./textbook-walkthrough-keys.ts";
-import { brokenWords } from "./textbook-walkthrough-layout.ts";
 import { expectTheme, interpretPanel, money, type WriteGuard } from "./textbook-walkthrough.ts";
+import { expectLayout } from "./textbook-walkthrough-ma27-layout.ts";
 
 const NARROW = 390;
-/** The item column's least width in rem (D1253 ①), measured against the page's root font size. */
-const ITEM_COLUMN_REM = 8;
 const texts = { zh, en } as const;
 const { expected } = ma27FinancialLeverage;
 const tables = (page: Page) => page.locator(".flv-table");
@@ -112,59 +109,6 @@ async function expectContrasts(page: Page) {
   await field(page, "contributionMargin").fill("");
   await expectBlocked(page, "MA-27 n1");
   await field(page, "contributionMargin").fill(ma27FinancialLeverage.inputs.contributionMargin);
-}
-
-/**
- * D1253 ①: the item column's narrowest cell, its `overflow-wrap`, the non-Han words in it drawn
- * on more than one rect, and the widest figure cell's rects and whether it fits its box.
- */
-const itemColumn = (page: Page) =>
-  tables(page).evaluateAll((all) => {
-    const items = all.flatMap((table) => [...table.querySelectorAll("tbody th")]);
-    const broken: string[] = [];
-    for (const item of items) {
-      const walker = document.createTreeWalker(item, NodeFilter.SHOW_TEXT);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        for (const word of (node.textContent ?? "").matchAll(/[^\s\p{Script=Han}]+/gu)) {
-          const range = document.createRange();
-          range.setStart(node, word.index);
-          range.setEnd(node, word.index + word[0].length);
-          if (range.getClientRects().length !== 1) broken.push(word[0]);
-        }
-      }
-    }
-    const figures = all.flatMap((table) => [...table.querySelectorAll<HTMLElement>("td.num")]);
-    const widest = figures.reduce((a, b) =>
-      (b.textContent ?? "").length > (a.textContent ?? "").length ? b : a,
-    );
-    const range = document.createRange();
-    range.selectNodeContents(widest);
-    return {
-      narrowest: Math.min(...items.map((item) => item.getBoundingClientRect().width)),
-      rem: Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
-      wraps: [...new Set(items.map((item) => getComputedStyle(item).overflowWrap))],
-      broken,
-      widest: {
-        text: widest.textContent,
-        rects: range.getClientRects().length,
-        fits: widest.scrollWidth <= widest.clientWidth,
-      },
-    };
-  });
-
-/** The figures whole on one line, the item column wide and unbroken, each table inside itself. */
-async function expectLayout(page: Page, at: string) {
-  const column = await itemColumn(page);
-  const least = ITEM_COLUMN_REM * column.rem;
-  assert.ok(column.narrowest >= least, `${at}: item column ${column.narrowest} < ${least} px`);
-  assert.deepEqual(column.wraps, ["normal"], `${at}: item column overflow-wrap`);
-  assert.deepEqual(column.broken, [], `${at}: no word broken in the item column`);
-  assert.equal(column.widest.rects, 1, `${at}: ${column.widest.text} on one line`);
-  assert.ok(column.widest.fits, `${at}: ${column.widest.text} fits its cell`);
-  const layout = await brokenWords(page, ".flv-table");
-  assert.equal(layout.tables, 3, `${at}: the three result tables`);
-  assert.deepEqual(layout.broken, [], `${at}: numbers and headers kept on one line`);
-  for (const table of await tables(page).all()) await expectTableContained(page, table, at);
 }
 
 /** ✦ opened by keyboard, `whileOpen` checked, then closed by Esc with focus back on ✦. */
