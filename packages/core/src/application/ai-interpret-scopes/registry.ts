@@ -113,6 +113,7 @@ import { nonmonetaryExchangeScope } from "./nonmonetary-exchange.ts";
 import { fxStatementTranslationScope } from "./fx-statement-translation.ts";
 import { heldForSaleScope } from "./held-for-sale.ts";
 import { financialLeverageScope } from "./financial-leverage.ts";
+import { subsequentEventsScope } from "./subsequent-events.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -315,4 +316,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   fxStatementTranslation: fxStatementTranslationScope,
   heldForSale: heldForSaleScope,
   financialLeverage: financialLeverageScope,
+  subsequentEvents: subsequentEventsScope,
 };

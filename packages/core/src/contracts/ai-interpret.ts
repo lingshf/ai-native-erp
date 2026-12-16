@@ -354,6 +354,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("financialLeverage"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-66 (D1261): FA-34's five subsequent-events inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("subsequentEvents"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

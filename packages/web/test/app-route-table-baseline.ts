@@ -385,6 +385,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-66 (D1261): appended after held-for-sale.
+  [
+    "/subsequent-events",
+    "/subsequent-events",
+    "../src/subsequent-events/SubsequentEvents.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -629,6 +637,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.liabilities",
     "shell.debtRestructuring",
     "/debt-restructuring",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.subsequentEvents",
+    "/subsequent-events",
     false,
   ],
   [

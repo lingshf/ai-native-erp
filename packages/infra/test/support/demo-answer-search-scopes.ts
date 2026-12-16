@@ -107,6 +107,9 @@ import {
   type FinancialLeverageInput,
   calculateFinancialLeverage,
   financialLeverageContextResult,
+  type SubsequentEventsInput,
+  calculateSubsequentEvents,
+  subsequentEventsContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -217,6 +220,11 @@ const heldForSaleClaims = (input: HeldForSaleInput) => {
 /** MA-27's three enum claims, decided inside the calculation (FAMA-65, D1258). */
 const financialLeverageClaims = (input: FinancialLeverageInput) => {
   const calculated = calculateFinancialLeverage(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** FA-34's two enum claims, decided inside the calculation (FAMA-66, D1261). */
+const subsequentEventsClaims = (input: SubsequentEventsInput) => {
+  const calculated = calculateSubsequentEvents(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -383,6 +391,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: financialLeverageClaims,
   },
+  {
+    ...reshaped(
+      "subsequentEvents",
+      "input",
+      calculateSubsequentEvents,
+      subsequentEventsContextResult,
+    ),
+    claim: subsequentEventsClaims,
+  },
 ];
 
 /**
@@ -407,7 +424,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64 and FAMA-65 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65 and FAMA-66 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -422,6 +439,7 @@ export const splitSearchScopes = {
     "fxStatementTranslation",
     "heldForSale",
     "financialLeverage",
+    "subsequentEvents",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

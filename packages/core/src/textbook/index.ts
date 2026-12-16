@@ -462,3 +462,15 @@ export {
 } from "./fa33-held-for-sale.ts";
 export { fa33Contrasts } from "./fa33-held-for-sale-contrasts.ts";
 export { fa33Figures } from "./figures-fa33.ts";
+export type * from "./subsequent-events-types.ts";
+export {
+  type Fa34Change,
+  type Fa34Figures,
+  fa34Expectation,
+  fa34FieldErrors,
+  fa34Inputs,
+  fa34SubsequentEvents,
+  withFa34,
+} from "./fa34-subsequent-events.ts";
+export { fa34Contrasts } from "./fa34-subsequent-events-contrasts.ts";
+export { fa34Figures } from "./figures-fa34.ts";

@@ -105,6 +105,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/earnings-per-share" },
           { to: "/share-based-payment" },
           { to: "/debt-restructuring" },
+          { to: "/subsequent-events" },
         ],
       },
       {
