@@ -1,11 +1,11 @@
 # FAMA-68 股利政策：剩余股利与固定股利支付率（MA-28）
 
-- 来源：[S72](S72.md) 有序 Backlog ⑤（D1260 ①，弹性）；设计决定 D1265（PO 提议，待 TL 裁定）。与 UI-18 第 6 步（D1264）可并行，冲突域见下文。
+- 来源：[S72](S72.md) 有序 Backlog ⑤（D1260 ①，弹性）；设计决定 D1265（PO 提议，TL 已裁定，照提议通过，维持条件开工）。与 UI-18 第 6 步（D1264）可并行，冲突域见下文。
 - 基线：main `42aad48`。凡描述现有代码的句子都附该基线上核对过的 `path:line`（规则 18）。本项排在 FAMA-66（FA-34）与 FAMA-67（FA-35）之后，二者都会先在教材共享面与 ✦ 登记处追加，所以**开工与 rebase 时须在实际 base 上重核全部行号**；不符时停下报 PO。
 - **开工条件**（两条同时满足才开工）：
   1. ③ FAMA-67（FA-35，D1263）已合并；
   2. 在当时 main 的 bundle 报告上，首屏距上限 154,700 B 的余量 ≥ 1,154 B（D1076 ④ 的 1,024 B + 本项 130 B）。
-  
+
   任一条不满足：本项移到 S73，由 PO 报 TL，不在 S72 内开工。现值：首屏 153,271 B（MA-27 head `d4f8fe9`，run 49817442122），余量 1,429 B；FAMA-66、FAMA-67 各预算 +130 B，若都用满，余量约 1,169 B，仍过门槛，但须以实测为准。
 - 只计算，不过账，不加迁移（D685；迁移仍为 039，`packages/infra/migrations/sqlite/039-accruals.sql`）。独立 QA：**需要**（新页面、新样例、新解读范围）。
 - 规则 1–39 与 [S65 DoD](S65.md#dod开发任务书共用逐条勾选后才能请求合并) 适用，包括 D1223 追加的 DoD 项 ②③④、D1228、D1230、D1231 与 D1253 ①②（本页改动 UI，两项真实 Chrome 自查**都适用**，见“D1253 自查”）。本地只用 `npm run test:local` 或 `test:changed`；GUI 与 slow 测试只在 CI 跑，或先向 TL 申请。Demo 窗口内不在本地跑任何 Vitest（规则 16）。
@@ -329,4 +329,4 @@ P1 42aad48 packages: 0
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1265 | FAMA-68 设计：新增 MA-28 股利政策计算器 `/management/dividend-policy`（导航“管理会计”组“预算与规划”子组、财务杠杆与无差别点之后；目录 MA 段紧接 MA-27、FA-29 之前，分组表新组“股利分配、股票分割与股票回购”；样例 62 → 63；✦ 范围 87 → 88，新范围 `dividendPolicy`；导航 83 → 84；迁移 039 不变）。<br>① 口径：同一组本年净利润与下年投资计划，比较剩余股利政策与固定股利支付率政策下的股利与留存；剩余股利政策先按目标资本结构满足投资所需权益资金，不足时不发股利、外部权益筹资；<br>② 输入：NI `netIncome`、I `investmentRequirement`（0–999,999,999.99）与 e `targetEquityRatio`、p `payoutRatio`（0–100.00），字段规则照 FA-33；没有整组规则；4 键严格对象，服务端重算，白名单出站 8 键；字段键不用 `capitalBudget`（MA-6 范围名）；<br>③ 计算：E、Dp 各舍入一次（半分远离零），Dr = max(0, NI − E)、Xr = max(0, E − NI)、Δ = Dr − Dp；Dr + Rr = NI、Dp + Rp = NI、Rr = min(NI, E) 恒成立；被舍入的量都非负，不存在负半分用例；<br>④ 论断：`residual`（pays / none）与 `comparison`（residual_higher / fixed_higher / equal），在 contracts 子路径 `dividend-policy-claims.ts` 唯一判定；5 个可达分支各有固定见证，`none × residual_higher` 不可达，`none × equal` 只在 Dp = 0 时出现；<br>⑤ 宽度：所有显示金额在 [−M, M] 内，只有 Δ 可为负，最宽 15 字符，上下界可达；<br>⑥ 措辞不涉及其他股利政策、股票股利与分割、股利理论、每股股利与“最优股利政策”；<br>⑦ 换公司重置直接用共享 hook，自有延迟加载往返用例、不进共享矩阵；D1253 两项真实 Chrome 自查都适用；预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B、nav-search ±0，其余 ±0；需要独立 QA；<br>⑧ 排期：S72 弹性项，FAMA-67 合并后且当时 main 首屏余量 ≥ 1,154 B 才开工，否则移到 S73；与 FAMA-66、FAMA-67 串行；与 UI-18 第 6 步（D1264）只共用 `scripts/test-shard-weights.json` 且各加自己的键 | 设计（PO 提议，待 TL 裁定） | 本文；CPA《财务成本管理》股利分配、股票分割与股票回购章；D990；D1076；D1228；D1253；D1257；D1260 |
+| D1265 | FAMA-68 设计：新增 MA-28 股利政策计算器 `/management/dividend-policy`（导航“管理会计”组“预算与规划”子组、财务杠杆与无差别点之后；目录 MA 段紧接 MA-27、FA-29 之前，分组表新组“股利分配、股票分割与股票回购”；样例 62 → 63；✦ 范围 87 → 88，新范围 `dividendPolicy`；导航 83 → 84；迁移 039 不变）。<br>① 口径：同一组本年净利润与下年投资计划，比较剩余股利政策与固定股利支付率政策下的股利与留存；剩余股利政策先按目标资本结构满足投资所需权益资金，不足时不发股利、外部权益筹资；<br>② 输入：NI `netIncome`、I `investmentRequirement`（0–999,999,999.99）与 e `targetEquityRatio`、p `payoutRatio`（0–100.00），字段规则照 FA-33；没有整组规则；4 键严格对象，服务端重算，白名单出站 8 键；字段键不用 `capitalBudget`（MA-6 范围名）；<br>③ 计算：E、Dp 各舍入一次（半分远离零），Dr = max(0, NI − E)、Xr = max(0, E − NI)、Δ = Dr − Dp；Dr + Rr = NI、Dp + Rp = NI、Rr = min(NI, E) 恒成立；被舍入的量都非负，不存在负半分用例；<br>④ 论断：`residual`（pays / none）与 `comparison`（residual_higher / fixed_higher / equal），在 contracts 子路径 `dividend-policy-claims.ts` 唯一判定；5 个可达分支各有固定见证，`none × residual_higher` 不可达，`none × equal` 只在 Dp = 0 时出现；<br>⑤ 宽度：所有显示金额在 [−M, M] 内，只有 Δ 可为负，最宽 15 字符，上下界可达；<br>⑥ 措辞不涉及其他股利政策、股票股利与分割、股利理论、每股股利与“最优股利政策”；<br>⑦ 换公司重置直接用共享 hook，自有延迟加载往返用例、不进共享矩阵；D1253 两项真实 Chrome 自查都适用；预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B、nav-search ±0，其余 ±0；需要独立 QA；<br>⑧ 排期：S72 弹性项，FAMA-67 合并后且当时 main 首屏余量 ≥ 1,154 B 才开工，否则移到 S73；与 FAMA-66、FAMA-67 串行；与 UI-18 第 6 步（D1264）只共用 `scripts/test-shard-weights.json` 且各加自己的键 | 设计（PO 提议，TL 已裁定，照提议通过，维持条件开工） | 本文；CPA《财务成本管理》股利分配、股票分割与股票回购章；D990；D1076；D1228；D1253；D1257；D1260 |

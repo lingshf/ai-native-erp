@@ -1,6 +1,6 @@
 # UI-18 第 6 步：“成本核算”子组 ✦ 入口一致化
 
-- 来源：[S72](S72.md) 有序 Backlog ④（D1260 ①）；设计决定 D1264（PO 提议，待 TL 裁定）。冲突域见 S72。
+- 来源：[S72](S72.md) 有序 Backlog ④（D1260 ①）；设计决定 D1264（PO 提议，TL 已裁定，照提议通过）。冲突域见 S72。
 - 基线：main `42aad48`（`42aad48c774268ebbe58fa19f81622d200076e41`）。`c62ed8e..42aad48` 只改文档（`git diff --stat c62ed8e 42aad48 -- packages` 为空），所以本文行号与第 5 步任务书所用的 `c62ed8e` 一致。凡描述现有代码的句子都附 `42aad48` 上核对过的 `path:line`（规则 18）。**开工与 rebase 时在实际 base（第 5 步合并后的 main）上重核**；不符时停下报 PO。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/UI-18-step6-costing.md` @ `<main 上的提交>`”（规则 22）。
 - 规则 1–39 与 [S65 DoD](S65.md#dod开发任务书共用逐条勾选后才能请求合并) 适用，包括 D1223 追加的 ②③④、D1230、D1231（重复选择器按完整选择器统计，评审复算）与 D1253 ①（适用项见“真实 Chrome 自查”）。
@@ -256,4 +256,4 @@ git --no-pager grep -n -E "explain\((zh)?\)\.disabled" 42aad48 -- "packages/web/
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1264 | UI-18 第 6 步（PO 提议，待 TL 裁定）：① “成本核算”子组中仍手写阻断 ✦ 的 4 页（作业成本、分步成本、分批成本、变动成本法）统一为 `InterpretButton blocked=`，不传 `ariaLabel`，阻断态 `key` 含 `"blocked"`，理由文字逐字不变；作业成本把内联的 ✦ 提成具名 `ExplainButton`，变动成本法只改无结果分支、保留两种理由，`ReadyExplain` 不改；② 合并 `support-allocation.css`、`joint-products.css`、`high-low.css` 共 9 处重复的完整选择器，计算样式不变；③ 差异分析无结果时隐藏 ✦ 的做法，辅助部门分配、联产品、高低点法的 tsx，以及与成本过账共用的 3 个 CSS 不在本步；④ D1253 ① 往返自查适用、窄屏不适用；⑤ 不需要独立 QA；首屏、改动页面的路由与 CSS 只许 ±0 或减少，CSS 键名按实际报告（run 49817442122）；⑥ 第 5 步合并后开工，全站手写 `disabled` 由第 5 步后的 10 行降到 6 行 | 界面 | `count-ui18s6.out.txt`；第 5 步 D1262；第 4 步 #1077；D1226、D1231、D1253 |
+| D1264 | UI-18 第 6 步（PO 提议，TL 已裁定，照提议通过）：① “成本核算”子组中仍手写阻断 ✦ 的 4 页（作业成本、分步成本、分批成本、变动成本法）统一为 `InterpretButton blocked=`，不传 `ariaLabel`，阻断态 `key` 含 `"blocked"`，理由文字逐字不变；作业成本把内联的 ✦ 提成具名 `ExplainButton`，变动成本法只改无结果分支、保留两种理由，`ReadyExplain` 不改；② 合并 `support-allocation.css`、`joint-products.css`、`high-low.css` 共 9 处重复的完整选择器，计算样式不变；③ 差异分析无结果时隐藏 ✦ 的做法，辅助部门分配、联产品、高低点法的 tsx，以及与成本过账共用的 3 个 CSS 不在本步；④ D1253 ① 往返自查适用、窄屏不适用；⑤ 不需要独立 QA；首屏、改动页面的路由与 CSS 只许 ±0 或减少，CSS 键名按实际报告（run 49817442122）；⑥ 第 5 步合并后开工，全站手写 `disabled` 由第 5 步后的 10 行降到 6 行 | 界面 | `count-ui18s6.out.txt`；第 5 步 D1262；第 4 步 #1077；D1226、D1231、D1253 |

@@ -1,6 +1,6 @@
 # FAMA-67 前期差错更正（FA-35）
 
-- 来源：[S72](S72.md) 有序 Backlog ③（D1260 ①）；设计决定 D1263（PO 提议，待 TL 裁定）。与 ④ [UI-18 第 6 步](UI-18-step6-costing.md)（D1264）并行，冲突域见下文。
+- 来源：[S72](S72.md) 有序 Backlog ③（D1260 ①）；设计决定 D1263（PO 提议，TL 已裁定，照提议通过）。与 ④ [UI-18 第 6 步](UI-18-step6-costing.md)（D1264）并行，冲突域见下文。
 - 基线：main `42aad48`（#1080，S72 计划与 FAMA-66、UI-18 第 5 步任务书已合并；与 `c62ed8e` 相比只改了 `design/` 与 `docs/demo`、`docs/flows`、`docs/release`，下文引用的代码与用户文档行号相同）。凡描述现有代码的句子都附该基线上核对过的 `path:line`（规则 18）。① FAMA-66（D1261）合并后，本项在共享面上的插入点会下移；开工与 rebase 时都要在实际 base 上重核，不符时停下报 PO。
 - **开工条件**：① [FAMA-66](FAMA-66-subsequent-events.md)（D1261，FA-34 `/subsequent-events`）合并后才开工，因为两项共用教材共享面、解读登记与导航基线（`S72.md:56`，D1260 ②）。下文凡写“FA-34 的对应行之后”，都指 FAMA-66 合并后的实际位置：**FAMA-66 合并后，在 FA-34 的对应行之后追加；开工时在实际 base 上重验行号**。`42aad48` 上给出的是 FA-33 / `financialLeverage`（FAMA-66 的插入点）所在行。
 - 只计算，不过账，不加迁移（D685；迁移仍为 039，`packages/infra/migrations/sqlite/039-accruals.sql`）。独立 QA：**需要**（新页面、新样例、新解读范围）。
@@ -59,7 +59,7 @@ material = yes（追溯重述）：
     U = N − R                    年初未分配利润调减额
 material = no（本期更正）：
     R = U = 0                    不调整年初留存收益；D、T、N 计入本年损益
-round = 半分远离零（packages/core/src/contracts/exact-decimal.ts:4–5 的 roundedUnits）
+round = 半分远离零（packages/core/src/contracts/exact-decimal.ts:4–11 的 roundedUnits）
 恒有 T + N = D；material = yes 时 R + U = N，material = no 时 R = U = 0
 ```
 
@@ -315,4 +315,4 @@ grep 42aad48 nav { to:  -- navigation.ts: 81
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1263 | FAMA-67 设计：新增 FA-35 前期差错更正计算器 `/error-correction`（导航“财务会计专题”组“负债与权益”子组、资产负债表日后事项之后；目录 FA 段紧接 FA-34，分组表新章“会计政策、会计估计变更和差错更正”；样例 61 → 62；✦ 范围 86 → 87；导航 82 → 83；迁移 039 不变；FAMA-66 合并后开工）。<br>① 口径：本年发现上一年度的一项费用差错（如漏提折旧）；差错重要则追溯重述，通过以前年度损益调整调整年初留存收益与比较报表相关数字，不重要则计入本期损益、不调整年初留存收益；假定费用可税前扣除，所得税费用随之调整，不拆分应交所得税与递延所得税；<br>② 输入：差错是否重要（是 / 否）与 B、C（0–999,999,999.99）、r、k（0–100.00），字段规则照 FA-34；没有整组规则；5 键严格对象，服务端重算，白名单出站 6 键；<br>③ 计算：D = C − B，T、R 各舍入一次（半分远离零），T + N = D 恒成立；追溯重述时 R + U = N，本期更正时 R = U = 0；<br>④ 论断：`method`（retrospective_restatement / current_period）与 `effect`（profit_overstated / profit_understated / none），在 contracts 子路径 `error-correction-claims.ts` 唯一判定；6 个分支全部可达，各有固定见证；<br>⑤ 宽度：所有显示金额在 [−M, M] 内，最宽 15 字符，上下界可达；<br>⑥ 换公司重置直接用共享 hook，自有延迟加载往返用例、不进共享矩阵；D1253 两项真实 Chrome 自查都适用；<br>⑦ 预算首屏 ≤ +130 B（FAMA-66 合并后重测，余量须仍 ≥ 1,024 B）、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B、nav-search ±0，其余 ±0；<br>⑧ 与 FAMA-66 串行（其后开工）、与 FAMA-68（D1265）串行（其前）；与 UI-18 第 6 步（D1264）只共用 `scripts/test-shard-weights.json` 且按键分工；需要独立 QA | 设计（PO 提议，待 TL 裁定） | 本文；CAS 28《会计政策、会计估计变更和差错更正》；《中级会计实务》会计政策、会计估计变更和差错更正章；D990；D1228；D1253；D1255；D1257；D1261 |
+| D1263 | FAMA-67 设计：新增 FA-35 前期差错更正计算器 `/error-correction`（导航“财务会计专题”组“负债与权益”子组、资产负债表日后事项之后；目录 FA 段紧接 FA-34，分组表新章“会计政策、会计估计变更和差错更正”；样例 61 → 62；✦ 范围 86 → 87；导航 82 → 83；迁移 039 不变；FAMA-66 合并后开工）。<br>① 口径：本年发现上一年度的一项费用差错（如漏提折旧）；差错重要则追溯重述，通过以前年度损益调整调整年初留存收益与比较报表相关数字，不重要则计入本期损益、不调整年初留存收益；假定费用可税前扣除，所得税费用随之调整，不拆分应交所得税与递延所得税；<br>② 输入：差错是否重要（是 / 否）与 B、C（0–999,999,999.99）、r、k（0–100.00），字段规则照 FA-34；没有整组规则；5 键严格对象，服务端重算，白名单出站 6 键；<br>③ 计算：D = C − B，T、R 各舍入一次（半分远离零），T + N = D 恒成立；追溯重述时 R + U = N，本期更正时 R = U = 0；<br>④ 论断：`method`（retrospective_restatement / current_period）与 `effect`（profit_overstated / profit_understated / none），在 contracts 子路径 `error-correction-claims.ts` 唯一判定；6 个分支全部可达，各有固定见证；<br>⑤ 宽度：所有显示金额在 [−M, M] 内，最宽 15 字符，上下界可达；<br>⑥ 换公司重置直接用共享 hook，自有延迟加载往返用例、不进共享矩阵；D1253 两项真实 Chrome 自查都适用；<br>⑦ 预算首屏 ≤ +130 B（FAMA-66 合并后重测，余量须仍 ≥ 1,024 B）、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B、nav-search ±0，其余 ±0；<br>⑧ 与 FAMA-66 串行（其后开工）、与 FAMA-68（D1265）串行（其前）；与 UI-18 第 6 步（D1264）只共用 `scripts/test-shard-weights.json` 且按键分工；需要独立 QA | 设计（PO 提议，TL 已裁定，照提议通过） | 本文；CAS 28《会计政策、会计估计变更和差错更正》；《中级会计实务》会计政策、会计估计变更和差错更正章；D990；D1228；D1253；D1255；D1257；D1261 |
