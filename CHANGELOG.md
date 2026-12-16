@@ -6,11 +6,11 @@
 
 ## [Unreleased]
 
-（`f1b29d5cb902b2e40a26b6c94cdd0e19f7e00aa7` 之后尚无新的产品改动；按 D1237，v0.45.0 证据 PR 合并前 main 不接受 `packages/` 变更。）
+（`dc3626fee4a2d99c41e29d67ea2b93ecfffdff81`（v0.45.0 拟定 tag 目标）之后已合并、不属于 v0.45.0：OPS-03 Bundle measure 工作流接受预算（[#1063](https://github.com/lingshf/ai-native-erp/pull/1063)）、FAMA-62 FA-31 非货币性资产交换计算器（[#1064](https://github.com/lingshf/ai-native-erp/pull/1064)）；其条目待下一版整理。）
 
 ## [0.45.0] - 2026-12-15
 
-> **状态：待发布（未打 tag、未发 Release）。** 发布日 2026-12-15。Demo 窗口（门 2 第 4 次运行）已于 2026-12-15 通过：应用树 `f1b29d5cb902b2e40a26b6c94cdd0e19f7e00aa7`（FAMA-61 #1059 的合并提交，本版产品终点；D1237 选项 A），工具树 `5ab82bf2526ed2bb5403d9544b852ba31fc4bad4`，端口 4410，`failed=none`，286 张 PNG；证据见 [run-through](docs/demo/v0.45.0/run-through.md)（证据 PR [#1065](https://github.com/lingshf/ai-native-erp/pull/1065)；我方运行证据，无对全部截图的视觉验收；门 2 前 3 次失败已披露）。tag 目标是证据 PR #1065 的合并提交，须在合并后核对其 `packages/` 树与 `f1b29d5` 相同（D1022 ③、D1237），并须用户授权。v0.40.0 至 v0.44.0 也尚未打 tag 或发布；v0.44.0 的拟定 tag 目标是 `74d550539bcddba71b11cd522fff5bc1eb129d61`（D1022 ③ 情形甲，已核对）。
+> **状态：待发布（未打 tag、未发 Release）。** 发布日 2026-12-15。Demo 窗口（门 2 第 4 次运行）已于 2026-12-15 通过：应用树 `f1b29d5cb902b2e40a26b6c94cdd0e19f7e00aa7`（FAMA-61 #1059 的合并提交，本版产品终点；D1237 选项 A），工具树 `5ab82bf2526ed2bb5403d9544b852ba31fc4bad4`，端口 4410，`failed=none`，286 张 PNG；证据见 [run-through](docs/demo/v0.45.0/run-through.md)（证据 PR [#1065](https://github.com/lingshf/ai-native-erp/pull/1065)；我方运行证据，无对全部截图的视觉验收；门 2 前 3 次失败已披露）。tag 目标是证据 PR #1065 的合并提交 `dc3626fee4a2d99c41e29d67ea2b93ecfffdff81`；其 `packages/` 树与 `f1b29d5` 相同（`git diff --name-only f1b29d5 dc3626f -- packages` 为空，D1022 ③、D1237），须用户授权。v0.40.0 至 v0.44.0 也尚未打 tag 或发布；v0.44.0 的拟定 tag 目标是 `74d550539bcddba71b11cd522fff5bc1eb129d61`（D1022 ③ 情形甲，已核对）。
 >
 > **版本号**：minor（0.44.0 → 0.45.0）：0.x 阶段，有新的用户可见功能（Sprint S69：FAMA-59 债务重组计算器 FA-30，UI-18 第 1 步“资产”子组 ✦ 入口一致化；以及 D1237 并入的 S70 项：FAMA-60 信用政策决策 MA-25、FAMA-61 最佳现金持有量 MA-26、UI-18 第 2 步“金融工具”7 页、FA-30 金额截断修复），**没有数据库迁移**。
 >
