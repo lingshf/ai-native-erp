@@ -13,11 +13,11 @@
   align-items: start;
 }
 .joint h3,
-.joint h4,
-.joint-note {
+.joint h4 {
   margin: 0;
 }
 .joint-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .joint-row {
@@ -36,11 +36,11 @@
   margin-block-end: var(--space-2);
   font-weight: 600;
 }
-.joint-row-issue,
-.joint-row-actions {
+.joint-row-issue {
   grid-column: 1 / -1;
 }
 .joint-row-actions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);

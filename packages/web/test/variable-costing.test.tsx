@@ -181,7 +181,7 @@ describe("variable costing page: state transitions (FAMA-39)", () => {
   it("valid: both statements shown and ✦ enabled", async () => {
     await open();
     expect(table(zh, "absorptionTable")).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     expect(staleNotice()?.textContent).toBe("");
   });
 
@@ -190,7 +190,7 @@ describe("variable costing page: state transitions (FAMA-39)", () => {
     fill(zh, { salesUnits: "10001" });
     expect(screen.getByRole("alert").textContent).toBe("不能超过期初存货量与本期产量之和。");
     expect(table(zh, "variableTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("variable-costing-blocked")?.textContent).toBe(
       `${zh["variableCosting.fixFields"]} ${zh["variableCosting.explainBlocked"]}`,
     );
@@ -224,7 +224,7 @@ describe("variable costing page: state transitions (FAMA-39)", () => {
     expect(panel()).toBeNull();
     expect(staleNotice()?.getAttribute("role")).toBe("status");
     expect(staleNotice()?.textContent).toBe(zh["variableCosting.stale"]);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     fireEvent.click(explain(zh));
     expect(staleNotice()?.textContent).toBe("");
   });

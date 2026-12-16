@@ -80,9 +80,56 @@ const sentInputs = ({ products, activities }: ActivityCostingInputs) => ({
   activities: activities.map((activity) => ({ ...activity, usage: [...activity.usage] })),
 });
 
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: ActivityCostingState, t: ActivityCostingText) {
+  return state.result
+    ? undefined
+    : `${t("activityCosting.incomplete")} ${t("activityCosting.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ under the results; until there is a result it is blocked (D1110) and says why.
+ * The blocked button has its own key, so an open panel closes when an input breaks.
+ */
+function ExplainButton({
+  company,
+  state,
+  preferences,
+  t,
+}: {
+  company: string;
+  state: ActivityCostingState;
+  preferences: Preferences;
+  t: ActivityCostingText;
+}) {
+  const { language, teaching } = preferences;
+  const blocked = blockedReason(state, t);
+  return (
+    <>
+      <InterpretButton
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
+        target={{
+          company,
+          month: thisMonth(),
+          scope: { kind: "activityCosting", inputs: sentInputs(state.inputs) },
+        }}
+        teaching={teaching}
+        language={language}
+        label={t("activityCosting.explain")}
+        blocked={blocked}
+      />
+      {blocked && (
+        <span id="activity-costing-blocked" className="activity-costing-note">
+          {blocked}
+        </span>
+      )}
+    </>
+  );
+}
+
 /**
  * D933 ②: no Calculate button — the results follow the inputs. While an input is broken there is
- * no result and the ✦ button stays disabled, saying why.
+ * no result and the ✦ button is blocked, saying why.
  */
 function ActivityCostingWorkspace({
   company,
@@ -94,7 +141,7 @@ function ActivityCostingWorkspace({
   const { language, teaching } = preferences;
   const t = activityCostingText(language);
   const state = useActivityCosting();
-  const { inputs, result } = state;
+  const { result } = state;
   return (
     <>
       <InputsCard state={state} t={t} />
@@ -102,33 +149,7 @@ function ActivityCostingWorkspace({
         <ActivityCostingResults result={result} language={language} teaching={teaching} t={t} />
       )}
       <div className="activity-costing-ai">
-        {result ? (
-          <InterpretButton
-            key={`${company} ${JSON.stringify(inputs)}`}
-            target={{
-              company,
-              month: thisMonth(),
-              scope: { kind: "activityCosting", inputs: sentInputs(inputs) },
-            }}
-            teaching={teaching}
-            language={language}
-            label={t("activityCosting.explain")}
-          />
-        ) : (
-          <>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled
-              aria-describedby="activity-costing-blocked"
-            >
-              ✦ {t("activityCosting.explain")}
-            </button>
-            <span id="activity-costing-blocked" className="activity-costing-note">
-              {t("activityCosting.incomplete")} {t("activityCosting.explainBlocked")}
-            </span>
-          </>
-        )}
+        <ExplainButton company={company} state={state} preferences={preferences} t={t} />
       </div>
     </>
   );

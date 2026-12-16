@@ -6,7 +6,15 @@ import { type JobCostingWholeField, jobCostingWholeFields } from "@erp/core/cont
 import { ma15JobCosting as ma15 } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { jobCostingEn as en } from "../src/management/job-costing-labels-en.ts";
 import { jobCostingZh as zh } from "../src/management/job-costing-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -17,6 +25,7 @@ import {
   costSheets,
   explain,
   removeName,
+  type Text,
   table,
   whole,
 } from "./job-costing-support.ts";
@@ -88,7 +97,7 @@ describe("job costing by keyboard (FAMA-29)", () => {
       fireEvent.click(screen.getByRole("button", { name: removeName(zh, row) }));
     expect(screen.getByRole("alert").textContent).toBe(zh["jobCosting.issue.jobs_out_of_range"]);
     expect(table(zh, "costTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -129,7 +138,7 @@ describe("job costing field bounds (FAMA-29)", () => {
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(table(zh, "costTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("shows no result while a job has no status chosen", async () => {
@@ -139,6 +148,48 @@ describe("job costing field bounds (FAMA-29)", () => {
     await costSheets(zh);
     fireEvent.change(cell(zh, 1, "status"), { target: { value: "" } });
     expect(table(zh, "costTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["jobCosting.explain"],
+  reasonId: "job-costing-blocked",
+  reason: `${t["jobCosting.incomplete"]} ${t["jobCosting.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("job costing's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["jobCosting.sample"] });
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("gives the same reason when a field is out of range", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await costSheets(t);
+    fireEvent.change(whole(t, "actualOverhead"), { target: { value: "-0.01" } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await costSheets(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(whole(t, "actualOverhead"), { target: { value: "" } }),
+    );
   });
 });

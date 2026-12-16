@@ -7,7 +7,15 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { variableCostingEn as en } from "../src/management/variable-costing-labels-en.ts";
 import { variableCostingZh as zh } from "../src/management/variable-costing-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -19,6 +27,7 @@ import {
   summary,
   table,
   tabToField,
+  type Text,
   variableTable,
 } from "./variable-costing-support.ts";
 
@@ -44,7 +53,7 @@ describe("variable costing by keyboard (FAMA-39)", () => {
     prefer("zh", false, "red");
     render(<App />);
     await screen.findByLabelText(zh["variableCosting.field.unitPrice"]);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const [key, value] of Object.entries(ma16.inputs)) {
       tabToField(zh, key as VariableCostingField);
       type(value);
@@ -123,7 +132,7 @@ describe("variable costing field bounds (FAMA-39)", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe(issue()?.id);
     expect(table(zh, "variableTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it.each(Object.entries(ma16Refusals))(
@@ -142,4 +151,51 @@ describe("variable costing field bounds (FAMA-39)", () => {
       expect(table(zh, "absorptionTable")).toBeNull();
     },
   );
+});
+
+const blockedExplain = (
+  language: Language,
+  t: Text,
+  why: "incomplete" | "fixFields",
+): BlockedExplain => ({
+  language,
+  label: t["variableCosting.explain"],
+  reasonId: "variable-costing-blocked",
+  reason: `${t[`variableCosting.${why}`]} ${t["variableCosting.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("variable costing's blocked ✦ in %s (UI-18)", (language, t) => {
+  const load = async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await variableTable(t);
+  };
+
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["variableCosting.sample"] });
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("asks to fix the fields when one is out of range", async () => {
+    await load();
+    fill(t, { salesUnits: "10001" });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t, "fixFields"));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    await load();
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t, "incomplete"), () =>
+      fireEvent.change(field(t, "unitPrice"), { target: { value: "" } }),
+    );
+  });
 });

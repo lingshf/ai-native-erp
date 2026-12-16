@@ -10,6 +10,13 @@ import { activityCostingEn, activityCostingZh } from "../src/management/activity
 import { decimalText } from "../src/management/page-text.ts";
 import { ma7Inputs } from "../src/management/use-activity-costing.ts";
 import { preferenceStorageKey } from "../src/ui/index.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 
 const zh = activityCostingZh;
@@ -137,14 +144,14 @@ describe("activity-based costing page (FAMA-15)", () => {
     prefer("zh", false, "red");
     render(<App />);
     await table(zh, "compareTable");
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     for (const product of ["A（标准款）", "B（定制款）"])
       fireEvent.change(input(`生产准备：${product}动因量`), { target: { value: "0" } });
     const alert = screen.getByRole("alert");
     expect(alert.textContent).toBe(zh["activityCosting.issue.zero_driver_total"]);
     expect(input("生产准备：作业").getAttribute("aria-describedby")).toBe(alert.id);
     expect(screen.queryByRole("table", { name: zh["activityCosting.compareTable"] })).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(screen.getByText(new RegExp(zh["activityCosting.explainBlocked"], "u"))).toBeTruthy();
   });
 
@@ -178,7 +185,7 @@ describe("activity-based costing page (FAMA-15)", () => {
     const sample = await screen.findByRole("button", { name: zh["activityCosting.sample"] });
     expect(screen.queryByRole("table", { name: zh["activityCosting.compareTable"] })).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     for (const control of [input("产品 1：单位直接成本"), input("作业 1：产品 1动因量")]) {
       control.focus();
       expect(document.activeElement).toBe(control);
@@ -213,5 +220,53 @@ describe("activity-based costing page (FAMA-15)", () => {
       for (const key of keys) expect(labels[key], key).toBeTruthy();
     for (const language of ["zh", "en"] as const)
       expect(interpretLabels[language].scopes.activityCosting.detail).toBeTruthy();
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["activityCosting.explain"],
+  reasonId: "activity-costing-blocked",
+  reason: `${t["activityCosting.incomplete"]} ${t["activityCosting.explainBlocked"]}`,
+});
+const unitsOfA = (t: Text) =>
+  input(
+    t["activityCosting.fieldOf"]
+      .replace("{row}", "A（标准款）")
+      .replace("{field}", t["activityCosting.units"]),
+  );
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("activity costing's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("activity-costing");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["activityCosting.sample"] });
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("gives the same reason when a field is out of range", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await table(t, "compareTable");
+    fireEvent.change(unitsOfA(t), { target: { value: "0" } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await table(t, "compareTable");
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(unitsOfA(t), { target: { value: "" } }),
+    );
   });
 });

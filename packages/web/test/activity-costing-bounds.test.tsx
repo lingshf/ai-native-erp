@@ -64,14 +64,14 @@ describe("activity-based costing field limits (FAMA-15)", () => {
       fireEvent.change(field, { target: { value: valid } });
       expect(compareTable()).toBeTruthy();
       expect(field.getAttribute("aria-invalid")).toBeNull();
-      expect(explain().disabled).toBe(false);
+      expect(explain().getAttribute("aria-disabled")).toBeNull();
       fireEvent.change(field, { target: { value: invalid } });
       expect(compareTable()).toBeNull();
       expect(field.getAttribute("aria-invalid")).toBe("true");
       const alert = screen.getByRole("alert");
       expect(alert.id).toBe(field.getAttribute("aria-describedby"));
       expect(alert.textContent).toBe(text);
-      expect(explain().disabled).toBe(true);
+      expect(explain().getAttribute("aria-disabled")).toBe("true");
     },
   );
 

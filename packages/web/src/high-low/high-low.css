@@ -14,11 +14,11 @@
 }
 .hl h3,
 .hl h4,
-.hl-note,
 .hl-tie p {
   margin: 0;
 }
 .hl-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .hl-assumptions {
@@ -48,18 +48,16 @@
 .hl-table td {
   white-space: nowrap;
 }
-.hl .ui-error-text,
-.hl-tie {
-  color: var(--color-danger);
-}
 .hl .ui-error-text {
   display: block;
   margin: 0;
+  color: var(--color-danger);
   font-size: var(--text-xs);
 }
 .hl-tie {
   display: grid;
   gap: var(--space-1);
+  color: var(--color-danger);
 }
 .hl-actions,
 .hl-head {
@@ -71,8 +69,8 @@
 /* A negative b or a, a forecast outside the range and cost extremes elsewhere (D1166). */
 .hl .hl-emphasis {
   color: var(--color-primary);
+  font-weight: 600;
 }
-.hl .hl-emphasis,
 .hl-stale {
   font-weight: 600;
 }

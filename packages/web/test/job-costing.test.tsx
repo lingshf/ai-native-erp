@@ -112,7 +112,7 @@ describe("job-costing page: the contrasts (FAMA-29)", () => {
       await costSheets(zh);
       fill(zh, ma15Contrasts[name].inputs);
       await expectPage(zh, "zh", ma15Contrasts[name]);
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     },
   );
 });
@@ -154,7 +154,7 @@ describe("job-costing page: the rate beside the budget (FAMA-29)", () => {
     fireEvent.click(addButton(zh));
     expect(table(zh, "costTable")).toBeNull();
     expect(screen.getByText(rateText("30.0000"))).toBeTruthy();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -172,7 +172,7 @@ describe("job-costing page: inputs and labels (FAMA-29)", () => {
     expect(units.getAttribute("aria-invalid")).toBe("true");
     expect(units.closest("tr")?.contains(alert)).toBe(true);
     expect(table(zh, "costTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("job-costing-blocked")?.textContent).toBe(
       `${zh["jobCosting.incomplete"]} ${zh["jobCosting.explainBlocked"]}`,
     );
