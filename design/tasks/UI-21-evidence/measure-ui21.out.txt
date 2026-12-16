@@ -1,0 +1,40 @@
+base 9c78cc66d51b70035a832167605b0694b8265df5
+FACTS (CSS at base)
+  1rem = 14px (html font-size)   nav 248  panel 420  yield from 1180px
+  th[scope=row] min-width 168px   .textbook-chapters min-width 224px + cell padding 24
+  table wrapper class: 'grid-wrap' (no scroll-hint)
+  .grid-wrap overflow: auto
+  .card overflow: hidden
+  main overflow-wrap: anywhere
+  available content width (card = main content box):
+    1440 panel open (>= yield, panel takes its width): 708
+    1440 panel closed: 1128
+    1024 panel closed: 712
+    1024 panel open (< yield: panel overlays, D947): 712
+    390 (single column, main padding var(--space-4)): 358
+
+INFERENCE (PIL text widths, Windows fonts)
+  en now: min table 878  [sample 168  chapters 248  host 186  open 75  star 201]
+      1440 panel open (>= yield, panel takes its width): scrolls (-170)
+      1440 panel closed: fits (+250)
+      1024 panel closed: scrolls (-166)
+      390 (single column, main padding var(--space-4)): scrolls (-520)
+  en proposal {'row': 11, 'chapters': 11, 'badge': 7, 'star': 10}: min table 693  [sample 154  chapters 178  host 122  open 75  star 164]
+      1440 panel open (>= yield, panel takes its width): fits (+15)
+      1440 panel closed: fits (+435)
+      1024 panel closed: fits (+19)
+      390 (single column, main padding var(--space-4)): scrolls (-335)
+      ✦ button floor 140 vs one-line 177 -> 2 lines at the floor
+      badge floor 98 vs one-line 162 -> 2 lines at the floor
+  zh now: min table 762  [sample 168  chapters 248  host 121  open 68  star 157]
+      1440 panel open (>= yield, panel takes its width): scrolls (-54)
+      1440 panel closed: fits (+366)
+      1024 panel closed: scrolls (-50)
+      390 (single column, main padding var(--space-4)): scrolls (-404)
+  zh proposal {'row': 11, 'chapters': 11, 'badge': 7, 'star': 10}: min table 686  [sample 154  chapters 178  host 122  open 68  star 164]
+      1440 panel open (>= yield, panel takes its width): fits (+22)
+      1440 panel closed: fits (+442)
+      1024 panel closed: fits (+26)
+      390 (single column, main padding var(--space-4)): scrolls (-328)
+      ✦ button floor 140 vs one-line 133 -> 1 line at the floor
+      badge floor 98 vs one-line 97 -> 1 line at the floor

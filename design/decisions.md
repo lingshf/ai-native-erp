@@ -1296,3 +1296,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1264 | 表 | UI-18 第 6 步（PO 提议，TL 已裁定，照提议通过）：① “成本核算”子组中仍手写阻断 ✦ 的 4 页（作业成… | [design/tasks/UI-18-step6-costing.md:259](tasks/UI-18-step6-costing.md)；[design/tasks/FAMA-68-dividend-policy.md:256](tasks/FAMA-68-dividend-policy.md) |
 | D1265 | 表 | FAMA-68 设计：新增 MA-28 股利政策计算器 `/management/dividend-policy`（导航… | [design/tasks/FAMA-68-dividend-policy.md:332](tasks/FAMA-68-dividend-policy.md) |
 | D1266 | 表 | S72 期间新增 Backlog 项的处理（PO 排序，TL 已裁定）：<br>① **✦ 列被裁**拉入 S72 作为… | [design/tasks/S72.md:131](tasks/S72.md) |
+| D1267 | 表 | UI-21 设计（PO 提议，TL 已裁定，照提议通过）：<br>① 根因：`.grid-wrap` 可以滚动但没有提示… | [design/tasks/UI-21-textbook-star-column.md:195](tasks/UI-21-textbook-star-column.md) |
