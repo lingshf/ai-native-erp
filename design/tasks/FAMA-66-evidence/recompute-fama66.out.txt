@@ -1,0 +1,37 @@
+sample: in existed yes P0 800,000.00 S 1,000,000.00 r 25.00% k 10.00%
+    D 200,000.00 T 50,000.00 N 150,000.00 R 15,000.00 U 135,000.00 ('adjusting', 'loss_increase')
+a decrease S 600,000: in existed yes P0 800,000.00 S 600,000.00 r 25.00% k 10.00%
+    D -200,000.00 T -50,000.00 N -150,000.00 R -15,000.00 U -135,000.00 ('adjusting', 'loss_decrease')
+b equal S = P0: in existed yes P0 800,000.00 S 800,000.00 r 25.00% k 10.00%
+    D 0.00 T 0.00 N 0.00 R 0.00 U 0.00 ('adjusting', 'none')
+c non-adjusting: in existed no P0 800,000.00 S 1,000,000.00 r 25.00% k 10.00%
+    D 0.00 T 0.00 N 0.00 R 0.00 U 0.00 ('non_adjusting', 'none')
+d1 half up D 0.02 r 25: in existed yes P0 0.00 S 0.02 r 25.00% k 10.00%
+    D 0.02 T 0.01 N 0.01 R 0.00 U 0.01 ('adjusting', 'loss_increase')
+d2 half down D -0.02 r 25: in existed yes P0 0.02 S 0.00 r 25.00% k 10.00%
+    D -0.02 T -0.01 N -0.01 R 0.00 U -0.01 ('adjusting', 'loss_decrease')
+d3 below half D 0.01 r 33.33: in existed yes P0 0.00 S 0.01 r 33.33% k 10.00%
+    D 0.01 T 0.00 N 0.01 R 0.00 U 0.01 ('adjusting', 'loss_increase')
+e r 0 k 0: in existed yes P0 0.00 S 1,000,000.00 r 0.00% k 0.00%
+    D 1,000,000.00 T 0.00 N 1,000,000.00 R 0.00 U 1,000,000.00 ('adjusting', 'loss_increase')
+f r 100: in existed yes P0 0.00 S 1,000,000.00 r 100.00% k 10.00%
+    D 1,000,000.00 T 1,000,000.00 N 0.00 R 0.00 U 0.00 ('adjusting', 'loss_increase')
+w1 P0 0 S M r 0 k 0: in existed yes P0 0.00 S 999,999,999.99 r 0.00% k 0.00%
+    D 999,999,999.99 T 0.00 N 999,999,999.99 R 0.00 U 999,999,999.99 ('adjusting', 'loss_increase')
+w2 P0 M S 0 r 100 k 0: in existed yes P0 999,999,999.99 S 0.00 r 100.00% k 0.00%
+    D -999,999,999.99 T -999,999,999.99 N 0.00 R 0.00 U 0.00 ('adjusting', 'loss_decrease')
+w3 P0 0 S M r 0 k 100: in existed yes P0 0.00 S 999,999,999.99 r 0.00% k 100.00%
+    D 999,999,999.99 T 0.00 N 999,999,999.99 R 999,999,999.99 U 0.00 ('adjusting', 'loss_increase')
+w4 P0 M S 0 r 0 k 0: in existed yes P0 999,999,999.99 S 0.00 r 0.00% k 0.00%
+    D -999,999,999.99 T 0.00 N -999,999,999.99 R 0.00 U -999,999,999.99 ('adjusting', 'loss_decrease')
+cap M 999,999,999.99 -> 14 chars; signed -M -999,999,999.99 -> 15 chars
+reached: w1 D = M True ; w1 U = M True ; w2 D = -M True ; w2 T = -M True ; w3 R = M True ; w4 U = -M True
+random seed 66 ('adjusting', 'loss_increase') 5660
+random seed 66 ('adjusting', 'loss_decrease') 5418
+random seed 66 ('adjusting', 'none') 2960
+random seed 66 ('non_adjusting', 'loss_increase') 0
+random seed 66 ('non_adjusting', 'loss_decrease') 0
+random seed 66 ('non_adjusting', 'none') 5962
+every random amount in [-M, M]: True
+unreachable ('non_adjusting', 'loss_increase') seen: False
+unreachable ('non_adjusting', 'loss_decrease') seen: False

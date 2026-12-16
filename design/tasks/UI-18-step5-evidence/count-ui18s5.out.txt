@@ -1,0 +1,88 @@
+commit c62ed8ef77764b09a56f3a7eb1c66a758604a018
+A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
+  /management/cvp              management/Cvp.tsx             disabled 0 (-)  blocked= 0 (-)  describedby 0 (-)
+  /management/sales-mix        sales-mix/SalesMix.tsx         disabled 0 (-)  blocked= 1 (:105)  describedby 0 (-)
+  /management/special-order    management/SpecialOrder.tsx    disabled 1 (:78)  blocked= 0 (-)  describedby 1 (:79)
+  /management/make-or-buy      management/MakeOrBuy.tsx       disabled 1 (:77)  blocked= 0 (-)  describedby 1 (:78)
+  /management/keep-or-drop     management/KeepOrDrop.tsx      disabled 1 (:78)  blocked= 0 (-)  describedby 1 (:79)
+  /management/product-mix      management/ProductMix.tsx      disabled 1 (:83)  blocked= 0 (-)  describedby 1 (:84)
+B. packages/web/src
+  blocked= 45 lines / 45 files; hand-written disabled 14 lines
+C. tests: lines containing 'disabled'
+  cvp*: 1
+    packages/web/test/cvp.test.tsx:138:      "disabled",
+  sales-mix*: 14
+    packages/web/test/sales-mix-keys.test.tsx:45:    expect(addButton().disabled).toBe(true);
+    packages/web/test/sales-mix-keys.test.tsx:46:    expect(removeButton(6).disabled).toBe(false);
+    packages/web/test/sales-mix-keys.test.tsx:59:    expect(removeButton(1).disabled).toBe(true);
+    packages/web/test/sales-mix-keys.test.tsx:60:    expect(removeButton(2).disabled).toBe(true);
+    packages/web/test/sales-mix-keys.test.tsx:61:    expect(addButton().disabled).toBe(false);
+    packages/web/test/sales-mix-races.test.tsx:70:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/sales-mix-races.test.tsx:81:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/sales-mix-races.test.tsx:84:    expect(field("products.2.mix").disabled).toBe(false);
+    packages/web/test/sales-mix-races.test.tsx:96:    expect(field("products.0.mix").disabled).toBe(false);
+    packages/web/test/sales-mix-state.test.tsx:58:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/sales-mix-state.test.tsx:87:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/sales-mix-support.tsx:77:export const usable = () => explain().getAttribute("aria-disabled") === null;
+    packages/web/test/sales-mix-support.tsx:124:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/sales-mix.test.tsx:114:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+  special-order*: 5
+    packages/web/test/special-order-keys.test.tsx:93:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/special-order-keys.test.tsx:97:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/special-order.test.tsx:111:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/special-order.test.tsx:136:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/special-order.test.tsx:150:    expect(explain(zh).disabled).toBe(true);
+  make-or-buy*: 5
+    packages/web/test/make-or-buy-keys.test.tsx:76:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/make-or-buy-keys.test.tsx:80:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/make-or-buy.test.tsx:114:      expect(explain(zh).disabled).toBe(false);
+    packages/web/test/make-or-buy.test.tsx:139:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/make-or-buy.test.tsx:153:    expect(explain(zh).disabled).toBe(true);
+  keep-or-drop*: 5
+    packages/web/test/keep-or-drop-keys.test.tsx:73:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/keep-or-drop-keys.test.tsx:77:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/keep-or-drop.test.tsx:116:      expect(explain(zh).disabled).toBe(false);
+    packages/web/test/keep-or-drop.test.tsx:140:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/keep-or-drop.test.tsx:154:    expect(explain(zh).disabled).toBe(true);
+  product-mix*: 6
+    packages/web/test/product-mix-keys.test.tsx:78:    expect(add.disabled).toBe(true);
+    packages/web/test/product-mix-keys.test.tsx:109:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/product-mix-keys.test.tsx:113:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/product-mix.test.tsx:125:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/product-mix.test.tsx:177:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/product-mix.test.tsx:200:    expect(explain(zh).disabled).toBe(true);
+  TOTAL 36
+D1. this step's six CSS files
+  management/cvp.css (41 lines, 8 selectors): 0 duplicate(s)
+  sales-mix/sales-mix.css (79 lines, 23 selectors): 2 duplicate(s)
+    .sm-note  [(top level)]  :17, :20
+    .sm .sm-emphasis  [(top level)]  :64, :67
+  management/special-order.css (114 lines, 30 selectors): 2 duplicate(s)
+    .special-order-note  [(top level)]  :44, :48
+    .special-order-displaced  [(top level)]  :45, :51
+  management/make-or-buy.css (120 lines, 33 selectors): 0 duplicate(s)
+  management/keep-or-drop.css (116 lines, 31 selectors): 0 duplicate(s)
+  management/product-mix.css (101 lines, 29 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 4 in 6 files
+D2. steps 2 to 4's twenty CSS files (regression)
+  financial-instruments/debt-investment.css (88 lines, 24 selectors): 0 duplicate(s)
+  financial-instruments/fvoci-debt.css (100 lines, 26 selectors): 0 duplicate(s)
+  financial-instruments/fair-value-investment.css (112 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/expected-credit-loss.css (109 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/bond-payable.css (102 lines, 26 selectors): 0 duplicate(s)
+  long-term-investment/equity-method.css (110 lines, 30 selectors): 0 duplicate(s)
+  consolidation/consolidation.css (131 lines, 36 selectors): 0 duplicate(s)
+  asset-group-impairment/asset-group-impairment.css (89 lines, 24 selectors): 0 duplicate(s)
+  borrowing-costs/borrowing-costs.css (86 lines, 25 selectors): 0 duplicate(s)
+  government-grant/government-grant.css (73 lines, 19 selectors): 0 duplicate(s)
+  investment-property/investment-property.css (73 lines, 19 selectors): 0 duplicate(s)
+  lease/lease-liability.css (102 lines, 27 selectors): 0 duplicate(s)
+  provisions/provisions.css (91 lines, 27 selectors): 0 duplicate(s)
+  equity/profit-appropriation.css (93 lines, 24 selectors): 0 duplicate(s)
+  earnings/earnings-per-share.css (110 lines, 28 selectors): 0 duplicate(s)
+  share-based-payment/share-based-payment.css (96 lines, 25 selectors): 0 duplicate(s)
+  debt-restructuring/debt-restructuring.css (111 lines, 27 selectors): 0 duplicate(s)
+  revenue/revenue-recognition.css (101 lines, 31 selectors): 0 duplicate(s)
+  income-tax/deferred-tax.css (107 lines, 32 selectors): 0 duplicate(s)
+  receivables/bad-debt-allowance.css (101 lines, 30 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 0 in 20 files
