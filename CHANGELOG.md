@@ -6,7 +6,14 @@
 
 ## [Unreleased]
 
-（`c62ed8ef77764b09a56f3a7eb1c66a758604a018` 之后尚无新的合并。）
+以下 PR 在 v0.46.0 应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018` 之后合入 main，**不属于 v0.46.0**，待下一版（候选时再整理说明）：
+
+- [#1081](https://github.com/lingshf/ai-native-erp/pull/1081)：UI-18 决策子组 ✦ 统一为 `blocked=`（D1262）。
+- [#1083](https://github.com/lingshf/ai-native-erp/pull/1083)：FA-34 资产负债表日后调整事项（D1261）。
+- [#1088](https://github.com/lingshf/ai-native-erp/pull/1088)：UI-18 第 6 步，成本核算子组 ✦ 入口一致化（D1264）。
+- [#1090](https://github.com/lingshf/ai-native-erp/pull/1090)：FA-35 前期差错更正（D1263）。
+- [#1091](https://github.com/lingshf/ai-native-erp/pull/1091)：UI-21 公司页教学样例表 ✦ 列在 AI 面板展开时完整可见（D1267）。
+- [#1092](https://github.com/lingshf/ai-native-erp/pull/1092)：MA-28 股利政策计算器（D1265）。
 
 ## [0.46.0] - 2026-12-16
 
