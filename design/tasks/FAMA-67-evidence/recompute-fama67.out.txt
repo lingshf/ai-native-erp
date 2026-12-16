@@ -1,0 +1,54 @@
+sample: in material yes B 0.00 C 500,000.00 r 25.00% k 10.00%
+    D 500,000.00 T 125,000.00 N 375,000.00 R 37,500.00 U 337,500.00 ('retrospective_restatement', 'profit_overstated')
+a overstated B 800,000: in material yes B 800,000.00 C 500,000.00 r 25.00% k 10.00%
+    D -300,000.00 T -75,000.00 N -225,000.00 R -22,500.00 U -202,500.00 ('retrospective_restatement', 'profit_understated')
+b equal B = C: in material yes B 500,000.00 C 500,000.00 r 25.00% k 10.00%
+    D 0.00 T 0.00 N 0.00 R 0.00 U 0.00 ('retrospective_restatement', 'none')
+c immaterial: in material no B 0.00 C 500,000.00 r 25.00% k 10.00%
+    D 500,000.00 T 125,000.00 N 375,000.00 R 0.00 U 0.00 ('current_period', 'profit_overstated')
+c2 immaterial B 800,000: in material no B 800,000.00 C 500,000.00 r 25.00% k 10.00%
+    D -300,000.00 T -75,000.00 N -225,000.00 R 0.00 U 0.00 ('current_period', 'profit_understated')
+c3 immaterial B = C: in material no B 500,000.00 C 500,000.00 r 25.00% k 10.00%
+    D 0.00 T 0.00 N 0.00 R 0.00 U 0.00 ('current_period', 'none')
+d1 half up D 0.02 r 25: in material yes B 0.00 C 0.02 r 25.00% k 10.00%
+    D 0.02 T 0.01 N 0.01 R 0.00 U 0.01 ('retrospective_restatement', 'profit_overstated')
+d2 half down D -0.02 r 25: in material yes B 0.02 C 0.00 r 25.00% k 10.00%
+    D -0.02 T -0.01 N -0.01 R 0.00 U -0.01 ('retrospective_restatement', 'profit_understated')
+d3 below half D 0.01 r 33.33: in material yes B 0.00 C 0.01 r 33.33% k 10.00%
+    D 0.01 T 0.00 N 0.01 R 0.00 U 0.01 ('retrospective_restatement', 'profit_overstated')
+e r 0 k 0: in material yes B 0.00 C 500,000.00 r 0.00% k 0.00%
+    D 500,000.00 T 0.00 N 500,000.00 R 0.00 U 500,000.00 ('retrospective_restatement', 'profit_overstated')
+f r 100: in material yes B 0.00 C 500,000.00 r 100.00% k 10.00%
+    D 500,000.00 T 500,000.00 N 0.00 R 0.00 U 0.00 ('retrospective_restatement', 'profit_overstated')
+w1 B 0 C M r 0 k 0: in material yes B 0.00 C 999,999,999.99 r 0.00% k 0.00%
+    D 999,999,999.99 T 0.00 N 999,999,999.99 R 0.00 U 999,999,999.99 ('retrospective_restatement', 'profit_overstated')
+w2 B M C 0 r 100 k 0: in material yes B 999,999,999.99 C 0.00 r 100.00% k 0.00%
+    D -999,999,999.99 T -999,999,999.99 N 0.00 R 0.00 U 0.00 ('retrospective_restatement', 'profit_understated')
+w3 B 0 C M r 0 k 100: in material yes B 0.00 C 999,999,999.99 r 0.00% k 100.00%
+    D 999,999,999.99 T 0.00 N 999,999,999.99 R 999,999,999.99 U 0.00 ('retrospective_restatement', 'profit_overstated')
+w4 B M C 0 r 0 k 0: in material yes B 999,999,999.99 C 0.00 r 0.00% k 0.00%
+    D -999,999,999.99 T 0.00 N -999,999,999.99 R 0.00 U -999,999,999.99 ('retrospective_restatement', 'profit_understated')
+cap M 999,999,999.99 -> 14 chars; signed -M -999,999,999.99 -> 15 chars
+reached: w1 D = M True ; w1 U = M True ; w2 D = -M True ; w2 T = -M True ; w3 R = M True ; w4 U = -M True
+witness ('retrospective_restatement', 'profit_overstated') sample, d1, d3, e, f, w1, w3
+witness ('retrospective_restatement', 'profit_understated') a, d2, w2, w4
+witness ('retrospective_restatement', 'none') b
+witness ('current_period', 'profit_overstated') c
+witness ('current_period', 'profit_understated') c2
+witness ('current_period', 'none') c3
+random seed 67 ('retrospective_restatement', 'profit_overstated') 4013
+random seed 67 ('retrospective_restatement', 'profit_understated') 3996
+random seed 67 ('retrospective_restatement', 'none') 2064
+random seed 67 ('current_period', 'profit_overstated') 3914
+random seed 67 ('current_period', 'profit_understated') 3919
+random seed 67 ('current_period', 'none') 2094
+every random amount in [-M, M]: True
+every branch reached: True
+grep 42aad48 P1a (zh error correction) | errorCorrection -- packages: 0
+grep 42aad48 P1b -i error-correction | ErrorCorrection | FA-35 | prior-period error | (zh prior-period error) -- packages scripts docs: 0
+grep 42aad48 P1c -i -w fa35 -- packages scripts docs: 0
+grep 42aad48 P2 (zh retrospective restatement | prior-year P&L adjustment | opening retained earnings) | CAS 28 | restatement -- packages docs/user: 0
+grep 42aad48 P3 toHaveLength(61) | (zh 61 samples / rows / catalogue) -- packages docs/user scripts: 0
+grep 42aad48 P5 FA-34 -- packages/infra/test: 0
+grep 42aad48 scopes kind: z.literal( -- ai-interpret.ts: 85
+grep 42aad48 nav { to:  -- navigation.ts: 81

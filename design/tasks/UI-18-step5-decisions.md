@@ -1,6 +1,6 @@
 # UI-18 第 5 步：“决策”子组 ✦ 入口一致化
 
-- 来源：[S72](S72.md) 有序 Backlog ②（D1260 ①）；设计决定 D1262（PO 提议，TL 授权决定号）。冲突域见 S72。
+- 来源：[S72](S72.md) 有序 Backlog ②（D1260 ①）；设计决定 D1262（PO 提议，TL 已裁定，照提议通过）。冲突域见 S72。
 - 基线：main `c62ed8e`（`c62ed8ef77764b09a56f3a7eb1c66a758604a018`）。凡描述现有代码的句子都附 `c62ed8e` 上核对过的 `path:line`（规则 18）。**开工与 rebase 时在实际 base 上重核**；不符时停下报 PO。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/UI-18-step5-decisions.md` @ `<main 上的提交>`”（规则 22）。
 - 规则 1–39 与 [S65 DoD](S65.md#dod开发任务书共用逐条勾选后才能请求合并) 适用，包括 D1223 追加的 ②③④、D1230、D1231（重复选择器按完整选择器统计，评审复算）与 D1253 ①（适用项见“真实 Chrome 自查”）。
@@ -213,7 +213,6 @@ git --no-pager grep -n -e "explain(zh).disabled" c62ed8e -- "packages/web/test/s
 ```
 
 - 销售组合的路由与 chunk 不列，按 ±0 判定：它的 tsx 不改，只有 CSS 变化。
-- 2 个 CSS 键名按第 3、4 步的命名规则（`assets/<页面组件名>.css`）推出，**未在报告中核对**；先在 base 的报告里核对，不符时只改键名，不改限额。
 - 任何一项增加：停下报 PO 与 TL，不自行放宽。PR 正文附 run 链接、作业摘要中的 `budgets:` 行与 `RESULT` 行。
 
 ## 可读性
@@ -224,4 +223,4 @@ git --no-pager grep -n -e "explain(zh).disabled" c62ed8e -- "packages/web/test/s
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1262 | UI-18 第 5 步（PO 提议，TL 授权决定号）：① “决策”子组中仍手写阻断 ✦ 的 4 页（特殊订单、自制或外购、亏损产品是否停产、产品组合）统一为 `InterpretButton blocked=`，不传 `ariaLabel`，阻断态 `key` 含 `"blocked"`，理由文字逐字不变；② 合并 `sales-mix.css` 与 `special-order.css` 共 4 处重复的完整选择器，计算样式不变；③ 本量利无结果时隐藏 ✦ 的做法与销售组合的 tsx 不在本步；④ D1253 ① 往返自查适用、窄屏不适用；⑤ 不需要独立 QA；首屏、改动页面的路由与 CSS 只许 ±0 或减少 | 界面 | `count-ui18s5.out.txt`；第 4 步 #1077；D1226、D1231、D1253 |
+| D1262 | UI-18 第 5 步（PO 提议，TL 已裁定，照提议通过）：① “决策”子组中仍手写阻断 ✦ 的 4 页（特殊订单、自制或外购、亏损产品是否停产、产品组合）统一为 `InterpretButton blocked=`，不传 `ariaLabel`，阻断态 `key` 含 `"blocked"`，理由文字逐字不变；② 合并 `sales-mix.css` 与 `special-order.css` 共 4 处重复的完整选择器，计算样式不变；③ 本量利无结果时隐藏 ✦ 的做法与销售组合的 tsx 不在本步；④ D1253 ① 往返自查适用、窄屏不适用；⑤ 不需要独立 QA；首屏、改动页面的路由与 CSS 只许 ±0 或减少 | 界面 | `count-ui18s5.out.txt`；第 4 步 #1077；D1226、D1231、D1253 |

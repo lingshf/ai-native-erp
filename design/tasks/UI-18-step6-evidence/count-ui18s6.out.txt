@@ -1,0 +1,167 @@
+commit 42aad48c774268ebbe58fa19f81622d200076e41
+A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
+  /management/activity-costing     management/ActivityCosting.tsx    disabled 1 (:122)  blocked= 0 (-)  describedby 1 (:123)
+  /management/process-costing      management/ProcessCosting.tsx     disabled 1 (:76)  blocked= 0 (-)  describedby 1 (:77)
+  /management/job-costing          management/JobCosting.tsx         disabled 1 (:83)  blocked= 0 (-)  describedby 1 (:84)
+  /management/support-allocation   management/SupportAllocation.tsx  disabled 0 (-)  blocked= 1 (:125)  describedby 0 (-)
+  /management/joint-products       management/JointProducts.tsx      disabled 0 (-)  blocked= 1 (:115)  describedby 0 (-)
+  /management/variable-costing     management/VariableCosting.tsx    disabled 1 (:66)  blocked= 1 (:102)  describedby 1 (:67)
+  /management/variance             management/Variance.tsx           disabled 0 (-)  blocked= 0 (-)  describedby 0 (-)
+  /management/high-low             high-low/HighLow.tsx              disabled 0 (-)  blocked= 1 (:104)  describedby 0 (-)
+B. packages/web/src
+  blocked= 45 lines / 45 files; hand-written disabled 14 lines
+C. tests: lines containing 'disabled'
+  activity-costing*: 10
+    packages/web/test/activity-costing-bounds.test.tsx:2:// shown beside its row, read out by role="alert", with no result and the ✦ button disabled.
+    packages/web/test/activity-costing-bounds.test.tsx:67:      expect(explain().disabled).toBe(false);
+    packages/web/test/activity-costing-bounds.test.tsx:74:      expect(explain().disabled).toBe(true);
+    packages/web/test/activity-costing.test.tsx:135:  it("names the activity whose drivers add up to 0, with no result and ✦ disabled", async () => {
+    packages/web/test/activity-costing.test.tsx:140:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/activity-costing.test.tsx:147:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/activity-costing.test.tsx:162:    expect((addProduct as HTMLButtonElement).disabled).toBe(true);
+    packages/web/test/activity-costing.test.tsx:163:    expect((addActivity as HTMLButtonElement).disabled).toBe(true);
+    packages/web/test/activity-costing.test.tsx:168:    expect((addProduct as HTMLButtonElement).disabled).toBe(false);
+    packages/web/test/activity-costing.test.tsx:181:    expect(explain(zh).disabled).toBe(true);
+  process-costing*: 6
+    packages/web/test/process-costing-keys.test.tsx:69:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/process-costing-keys.test.tsx:73:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/process-costing.test.tsx:121:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/process-costing.test.tsx:156:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/process-costing.test.tsx:169:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/process-costing.test.tsx:181:    expect(explain(zh).disabled).toBe(true);
+  job-costing*: 7
+    packages/web/test/job-costing-keys.test.tsx:78:    expect(addButton(zh).disabled).toBe(true);
+    packages/web/test/job-costing-keys.test.tsx:91:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/job-costing-keys.test.tsx:132:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/job-costing-keys.test.tsx:142:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/job-costing.test.tsx:115:      expect(explain(zh).disabled).toBe(false);
+    packages/web/test/job-costing.test.tsx:157:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/job-costing.test.tsx:175:    expect(explain(zh).disabled).toBe(true);
+  support-allocation*: 20
+    packages/web/test/support-allocation-races.test.tsx:74:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/support-allocation-races.test.tsx:77:    expect(cost(0).disabled).toBe(false);
+    packages/web/test/support-allocation-races.test.tsx:83:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/support-allocation-races.test.tsx:88:    expect(share(0, "toProduction", 0).disabled).toBe(false);
+    packages/web/test/support-allocation-races.test.tsx:92:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/support-allocation-races.test.tsx:95:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/support-allocation-races.test.tsx:116:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/support-allocation-races.test.tsx:174:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/support-allocation-races.test.tsx:209:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/support-allocation-state.test.tsx:40:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/support-allocation-state.test.tsx:53:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/support-allocation-state.test.tsx:56:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/support-allocation-support.tsx:116:  await vi.waitFor(() => expect(sendButton.disabled).toBe(false));
+    packages/web/test/support-allocation.test.tsx:116:  it("keeps two or three departments of each kind; the buttons are disabled at the bounds", async () => {
+    packages/web/test/support-allocation.test.tsx:122:    expect(remove("S1").disabled).toBe(true);
+    packages/web/test/support-allocation.test.tsx:123:    expect(remove("P1").disabled).toBe(true);
+    packages/web/test/support-allocation.test.tsx:126:    expect((addService as HTMLButtonElement).disabled).toBe(true);
+    packages/web/test/support-allocation.test.tsx:127:    expect((addProduction as HTMLButtonElement).disabled).toBe(true);
+    packages/web/test/support-allocation.test.tsx:134:    expect(remove("S1").disabled).toBe(true);
+    packages/web/test/support-allocation.test.tsx:135:    expect((addService as HTMLButtonElement).disabled).toBe(false);
+  joint-products*: 19
+    packages/web/test/joint-products-races.test.tsx:71:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/joint-products-races.test.tsx:82:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/joint-products-races.test.tsx:85:    expect(jointCost().disabled).toBe(false);
+    packages/web/test/joint-products-races.test.tsx:91:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-races.test.tsx:96:    expect(field(0, "finalPrice").disabled).toBe(false);
+    packages/web/test/joint-products-races.test.tsx:100:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-races.test.tsx:171:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-races.test.tsx:206:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-races.test.tsx:223:      expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-state.test.tsx:44:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-state.test.tsx:49:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/joint-products-state.test.tsx:62:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/joint-products-state.test.tsx:65:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/joint-products.test.tsx:153:  it("keeps two or three products; the buttons are disabled at the bounds", async () => {
+    packages/web/test/joint-products.test.tsx:158:    expect(remove("J1").disabled).toBe(true);
+    packages/web/test/joint-products.test.tsx:160:    expect(add.disabled).toBe(true);
+    packages/web/test/joint-products.test.tsx:162:    expect(remove("J1").disabled).toBe(false);
+    packages/web/test/joint-products.test.tsx:165:    expect(remove("J1").disabled).toBe(true);
+    packages/web/test/joint-products.test.tsx:166:    expect(add.disabled).toBe(false);
+  variable-costing*: 13
+    packages/web/test/variable-costing-interpret-races.test.tsx:42:const blocked = () => explain(zh).getAttribute("aria-disabled");
+    packages/web/test/variable-costing-keys.test.tsx:47:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/variable-costing-keys.test.tsx:126:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/variable-costing.test.tsx:67:  await vi.waitFor(() => expect(explain(zh).getAttribute("aria-disabled")).toBe("true"));
+    packages/web/test/variable-costing.test.tsx:184:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/variable-costing.test.tsx:188:  it("field issue: sales above what is available — results hidden, ✦ disabled, 'fix the inputs first'", async () => {
+    packages/web/test/variable-costing.test.tsx:193:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/variable-costing.test.tsx:199:  it("interpreting: the page's ✦ and the send button are disabled until the answer arrives", async () => {
+    packages/web/test/variable-costing.test.tsx:202:    expect(send.disabled).toBe(true);
+    packages/web/test/variable-costing.test.tsx:203:    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/variable-costing.test.tsx:208:    await vi.waitFor(() => expect(explain(zh).getAttribute("aria-disabled")).toBeNull());
+    packages/web/test/variable-costing.test.tsx:216:    await vi.waitFor(() => expect(explain(zh).getAttribute("aria-disabled")).toBeNull());
+    packages/web/test/variable-costing.test.tsx:227:    expect(explain(zh).disabled).toBe(false);
+  variance*: 1
+    packages/web/test/variance.test.tsx:188:      expect(more.getAttribute("aria-disabled")).toBe("true");
+  high-low*: 18
+    packages/web/test/high-low-keys.test.tsx:33:const usable = () => explain().getAttribute("aria-disabled") === null;
+    packages/web/test/high-low-keys.test.tsx:43:    expect(addButton().disabled).toBe(true);
+    packages/web/test/high-low-keys.test.tsx:44:    expect(removeButton(12).disabled).toBe(false);
+    packages/web/test/high-low-keys.test.tsx:59:    expect(removeButton(1).disabled).toBe(true);
+    packages/web/test/high-low-keys.test.tsx:60:    expect(removeButton(2).disabled).toBe(true);
+    packages/web/test/high-low-keys.test.tsx:61:    expect(addButton().disabled).toBe(false);
+    packages/web/test/high-low-races.test.tsx:45:const usable = () => explain().getAttribute("aria-disabled") === null;
+    packages/web/test/high-low-races.test.tsx:72:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/high-low-races.test.tsx:83:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/high-low-races.test.tsx:86:    expect(field("forecast").disabled).toBe(false);
+    packages/web/test/high-low-races.test.tsx:97:    expect(field("rows.0.activity").disabled).toBe(false);
+    packages/web/test/high-low-state.test.tsx:46:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/high-low-state.test.tsx:51:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/high-low-state.test.tsx:64:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/high-low-state.test.tsx:67:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/high-low-state.test.tsx:111:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/high-low.test.tsx:37:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/high-low.test.tsx:107:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+  TOTAL 94
+D1. this step's eight CSS files
+  management/activity-costing.css (61 lines, 17 selectors): 0 duplicate(s)
+  management/process-costing.css (102 lines, 24 selectors): 0 duplicate(s)
+  management/job-costing.css (97 lines, 28 selectors): 0 duplicate(s)
+  management/support-allocation.css (107 lines, 28 selectors): 3 duplicate(s)
+    .support-note  [(top level)]  :16, :19
+    .support-row-actions  [(top level)]  :39, :42
+    .support-figures  [(top level)]  :89, :96
+  management/joint-products.css (107 lines, 28 selectors): 2 duplicate(s)
+    .joint-note  [(top level)]  :17, :20
+    .joint-row-actions  [(top level)]  :40, :43
+  management/variable-costing.css (103 lines, 29 selectors): 0 duplicate(s)
+  management/variance.css (87 lines, 21 selectors): 0 duplicate(s)
+  high-low/high-low.css (87 lines, 25 selectors): 4 duplicate(s)
+    .hl-note  [(top level)]  :17, :21
+    .hl .ui-error-text  [(top level)]  :51, :55
+    .hl-tie  [(top level)]  :52, :60
+    .hl .hl-emphasis  [(top level)]  :72, :75
+  TOTAL duplicate selectors: 9 in 8 files
+D2. steps 2 to 5's twenty-six CSS files (regression)
+  financial-instruments/debt-investment.css (88 lines, 24 selectors): 0 duplicate(s)
+  financial-instruments/fvoci-debt.css (100 lines, 26 selectors): 0 duplicate(s)
+  financial-instruments/fair-value-investment.css (112 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/expected-credit-loss.css (109 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/bond-payable.css (102 lines, 26 selectors): 0 duplicate(s)
+  long-term-investment/equity-method.css (110 lines, 30 selectors): 0 duplicate(s)
+  consolidation/consolidation.css (131 lines, 36 selectors): 0 duplicate(s)
+  asset-group-impairment/asset-group-impairment.css (89 lines, 24 selectors): 0 duplicate(s)
+  borrowing-costs/borrowing-costs.css (86 lines, 25 selectors): 0 duplicate(s)
+  government-grant/government-grant.css (73 lines, 19 selectors): 0 duplicate(s)
+  investment-property/investment-property.css (73 lines, 19 selectors): 0 duplicate(s)
+  lease/lease-liability.css (102 lines, 27 selectors): 0 duplicate(s)
+  provisions/provisions.css (91 lines, 27 selectors): 0 duplicate(s)
+  equity/profit-appropriation.css (93 lines, 24 selectors): 0 duplicate(s)
+  earnings/earnings-per-share.css (110 lines, 28 selectors): 0 duplicate(s)
+  share-based-payment/share-based-payment.css (96 lines, 25 selectors): 0 duplicate(s)
+  debt-restructuring/debt-restructuring.css (111 lines, 27 selectors): 0 duplicate(s)
+  revenue/revenue-recognition.css (101 lines, 31 selectors): 0 duplicate(s)
+  income-tax/deferred-tax.css (107 lines, 32 selectors): 0 duplicate(s)
+  receivables/bad-debt-allowance.css (101 lines, 30 selectors): 0 duplicate(s)
+  management/cvp.css (41 lines, 8 selectors): 0 duplicate(s)
+  sales-mix/sales-mix.css (79 lines, 23 selectors): 2 duplicate(s)
+    .sm-note  [(top level)]  :17, :20
+    .sm .sm-emphasis  [(top level)]  :64, :67
+  management/special-order.css (114 lines, 30 selectors): 2 duplicate(s)
+    .special-order-note  [(top level)]  :44, :48
+    .special-order-displaced  [(top level)]  :45, :51
+  management/make-or-buy.css (120 lines, 33 selectors): 0 duplicate(s)
+  management/keep-or-drop.css (116 lines, 31 selectors): 0 duplicate(s)
+  management/product-mix.css (101 lines, 29 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 4 in 26 files
