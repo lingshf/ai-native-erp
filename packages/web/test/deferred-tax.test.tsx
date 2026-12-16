@@ -126,7 +126,7 @@ describe("deferred-tax page: the contrasts (FAMA-28)", () => {
     const contrast = fa11Contrasts[name];
     fill(zh, contrast.inputs);
     await expectPage(zh, "zh", contrast, movements, temporary);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("flags a tax loss in words, with no tax tables and ✦ blocked", async () => {
@@ -146,7 +146,7 @@ describe("deferred-tax page: the contrasts (FAMA-28)", () => {
     );
     expect(table(zh, "expenseTable")).toBeNull();
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("deferred-tax-blocked")?.textContent).toBe(
       `${zh["deferredTax.explainTaxLoss"]} ${zh["deferredTax.explainBlocked"]}`,
     );
@@ -167,7 +167,7 @@ describe("deferred-tax page: inputs and labels (FAMA-28)", () => {
     expect(select.getAttribute("aria-invalid")).toBe("true");
     expect(select.closest("tr")?.contains(alert)).toBe(true);
     expect(table(zh, "differencesTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("has the same keys in both languages and an interpret label for the scope", () => {

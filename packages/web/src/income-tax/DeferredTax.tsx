@@ -44,8 +44,20 @@ export default function DeferredTax({ preferences }: { preferences: Preferences 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /**
- * The read-only ✦ beside the results heading. It needs figures: while an input is broken, or the
- * taxable income is a loss the server refuses (`tax_loss`), it is disabled and says why.
+ * Why the ✦ cannot open, shown beside it and as its description; undefined once the result is `ok`.
+ * A `taxLoss` result is shown but the server refuses to explain it; without a result an input is
+ * broken.
+ */
+function blockedReason(state: DeferredTaxState, t: DeferredTaxText) {
+  if (state.result?.status === "ok") return undefined;
+  const why = state.result ? t("deferredTax.explainTaxLoss") : t("deferredTax.incomplete");
+  return `${why} ${t("deferredTax.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; it is blocked (D1110) and says why while an input is
+ * broken or the taxable income is a loss (`taxLoss`). Both blocks share one key, so an open panel
+ * closes when either begins.
  */
 function ExplainButton({
   company,
@@ -59,10 +71,11 @@ function ExplainButton({
   t: DeferredTaxText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result?.status === "ok")
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -74,22 +87,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("deferredTax.explain")}
+        blocked={blocked}
       />
-    );
-  const why = state.result ? t("deferredTax.explainTaxLoss") : t("deferredTax.incomplete");
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="deferred-tax-blocked"
-      >
-        ✦ {t("deferredTax.explain")}
-      </button>
-      <span id="deferred-tax-blocked" className="deferred-tax-note">
-        {why} {t("deferredTax.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="deferred-tax-blocked" className="deferred-tax-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }

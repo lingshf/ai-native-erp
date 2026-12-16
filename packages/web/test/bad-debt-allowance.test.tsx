@@ -114,7 +114,7 @@ describe("bad debt allowance page: the adjustment's direction (FAMA-18)", () => 
     setExisting(zh, fa7Contrasts[name].inputs.existingAllowance);
     expect(document.querySelector(".bad-debt-figure")?.textContent).toBe(figure);
     expect(screen.getByRole("region", { name: "分录预览" }).textContent).toContain(entry);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("says the ratio does not apply when there are no receivables", async () => {
@@ -152,8 +152,13 @@ describe("bad debt allowance page: inputs and errors (FAMA-18)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noLosses(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("bad-debt-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["badDebt.explain"]}`,
+          description: `${zh["badDebt.incomplete"]} ${zh["badDebt.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -179,7 +184,7 @@ describe("bad debt allowance page: inputs and errors (FAMA-18)", () => {
     for (let row = 8; row >= 1; row -= 1)
       fireEvent.click(screen.getByRole("button", { name: `删除第 ${row} 组` }));
     expect(screen.getByRole("alert").textContent).toBe("请填 1–8 个账龄组。");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("starts with one empty bucket and no errors, and fills FA-7 from the button", async () => {
@@ -192,7 +197,7 @@ describe("bad debt allowance page: inputs and errors (FAMA-18)", () => {
     expect(noLosses(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await losses(zh))).toEqual(expectedRows(zh, "zh", fa7.expected));
   });

@@ -14,11 +14,11 @@
 .revenue h3,
 .revenue h4,
 .revenue-steps p,
-.revenue-gap p,
-.revenue-note {
+.revenue-gap p {
   margin: 0;
 }
 .revenue-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .revenue-amounts,
