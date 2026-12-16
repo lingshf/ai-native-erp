@@ -51,13 +51,16 @@
   text-align: end;
 }
 /* A figure up to −301,999,699,996.98 stays on one line (rule 28); a row's label wraps instead,
-   so the yuan column stays in view beside ✦. */
+   between words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere
+   would otherwise split it into letters at 390 px, and the table scrolls in its wrapper. */
 .fst-table th,
 .fst-table td {
   white-space: nowrap;
 }
 .fst-table tbody th {
+  min-inline-size: 8rem;
   white-space: normal;
+  overflow-wrap: normal;
 }
 .fst .ui-error-text {
   display: block;

@@ -3,7 +3,10 @@
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { fxStatementTranslationZh as zh } from "../src/fx-statement-translation/fx-statement-translation-labels.ts";
 import {
+  clearAssets,
+  expectReblocked,
   explain,
   fivePlaceRate,
   lowerClosingRate,
@@ -92,6 +95,23 @@ describe("FAMA-63 ✦ while the panel module first loads (row h)", () => {
     await loadingDone();
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(sentBodies(fetcher)).toHaveLength(0);
+  });
+
+  it("③′: with A's assets cleared, A → B → A before the module arrives leaves ✦ blocked", async () => {
+    const { fetcher, release } = await openHeld();
+    clearAssets();
+    switchCompany("BRANCH");
+    await vi.waitFor(() => expect(window.location.hash).toContain("company=BRANCH"));
+    switchCompany("DEFAULT");
+    await vi.waitFor(() => expect(window.location.hash).toContain("company=DEFAULT"));
+    await release();
+    await loadingDone();
+    expect(statement()).toEqual([]);
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expectReblocked(zh["fst.incomplete"]);
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 });

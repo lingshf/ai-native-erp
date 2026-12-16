@@ -77,9 +77,13 @@ function answeredKey(panel: PanelState) {
   return businessKey(panel.answered.company, scope.input as unknown as FxStatementTranslationInput);
 }
 
-/** A value that belongs to one company: another company's reads as the initial one. */
-function usePerCompany<T>(company: string, initial: T) {
+/**
+ * A value that starts over at `initial` on every company change, so going A → B → A never brings
+ * back A's earlier value: the ✦ keyed by the company is new by then and has no panel.
+ */
+function useResetOnCompanyChange<T>(company: string, initial: T) {
   const [held, setHeld] = useState({ company, value: initial });
+  if (held.company !== company) setHeld({ company, value: initial });
   const value = held.company === company ? held.value : initial;
   return [value, (next: T) => setHeld({ company, value: next })] as const;
 }
@@ -95,8 +99,8 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: FxStatemen
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useFxStatementTranslation();
-  const [panel, setPanel] = usePerCompany<PanelState>(company, closed);
-  const [opened, setOpened] = usePerCompany(company, false);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.form);
   const blocked = blockedReason(state, panel, opened, t);
