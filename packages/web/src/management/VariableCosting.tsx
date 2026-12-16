@@ -52,25 +52,41 @@ type ExplainProps = {
 };
 
 /**
- * The read-only ✦ beside the results heading; disabled, saying why, until the inputs are valid.
+ * Why the ✦ cannot open, shown beside it and as its description: a field out of range, or one not
+ * filled in yet. Undefined once there is a result.
+ */
+function blockedReason(state: VariableCostingState, t: VariableCostingText) {
+  if (state.result) return undefined;
+  const why = state.issues.size > 0 ? "variableCosting.fixFields" : "variableCosting.incomplete";
+  return `${t(why)} ${t("variableCosting.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; until the inputs are valid it is blocked (D1110)
+ * and says why. The blocked button has its own key, so an open panel closes when an input breaks.
  * Pressing it records the inputs so the page can say when the results have moved on (D1090).
  */
 function ExplainButton({ company, state, preferences, t }: ExplainProps) {
   if (state.result)
     return <ReadyExplain company={company} state={state} preferences={preferences} t={t} />;
+  const { language, teaching } = preferences;
+  const blocked = blockedReason(state, t);
   return (
     <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="variable-costing-blocked"
-      >
-        ✦ {t("variableCosting.explain")}
-      </button>
+      <InterpretButton
+        key={`${company} blocked`}
+        target={{
+          company,
+          month: thisMonth(),
+          scope: { kind: "variableCosting", inputs: { ...state.inputs } },
+        }}
+        teaching={teaching}
+        language={language}
+        label={t("variableCosting.explain")}
+        blocked={blocked}
+      />
       <span id="variable-costing-blocked" className="variable-costing-note">
-        {t(state.issues.size > 0 ? "variableCosting.fixFields" : "variableCosting.incomplete")}{" "}
-        {t("variableCosting.explainBlocked")}
+        {blocked}
       </span>
     </>
   );

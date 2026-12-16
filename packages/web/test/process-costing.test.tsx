@@ -118,7 +118,7 @@ describe("process costing page: a method that does not apply (FAMA-17)", () => {
       zh["processCosting.notApplicable.fifoNotApplicable"],
     ]);
     expect(rows[2]?.[1]).toBe("10,192.11");
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("shows no units completed in words, never 0.00, with every other cell as calculated", async () => {
@@ -153,8 +153,13 @@ describe("process costing page: inputs and errors (FAMA-17)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noTable(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("process-costing-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["processCosting.explain"]}`,
+          description: `${zh["processCosting.incomplete"]} ${zh["processCosting.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -166,7 +171,7 @@ describe("process costing page: inputs and errors (FAMA-17)", () => {
     fill(zh, { ...ma8NoUnitsCompleted.inputs, endingCompletion: "0" });
     expect(screen.getByRole("alert").textContent).toBe("加工约当产量为 0，无法计算单位成本。");
     expect(noTable(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("starts empty without errors and fills MA-8 from the button", async () => {
@@ -178,7 +183,7 @@ describe("process costing page: inputs and errors (FAMA-17)", () => {
     expect(noTable(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(cells(await table(zh))).toEqual(expectedCells(zh, "zh", expected));
   });
