@@ -1,0 +1,65 @@
+commit ef0b9b3f842f96e092b7d037a0fae40b6591c129
+A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
+  /revenue-recognition   revenue/RevenueRecognition.tsx       disabled 0 (-)  blocked= 1 (:108)  describedby 0 (-)
+  /deferred-tax          income-tax/DeferredTax.tsx           disabled 1 (:85)  blocked= 0 (-)  describedby 1 (:86)
+  /bad-debt-allowance    receivables/BadDebtAllowance.tsx     disabled 1 (:84)  blocked= 0 (-)  describedby 1 (:85)
+B. packages/web/src
+  blocked= 42 lines / 41 files; hand-written disabled 16 lines
+C. tests: lines containing 'disabled'
+  revenue-recognition*: 13
+    packages/web/test/revenue-recognition-races.test.tsx:50:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/revenue-recognition-races.test.tsx:53:    expect(field(zh, "received").disabled).toBe(false);
+    packages/web/test/revenue-recognition-races.test.tsx:59:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/revenue-recognition-races.test.tsx:119:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/revenue-recognition-races.test.tsx:154:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/revenue-recognition-support.tsx:95:  await vi.waitFor(() => expect(button.disabled).toBe(false));
+    packages/web/test/revenue-recognition.test.tsx:105:    expect(remove().disabled).toBe(true);
+    packages/web/test/revenue-recognition.test.tsx:107:    expect(add.disabled).toBe(true);
+    packages/web/test/revenue-recognition.test.tsx:110:    expect(add.disabled).toBe(false);
+    packages/web/test/revenue-recognition.test.tsx:118:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/revenue-recognition.test.tsx:131:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/revenue-recognition.test.tsx:134:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/revenue-recognition.test.tsx:141:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+  deferred-tax*: 7
+    packages/web/test/deferred-tax-keys.test.tsx:81:    expect(addButton(zh).disabled).toBe(true);
+    packages/web/test/deferred-tax-keys.test.tsx:94:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/deferred-tax-keys.test.tsx:133:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/deferred-tax-keys.test.tsx:143:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/deferred-tax.test.tsx:129:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/deferred-tax.test.tsx:149:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/deferred-tax.test.tsx:170:    expect(explain(zh).disabled).toBe(true);
+  bad-debt-allowance*: 7
+    packages/web/test/bad-debt-allowance-keys.test.tsx:83:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/bad-debt-allowance-keys.test.tsx:87:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/bad-debt-allowance.test.tsx:117:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/bad-debt-allowance.test.tsx:155:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/bad-debt-allowance.test.tsx:177:    expect(add.disabled).toBe(true);
+    packages/web/test/bad-debt-allowance.test.tsx:182:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/bad-debt-allowance.test.tsx:195:    expect(explain(zh).disabled).toBe(true);
+  TOTAL 27
+D1. this step's three CSS files
+  revenue/revenue-recognition.css (101 lines, 31 selectors): 1 duplicate(s)
+    .revenue-note  [(top level)]  :18, :21
+  income-tax/deferred-tax.css (107 lines, 32 selectors): 0 duplicate(s)
+  receivables/bad-debt-allowance.css (100 lines, 30 selectors): 1 duplicate(s)
+    .bad-debt-buckets  [(top level)]  :7, :12
+  TOTAL duplicate selectors: 2 in 3 files
+D2. steps 2 and 3's seventeen CSS files (regression)
+  financial-instruments/debt-investment.css (88 lines, 24 selectors): 0 duplicate(s)
+  financial-instruments/fvoci-debt.css (100 lines, 26 selectors): 0 duplicate(s)
+  financial-instruments/fair-value-investment.css (112 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/expected-credit-loss.css (109 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/bond-payable.css (102 lines, 26 selectors): 0 duplicate(s)
+  long-term-investment/equity-method.css (110 lines, 30 selectors): 0 duplicate(s)
+  consolidation/consolidation.css (131 lines, 36 selectors): 0 duplicate(s)
+  asset-group-impairment/asset-group-impairment.css (89 lines, 24 selectors): 0 duplicate(s)
+  borrowing-costs/borrowing-costs.css (86 lines, 25 selectors): 0 duplicate(s)
+  government-grant/government-grant.css (73 lines, 19 selectors): 0 duplicate(s)
+  investment-property/investment-property.css (73 lines, 19 selectors): 0 duplicate(s)
+  lease/lease-liability.css (102 lines, 27 selectors): 0 duplicate(s)
+  provisions/provisions.css (91 lines, 27 selectors): 0 duplicate(s)
+  equity/profit-appropriation.css (93 lines, 24 selectors): 0 duplicate(s)
+  earnings/earnings-per-share.css (110 lines, 28 selectors): 0 duplicate(s)
+  share-based-payment/share-based-payment.css (96 lines, 25 selectors): 0 duplicate(s)
+  debt-restructuring/debt-restructuring.css (111 lines, 27 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 0 in 17 files

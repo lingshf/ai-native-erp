@@ -1,0 +1,189 @@
+MA-27 recompute (FAMA-65, D1258)
+sample: in M 3000000.00 F 1400000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.23 DTL 2.31 EPS 0.8125
+    B: DFL 1.45 DTL 2.73 EPS 0.8250
+    EBIT* 1,500,000.00 EPS* 0.7500
+    debt / both
+b indifferent F 1,500,000: in M 3000000.00 F 1500000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,500,000.00
+    DOL 2.00
+    A: DFL 1.25 DTL 2.50 EPS 0.7500
+    B: DFL 1.50 DTL 3.00 EPS 0.7500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    indifferent / both
+c equity/both F 1,700,000: in M 3000000.00 F 1700000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,300,000.00
+    DOL 2.31
+    A: DFL 1.30 DTL 3.00 EPS 0.6250
+    B: DFL 1.63 DTL 3.75 EPS 0.6000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / both
+c+ EBIT = EBIT* + 0.01: in M 3000000.00 F 1499999.99 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,500,000.01
+    DOL 2.00
+    A: DFL 1.25 DTL 2.50 EPS 0.7500
+    B: DFL 1.50 DTL 3.00 EPS 0.7500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    debt / both
+c- EBIT = EBIT* - 0.01: in M 3000000.00 F 1500000.01 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,499,999.99
+    DOL 2.00
+    A: DFL 1.25 DTL 2.50 EPS 0.7500
+    B: DFL 1.50 DTL 3.00 EPS 0.7500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / both
+d equity/equityOnly F 2,600,000: in M 3000000.00 F 2600000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 400,000.00
+    DOL 7.50
+    A: DFL 4.00 DTL 30.00 EPS 0.0625
+    B: DFL - DTL - EPS -0.0750
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / equityOnly
+e EBIT = a_B F 2,500,000: in M 3000000.00 F 2500000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 500,000.00
+    DOL 6.00
+    A: DFL 2.50 DTL 15.00 EPS 0.1250
+    B: DFL - DTL - EPS 0.0000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / equityOnly
+e+ EBIT = a_B + 0.01: in M 3000000.00 F 2499999.99 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 500,000.01
+    DOL 6.00
+    A: DFL 2.50 DTL 15.00 EPS 0.1250
+    B: DFL 50,000,001.00 DTL 300,000,000.00 EPS 0.0000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / both
+f EBIT = a_A F 2,700,000: in M 3000000.00 F 2700000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 300,000.00
+    DOL 10.00
+    A: DFL - DTL - EPS 0.0000
+    B: DFL - DTL - EPS -0.1500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / neither
+f+ EBIT = a_A + 0.01: in M 3000000.00 F 2699999.99 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 300,000.01
+    DOL 10.00
+    A: DFL 30,000,001.00 DTL 300,000,000.00 EPS 0.0000
+    B: DFL - DTL - EPS -0.1500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / equityOnly
+g neither F 2,900,000: in M 3000000.00 F 2900000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 100,000.00
+    DOL 30.00
+    A: DFL - DTL - EPS -0.1250
+    B: DFL - DTL - EPS -0.3000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / neither
+p0 PD 0: in M 3000000.00 F 1400000.00 I 200000.00 PD 0.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.14 DTL 2.14 EPS 0.8750
+    B: DFL 1.33 DTL 2.50 EPS 0.9000
+    EBIT* 1,400,000.00 EPS* 0.7500
+    debt / both
+p0t PD 0 and T 0: in M 3000000.00 F 1400000.00 I 200000.00 PD 0.00 T 0.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.14 DTL 2.14 EPS 1.1667
+    B: DFL 1.33 DTL 2.50 EPS 1.2000
+    EBIT* 1,400,000.00 EPS* 1.0000
+    debt / both
+t0 T 0 (PD 75,000): in M 3000000.00 F 1400000.00 I 200000.00 PD 75000.00 T 0.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.21 DTL 2.26 EPS 1.1042
+    B: DFL 1.42 DTL 2.67 EPS 1.1250
+    EBIT* 1,475,000.00 EPS* 1.0000
+    debt / both
+x0 no fixed cost no interest no PD: in M 3000000.00 F 0.00 I 0.00 PD 0.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 3,000,000.00
+    DOL 1.00
+    A: DFL 1.00 DTL 1.00 EPS 1.8750
+    B: DFL 1.07 DTL 1.07 EPS 2.1000
+    EBIT* 1,200,000.00 EPS* 0.7500
+    debt / both
+h rounding DTL vs DOL x DFL: in M 3000000.00 F 1300000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,700,000.00
+    DOL 1.76
+    A: DFL 1.21 DTL 2.14 EPS 0.8750
+    B: DFL 1.42 DTL 2.50 EPS 0.9000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    debt / both
+ri rule F = M: in M 3000000.00 F 3000000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    invalid ebit_not_positive
+ri+ rule F = M + 0.01: in M 3000000.00 F 3000000.01 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    invalid ebit_not_positive
+h plan A: DTL 2.14 shown DOL x shown DFL 2.13 equal False
+h plan B: DTL 2.50 shown DOL x shown DFL 2.50 equal True
+sample checks:
+    EPS_A = EPS_B at EBIT*: True
+    EBIT* = a_B + dI*N/dN: True
+    PD 0: EBIT* same for T 25 and T 0: True
+width:
+    wDOL M max F = M - 0.01: DOL 99,999,999,999.00 (17 chars)
+    wA F 0 I 999999900.00 PD 99.98 T 0.01: DFL_A = DTL_A 999,899,999,990,001.00 (22 chars) exact True
+    wB F 0 I 0 dI 999999900.00 PD 99.98 T 0.01: DFL_B = DTL_B 999,899,999,990,001.00 (22 chars) equity / both
+    ratio bound CAP * 9999 = 999,899,999,990,001.00 (22 chars)
+    wS EBIT* max (I, PD, dI max, T 99.99, N max, dN 1): 10,000,010,000,899,999,899.99 (29 chars)
+    wE EPS_B max (F 0 I 0 PD 0 T 0 N 1 dI 0.01): 999,999,999.9800 (16 chars); EPS* 999,999,999.9900 (dI max, dN 1)
+    wN EPS_B min (F = M - 0.01, I, PD, dI max, T 0, N 1): -2,999,999,999.9600 (19 chars)
+    wN EPS_A -999,999,999.9850
+random seed 65 ('debt', 'both') 9394
+random seed 65 ('indifferent', 'both') 4470
+random seed 65 ('equity', 'both') 2123
+random seed 65 ('equity', 'equityOnly') 1287
+random seed 65 ('equity', 'neither') 2196
+unreachable ('debt', 'equityOnly') seen: False
+unreachable ('debt', 'neither') seen: False
+unreachable ('indifferent', 'equityOnly') seen: False
+unreachable ('indifferent', 'neither') seen: False
+DFL_B > DFL_A whenever both defined: True
+EPS order matches choice: True
+rounding:
+    h2 M 10000.00 F 9900.00 I 33.00 PD 0: DOL 100.00 DFL_A 1.49 DTL_A 149.25 shown product 149.00 equity / equityOnly
+    z M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 298 dN 3 dI 0.01: EBIT 1.00 EBIT* 1.00 exact EBIT* 301/3 EPS 0.0033 / 0.0033 equity / both / ebit
+    z+ M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 987 dN 10 dI 0.01: EBIT 1.00 EBIT* 1.00 exact EBIT* 997/10 EPS 0.0010 / 0.0010 debt / both / ebit
+    q1 M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 1000000 dN 1000000 dI 1.00: EBIT 1.00 EBIT* 2.00 exact EBIT* 200 EPS 0.0000 / 0.0000 equity / equityOnly / eps
+    q2 M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 1 dN 1000 dI 1.00: EBIT 1.00 EBIT* 1.00 exact EBIT* 1001/10 EPS 0.0010 / 0.0000 equity / equityOnly / ebit
+    q3 M 1.00 F 0.00 I 101.00 PD 0.00 T 0.00 N 10000 dN 1 dI 0.01: EBIT 1.00 EBIT* 201.01 exact EBIT* 20101 EPS -0.0100 / -0.0100 equity / neither / eps
+    tie sample: none
+    tie b: none
+    tie c: none
+    tie c+: eps
+    tie c-: eps
+    tie d: none
+    tie e: none
+    tie e+: none
+    tie f: none
+    tie f+: none
+    tie g: none
+    tie h: none
+    seed 651 ('debt', 'both', 'none') 25265 first M 463.64 F 230.53 I 0.00 PD 0.00 T 93.12 N 2 dN 6 dI 0.01
+    seed 651 ('debt', 'both', 'eps') 10938 first M 9.99 F 7.11 I 0.00 PD 0.00 T 0.00 N 387503 dN 75034369 dI 0.04
+    seed 651 ('debt', 'both', 'ebit') 21 first M 0.02 F 0.00 I 0.00 PD 0.00 T 0.00 N 23157898 dN 45404533 dI 0.01
+    seed 651 ('debt', 'equityOnly', 'none') 0
+    seed 651 ('debt', 'equityOnly', 'eps') 0
+    seed 651 ('debt', 'equityOnly', 'ebit') 0
+    seed 651 ('debt', 'neither', 'none') 0
+    seed 651 ('debt', 'neither', 'eps') 0
+    seed 651 ('debt', 'neither', 'ebit') 0
+    seed 651 ('indifferent', 'both', 'none') 50000 first M 34647.13 F 16660.72 I 0.00 PD 0.00 T 0.00 N 599546 dN 1 dI 0.03
+    seed 651 ('indifferent', 'both', 'eps') 0
+    seed 651 ('indifferent', 'both', 'ebit') 0
+    seed 651 ('indifferent', 'equityOnly', 'none') 0
+    seed 651 ('indifferent', 'equityOnly', 'eps') 0
+    seed 651 ('indifferent', 'equityOnly', 'ebit') 0
+    seed 651 ('indifferent', 'neither', 'none') 0
+    seed 651 ('indifferent', 'neither', 'eps') 0
+    seed 651 ('indifferent', 'neither', 'ebit') 0
+    seed 651 ('equity', 'both', 'none') 2233 first M 9850.11 F 2652.80 I 981.19 PD 0.06 T 0.00 N 85739646 dN 993 dI 4000.47
+    seed 651 ('equity', 'both', 'eps') 14105 first M 861.95 F 406.45 I 0.00 PD 0.09 T 25.00 N 2818226280 dN 6231 dI 0.11
+    seed 651 ('equity', 'both', 'ebit') 24 first M 0.06 F 0.03 I 0.00 PD 0.00 T 0.00 N 870455 dN 425732 dI 0.01
+    seed 651 ('equity', 'equityOnly', 'none') 21418 first M 0.95 F 0.75 I 0.08 PD 0.00 T 14.15 N 2550617 dN 3641414616 dI 684.38
+    seed 651 ('equity', 'equityOnly', 'eps') 13188 first M 770.63 F 99.21 I 0.00 PD 0.00 T 0.00 N 736106445 dN 99202 dI 729.46
+    seed 651 ('equity', 'equityOnly', 'ebit') 265 first M 0.02 F 0.00 I 0.00 PD 0.00 T 25.00 N 74011 dN 142253964 dI 0.02
+    seed 651 ('equity', 'neither', 'none') 36345 first M 0.02 F 0.00 I 7.52 PD 0.00 T 0.00 N 5648309 dN 44 dI 326.69
+    seed 651 ('equity', 'neither', 'eps') 26198 first M 3.56 F 1.85 I 2649.04 PD 58.60 T 25.00 N 9734627637 dN 5 dI 357.44
+    seed 651 ('equity', 'neither', 'ebit') 0

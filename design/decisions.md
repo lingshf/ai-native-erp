@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 34 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 35 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1262,7 +1262,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1230 | 表 | 合并前更新 PR 正文：DoD 加一条，请求合并前 PR 正文的 DoD 勾选与 QA / 评审状态与实际回执一致 | [design/tasks/S70.md:157](tasks/S70.md) |
 | D1231 | 表 | 任务书的重复选择器按完整选择器统计：PO 的复算脚本按完整选择器（含后代、子代组合）统计，命令写进任务书，评审复算 | [design/tasks/S70.md:158](tasks/S70.md) |
 | D1232 | 表 | FAMA-60 设计：新增 MA-25 信用政策决策计算器 `/management/credit-policy`（导航… | [design/tasks/FAMA-60-credit-policy.md:295](tasks/FAMA-60-credit-policy.md) |
-| D1233 | 表 | FAMA-61 设计：新增 MA-26 最佳现金持有量计算器 `/management/optimal-cash-bal`… | [design/tasks/FAMA-61-optimal-cash.md:337](tasks/FAMA-61-optimal-cash.md) |
+| D1233 | 表 | FAMA-61 设计：新增 MA-26 最佳现金持有量计算器 `/management/optimal-cash-bal`… | [design/tasks/FAMA-61-optimal-cash.md:337](tasks/FAMA-61-optimal-cash.md)；[design/tasks/FAMA-65-financial-leverage.md:54](tasks/FAMA-65-financial-leverage.md) |
 | D1234 | 表 | UI-18 第 2 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“金融工具”… | [design/tasks/UI-18-step2-financial-instruments.md:284](tasks/UI-18-step2-financial-instruments.md)；[design/tasks/FAMA-61-optimal-cash.md:281](tasks/FAMA-61-optimal-cash.md) |
 | D1235 | 表 | FLAKY-08 成本过账 GUI 过账后跳转（TL 预留，PO 设计）：<br>① **口径**：Vitest `ex`… | [design/tasks/FLAKY-08-costing-post-redirect.md:110](tasks/FLAKY-08-costing-post-redirect.md) |
 | D1236 | 表 | MA-20 与 MA-26 共用独立模块 `integer-square-root.ts` | [design/tasks/FAMA-61-optimal-cash.md:338](tasks/FAMA-61-optimal-cash.md) |
@@ -1284,5 +1284,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1252 | 表 | UI-18 第 3 步的范围（PO 决定，TL 预留决定号）：<br>① **页面族**：“财务会计专题”的“负债”子组… | [design/tasks/UI-18-step3-liabilities.md:292](tasks/UI-18-step3-liabilities.md) |
 | D1253 | 表 | S70 回顾改进（PO 提议，TL 已裁定，照提议通过）：<br>① **真实 Chrome 自查进 DoD**：只适用… | [design/tasks/S71.md:124](tasks/S71.md)；[design/tasks/UI-19-company-round-trip-reset.md:135](tasks/UI-19-company-round-trip-reset.md) |
 | D1254 | 表 | S71 范围与顺序（PO 提议，TL 已裁定，照提议通过）：<br>① **顺序**：UI-19 → FAMA-64 F… | [design/tasks/S71.md:125](tasks/S71.md) |
-| D1255 | 表 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候… | [design/tasks/UI-19-company-round-trip-reset.md:162](tasks/UI-19-company-round-trip-reset.md)；[design/tasks/FAMA-64-held-for-sale.md:373](tasks/FAMA-64-held-for-sale.md) |
+| D1255 | 表 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候… | [design/tasks/UI-19-company-round-trip-reset.md:163](tasks/UI-19-company-round-trip-reset.md)；[design/tasks/FAMA-64-held-for-sale.md:373](tasks/FAMA-64-held-for-sale.md) |
 | D1256 | 表 | FAMA-64 设计：新增 FA-33 持有待售资产计算器 `/held-for-sale`（导航“财务会计专题”组“资… | [design/tasks/FAMA-64-held-for-sale.md:464](tasks/FAMA-64-held-for-sale.md) |
+| D1257 | 表 | UI-20 教材样例目录分组（PO 提议，TL 授权决定号）：<br>① **规则唯一**：契约子路径 `demo-te`… | [design/tasks/UI-20-textbook-grouping.md:186](tasks/UI-20-textbook-grouping.md) |
+| D1258 | 表 | FAMA-65 设计：新增 MA-27 财务杠杆、总杠杆与每股收益无差别点计算器 `/management/financ`… | [design/tasks/FAMA-65-financial-leverage.md:607](tasks/FAMA-65-financial-leverage.md) |
+| D1259 | 表 | UI-18 第 4 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“收入与税”… | [design/tasks/UI-18-step4-revenue-tax.md:276](tasks/UI-18-step4-revenue-tax.md) |
