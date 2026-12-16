@@ -162,6 +162,9 @@
     "./contracts/financial-leverage": "./src/contracts/financial-leverage.ts",
     "./contracts/financial-leverage-claims": "./src/contracts/financial-leverage-claims.ts",
     "./contracts/financial-leverage-schema": "./src/contracts/financial-leverage-schema.ts",
+    "./contracts/subsequent-events": "./src/contracts/subsequent-events.ts",
+    "./contracts/subsequent-events-claims": "./src/contracts/subsequent-events-claims.ts",
+    "./contracts/subsequent-events-schema": "./src/contracts/subsequent-events-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

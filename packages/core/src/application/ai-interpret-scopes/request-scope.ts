@@ -128,4 +128,5 @@ export type AiInterpretScope =
   | { readonly kind: "nonmonetaryExchange"; readonly input: unknown }
   | { readonly kind: "fxStatementTranslation"; readonly input: unknown }
   | { readonly kind: "heldForSale"; readonly input: unknown }
-  | { readonly kind: "financialLeverage"; readonly input: unknown };
+  | { readonly kind: "financialLeverage"; readonly input: unknown }
+  | { readonly kind: "subsequentEvents"; readonly input: unknown };

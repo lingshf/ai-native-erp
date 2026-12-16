@@ -72,7 +72,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 FA-29 FA-30 FA-31 FA-32 FA-33";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -160,6 +160,7 @@ describe("/api/v1/demo/textbook", () => {
       ["FA-31", "/nonmonetary-exchange"],
       ["FA-32", "/fx-statement-translation"],
       ["FA-33", "/held-for-sale"],
+      ["FA-34", "/subsequent-events"],
     ];
     const first = -tail.length;
     for (const [index, [id, route]] of tail.entries())
@@ -173,7 +174,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(60);
+    expect(catalogue.samples).toHaveLength(61);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -216,6 +217,7 @@ describe("/api/v1/demo/textbook", () => {
       ["FA", "非货币性资产交换", ["FA-31"]],
       ["FA", "外币折算", ["FA-32"]],
       ["FA", "持有待售的非流动资产、处置组和终止经营", ["FA-33"]],
+      ["FA", "资产负债表日后事项", ["FA-34"]],
       ["MA", "本量利分析", ["MA-1", "MA-22"]],
       ["MA", "标准成本法", ["MA-2", "MA-5"]],
       ["MA", "产品成本计算", ["MA-3", "MA-8", "MA-15", "MA-17", "MA-18"]],
@@ -451,6 +453,7 @@ describe("/api/v1/demo/textbook", () => {
     ["FA-31", "/nonmonetary-exchange", "/nonmonetary", "FAMA-62"],
     ["FA-32", "/fx-statement-translation", "/fx-statement", "FAMA-63"],
     ["FA-33", "/held-for-sale", "/held", "FAMA-64"],
+    ["FA-34", "/subsequent-events", "/subsequent", "FAMA-66"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>

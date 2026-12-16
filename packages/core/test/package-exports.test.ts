@@ -165,6 +165,9 @@ const domainContracts = [
   "financial-leverage",
   "financial-leverage-claims",
   "financial-leverage-schema",
+  "subsequent-events",
+  "subsequent-events-claims",
+  "subsequent-events-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

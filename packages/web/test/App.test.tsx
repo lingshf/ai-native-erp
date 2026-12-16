@@ -461,6 +461,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.earningsPerShare",
             "shell.shareBasedPayment",
             "shell.debtRestructuring",
+            "shell.subsequentEvents",
           ],
         ],
         [
