@@ -150,6 +150,9 @@
     "./contracts/optimal-cash-balance": "./src/contracts/optimal-cash-balance.ts",
     "./contracts/optimal-cash-balance-claims": "./src/contracts/optimal-cash-balance-claims.ts",
     "./contracts/optimal-cash-balance-schema": "./src/contracts/optimal-cash-balance-schema.ts",
+    "./contracts/nonmonetary-exchange": "./src/contracts/nonmonetary-exchange.ts",
+    "./contracts/nonmonetary-exchange-claims": "./src/contracts/nonmonetary-exchange-claims.ts",
+    "./contracts/nonmonetary-exchange-schema": "./src/contracts/nonmonetary-exchange-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

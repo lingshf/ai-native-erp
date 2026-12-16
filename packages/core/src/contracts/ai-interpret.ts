@@ -334,6 +334,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("optimalCashBalance"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-62 (D1240): FA-31's exchange inputs by boot direction; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("nonmonetaryExchange"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

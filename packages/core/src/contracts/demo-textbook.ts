@@ -109,6 +109,8 @@ export const textbookSampleSchema = z.strictObject({
     "/share-based-payment",
     // FAMA-59 (D1225): FA-30's page alone; appended after FA-29.
     "/debt-restructuring",
+    // FAMA-62 (D1240): FA-31's page alone; appended after FA-30.
+    "/nonmonetary-exchange",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

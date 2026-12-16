@@ -153,6 +153,9 @@ const domainContracts = [
   "optimal-cash-balance",
   "optimal-cash-balance-claims",
   "optimal-cash-balance-schema",
+  "nonmonetary-exchange",
+  "nonmonetary-exchange-claims",
+  "nonmonetary-exchange-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

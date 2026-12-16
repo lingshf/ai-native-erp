@@ -79,6 +79,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/debt-restructuring", Page.DebtRestructuring],
   ["/management/credit-policy", Page.CreditPolicy],
   ["/management/optimal-cash-balance", Page.OptimalCashBalance],
+  ["/nonmonetary-exchange", Page.NonmonetaryExchange],
   ["/costing-postings/*", Page.CostingPostings],
   ["/bank-statements/*", Page.BankStatements],
   ["/cash-forecast", Page.CashForecast],

@@ -158,6 +158,9 @@ export const CreditPolicy = lazy(() => import("../credit-policy/CreditPolicy.tsx
 export const OptimalCashBalance = lazy(
   () => import("../optimal-cash-balance/OptimalCashBalance.tsx"),
 );
+export const NonmonetaryExchange = lazy(
+  () => import("../nonmonetary-exchange/NonmonetaryExchange.tsx"),
+);
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));

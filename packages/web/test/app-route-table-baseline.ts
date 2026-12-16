@@ -353,6 +353,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-62 (D1240): appended after optimal-cash-balance.
+  [
+    "/nonmonetary-exchange",
+    "/nonmonetary-exchange",
+    "../src/nonmonetary-exchange/NonmonetaryExchange.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -529,6 +537,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
   ],
   ["shell.nav.topics", "shell.nav.assets", "shell.borrowingCosts", "/borrowing-costs", false],
   ["shell.nav.topics", "shell.nav.assets", "shell.governmentGrants", "/government-grants", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.assets",
+    "shell.nonmonetaryExchange",
+    "/nonmonetary-exchange",
+    false,
+  ],
   ["shell.nav.topics", "shell.nav.instruments", "shell.debtInvestment", "/debt-investment", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.fvociDebt", "/fvoci-debt", false],
   [
