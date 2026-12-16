@@ -18,15 +18,7 @@ import {
 } from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
-import {
-  at,
-  cells,
-  explain,
-  field,
-  noTable,
-  type Text,
-  table,
-} from "./process-costing-support.ts";
+import { at, cells, explain, field, noTable, type Text, table } from "./process-costing-support.ts";
 
 beforeEach(() => at("?sample=MA-8"));
 afterEach(() => {
