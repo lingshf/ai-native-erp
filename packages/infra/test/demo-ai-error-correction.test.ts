@@ -52,7 +52,7 @@ const teaching = {
   ],
   en: [
     "Materiality decides the method: restate a material error retrospectively, correct an immaterial one in the period it is found.",
-    "A restatement deducts the tax effect and charges the net effect to the opening surplus reserve at the statutory rate, the rest to opening undistributed profit; a current-period correction leaves both at 0, as the reserve comes from this year's profit at year end.",
+    "A restatement deducts the tax effect and charges the net effect to the opening surplus reserve at the statutory rate, the rest to opening undistributed profit; a current-period correction leaves both at 0, as the reserve comes from this year's net profit at year end.",
     "This page assumes the expense is tax-deductible.",
   ],
 };
