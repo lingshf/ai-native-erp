@@ -483,10 +483,9 @@ test("the capture log carries no absolute local path, with or without a failing 
     rmSync(dir, { recursive: true, force: true });
   }
 });
-test("every stale scene whose results hold text below the table passes the whole results region", () => {
-  const source = readFileSync(capture, "utf8");
-  for (const id of ["103b", "104b", "105b", "106b"]) {
-    const call = source.split("\n").find((line) => line.includes("staleAfterEdit(args") && line.includes(`name: "${id}-`));
-    assert.ok(call?.includes("region: "), `${id} must pass region (the bottom lines were cut in v0.46.0)`);
-  }
+
+test("every staleAfterEdit scene passes the whole results region", () => {
+  const calls = readFileSync(capture, "utf8").split("\n").filter((line) => line.includes("staleAfterEdit(args"));
+  assert.ok(calls.length >= 8, `expected the stale scenes, found ${calls.length}`);
+  for (const call of calls) assert.ok(call.includes("region: "), `a stale scene must pass region (v0.46.0 104b and 105b were cut at the bottom): ${call.trim().slice(0, 120)}`);
 });

@@ -2528,8 +2528,12 @@ async function openPanel(page, combo, opener) {
   await page.getByText(L.badge[combo.lang]).first().waitFor();
 }
 
-/** Scene 71b's shape: an edit that keeps the inputs valid shows the stale hint and keeps the old answer; the field, the table, the hint and the answer are all on screen. `region` is the whole results element when text sits below the table (v0.46.0 104b and 105b were cut at the bottom): its lowest edge sets the viewport and must lie on screen. */
-async function staleAfterEdit({ page, combo, tag }, { id, field, value, part, region = part, name, after = [] }) {
+/**
+ * Scene 71b's shape: an edit that keeps the inputs valid shows the stale hint and keeps the old answer;
+ * the field, the table, the hint and the answer are all on screen.
+ * `region` is the whole results element: text below the table cut 104b and 105b in v0.46.0, so its bottom edge sets the viewport.
+ */
+async function staleAfterEdit({ page, combo, tag }, { id, field, value, part, region, name, after = [] }) {
   const input = page.locator(field);
   await input.fill(value);
   const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
@@ -2538,7 +2542,7 @@ async function staleAfterEdit({ page, combo, tag }, { id, field, value, part, re
   const stale = async () => {
     await mustBeOnScreen(page, input, `${tag} ${id} edited field`);
     await mustBeOnScreen(page, part, `${tag} ${id} result table`);
-    if (region !== part) await mustBeOnScreen(page, region, `${tag} ${id} whole results (bottom edge)`);
+    await mustBeOnScreen(page, region, `${tag} ${id} whole results (bottom edge)`);
     await mustBeOnScreen(page, hint, `${tag} ${id} stale hint`);
     await mustBeOnScreen(page, oldAnswer(page), `${tag} ${id} old answer`);
     must(Number((await input.inputValue()).replace(/,/gu, "")) === Number(value), `${tag} ${id} field does not hold ${value}`);
@@ -2558,7 +2562,7 @@ async function fa27InvestmentProperty(args) {
     must(MINUS("300,000.00").test(text), `${args.tag} FA-27 schedule does not show -300,000.00: ${text}`);
   };
   await calculatorInterpret(args, { id: "FA-27", figure: money("8,500,000.00"), explain: L65.explainIp, name: "76-fa27-investment-property", route: IP_ROUTE, answerFigure: [plain("8500000.00"), plain("11200000.00"), plain("2700000.00")], anchor: () => schedule, also: rows, still: true });
-  await staleAfterEdit(args, { id: "FA-27", field: "#ip-fairValues-0", value: "10500000.00", part: schedule, name: "76b-fa27-investment-property-stale" });
+  await staleAfterEdit(args, { id: "FA-27", field: "#ip-fairValues-0", value: "10500000.00", part: schedule, region: args.page.locator(".ip-results-body"), name: "76b-fa27-investment-property-stale" });
 }
 
 // Scene 77 (FA-27, years beyond the useful life): the ✦ panel is opened first, then the life is set below the years. The page shows the field error, no results, and the ✦ opener blocked with its title.
@@ -2613,7 +2617,7 @@ async function ma23CostOfCapital(args) {
     for (const figure of ["4.50", "40.00", "60.00", "0.60"]) must(facts.includes(figure), `${args.tag} MA-23 summary does not carry ${figure}: ${facts}`);
   };
   await calculatorInterpret(args, { id: "MA-23", figure: /10\.20/u, explain: L65.explainCoc, name: "79-ma23-cost-of-capital", route: COC_ROUTE, answerFigure: [/(?<![\d.,])10\.20(?!\d)/u, /(?<![\d.,])11\.00(?!\d)/u], anchor: () => results, also: shown, still: true });
-  await staleAfterEdit(args, { id: "MA-23", field: "#coc-growth", value: "3.00", part: results, name: "79b-ma23-cost-of-capital-stale", after: ["9.00", "7.20"] });
+  await staleAfterEdit(args, { id: "MA-23", field: "#coc-growth", value: "3.00", part: results, region: args.page.locator(".coc-results-body"), name: "79b-ma23-cost-of-capital-stale", after: ["9.00", "7.20"] });
 }
 
 // Scenes 80-82 (FG-27 cash forecast, task book FG27 §fixture): start month 2026-03, opening cash 50,000.00 (the seeded company FC27). The page has no Calculate button: the inputs are set, [Refresh] is clicked and the claims are waited for.
@@ -3610,7 +3614,7 @@ async function ma25CreditPolicy(args) {
     for (const figure of ["9,600,000.00", "12,000,000.00", "2,400,000.00", "300,000.00", "8,776,000.00", "10,440,000.00", "1,664,000.00"]) must(text.includes(figure), `${args.tag} MA-25 table does not carry ${figure}: ${text}`);
   };
   await calculatorInterpret(args, { id: "MA-25", figure: money("10,440,000.00"), explain: L70.explainCp, name: "101-ma25-credit-policy", route: CP_ROUTE, answerFigure: [plain("8776000.00"), plain("10440000.00"), plain("2400000.00"), plain("300000.00")], anchor: () => results, also: shown, still: true });
-  await staleAfterEdit(args, { id: "MA-25", field: "#cp-proposed-collectionDays", value: "40", part: results, name: "101b-ma25-credit-policy-stale", after: ["240,000.00", "10,410,000.00"] });
+  await staleAfterEdit(args, { id: "MA-25", field: "#cp-proposed-collectionDays", value: "40", part: results, region: args.page.locator(".cp-results-body"), name: "101b-ma25-credit-policy-stale", after: ["240,000.00", "10,410,000.00"] });
 }
 
 // Scene 102 (MA-26): T 360,000.00, F 300.00, K 6.00, C0 100,000.00. C* 60,000.00 costs 3,600.00 (1,800.00 + 1,800.00); the current 100,000.00 costs 4,080.00. 102b: C0 becomes 40,000.00, so the current total is 3,900.00, with the stale hint.
@@ -3621,7 +3625,7 @@ async function ma26OptimalCash(args) {
     for (const figure of ["60,000.00", "1,800.00", "3,600.00", "100,000.00", "4,080.00"]) must(text.includes(figure), `${args.tag} MA-26 table does not carry ${figure}: ${text}`);
   };
   await calculatorInterpret(args, { id: "MA-26", figure: money("3,600.00"), explain: L70.explainOcb, name: "102-ma26-optimal-cash-balance", route: OCB_ROUTE, answerFigure: [plain("60000.00"), plain("3600.00"), plain("100000.00"), plain("4080.00")], anchor: () => results, also: shown, still: true });
-  await staleAfterEdit(args, { id: "MA-26", field: "#ocb-currentBalance", value: "40000.00", part: results, name: "102b-ma26-optimal-cash-balance-stale", after: ["3,900.00"] });
+  await staleAfterEdit(args, { id: "MA-26", field: "#ocb-currentBalance", value: "40000.00", part: results, region: args.page.locator(".ocb-results-body"), name: "102b-ma26-optimal-cash-balance-stale", after: ["3,900.00"] });
 }
 
 // ---- v0.46.0 scenes 103-110: FA-31, FA-32, FA-33 and MA-27 (FAMA-62..65), UI-18 steps 3 and 4, UI-19 and UI-20. Ids, labels and classes come from packages/web/src/{nonmonetary-exchange,fx-statement-translation,held-for-sale,financial-leverage}; proven only by the gate-2 real-browser rehearsal (D1036 ①). ----
