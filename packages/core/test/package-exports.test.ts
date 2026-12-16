@@ -162,6 +162,9 @@ const domainContracts = [
   "held-for-sale",
   "held-for-sale-claims",
   "held-for-sale-schema",
+  "financial-leverage",
+  "financial-leverage-claims",
+  "financial-leverage-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

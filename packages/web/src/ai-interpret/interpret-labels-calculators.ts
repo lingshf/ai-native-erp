@@ -48,6 +48,7 @@ import { optimalCashBalanceInterpretLabels } from "./interpret-labels-optimal-ca
 import { nonmonetaryExchangeInterpretLabels } from "./interpret-labels-nonmonetary-exchange.ts";
 import { fxStatementTranslationInterpretLabels } from "./interpret-labels-fx-statement-translation.ts";
 import { heldForSaleInterpretLabels } from "./interpret-labels-held-for-sale.ts";
+import { financialLeverageInterpretLabels } from "./interpret-labels-financial-leverage.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -108,6 +109,7 @@ export const calculatorInterpretLabels = {
     nonmonetaryExchange: nonmonetaryExchangeInterpretLabels.zh,
     fxStatementTranslation: fxStatementTranslationInterpretLabels.zh,
     heldForSale: heldForSaleInterpretLabels.zh,
+    financialLeverage: financialLeverageInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -167,6 +169,7 @@ export const calculatorInterpretLabels = {
     nonmonetaryExchange: nonmonetaryExchangeInterpretLabels.en,
     fxStatementTranslation: fxStatementTranslationInterpretLabels.en,
     heldForSale: heldForSaleInterpretLabels.en,
+    financialLeverage: financialLeverageInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

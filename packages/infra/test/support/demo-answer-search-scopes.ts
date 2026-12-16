@@ -104,6 +104,9 @@ import {
   type HeldForSaleInput,
   calculateHeldForSale,
   heldForSaleContextResult,
+  type FinancialLeverageInput,
+  calculateFinancialLeverage,
+  financialLeverageContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -209,6 +212,11 @@ const fxStatementTranslationClaims = (input: FxStatementTranslationInput) => {
 /** FA-33's two enum claims, decided inside the calculation (FAMA-64, D1256). */
 const heldForSaleClaims = (input: HeldForSaleInput) => {
   const calculated = calculateHeldForSale(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** MA-27's three enum claims, decided inside the calculation (FAMA-65, D1258). */
+const financialLeverageClaims = (input: FinancialLeverageInput) => {
+  const calculated = calculateFinancialLeverage(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -366,6 +374,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("heldForSale", "input", calculateHeldForSale, heldForSaleContextResult),
     claim: heldForSaleClaims,
   },
+  {
+    ...reshaped(
+      "financialLeverage",
+      "input",
+      calculateFinancialLeverage,
+      financialLeverageContextResult,
+    ),
+    claim: financialLeverageClaims,
+  },
 ];
 
 /**
@@ -390,7 +407,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63 and FAMA-64 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64 and FAMA-65 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -404,6 +421,7 @@ export const splitSearchScopes = {
     "nonmonetaryExchange",
     "fxStatementTranslation",
     "heldForSale",
+    "financialLeverage",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

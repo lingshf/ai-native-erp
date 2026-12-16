@@ -159,6 +159,9 @@
     "./contracts/held-for-sale": "./src/contracts/held-for-sale.ts",
     "./contracts/held-for-sale-claims": "./src/contracts/held-for-sale-claims.ts",
     "./contracts/held-for-sale-schema": "./src/contracts/held-for-sale-schema.ts",
+    "./contracts/financial-leverage": "./src/contracts/financial-leverage.ts",
+    "./contracts/financial-leverage-claims": "./src/contracts/financial-leverage-claims.ts",
+    "./contracts/financial-leverage-schema": "./src/contracts/financial-leverage-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

@@ -51,6 +51,7 @@ import { optimalCashBalanceAnswerCases } from "./demo-answer-cases-optimal-cash-
 import { nonmonetaryExchangeAnswerCases } from "./demo-answer-cases-nonmonetary-exchange.ts";
 import { fxStatementTranslationAnswerCases } from "./demo-answer-cases-fx-statement-translation.ts";
 import { heldForSaleAnswerCases } from "./demo-answer-cases-held-for-sale.ts";
+import { financialLeverageAnswerCases } from "./demo-answer-cases-financial-leverage.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -116,6 +117,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...nonmonetaryExchangeAnswerCases,
   ...fxStatementTranslationAnswerCases,
   ...heldForSaleAnswerCases,
+  ...financialLeverageAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,
