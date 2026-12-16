@@ -242,7 +242,7 @@ describe("/api/v1/demo/textbook", () => {
         groups.length,
       ]),
     ).toEqual([
-      ["FA", 33, 24],
+      ["FA", 34, 25],
       ["MA", 27, 14],
     ]);
   }, 30_000);

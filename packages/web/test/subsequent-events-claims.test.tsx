@@ -108,7 +108,7 @@ describe("FAMA-66 Claim 渲染清单 (D1253 ②)", () => {
     expect(claims()).toEqual([
       "资产负债表日不存在该状况，属于非调整事项，不调整报告年度报表，只在附注中披露。",
     ]);
-    expect(claimed()).not.toMatch(/调增|调减/u);
+    expect(claims().join("")).not.toMatch(/调增|调减/u);
   });
 
   it("speaks the English rows with the same figures", async () => {
