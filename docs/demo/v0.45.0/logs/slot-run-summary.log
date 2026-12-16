@@ -1,0 +1,142 @@
+2026-12-16T01:26:55.557Z runner start head=f1b29d5cb902b2e40a26b6c94cdd0e19f7e00aa7 rules=R3 ports=4410 status=[]
+2026-12-16T01:26:55.640Z tooling head=5ab82bf2526ed2bb5403d9544b852ba31fc4bad4 dir=<tool>\scripts\slot
+2026-12-16T01:26:56.598Z base head=5ab82bf2526ed2bb5403d9544b852ba31fc4bad4 status=[]
+2026-12-16T01:26:56.849Z call location ok root=<app> tool=<tool> steps-worktree=<tool>
+2026-12-16T01:26:56.937Z steps from <tool>\docs\demo\v0.45.0\scripts\steps-v0.45.0.ps1: demo-v0.45.0
+2026-12-16T01:26:57.032Z gate snapshot started pid=52036 file=<evidence>\slot\gate-snapshot-20261216T012656954Z.tsv ports=4173,4410
+2026-12-16T01:27:01.970Z ports free phase=before-preflight ports=4410
+2026-12-16T01:27:06.983Z preflight head exit=0 log=<evidence>\slot\preflight-head.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-16T01:27:11.862Z preflight base exit=0 log=<evidence>\slot\preflight-base.log preflight result exit=0 new-keys=0 reduced-keys=0
+2026-12-16T01:27:11.877Z build start
+2026-12-16T01:27:15.313Z dist check web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-16T01:27:14.9203252Z head-commit=2026-12-15T23:45:23.0000000Z
+2026-12-16T01:27:15.995Z runner-tree n=2 phase=precheck-1
+2026-12-16T01:27:16.639Z precheck 1 counted=0 consecutive-zero=1
+2026-12-16T01:27:27.020Z runner-tree n=2 phase=precheck-2
+2026-12-16T01:27:27.557Z precheck 2 counted=0 consecutive-zero=2
+2026-12-16T01:27:37.904Z runner-tree n=2 phase=precheck-3
+2026-12-16T01:27:38.460Z precheck 3 counted=0 consecutive-zero=3
+2026-12-16T01:27:48.864Z runner-tree n=2 phase=precheck-4
+2026-12-16T01:27:49.386Z precheck 4 counted=0 consecutive-zero=4
+2026-12-16T01:27:59.762Z runner-tree n=2 phase=precheck-5
+2026-12-16T01:28:00.293Z precheck 5 counted=0 consecutive-zero=5
+2026-12-16T01:28:10.650Z runner-tree n=2 phase=precheck-6
+2026-12-16T01:28:11.171Z precheck 6 counted=0 consecutive-zero=6
+2026-12-16T01:28:12.031Z ports free phase=before-steps ports=4410
+2026-12-16T01:28:12.300Z step demo-v0.45.0 start: [<app>] pwsh -NoProfile -File "<tool>\docs\demo\v0.45.0\scripts\run-v0.45.0.ps1" -Shots "<evidence>\slot\shots" -Port 4410
+2026-12-16T01:28:22.782Z runner-tree n=5 phase=run-demo-v0.45.0
+2026-12-16T01:28:33.804Z runner-tree n=6 phase=run-demo-v0.45.0
+2026-12-16T01:28:45.120Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:28:56.117Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:29:07.158Z runner-tree n=18 phase=run-demo-v0.45.0
+2026-12-16T01:29:18.112Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:29:29.250Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:29:40.268Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:29:51.218Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:30:02.163Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:30:13.072Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:30:23.961Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:30:34.906Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:30:45.925Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:30:56.939Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:31:08.059Z runner-tree n=11 phase=run-demo-v0.45.0
+2026-12-16T01:31:19.036Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:31:29.900Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:31:40.903Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:31:51.904Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:32:02.797Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:32:13.674Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:32:24.557Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:32:35.481Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:32:46.399Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:32:57.249Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:33:08.111Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:33:18.986Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:33:29.942Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:33:40.817Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:33:51.796Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:34:02.726Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:34:13.551Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:34:24.412Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:34:35.286Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:34:46.111Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:34:56.992Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:35:07.893Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:35:18.831Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:35:29.754Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:35:40.671Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:35:51.630Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:36:02.573Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:36:13.448Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:36:24.359Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:36:35.342Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:36:46.242Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:36:57.147Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:37:08.240Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:37:19.153Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:37:30.041Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:37:41.048Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:37:52.086Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:38:03.047Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:38:14.063Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:38:25.019Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:38:35.990Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:38:46.829Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:38:57.817Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:39:08.719Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:39:19.645Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:39:30.568Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:39:41.522Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:39:52.540Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:40:03.643Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:40:14.562Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:40:25.449Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:40:36.299Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:40:47.167Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:40:58.075Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:41:08.965Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:41:19.900Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:41:30.829Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:41:41.766Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:41:52.653Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:42:03.543Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:42:14.514Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:42:25.448Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:42:36.361Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:42:47.222Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:42:58.134Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:43:09.033Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:43:19.925Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:43:30.817Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:43:41.803Z runner-tree n=11 phase=run-demo-v0.45.0
+2026-12-16T01:43:52.768Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:44:03.660Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:44:14.586Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:44:25.471Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:44:36.481Z runner-tree n=15 phase=run-demo-v0.45.0
+2026-12-16T01:44:47.448Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:44:58.353Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:45:09.244Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:45:20.196Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:45:31.206Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:45:42.183Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:45:53.116Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:46:04.052Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:46:15.074Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:46:25.984Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:46:36.893Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:46:47.869Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:46:58.792Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:47:09.724Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:47:20.772Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:47:31.634Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:47:42.513Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:47:53.416Z runner-tree n=14 phase=run-demo-v0.45.0
+2026-12-16T01:48:04.283Z runner-tree n=62 phase=run-demo-v0.45.0
+2026-12-16T01:48:15.127Z runner-tree n=62 phase=run-demo-v0.45.0
+2026-12-16T01:48:25.964Z runner-tree n=62 phase=run-demo-v0.45.0
+2026-12-16T01:48:37.147Z runner-tree n=62 phase=run-demo-v0.45.0
+2026-12-16T01:48:48.096Z runner-tree n=62 phase=run-demo-v0.45.0
+2026-12-16T01:48:57.372Z runner-tree n=50 phase=after-demo-v0.45.0
+2026-12-16T01:48:57.836Z step demo-v0.45.0 exit=0 counted-after=0
+2026-12-16T01:48:57.989Z runner done head=f1b29d5cb902b2e40a26b6c94cdd0e19f7e00aa7 status=[]
+2026-12-16T01:48:58.263Z gate snapshot exit=0 gate-snapshot done snapshots=22 rows=126 errors=0 timedOut=false exit=0
