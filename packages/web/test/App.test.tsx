@@ -435,6 +435,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.inventoryWriteDown",
             "shell.borrowingCosts",
             "shell.governmentGrants",
+            "shell.nonmonetaryExchange",
           ],
         ],
         [
@@ -605,7 +606,7 @@ describe("NAV-01b collapsible sidebar groups (D1199 §3)", () => {
       const links = document.getElementById(button.getAttribute("aria-controls")!)!;
       expect(within(links).queryAllByRole("link").length > 0).toBe(everyday.includes(key));
     }
-    expect(within(sidebar()).getByRole("button", { name: "财务会计专题, 24 项" })).toBeTruthy();
+    expect(within(sidebar()).getByRole("button", { name: "财务会计专题, 25 项" })).toBeTruthy();
     expect(within(sidebar()).getByRole("group", { name: "设置与迁移, 6 项" })).toBeTruthy();
     expect(sidebarLink("journal.title")).toBeTruthy();
     expect(sidebarLink("master.title")).toBeNull();

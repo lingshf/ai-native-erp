@@ -410,3 +410,15 @@ export {
 } from "./fa30-debt-restructuring.ts";
 export { fa30Contrasts, fa30Grid } from "./fa30-debt-restructuring-contrasts.ts";
 export { fa30Figures } from "./figures-fa30.ts";
+export type * from "./nonmonetary-exchange-types.ts";
+export {
+  type Fa31Change,
+  type Fa31Row,
+  fa31Expectation,
+  fa31FieldErrors,
+  fa31Inputs,
+  fa31NonmonetaryExchange,
+  withFa31,
+} from "./fa31-nonmonetary-exchange.ts";
+export { fa31Contrasts, fa31Grid, fa31RuleCases } from "./fa31-nonmonetary-exchange-contrasts.ts";
+export { fa31Figures } from "./figures-fa31.ts";

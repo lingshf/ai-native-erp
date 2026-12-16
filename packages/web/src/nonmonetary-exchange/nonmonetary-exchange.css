@@ -1,0 +1,115 @@
+/* FAMA-62 (D1240): the non-monetary asset exchange page. Shared looks live in components.css;
+ * this lays out the choices and inputs and the two bases' table, and keeps every figure on one
+ * line: each table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.ne,
+.ne-inputs,
+.ne-results,
+.ne-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ne h3,
+.ne h4,
+.ne-note,
+.ne-ratio,
+.ne-rules {
+  margin: 0;
+}
+.ne-note,
+.ne .ne-compared {
+  color: var(--color-text-muted);
+}
+.ne-assumptions,
+.ne-rules {
+  padding-inline-start: var(--space-5);
+}
+.ne-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.ne-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.ne-choice legend {
+  float: left;
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
+}
+.ne-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ne-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ne-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ne-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to 1,433,333,333.30 or −999,999,999.98（损失） stays on one line (rule 28); a row's
+   label wraps instead, so both columns stay in view beside ✦. */
+.ne-table th,
+.ne-table td {
+  white-space: nowrap;
+}
+.ne-table tbody th {
+  white-space: normal;
+}
+.ne-mark {
+  display: block;
+  font-size: var(--text-xs);
+}
+.ne .ne-chosen {
+  font-weight: 600;
+}
+.ne .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ne-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A loss: its amount has a minus sign and (损失), its claim says 借记, not only the colour. */
+.ne .ne-loss,
+.ne .ne-emphasis {
+  color: var(--color-primary);
+}
+/* A broken whole-set rule: the warning colour and its explanation in words. */
+.ne-rules {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+.ne .ne-emphasis,
+.ne-stale {
+  font-weight: 600;
+}
+.ne-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ne-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

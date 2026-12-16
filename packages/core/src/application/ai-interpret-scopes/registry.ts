@@ -109,6 +109,7 @@ import { shareBasedPaymentScope } from "./share-based-payment.ts";
 import { debtRestructuringScope } from "./debt-restructuring.ts";
 import { creditPolicyScope } from "./credit-policy.ts";
 import { optimalCashBalanceScope } from "./optimal-cash-balance.ts";
+import { nonmonetaryExchangeScope } from "./nonmonetary-exchange.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -307,4 +308,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   debtRestructuring: debtRestructuringScope,
   creditPolicy: creditPolicyScope,
   optimalCashBalance: optimalCashBalanceScope,
+  nonmonetaryExchange: nonmonetaryExchangeScope,
 };

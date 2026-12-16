@@ -958,5 +958,17 @@
   "packages/web/test/accrual-detail.test.tsx": 1500,
   "packages/web/test/period-close-accruals.test.tsx": 800,
   "packages/infra/test/http/deferral-schedules-gui.slow.test.ts": 15000,
-  "packages/infra/test/http/accruals-gui.slow.test.ts": 15000
+  "packages/infra/test/http/accruals-gui.slow.test.ts": 15000,
+  "packages/core/test/application/nonmonetary-exchange.test.ts": 100,
+  "packages/core/test/application/nonmonetary-exchange-fields.test.ts": 100,
+  "packages/core/test/application/nonmonetary-exchange-interpret.test.ts": 100,
+  "packages/core/test/application/nonmonetary-exchange-properties.test.ts": 800,
+  "packages/infra/test/demo-ai-nonmonetary-exchange.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s70-nonmonetary-exchange.test.ts": 3300,
+  "packages/infra/test/scenarios/textbook/fa31-nonmonetary-exchange.test.ts": 900,
+  "packages/web/test/nonmonetary-exchange.test.tsx": 3000,
+  "packages/web/test/nonmonetary-exchange-claims.test.tsx": 3500,
+  "packages/web/test/nonmonetary-exchange-loading.test.tsx": 3000,
+  "packages/web/test/nonmonetary-exchange-races.test.tsx": 3700,
+  "packages/web/test/nonmonetary-exchange-state.test.tsx": 4600
 }
