@@ -260,7 +260,11 @@ test("B2: only space, tab, LF and CR are whitespace; U+FEFF and U+00A0 are refus
     assert.deepEqual(budgetsOf(withBudgetInput(blank)), NO_BUDGETS);
   }
   for (const notBlank of ["\uFEFF", " \u00A0 "]) {
-    assert.equal(exitCodeOf(() => parseBudgetInput(notBlank)), EXIT_CODES.usage, notBlank);
+    assert.equal(
+      exitCodeOf(() => parseBudgetInput(notBlank)),
+      EXIT_CODES.usage,
+      notBlank,
+    );
   }
 });
 
@@ -285,8 +289,14 @@ test("B4: --budget-input and direct budget flags together are a usage error befo
     return false;
   };
   const both = [...withBudgetInput("--chunk _common.js=+1"), "--route", "src/A.tsx=+1"];
-  assert.equal(exitCodeOf(() => parseMeasureArgs(both, countPathChecks)), EXIT_CODES.usage);
+  assert.equal(
+    exitCodeOf(() => parseMeasureArgs(both, countPathChecks)),
+    EXIT_CODES.usage,
+  );
   const twice = [...withBudgetInput(""), "--budget-input", ""];
-  assert.equal(exitCodeOf(() => parseMeasureArgs(twice, countPathChecks)), EXIT_CODES.usage);
+  assert.equal(
+    exitCodeOf(() => parseMeasureArgs(twice, countPathChecks)),
+    EXIT_CODES.usage,
+  );
   assert.equal(pathChecks, 0);
 });
