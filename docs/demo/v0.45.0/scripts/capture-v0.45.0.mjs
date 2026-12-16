@@ -12,6 +12,7 @@
 // the viewport, the catalogue is not cropped, and the language/theme/teaching preferences.
 // All server writes belong to the runner (seed); the teaching-sample generation writes through
 // the UI, as in v0.26.0, and is disclosed in the run-through.
+// v0.45.0 scenes 97-102 (S69, D1237): the 56-row catalogue (scene 01, MA-25 and MA-26 joined; CATALOGUE_ROWS), FA-30 debt restructuring (97, 98, 98b, 99), UI-18 blocked ✦ on FA-20, FA-8, FA-9 (100, 100b, 100c) and on the seven finance pages FA-15..FA-19, FA-12, FA-13 (100d-100j), MA-25 credit policy with the stale hint (101, 101b) and MA-26 optimal cash balance with the stale hint (102, 102b).
 // v0.44.0 scenes 90-95 (S66): FG32-B accruals (paired, year end, close block) and the ✦ entries; see the block before main() is called at the end of the file.
 // v0.44.0 scenes (S65): the 51-row catalogue (scene 01, FA-27, FA-28 and MA-23 joined; CATALOGUE_ROWS), FA-27 investment property with the stale hint (76, 76b) and m beyond the useful life (77), FA-28 asset group impairment (78), MA-23 cost of capital with g changed (79, 79b), FG-27 cash forecast in three cases (80 base, 81 a gap with ✦, 82 overdue left out) and FG-26 bank statements: register and import (83), import errors (84), auto and manual matching (85), adjustments, correction and the reconciliation (86), complete, April and reopen (87), the refusal to complete and the reversal preview (88) and the ✦ on the statement (89). Scenes 85-89 start from per-company seeds (seed-s65.mjs, written into the seed ids). Pages without a ✦ (register, import, a dialog, a voided statement) shoot with noBadge and the reason in the log. Evidence keeps no absolute path (placeholders <app>, <tool>, <evidence>, %TEMP%) and each shot records its SHA-256.
 // v0.42.0 scenes: the 48-row catalogue (scene 01, MA-22 and FA-26 joined; CATALOGUE_ROWS), MA-22 sales mix (71), its stale hint after F changes (71b), W <= 0 without break-even numbers (72), FA-26 government grant (73), its widest case with 50 rows (74) and FA-11's per-side direction wording (75); scene 66b now asserts the points table and the forecast field on screen (DEMO41-66B, TEMPLATE 27(c)).
@@ -42,7 +43,7 @@ const [base, out, seedIdsFile] = process.argv.slice(2);
 if (!base || !out || !seedIdsFile) throw new Error("usage: capture-v0.45.0.mjs <address> <outDir> <seedIdsFile>");
 /** What seed-docs.mjs saved: day, journalId, orderId, quoteId, stockProduct, invoices (see that script). */
 const seeded = JSON.parse(await readFile(seedIdsFile, "utf8"));
-const CATALOGUE_ROWS = 54;
+const CATALOGUE_ROWS = 56;
 const WIDTH = 1440;
 
 // Result cells bound by side (book / bank) and by row x column, never pooled: the adjusted-balance cell of each statement side.
@@ -345,7 +346,7 @@ let browser;
 async function main() {
 browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const scenes = [catalogue, flexibleBudget, capitalBudgeting, fa4Indirect, paymentCandidate, teachingOff, focusAnswer, fa5Ratios, ma7ActivityCosting, fa6BankReconciliation, ma8ProcessCosting, fa7BadDebtAllowance, ma9SpecialOrder, fa8InventoryCosting, ma10MakeOrBuy, ma11KeepOrDrop, ma12ProductMix, fa9WriteDown, fa10Appropriation, ma13InvestmentCenter, orderInterpret, journalInterpret, inventoryInterpret, quoteInterpret, invoiceListInterpret, fa11DeferredTax, ma15JobCosting, ma14TransferPricing, orderListInterpret, quoteListInterpret, invoiceDetailInterpret, fa12EquityMethod, fa13Consolidation, fa14LeaseLiability, costingPreview, costingPostReverse, fa15DebtInvestment, fa16FvociDebt, fa17FairValueInvestment, fa18ExpectedCreditLoss, fa19BondPayable, fa20Depreciation, processCostingPreview, activityCostingPostJournal, jobCostingGlCheck, settlementInterpret, adjustmentInterpret, ledgerInterpret, ma16VariableCosting, fa20UnitsOfProduction, fa21RevenueRecognition, eventInterpret, fxRateInterpret, accountInterpret, ma17SupportAllocation, dimensionInterpret, fa22IntangibleAssets, ma18JointProducts, fa23EarningsPerShare, ma19CashBudget, fa24Provisions, ma20EconomicOrderQuantity, fa25BorrowingCosts, fa9NetOffset, ma19NoBorrowing, ma21HighLow, ma21Tie, tradeTermsInterpret, tradeOtherRowBlocked, fa8AnswerLength, ma22SalesMix, ma22NotPositive, fa26Grant, fa26Widest, fa11Direction, fa27InvestmentProperty, fa27YearsExceed, fa28AssetGroupImpairment, ma23CostOfCapital, cashForecastBase, cashForecastGap, cashForecastExclude, bankImport, bankImportErrors, bankMatching, bankAdjustments, bankCompleteReopen, bankRefusalReverse, bankInterpret, bankVoided, accrualPaired, accrualYearEnd, accrualCloseBlock, scheduleInterpret, accrualJournalInterpret, accrualAskAi, sidebarAskAi, fa30Asset, fa30Equity, fa30CrossField, fa30Interpret, fa20Blocked, fa8Blocked, fa9Blocked];
+  const scenes = [catalogue, flexibleBudget, capitalBudgeting, fa4Indirect, paymentCandidate, teachingOff, focusAnswer, fa5Ratios, ma7ActivityCosting, fa6BankReconciliation, ma8ProcessCosting, fa7BadDebtAllowance, ma9SpecialOrder, fa8InventoryCosting, ma10MakeOrBuy, ma11KeepOrDrop, ma12ProductMix, fa9WriteDown, fa10Appropriation, ma13InvestmentCenter, orderInterpret, journalInterpret, inventoryInterpret, quoteInterpret, invoiceListInterpret, fa11DeferredTax, ma15JobCosting, ma14TransferPricing, orderListInterpret, quoteListInterpret, invoiceDetailInterpret, fa12EquityMethod, fa13Consolidation, fa14LeaseLiability, costingPreview, costingPostReverse, fa15DebtInvestment, fa16FvociDebt, fa17FairValueInvestment, fa18ExpectedCreditLoss, fa19BondPayable, fa20Depreciation, processCostingPreview, activityCostingPostJournal, jobCostingGlCheck, settlementInterpret, adjustmentInterpret, ledgerInterpret, ma16VariableCosting, fa20UnitsOfProduction, fa21RevenueRecognition, eventInterpret, fxRateInterpret, accountInterpret, ma17SupportAllocation, dimensionInterpret, fa22IntangibleAssets, ma18JointProducts, fa23EarningsPerShare, ma19CashBudget, fa24Provisions, ma20EconomicOrderQuantity, fa25BorrowingCosts, fa9NetOffset, ma19NoBorrowing, ma21HighLow, ma21Tie, tradeTermsInterpret, tradeOtherRowBlocked, fa8AnswerLength, ma22SalesMix, ma22NotPositive, fa26Grant, fa26Widest, fa11Direction, fa27InvestmentProperty, fa27YearsExceed, fa28AssetGroupImpairment, ma23CostOfCapital, cashForecastBase, cashForecastGap, cashForecastExclude, bankImport, bankImportErrors, bankMatching, bankAdjustments, bankCompleteReopen, bankRefusalReverse, bankInterpret, bankVoided, accrualPaired, accrualYearEnd, accrualCloseBlock, scheduleInterpret, accrualJournalInterpret, accrualAskAi, sidebarAskAi, fa30Asset, fa30Equity, fa30CrossField, fa30Interpret, fa20Blocked, fa8Blocked, fa9Blocked, fa15Blocked, fa16Blocked, fa17Blocked, fa18Blocked, fa19Blocked, fa12Blocked, fa13Blocked, ma25CreditPolicy, ma26OptimalCash];
   const only = FAKE ? (process.env.ERP_CAPTURE_SCENES ?? '').split(',').filter(Boolean) : [];
   for (const name of only) must(scenes.some((scene) => scene.name === name), `unknown scene ${name}`);
   for (const combo of COMBOS) {
@@ -3577,5 +3578,46 @@ async function uiBlocked({ page, combo, tag }, { id, route, field, explain, note
 const fa20Blocked = (args) => uiBlocked(args, { id: "FA-20", route: /^#\/fixed-asset-depreciation(\?|$)/u, field: "#depreciation-cost", explain: L.explainFa20, noteId: "depreciation-blocked", name: "100-ui18-depreciation-blocked" });
 const fa8Blocked = (args) => uiBlocked(args, { id: "FA-8", route: /^#\/inventory-costing(\?|$)/u, field: "#inventory-costing-openingQuantity", explain: L.explain8Inv, noteId: "inventory-costing-blocked", name: "100b-ui18-costing-blocked" });
 const fa9Blocked = (args) => uiBlocked(args, { id: "FA-9", route: /^#\/inventory-write-down(\?|$)/u, field: "#write-down-1-cost", explain: L.explain9Wd, noteId: "write-down-blocked", name: "100c-ui18-write-down-blocked" });
+
+// Scenes 100d-100j (UI-18 step 2, D1237): the seven finance pages, each with one input emptied. Selectors come from packages/web/src and are proven only by the gate-2 real-browser rehearsal (D1036 ①).
+const fa15Blocked = (args) => uiBlocked(args, { id: "FA-15", route: /^#\/debt-investment(\?|$)/u, field: "#debt-investment-faceValue", explain: L.explainFa15, noteId: "debt-investment-blocked", name: "100d-ui18-debt-investment-blocked" });
+const fa16Blocked = (args) => uiBlocked(args, { id: "FA-16", route: /^#\/fvoci-debt(\?|$)/u, field: "#fvoci-debt-faceValue", explain: L.explainFa16, noteId: "fvoci-debt-blocked", name: "100e-ui18-fvoci-debt-blocked" });
+const fa17Blocked = (args) => uiBlocked(args, { id: "FA-17", route: /^#\/fair-value-investment(\?|$)/u, field: "#fair-value-investment-purchasePrice", explain: L.explainFa17, noteId: "fair-value-investment-blocked", name: "100f-ui18-fair-value-investment-blocked" });
+const fa18Blocked = (args) => uiBlocked(args, { id: "FA-18", route: /^#\/expected-credit-loss(\?|$)/u, field: "#expected-credit-loss-faceValue", explain: L.explainFa18, noteId: "expected-credit-loss-blocked", name: "100g-ui18-expected-credit-loss-blocked" });
+const fa19Blocked = (args) => uiBlocked(args, { id: "FA-19", route: /^#\/bond-payable(\?|$)/u, field: "#bond-payable-faceValue", explain: L.explainFa19, noteId: "bond-payable-blocked", name: "100h-ui18-bond-payable-blocked" });
+const fa12Blocked = (args) => uiBlocked(args, { id: "FA-12", route: /^#\/equity-method(\?|$)/u, field: "#equity-method-cost", explain: L.explainFa12, noteId: "equity-method-blocked", name: "100i-ui18-equity-method-blocked" });
+const fa13Blocked = (args) => uiBlocked(args, { id: "FA-13", route: /^#\/consolidation-elimination(\?|$)/u, field: "#consolidation-cost", explain: L.explainFa13, noteId: "consolidation-blocked", name: "100j-ui18-consolidation-blocked" });
+
+// ---- v0.45.0 scenes 101-102 (D1237): MA-25 credit policy decision (FAMA-60) and MA-26 optimal cash balance (FAMA-61) ----
+const CP_ROUTE = /^#\/management\/credit-policy(\?|$)/u;
+const OCB_ROUTE = /^#\/management\/optimal-cash-balance(\?|$)/u;
+const L70 = {
+  explainCp: both("解读信用政策决策", "Interpret the credit policy decision"),
+  explainOcb: both("解读最佳现金持有量", "Interpret the optimal cash balance"),
+};
+const cpTable = (page) => page.locator("table.cp-table").first();
+const ocbTable = (page) => page.locator("table.ocb-table").first();
+
+// Scene 101 (MA-25): v 60.00, k 12.00; current 24,000,000.00 / 30 days, proposed 30,000,000.00 / 35 days. Pre-tax profit 8,776,000.00 against 10,440,000.00, difference 1,664,000.00. 101b: the proposed collection days become 40, so interest is 240,000.00 and the proposed profit 10,410,000.00, with the stale hint.
+async function ma25CreditPolicy(args) {
+  const results = cpTable(args.page);
+  const shown = async () => {
+    const text = await results.innerText();
+    for (const figure of ["9,600,000.00", "12,000,000.00", "2,400,000.00", "300,000.00", "8,776,000.00", "10,440,000.00", "1,664,000.00"]) must(text.includes(figure), `${args.tag} MA-25 table does not carry ${figure}: ${text}`);
+  };
+  await calculatorInterpret(args, { id: "MA-25", figure: money("10,440,000.00"), explain: L70.explainCp, name: "101-ma25-credit-policy", route: CP_ROUTE, answerFigure: [plain("8776000.00"), plain("10440000.00"), plain("2400000.00"), plain("300000.00")], anchor: () => results, also: shown, still: true });
+  await staleAfterEdit(args, { id: "MA-25", field: "#cp-proposed-collectionDays", value: "40", part: results, name: "101b-ma25-credit-policy-stale", after: ["240,000.00", "10,410,000.00"] });
+}
+
+// Scene 102 (MA-26): T 360,000.00, F 300.00, K 6.00, C0 100,000.00. C* 60,000.00 costs 3,600.00 (1,800.00 + 1,800.00); the current 100,000.00 costs 4,080.00. 102b: C0 becomes 40,000.00, so the current total is 3,900.00, with the stale hint.
+async function ma26OptimalCash(args) {
+  const results = ocbTable(args.page);
+  const shown = async () => {
+    const text = await results.innerText();
+    for (const figure of ["60,000.00", "1,800.00", "3,600.00", "100,000.00", "4,080.00"]) must(text.includes(figure), `${args.tag} MA-26 table does not carry ${figure}: ${text}`);
+  };
+  await calculatorInterpret(args, { id: "MA-26", figure: money("3,600.00"), explain: L70.explainOcb, name: "102-ma26-optimal-cash-balance", route: OCB_ROUTE, answerFigure: [plain("60000.00"), plain("3600.00"), plain("100000.00"), plain("4080.00")], anchor: () => results, also: shown, still: true });
+  await staleAfterEdit(args, { id: "MA-26", field: "#ocb-currentBalance", value: "40000.00", part: results, name: "102b-ma26-optimal-cash-balance-stale", after: ["3,900.00"] });
+}
 
 await main();

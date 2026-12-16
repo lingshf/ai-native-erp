@@ -1,9 +1,15 @@
 # v0.45.0 Demo 脚本（基于 v0.44.0 的脚本）
 
+## D1237 范围 A 的增量（v0.45.0，app 树 f1b29d5）
+
+- 场景 100d–100j（UI-18 第 2 步，7 个财务页）：FA-15 债权投资、FA-16 其他债权投资、FA-17 公允价值投资、FA-18 预期信用损失、FA-19 可转债、FA-12 权益法、FA-13 合并抵销，各清空一个输入后 ✦ 阻断（沿用 `uiBlocked`）。
+- 场景 101 / 101b（MA-25 信用政策决策；101b 把拟改方案的收款天数改为 40，利息 240,000.00、拟改税前损益 10,410,000.00，出现“输入已更改”）；场景 102 / 102b（MA-26 最佳现金持有量；102b 把现行持有量改为 40,000.00，现行总成本 3,900.00）。
+- 共 114 个场景、假浏览器自测 284 张图（18 个场景 × 2 种语言 = 36 张属 v0.45.0）；目录行数改为 56（`01-catalogue-56-*`）。选择器与文案来自 f1b29d5 的 `packages/web/src`，门 2 前未经真实浏览器证明；101b / 102b 的“旧答案仍在”断言同为门 2 才能证明。
+
 ## S69 的变化（v0.45.0，FAMA-59 债务重组与 UI-18 第 1 步）
 
 - 场景 97–100c（新增 7 个场景，共 103 个场景，自测共 262 张图）：97 FA-30 样例（以资产清偿）、98 债务转为权益工具、98b 跨字段错误（✦ 阻断）、99 ✦ 解读债务重组、100 / 100b / 100c 固定资产折旧、存货计价、存货跌价输入有误时 ✦ 阻断（`aria-disabled`、标题等于可见理由、点击不打开面板）。选择器与文案来自 `packages/web/src`，门 2 前未经真实浏览器证明。
-- 场景 01 的目录行数改为 54（`01-catalogue-54-*`）。
+- 场景 01 的目录行数在 S69 时为 54，范围 A 后为 56。
 - 以下各节为 v0.44.0 的说明（沿用）。
 
 
@@ -39,7 +45,7 @@
 pwsh -NoProfile -File docs/demo/v0.45.0/scripts/stub-rehearsal.ps1 -Port 6711 -OutDir <新目录>
 
 # 自测（不被 Vitest 收集；不开端口，窗口自测用 6798）
-node --test docs/demo/v0.45.0/scripts/capture.selftest.mjs        # 假浏览器整套 103 个场景
+node --test docs/demo/v0.45.0/scripts/capture.selftest.mjs        # 假浏览器整套 114 个场景
 node --test docs/demo/v0.45.0/scripts/screen.selftest.mjs docs/demo/v0.45.0/scripts/shoot-guard.selftest.mjs docs/demo/v0.45.0/scripts/window-commands.selftest.mjs
 
 # 门 2 / 正式窗口：在应用树（已检出产品 SHA）里运行，端口由窗口给定，不得是 4173 / 4392 / 4393
@@ -52,10 +58,8 @@ pwsh -NoProfile -File docs/demo/v0.45.0/scripts/window-commands.ps1 -AppRoot <�
 
 | 检查 | 结果 |
 | --- | --- |
-| `capture.selftest.mjs` | 79 / 79 通过（含 222 张截图计数、sha256 唯一、日志无绝对路径） |
-| `screen.selftest.mjs` | 5 / 5 通过 |
-| `shoot-guard.selftest.mjs` | 3 / 3 通过 |
-| `window-commands.selftest.mjs` | 20 / 20 通过 |
-| `stub-rehearsal.ps1`（端口 6711） | 94 项 ok，0 项 FAIL，退出码 0 |
+| 四个 `*.selftest.mjs`（`node --test`，一次运行，最终 head） | 111 / 111 通过，0 失败（含假浏览器整套 114 个场景、284 张截图的计数）。此前一次运行 110 通过、1 失败：“97-100c”用例没有选入新场景，已改为选入 100d–102b 并更名为“97-102b”，随后在最终 head 上全套重跑 |
+| `stub-rehearsal.ps1`（端口 6743） | `REHEARSAL PASSED`，退出码 0（未记录 ok 项总数） |
 
+截图数：假浏览器整套 284 张（114 个场景）；真实 Chrome 的张数由门 2 确定。门 2（真实 Chrome 预演）在本 PR 合并后、在合并后的工具树上进行，本 PR 未跑。
 截图数：假浏览器整套 222 张 = v0.42.0 的 168 张 + 新增 54 张（27 / 语言）；其中含假浏览器在场景 28 补的 2 张滚动图，真实 Chrome 的张数由门 2 确定。门 2（真实 Chrome 预演）在本 PR 合并后、在合并后的工具树上进行，本 PR 未跑。
