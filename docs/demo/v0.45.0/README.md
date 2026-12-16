@@ -1,6 +1,6 @@
 # v0.45.0 Demo 计划
 
-> **状态：计划，窗口尚未运行；没有证据，没有 tag。** 窗口、端口、Chrome 与 Node 的使用、4393 服务的停启各须协调者授权（规则 16）；tag 与 Release 须用户授权。范围按 D1237（选项 A）扩至 app 树 f1b29d5；脚本已含场景 97–102b（门 1 自测见 scripts/README），门 2 待窗口。
+> **状态：门 2 第 4 次运行已通过（2026-12-15，286 张），见 [run-through](run-through.md)；没有 tag。** 窗口、端口、Chrome 与 Node 的使用、4393 服务的停启各须协调者授权（规则 16）；tag 与 Release 须用户授权。范围按 D1237（选项 A）扩至 app 树 f1b29d5；脚本已含场景 97–102b（门 1 自测见 scripts/README）。
 
 ## 规则
 
