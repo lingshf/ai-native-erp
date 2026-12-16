@@ -7,6 +7,14 @@ import { fa14LeaseLiability as fa14 } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { leaseLiabilityZh as zh } from "../src/lease/lease-liability-labels.ts";
+import { leaseLiabilityEn as en } from "../src/lease/lease-liability-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -16,6 +24,7 @@ import {
   field,
   journalTable,
   radio,
+  type Text,
   table,
   tabToField,
 } from "./lease-liability-support.ts";
@@ -130,6 +139,38 @@ describe("lease liability field bounds (FAMA-32)", () => {
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe(alert.id);
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["leaseLiability.explain"],
+  reasonId: "lease-liability-blocked",
+  reason: `${t["leaseLiability.incomplete"]} ${t["leaseLiability.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("lease liability's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByLabelText(t["leaseLiability.field.payment"]);
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await journalTable(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(field(t, "payment"), { target: { value: "" } }),
+    );
   });
 });

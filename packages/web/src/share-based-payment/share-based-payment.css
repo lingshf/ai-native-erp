@@ -12,11 +12,11 @@
   align-items: start;
 }
 .sbp h3,
-.sbp h4,
-.sbp-note {
+.sbp h4 {
   margin: 0;
 }
 .sbp-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .sbp-assumptions {
@@ -75,11 +75,13 @@
   gap: var(--space-3);
 }
 /* A reversal: its amount has a minus sign and its claim says 冲减, not only the colour (D1217). */
-.sbp .sbp-reversal,
-.sbp .sbp-emphasis {
+.sbp .sbp-reversal {
   color: var(--color-primary);
 }
-.sbp .sbp-emphasis,
+.sbp .sbp-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
 .sbp-stale {
   font-weight: 600;
 }

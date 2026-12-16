@@ -107,7 +107,7 @@ describe("lease-liability page: the contrasts (FAMA-32)", () => {
       await journalTable(zh);
       fill(zh, fa14Contrasts[name].inputs);
       await expectPage(zh, "zh", fa14Contrasts[name]);
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     },
   );
 
@@ -163,7 +163,7 @@ describe("lease-liability page: the timing has no default (FAMA-32)", () => {
     expect(screen.getByRole("alert").textContent).toBe(zh["leaseLiability.issue.invalid_timing"]);
     expect(table(zh, "scheduleTable")).toBeNull();
     expect(table(zh, "journalTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("lease-liability-blocked")?.textContent).toBe(
       `${zh["leaseLiability.incomplete"]} ${zh["leaseLiability.explainBlocked"]}`,
     );

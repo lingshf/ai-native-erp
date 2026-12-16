@@ -7,9 +7,26 @@ import { fa10Contrasts } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { profitAppropriationZh as zh } from "../src/equity/profit-appropriation-labels.ts";
+import { profitAppropriationEn as en } from "../src/equity/profit-appropriation-labels-en.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
-import { at, explain, field, fill, noResult, rows, steps } from "./profit-appropriation-support.ts";
+import {
+  at,
+  explain,
+  field,
+  fill,
+  noResult,
+  rows,
+  steps,
+  type Text,
+} from "./profit-appropriation-support.ts";
 
 beforeEach(() => at("?sample=FA-10"));
 afterEach(() => {
@@ -83,10 +100,52 @@ describe("profit-appropriation field bounds (FAMA-25)", () => {
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(await steps(zh)).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     type(over);
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(noResult(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["appropriation.explain"],
+  reasonId: "appropriation-blocked",
+  reason: `${t["appropriation.incomplete"]} ${t["appropriation.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("profit appropriation's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["appropriation.sample"] });
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("gives the same reason when a field is out of range", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await steps(t);
+    fireEvent.change(field(t, "openingRetained"), { target: { value: overAmount } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await steps(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(field(t, "netProfit"), { target: { value: "" } }),
+    );
   });
 });

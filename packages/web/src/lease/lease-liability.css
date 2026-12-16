@@ -26,13 +26,15 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
-.lease-liability-field,
-.lease-liability-timing {
+.lease-liability-field {
   display: grid;
   gap: var(--space-1);
   align-content: start;
 }
 .lease-liability-timing {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
   margin: 0;
   padding: 0;
   border: 0;
