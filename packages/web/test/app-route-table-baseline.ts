@@ -353,6 +353,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-65 (D1258): appended after optimal-cash-balance.
+  [
+    "/management/financial-leverage",
+    "/management/financial-leverage",
+    "../src/financial-leverage/FinancialLeverage.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-62 (D1240): appended after optimal-cash-balance.
   [
     "/nonmonetary-exchange",
@@ -724,6 +732,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.optimalCashBalance",
     "/management/optimal-cash-balance",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.financialLeverage",
+    "/management/financial-leverage",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

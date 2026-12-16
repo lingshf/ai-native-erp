@@ -112,6 +112,7 @@ import { optimalCashBalanceScope } from "./optimal-cash-balance.ts";
 import { nonmonetaryExchangeScope } from "./nonmonetary-exchange.ts";
 import { fxStatementTranslationScope } from "./fx-statement-translation.ts";
 import { heldForSaleScope } from "./held-for-sale.ts";
+import { financialLeverageScope } from "./financial-leverage.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -313,4 +314,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   nonmonetaryExchange: nonmonetaryExchangeScope,
   fxStatementTranslation: fxStatementTranslationScope,
   heldForSale: heldForSaleScope,
+  financialLeverage: financialLeverageScope,
 };

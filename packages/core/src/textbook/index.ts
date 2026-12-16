@@ -385,6 +385,20 @@ export {
 } from "./ma26-optimal-cash-balance.ts";
 export { ma26Contrasts } from "./ma26-optimal-cash-balance-contrasts.ts";
 export { ma26Figures } from "./figures-ma26.ts";
+export type * from "./financial-leverage-types.ts";
+export {
+  type Ma27Change,
+  type Ma27Rows,
+  ma27Expectation,
+  ma27FieldErrors,
+  ma27FinancialLeverage,
+  ma27Inputs,
+  ma27RuleBreaks,
+  withMa27,
+} from "./ma27-financial-leverage.ts";
+export { ma27Contrasts } from "./ma27-financial-leverage-contrasts.ts";
+export { ma27Edges } from "./ma27-financial-leverage-edges.ts";
+export { ma27Figures } from "./figures-ma27.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

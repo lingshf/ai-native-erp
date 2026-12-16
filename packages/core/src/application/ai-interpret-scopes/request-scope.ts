@@ -127,4 +127,5 @@ export type AiInterpretScope =
   | { readonly kind: "optimalCashBalance"; readonly input: unknown }
   | { readonly kind: "nonmonetaryExchange"; readonly input: unknown }
   | { readonly kind: "fxStatementTranslation"; readonly input: unknown }
-  | { readonly kind: "heldForSale"; readonly input: unknown };
+  | { readonly kind: "heldForSale"; readonly input: unknown }
+  | { readonly kind: "financialLeverage"; readonly input: unknown };

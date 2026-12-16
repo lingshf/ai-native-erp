@@ -93,6 +93,7 @@ import type {
   NonmonetaryExchangeContext,
   FxStatementTranslationContext,
   HeldForSaleContext,
+  FinancialLeverageContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -215,7 +216,8 @@ export type AiInterpretContext =
   | OptimalCashBalanceContext
   | NonmonetaryExchangeContext
   | FxStatementTranslationContext
-  | HeldForSaleContext;
+  | HeldForSaleContext
+  | FinancialLeverageContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

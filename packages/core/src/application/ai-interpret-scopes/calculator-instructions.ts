@@ -44,6 +44,7 @@ import { optimalCashBalanceInstructions } from "./optimal-cash-balance.ts";
 import { nonmonetaryExchangeInstructions } from "./nonmonetary-exchange.ts";
 import { fxStatementTranslationInstructions } from "./fx-statement-translation.ts";
 import { heldForSaleInstructions } from "./held-for-sale.ts";
+import { financialLeverageInstructions } from "./financial-leverage.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -99,5 +100,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     nonmonetaryExchange: joined(nonmonetaryExchangeInstructions),
     fxStatementTranslation: joined(fxStatementTranslationInstructions),
     heldForSale: joined(heldForSaleInstructions),
+    financialLeverage: joined(financialLeverageInstructions),
   };
 }
