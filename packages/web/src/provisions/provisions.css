@@ -13,12 +13,11 @@
   align-items: start;
 }
 .prov h3,
-.prov h4,
-.prov-note,
-.prov-tier {
+.prov h4 {
   margin: 0;
 }
 .prov-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .prov-fields {
@@ -67,6 +66,7 @@
   gap: var(--space-3);
 }
 .prov-tier {
+  margin: 0;
   font-weight: 600;
 }
 .prov-tier-recognise {

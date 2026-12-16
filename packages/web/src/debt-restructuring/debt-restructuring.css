@@ -13,11 +13,11 @@
   align-items: start;
 }
 .dr h3,
-.dr h4,
-.dr-note {
+.dr h4 {
   margin: 0;
 }
 .dr-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .dr-assumptions {
@@ -90,11 +90,13 @@
   gap: var(--space-3);
 }
 /* A loss: its amount has a minus sign and (损失), its claim says 借记, not only the colour. */
-.dr .dr-loss,
-.dr .dr-emphasis {
+.dr .dr-loss {
   color: var(--color-primary);
 }
-.dr .dr-emphasis,
+.dr .dr-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
 .dr-stale {
   font-weight: 600;
 }

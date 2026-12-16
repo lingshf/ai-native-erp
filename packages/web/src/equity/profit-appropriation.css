@@ -46,8 +46,7 @@
   inline-size: 100%;
   text-align: end;
 }
-.appropriation-hint,
-.appropriation-basis {
+.appropriation-hint {
   font-size: var(--text-xs);
 }
 .appropriation .ui-error-text {
@@ -76,8 +75,6 @@
   max-inline-size: 18rem;
   font-weight: 400;
   white-space: normal;
-}
-.appropriation-flag {
   font-size: var(--text-xs);
 }
 .appropriation-credit {

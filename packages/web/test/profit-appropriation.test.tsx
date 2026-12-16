@@ -121,7 +121,7 @@ describe("profit-appropriation page: the contrasts (FAMA-25)", () => {
     const tables = expectedTables(zh, "zh", contrastFigures(name), flags);
     expect(rows(await steps(zh))).toEqual(tables.steps);
     expect(rows(entries(zh))).toEqual(tables.entries);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 });
 
@@ -176,8 +176,13 @@ describe("profit-appropriation page: inputs and errors (FAMA-25)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noResult(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("appropriation-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["appropriation.explain"]}`,
+          description: `${zh["appropriation.incomplete"]} ${zh["appropriation.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -192,7 +197,7 @@ describe("profit-appropriation page: inputs and errors (FAMA-25)", () => {
     expect(field(zh, "netProfit").value).toBe("");
     expect(noResult(zh)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await steps(zh))).toEqual(
       expectedTables(zh, "zh", fa10.expected, {

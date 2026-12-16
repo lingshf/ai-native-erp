@@ -13,11 +13,11 @@
   align-items: start;
 }
 .eps h3,
-.eps h4,
-.eps-note {
+.eps h4 {
   margin: 0;
 }
 .eps-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .eps-head-fields {
@@ -42,11 +42,11 @@
   margin-block-end: var(--space-2);
   font-weight: 600;
 }
-.eps-row-issue,
-.eps-row-actions {
+.eps-row-issue {
   grid-column: 1 / -1;
 }
 .eps-row-actions {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
