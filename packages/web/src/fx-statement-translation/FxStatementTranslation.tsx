@@ -1,5 +1,4 @@
 import type { FxStatementTranslationInput } from "@erp/core/contracts/fx-statement-translation";
-import { useState } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
@@ -7,6 +6,7 @@ import type { PanelState } from "../ai-interpret/use-interpret.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
 import { businessKey } from "./fx-statement-translation-form.ts";
 import { FxStatementTranslationInputsCard } from "./fx-statement-translation-inputs.tsx";
@@ -75,17 +75,6 @@ function answeredKey(panel: PanelState) {
   if (!panel.answered || scope?.kind !== "fxStatementTranslation") return undefined;
   // The panel captured this page's own target, so the input has the core's wire shape.
   return businessKey(panel.answered.company, scope.input as unknown as FxStatementTranslationInput);
-}
-
-/**
- * A value that starts over at `initial` on every company change, so going A → B → A never brings
- * back A's earlier value: the ✦ keyed by the company is new by then and has no panel.
- */
-function useResetOnCompanyChange<T>(company: string, initial: T) {
-  const [held, setHeld] = useState({ company, value: initial });
-  if (held.company !== company) setHeld({ company, value: initial });
-  const value = held.company === company ? held.value : initial;
-  return [value, (next: T) => setHeld({ company, value: next })] as const;
 }
 
 type WorkspaceProps = { company: string; preferences: Preferences; t: FxStatementTranslationText };

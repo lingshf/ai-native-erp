@@ -982,5 +982,8 @@
   "packages/web/test/fx-statement-translation-claims.test.tsx": 2900,
   "packages/web/test/fx-statement-translation-loading.test.tsx": 2900,
   "packages/web/test/fx-statement-translation-races.test.tsx": 3600,
-  "packages/web/test/fx-statement-translation-state.test.tsx": 4200
+  "packages/web/test/fx-statement-translation-state.test.tsx": 4200,
+  "packages/web/test/use-reset-on-company-change.test.tsx": 100,
+  "packages/web/test/company-round-trip-reset-fa.test.tsx": 6500,
+  "packages/web/test/company-round-trip-reset-ma.test.tsx": 6500
 }

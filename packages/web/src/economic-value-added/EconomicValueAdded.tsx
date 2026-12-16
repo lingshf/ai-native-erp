@@ -1,5 +1,4 @@
 import type { EconomicValueAddedInput } from "@erp/core/contracts/economic-value-added";
-import { useState } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
@@ -7,6 +6,7 @@ import type { PanelState } from "../ai-interpret/use-interpret.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
 import { EconomicValueAddedInputsCard } from "./economic-value-added-inputs.tsx";
 import {
@@ -76,13 +76,6 @@ function answeredKey(panel: PanelState) {
   return businessKey(panel.answered.company, scope.input as unknown as EconomicValueAddedInput);
 }
 
-/** A value that belongs to one company: another company's reads as the initial one. */
-function usePerCompany<T>(company: string, initial: T) {
-  const [held, setHeld] = useState({ company, value: initial });
-  const value = held.company === company ? held.value : initial;
-  return [value, (next: T) => setHeld({ company, value: next })] as const;
-}
-
 type WorkspaceProps = { company: string; preferences: Preferences; t: EconomicValueAddedText };
 
 /**
@@ -94,8 +87,8 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: EconomicVa
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useEconomicValueAdded();
-  const [panel, setPanel] = usePerCompany<PanelState>(company, closed);
-  const [opened, setOpened] = usePerCompany(company, false);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.form);
   const blocked = blockedReason(state, panel, opened, t);

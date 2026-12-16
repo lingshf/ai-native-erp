@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { CashBudgetInput } from "@erp/core/contracts/cash-budget";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
@@ -7,6 +6,7 @@ import type { PanelState } from "../ai-interpret/use-interpret.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CashBudgetInputsCard } from "./cash-budget-inputs.tsx";
 import { type CashText, cashBudgetText } from "./cash-budget-labels.ts";
 import { CashBudgetResult } from "./cash-budget-result.tsx";
@@ -65,13 +65,6 @@ function answeredKey(panel: PanelState) {
   return businessKey(panel.answered.company, scope.input as unknown as CashBudgetInput);
 }
 
-/** A value that belongs to one company: another company's reads as the initial one. */
-function usePerCompany<T>(company: string, initial: T) {
-  const [held, setHeld] = useState({ company, value: initial });
-  const value = held.company === company ? held.value : initial;
-  return [value, (next: T) => setHeld({ company, value: next })] as const;
-}
-
 type WorkspaceProps = { company: string; preferences: Preferences; t: CashText };
 
 /**
@@ -83,8 +76,8 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: CashText }
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useCashBudget();
-  const [panel, setPanel] = usePerCompany<PanelState>(company, closed);
-  const [opened, setOpened] = usePerCompany(company, false);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
   const blocked = blockedReason(state, panel, opened, t);
