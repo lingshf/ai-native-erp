@@ -19,7 +19,7 @@ import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { cvpZh } from "../../../web/src/management/cvp-labels.ts";
 import { varianceZh } from "../../../web/src/management/variance-labels.ts";
-import { companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
+import { type CompanyKey, companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
 import { expectInView, expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
@@ -67,9 +67,10 @@ async function createCompany(page: Page, code: string, name: string, sandbox: bo
   await button(page, companyZh["co.create"]).click();
 }
 
-const samples = (page: Page, labels = companyZh) =>
+type CompanyLabels = Readonly<Record<CompanyKey, string>>;
+const samples = (page: Page, labels: CompanyLabels = companyZh) =>
   page.getByRole("table", { name: labels["tb.list"] });
-const sampleRow = (page: Page, id: string, labels = companyZh) =>
+const sampleRow = (page: Page, id: string, labels: CompanyLabels = companyZh) =>
   samples(page, labels)
     .getByRole("row")
     .filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${id} ·`, "u") }) });
