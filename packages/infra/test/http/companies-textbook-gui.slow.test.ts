@@ -5,7 +5,9 @@
 // scenario scope. FAMA-09: the list has all nine samples (MA-5 added by FAMA-12, MA-6 by FAMA-13), FA-2's explanation quotes its figures,
 // MA-1 and MA-2 open prefilled and calculated, and none of it writes (all-table hash and
 // PRAGMA data_version, D859; the generation is the positive control). Posting fails for TB08
-// after it was created (D856 ⑪): the page names TB08, which stays in the list.
+// after it was created (D856 ⑪): the page names TB08, which stays in the list. UI-21 (D1267):
+// beside the open panel at 1440 px the ✦ column shows without a sideways scroll, in zh-red and
+// en-green; at 390 px the table scrolls inside its frame, with the fade hint.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -17,7 +19,8 @@ import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
 import { cvpZh } from "../../../web/src/management/cvp-labels.ts";
 import { varianceZh } from "../../../web/src/management/variance-labels.ts";
-import { companyZh } from "../../../web/src/ui/company-labels.ts";
+import { type CompanyKey, companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
+import { expectInView, expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
 import { migrateFile } from "../support/textbook-http.ts";
@@ -64,9 +67,11 @@ async function createCompany(page: Page, code: string, name: string, sandbox: bo
   await button(page, companyZh["co.create"]).click();
 }
 
-const samples = (page: Page) => page.getByRole("table", { name: companyZh["tb.list"] });
-const sampleRow = (page: Page, id: string) =>
-  samples(page)
+type CompanyLabels = Readonly<Record<CompanyKey, string>>;
+const samples = (page: Page, labels: CompanyLabels = companyZh) =>
+  page.getByRole("table", { name: labels["tb.list"] });
+const sampleRow = (page: Page, id: string, labels: CompanyLabels = companyZh) =>
+  samples(page, labels)
     .getByRole("row")
     .filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${id} ·`, "u") }) });
 const hostLink = (page: Page, id: string, code: string) =>
@@ -82,6 +87,37 @@ async function expectGroupedRows(page: Page, origin: string) {
     await samples(page).getByRole("row").count(),
     1 + sections + groups.length + textbookCatalogue.length,
   );
+}
+/** UI-21 (D1267): the ✦ column header and every ✦ button, enabled or not. */
+const STAR = "thead th:last-child, td:last-child > .btn";
+const frameOf = (table: Locator) =>
+  table.locator("xpath=ancestor::div[contains(@class, 'grid-wrap')]");
+const fitsWidth = (element: Locator) =>
+  element.evaluate((node) => ({ scroll: node.scrollWidth, client: node.clientWidth }));
+
+/** UI-21 #3: the samples table's frame does not scroll sideways. */
+async function expectNoSideScroll(table: Locator, name: string) {
+  const { scroll, client } = await fitsWidth(frameOf(table));
+  assert.ok(scroll <= client + 1, `${name}: the table scrolls sideways (${scroll} > ${client})`);
+}
+
+/** UI-21 #1–#2: beside the open panel the ✦ column shows whole, unscrolled and uncut. */
+async function expectStarColumnInView(table: Locator, panel: Locator, name: string) {
+  await expectInView(table, panel, name, STAR);
+  const header = await fitsWidth(table.locator("thead th:last-child"));
+  assert.ok(
+    header.scroll <= header.client + 1,
+    `${name}: the ✦ header is cut ${JSON.stringify(header)}`,
+  );
+  await expectNoSideScroll(table, name);
+}
+
+/** UI-21 #3: with the panel closed the table fits at 1440 and 1024 px, then restores 1440. */
+async function expectFitsClosed(page: Page, table: Locator, name: string) {
+  await expectNoSideScroll(table, `${name} 1440 closed`);
+  await page.setViewportSize({ width: 1024, height: 1000 });
+  await expectNoSideScroll(table, `${name} 1024 closed`);
+  await page.setViewportSize({ width: 1440, height: 1000 });
 }
 const generatedText = (list: string) => companyZh["tb.generated"].replace("{list}", list);
 const generatedList = (first: number) => {
@@ -186,7 +222,9 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
       assert.deepEqual(sent.scope, { kind: "scenario", sample: "FA-2" });
       assert.equal(sent.company, "TB05");
       await visible(answer.getByText(/1,120\.00/u).first());
+      await expectStarColumnInView(samples(page), panel, "zh-red 1440 open");
       await button(panel, text.collapse).click();
+      await expectFitsClosed(page, samples(page), "zh-red");
 
       await page.goto(`${address}/#/companies?company=TB04`);
       await sampleRow(page, "MA-1").getByRole("link", { name: "打开 MA-1" }).click();
@@ -211,6 +249,33 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
     }
   });
 }, 90_000);
+
+test("UI-21: in en-green the ✦ column fits beside the open panel; at 390 px the table scrolls with a hint", async () => {
+  await runCase(
+    {
+      launching: harness.launching,
+      phase,
+      log,
+      name: "companies-textbook-en",
+      language: "en",
+      theme: "green",
+    },
+    async (page) => {
+      const en = interpretLabels.en;
+      await page.goto(`${address}/#/companies?company=TB04`);
+      const table = samples(page, companyEn);
+      await button(sampleRow(page, "FA-1", companyEn), `✦ ${companyEn["tb.explain"]}`).click();
+      const panel = page.getByRole("complementary", { name: en.title, exact: true });
+      await visible(panel.getByText(en.scopes.scenario.summary));
+      await expectStarColumnInView(table, panel, "en-green 1440 open");
+      await button(panel, en.collapse).click();
+      await expectFitsClosed(page, table, "en-green");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expectNoOverflow(page, "en-green 390");
+      assert.match((await frameOf(table).getAttribute("class")) ?? "", /\bscroll-hint\b/u);
+    },
+  );
+}, 60_000);
 
 test("a generation that fails after creating TB08 names it; the next click creates TB09", async () => {
   await runCase(zhRed("companies-textbook-incomplete"), async (page) => {
