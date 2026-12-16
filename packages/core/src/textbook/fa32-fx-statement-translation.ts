@@ -8,6 +8,7 @@
 // of textbook examples; every expected value is a hand-calculated constant checked by an
 // exact-fraction script (design/tasks/FAMA-63-evidence), never computed by the system under test.
 import type {
+  FxStatementTranslationContrast,
   FxStatementTranslationExpectation,
   FxStatementTranslationFieldErrorCase,
   FxStatementTranslationSampleClaims,
@@ -58,6 +59,19 @@ export function fa32Expectation(
     foreignRetainedEarnings,
     foreignEquity,
     claims: { differenceSign },
+  };
+}
+
+/** One contrast: the change, its translated lines, its equities and the claim. */
+export function fa32Contrast(
+  change: Fa32Change,
+  lines: Fa32Translated,
+  equities: Fa32Equity,
+  differenceSign: FxStatementTranslationSampleClaims["differenceSign"],
+): FxStatementTranslationContrast {
+  return {
+    inputs: withFa32(change),
+    expected: fa32Expectation(lines, equities, differenceSign),
   };
 }
 
