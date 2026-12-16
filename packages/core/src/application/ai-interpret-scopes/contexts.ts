@@ -96,3 +96,4 @@ export type { HeldForSaleContext } from "./held-for-sale.ts";
 export type { FinancialLeverageContext } from "./financial-leverage.ts";
 export type { SubsequentEventsContext } from "./subsequent-events.ts";
 export type { ErrorCorrectionContext } from "./error-correction.ts";
+export type { DividendPolicyContext } from "./dividend-policy.ts";

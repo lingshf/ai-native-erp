@@ -159,6 +159,7 @@ export const OptimalCashBalance = lazy(
   () => import("../optimal-cash-balance/OptimalCashBalance.tsx"),
 );
 export const FinancialLeverage = lazy(() => import("../financial-leverage/FinancialLeverage.tsx"));
+export const DividendPolicy = lazy(() => import("../dividend-policy/DividendPolicy.tsx"));
 export const NonmonetaryExchange = lazy(
   () => import("../nonmonetary-exchange/NonmonetaryExchange.tsx"),
 );

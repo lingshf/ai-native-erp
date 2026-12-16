@@ -168,6 +168,9 @@
     "./contracts/error-correction": "./src/contracts/error-correction.ts",
     "./contracts/error-correction-claims": "./src/contracts/error-correction-claims.ts",
     "./contracts/error-correction-schema": "./src/contracts/error-correction-schema.ts",
+    "./contracts/dividend-policy": "./src/contracts/dividend-policy.ts",
+    "./contracts/dividend-policy-claims": "./src/contracts/dividend-policy-claims.ts",
+    "./contracts/dividend-policy-schema": "./src/contracts/dividend-policy-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

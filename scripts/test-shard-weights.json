@@ -1033,5 +1033,17 @@
   "packages/web/test/error-correction-claims.test.tsx": 1358,
   "packages/web/test/error-correction-loading.test.tsx": 2782,
   "packages/web/test/error-correction-races.test.tsx": 2441,
-  "packages/web/test/error-correction-state.test.tsx": 4468
+  "packages/web/test/error-correction-state.test.tsx": 4468,
+  "packages/core/test/application/dividend-policy.test.ts": 6,
+  "packages/core/test/application/dividend-policy-fields.test.ts": 7,
+  "packages/core/test/application/dividend-policy-interpret.test.ts": 13,
+  "packages/core/test/application/dividend-policy-properties.test.ts": 1208,
+  "packages/infra/test/demo-ai-dividend-policy.test.ts": 24,
+  "packages/infra/test/http/ai-interpret-ma-s72-dividend-policy.test.ts": 2161,
+  "packages/infra/test/scenarios/textbook/ma28-dividend-policy.test.ts": 198,
+  "packages/web/test/dividend-policy.test.tsx": 1756,
+  "packages/web/test/dividend-policy-claims.test.tsx": 1358,
+  "packages/web/test/dividend-policy-loading.test.tsx": 2782,
+  "packages/web/test/dividend-policy-races.test.tsx": 2441,
+  "packages/web/test/dividend-policy-state.test.tsx": 4468
 }
