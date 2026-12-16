@@ -90,7 +90,13 @@ export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): Tex
 - `demo-textbook.ts:134` `.max(60)` 改为 `.max(100)`；`:132–133` 注释改为：上限仍是防护响应体大小（FAMA-45、D1134），不是产品规则；UI-20（D1257）已按 FA / MA 与章节分组；到 100 个样例时重新评估分页或筛选。
 - **依据（实测，输出末行与“samples array bytes”行）**：
   - 现有样例最大 689 B（FA-1），平均 480.2 B，58 个共 27,851 B。
-  - 上限 100 的最坏响应：100 × 689 B 的样例 69,001 B，加 200 家宿主（`textbookHostLimit = 200`，`textbook-generator.ts:20`）× 每家 20 个 id（`textbookHostSchema` 的 `.max(20)`，`demo-textbook.ts:127`）41,401 B，合计 110,423 B（约 108 KiB）。这是本机单用户的一次 GET，且 `staleTime` 为无限（`use-companies.ts:27`），每次会话只读一次。
+  - **按现有数据的投影**（不是契约最坏值）：100 × 689 B 的样例 69,001 B，加 200 家宿主（`textbookHostLimit = 200`，`textbook-generator.ts:20`）× 每家 20 个 5 字符 id 41,401 B，合计 110,423 B（约 108 KiB）。
+  - **契约本身没有有限的最坏值**：书名与章节名各 ≤ 200 字符、引用 ≤ 10 条（`demo-textbook.ts:120–122`），但每条引用的 `chapters` 数组没有长度上限（`:121`）。所以上限 100 的依据改为“契约宿主上界 + 可执行的单样例守护”：
+    - **宿主**（契约推出）：公司代码 ≤ 60 字符（`companyCodeSchema`，`master-data.ts:4`）、id ≤ 7 字符（`sampleId`，`demo-textbook.ts:9`）、每家 ≤ 20 个（`:127`）、≤ 200 家（`:136`）。每家最多 301 B，合计 200 × 301 + 201 = 60,401 B。
+    - **样例**（由守护 t6 保证）：每个样例的 `JSON.stringify` UTF-8 字节数 ≤ 1,024 B（现最大 689 B，FA-1）。100 个合计 ≤ 100 × 1,024 + 101 = 102,501 B。
+    - 外层 `{"samples":…,"hosts":…}` 21 B。**上界 162,923 B（约 159 KiB）**，对本机单用户的一次 GET 可接受。
+  - **漂移检测**：t6 在真实 GET 上逐个样例断言 ≤ 1,024 B；超出时测试失败，失败信息写明“先按 D1257 ④ 重新评估上限或缩短样例，不要只放宽守护”。
+  - **读取次数**：`useTextbookCatalogue` 的 `staleTime` 为无限（`use-companies.ts:27`），但这不等于每次会话只读一次。新建公司只让 `["companies"]` 失效（`:18`），生成教学样例公司会让全部查询失效（`:44`），之后目录会重读。每次生成都是用户的一次显式操作，重读次数与生成次数相同。
   - 现在的最坏响应（58 个样例、200 家各 4 个 id）为 42,873 B。
 - 为什么是 100 而不是更大：分组后 36 组、每组平均 1.6 个样例，按 S71 节奏每个 Sprint 加 1–2 个，100 个大约还能用 20 个 Sprint；到那时一页 100 多行，分页或筛选更合适，届时再评估。
 - 测试：`packages/infra/test/http/demo-textbook.test.ts:174–190` 改为“accepts up to 100 samples and refuses 101 (FAMA-45, D1134; UI-20, D1257)”，`parsesWith(100)` 为真、`parsesWith(101)` 为假。
@@ -108,6 +114,7 @@ export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): Tex
 | t2 | 同上 | **规则边界**（合成输入，每条一个最小见证）：① FA 无《会计》时用《财务成本管理》（照 FA-5）；② MA 同时有两本时用《财务成本管理》；③ 无引用 → `null`；④ 引用的 `chapters` 为空 → `null`；⑤ 归一只去开头章号与结尾一对全角括注：“第 10 章 预算管理” → “预算管理”，“财务报告（合并财务报表）” → “财务报告”，“产品成本计算：分批法”不变；⑥ 其他前缀（如 `FG-1`）排在 MA 之后；⑦ 组序按首次出现、组内保持输入顺序 |
 | t3 | 同上 `:174–190` | 上限 100 / 101（见上） |
 | t4 | `packages/web/test/companies.test.tsx` | 用 `companies-stub.ts` 的样例（FA-1 与 MA-1，引用 OpenStax，章节“3”）：表格中有 2 个 `h4`（中文“财务会计（FA）· 1 个样例”“管理会计（MA）· 1 个样例”），章节行头文字为“3”；样例行仍可按 `rowheader` 找到；另一用例用英文界面断言英文节标题。已有的 `:143` 式检查（页面无原始键名 `tb.`）覆盖新键 |
+| t6 | `packages/infra/test/http/demo-textbook.test.ts`（接在 t3 之后） | **单样例字节守护**：对真实 GET 的每个样例断言 `Buffer.byteLength(JSON.stringify(sample), "utf8") ≤ 1024`，失败信息含样例 id、实际字节数与“先按 D1257 ④ 重新评估上限或缩短样例，不要只放宽守护”；变异检验：把阈值临时改为 688 时 FA-1 失败（PR 附输出） |
 | t5 | `packages/infra/test/http/companies-textbook-gui.slow.test.ts:152` | 行数断言改为两条：样例行（`rowheader` 名称匹配 `^[A-Z]{2,4}-\d{1,2} ·`）数等于 `textbookCatalogue.length`；表格总行数等于 `1 + 节数 + 组数 + textbookCatalogue.length`，节数与组数由 `textbookSampleGroups` 算出，不写死。`sampleRow`（`:67–70`）按 `^${id} ·` 匹配，节与章节行头不会命中，不改 |
 
 `ledger-ratio-analysis-page.test.tsx:97–98` 的桩样例全部 `references: []`，分组后每节一个“其他章节”组；它数的是“打开”链接数（`:119–120`），不受影响，不改。
@@ -129,7 +136,7 @@ export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): Tex
 | u1 | 分组函数只在契约子路径定义一次，网页只调用它；网页不按书名、章节写第二份规则 | 评审检索 `《会计》` 与章号正则只出现在 `demo-textbook.ts` 与测试中 |
 | u2 | 表格结构照 §2；样例行组件不改；5 列表头与 `aria-label` 不变 | t4、t5；diff |
 | u3 | 中英文 4 个新键齐；红绿主题下节标题与章节行头可读（只用现有变量） | t4；QA 截图 |
-| u4 | 上限 100、注释照 §5；用户文档两处照 §6 | t3；diff |
+| u4 | 上限 100、注释照 §5；单样例 ≤ 1,024 B 守护及其变异检验；用户文档两处照 §6 | t3、t6；diff |
 | u5 | 首屏 ±0；公司页路由在预算内（见“首屏与 bundle”） | Bundle measure 工作流运行链接 |
 | u6 | 请求评审前 exact head 的 CI 与 Full 全绿（D1223 ④） | 运行链接 |
 | u7 | 真实 Chrome 自查（窄屏）结果在 PR 正文；PR 正文与实际回执一致（D1230） | PR 正文 |
@@ -164,7 +171,7 @@ export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): Tex
 
 | 改进 | 本项 |
 | --- | --- |
-| 有依据的阈值，不凭空定 | 上限 100 来自实测最坏响应 110,423 B；bundle 预算超出即停 |
+| 有依据的阈值，不凭空定 | 上限 100 的响应上界 162,923 B = 契约宿主上界 60,401 B + 守护 t6 保证的样例上界 102,501 B + 21 B；110,423 B 只是现有数据的投影；bundle 预算超出即停 |
 | 重复选择器按完整选择器统计（D1231） | 适用：新增选择器在 base 上为 0 处，PR 附检索 |
 | bundle 预算由工作流判定（D1239） | 适用（u5） |
 | 真实 Chrome 自查（D1253 ①） | 往返不适用，窄屏适用（u7） |
@@ -176,4 +183,4 @@ export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): Tex
 
 | 编号 | 决定 | 类型 | 依据 |
 | --- | --- | --- | --- |
-| D1257 | UI-20 教材样例目录分组（PO 提议，TL 授权决定号）：<br>① **规则唯一**：契约子路径 `demo-textbook.ts` 新增纯函数 `textbookSampleGroups`，按 id 前缀分节（FA、MA，其他前缀在后），FA 取 CPA《会计》、MA 取 CPA《财务成本管理》引用的第一个章节（没有时取另一本，再没有取第一条引用），去掉开头章号与结尾一对全角括注；无章节为“其他章节”；组按首次出现、组内保持目录顺序；不改样例内容与顺序，不加服务端字段；在 `ef0b9b3` 上 FA 23 组、MA 13 组；<br>② **表格**：仍是一张表，`aria-label` 与 5 列不变；每节一个 `tbody`（`h4` 节标题带样例数），每组一个 `tbody`（`scope="rowgroup"` 章节行头）；不新增可聚焦元素，Tab 顺序随显示顺序；<br>③ **文案**：`tb.sectionFa`、`tb.sectionMa`、`tb.sectionCount`、`tb.otherChapter` 中英各 4 个；章节名为教材原文，两种语言原样显示；<br>④ **上限 60 → 100**：仍是响应体防护（D1134），最坏响应 110,423 B；到 100 个时评估分页或筛选；<br>⑤ **测试**：不新增文件；真实 GET 的分组钉住表、规则边界、上限、网页节标题与 slow 行数断言；后合并的样例项负责更新钉住表；<br>⑥ **门槛**：首屏 ±0，公司页路由与 chunk ≤ +1,024 B、CSS ≤ +256 B；D1253 ① 往返不适用、390 px 窄屏适用；需要 QA；在 FAMA-65 之前合并；捕获脚本按样例行头计数，由版本会话按模板要求 30 清扫 | 设计 | 本文；D1134；D1254 ④；[S71](S71.md) |
+| D1257 | UI-20 教材样例目录分组（PO 提议，TL 授权决定号）：<br>① **规则唯一**：契约子路径 `demo-textbook.ts` 新增纯函数 `textbookSampleGroups`，按 id 前缀分节（FA、MA，其他前缀在后），FA 取 CPA《会计》、MA 取 CPA《财务成本管理》引用的第一个章节（没有时取另一本，再没有取第一条引用），去掉开头章号与结尾一对全角括注；无章节为“其他章节”；组按首次出现、组内保持目录顺序；不改样例内容与顺序，不加服务端字段；在 `ef0b9b3` 上 FA 23 组、MA 13 组；<br>② **表格**：仍是一张表，`aria-label` 与 5 列不变；每节一个 `tbody`（`h4` 节标题带样例数），每组一个 `tbody`（`scope="rowgroup"` 章节行头）；不新增可聚焦元素，Tab 顺序随显示顺序；<br>③ **文案**：`tb.sectionFa`、`tb.sectionMa`、`tb.sectionCount`、`tb.otherChapter` 中英各 4 个；章节名为教材原文，两种语言原样显示；<br>④ **上限 60 → 100**：仍是响应体防护（D1134）；契约的 `chapters` 无长度上限，没有有限最坏值，上界改为契约宿主 60,401 B + 单样例 ≤ 1,024 B 守护（t6）下的样例 102,501 B + 21 B = 162,923 B，110,423 B 只是现有数据投影；t6 失败即重评本条；到 100 个时评估分页或筛选；<br>⑤ **测试**：不新增文件；真实 GET 的分组钉住表、规则边界、上限、单样例字节守护、网页节标题与 slow 行数断言；后合并的样例项负责更新钉住表；<br>⑥ **门槛**：首屏 ±0，公司页路由与 chunk ≤ +1,024 B、CSS ≤ +256 B；D1253 ① 往返不适用、390 px 窄屏适用；需要 QA；在 FAMA-65 之前合并；捕获脚本按样例行头计数，由版本会话按模板要求 30 清扫 | 设计 | 本文；D1134；D1254 ④；[S71](S71.md) |

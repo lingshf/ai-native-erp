@@ -123,7 +123,7 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 | 3 | **迁移**：范围内各页只改 hook 定义与调用点；第三步两条检索输出贴进 PR；未迁移页（如有）逐页写原因 | PR 正文 + diff |
 | 4 | **共享往返测试**：覆盖除 FA-32、FA-33 外的每个迁移页（这两页由各自页面测试承担）；断言 `aria-expanded`、`aria-disabled`、`title`、无面板、请求 0 次；变异检验输出贴进 PR | 组件测试 + PR 正文 |
 | 5 | **行为不变**：既有测试不改且全绿；计算、文案、✦ 文案、CSS、`navigation.ts`、`ai-interpret/**` 都无改动（`git diff --stat <base>..<head>` 贴进 PR） | CI + PR 正文 |
-| 6 | **bundle**：首屏 ±0；各迁移页的路由 chunk 不增（允许减少）；共享 hook 若被构建为独立 chunk，≤ +300 B；其余 ±0。预算串见“性能”。<br>**D1255 ⑦ 补充**（TL 在 #1073 豁免本条“路由 chunk 不增”）：共享 hook 构建为独立 chunk（172 B），各迁移页路由 +154 至 +177 B，首屏 ±0；预算改为每个迁移页 `--route` +200、hook chunk +300、`BorrowingCosts` 的 `--chunk` +10，首屏仍为 ±0 | bundle-measure + PR 正文 |
+| 6 | **bundle**（按 D1255 ⑦，它取代 ⑥ 的“路由 chunk 不增”与路由 +0；#1073 实测：hook 为独立 chunk 172 B，各迁移页路由新增 +154 至 +177 B）：首屏 ±0；每个迁移页 `--route`（路由新增字节，即懒加载入口的静态导入闭包减首屏闭包，含新 hook chunk）≤ +200 B；每个迁移页 `--chunk`（页面 chunk 自身字节）≤ +0（允许减少），唯一例外 `src/borrowing-costs/BorrowingCosts.tsx` ≤ +10 B；hook chunk 自身 ≤ +300 B；其余 ±0。预算串见“性能” | bundle-measure + PR 正文 |
 | 7 | **真实 Chrome 自查（D1253 ①）**：往返**适用**（本项改的正是公司切换后的 ✦ 状态）：请求评审前按第一步的流程（新页面文档、扣住模块、各步前置）在 FA-32 与 3 个已迁移页上重做，3 页尽量分属不同子组；已迁移页不足 3 个时全做。回到 A 时 ✦ 阻断，PR 正文附结果。只用已迁移页，未迁移页不能作为修复证据。窄屏**不适用**：本项不改布局、结果表或标签列 | PR 正文 |
 | 8 | **CI 与 Full**：请求评审前，最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或在请求中写明仍在跑的项（D1223 ④） | run 链接 |
 | 9 | **PR 正文**：第一行任务书行（规则 22）；复现表链接；检索与变异检验输出；合并前按 D1230 更新正文 | PR 正文 |
@@ -137,13 +137,14 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 ## 性能
 
 - 不改计算与渲染路径，只换 hook 来源；运行时开销不变。
-- **预算串**（OPS-03 `budgets` 输入，语法见 `scripts/measure/README.md:47–49` 与 `:77–85`；未列出的项一律须 ±0，route 与 chunk 都要写，见 `:27`、`:66`）：
+- **预算串**：按 D1255 ⑦。OPS-03 `budgets` 输入（语法见 `scripts/measure/README.md:47–49` 与 `:77–85`；未列出的项一律须 ±0，route 与 chunk 都要写，见 `:27`、`:66`）：
 
   ```text
-  --first-screen +0 --route <页面键>=+0 --chunk <页面键>=+0 … [--chunk <hook chunk 键>=+300]
+  --first-screen +0 --route <页面键>=+200 --chunk <页面键>=+0 … --route src/borrowing-costs/BorrowingCosts.tsx=+200 --chunk src/borrowing-costs/BorrowingCosts.tsx=+10 --chunk <hook chunk 键>=+300
   ```
 
-  - 每个迁移页各写一对 `--route`、`--chunk`，键为 `src/<目录>/<页面>.tsx`（如 `src/nonmonetary-exchange/NonmonetaryExchange.tsx`）。
+  - **两种键的含义不同**（`scripts/measure/README.md:81–82`、`:95`）：`--route` 是该路由的“路由新增”字节，即懒加载入口的静态导入闭包减去首屏闭包，所以新 hook chunk 的 172 B 计入每个迁移页的 route；`--chunk` 是某个首屏以外 chunk 自身的字节，页面 chunk 去掉本地 hook 后通常不增或减少。
+  - 每个迁移页各写一对 `--route …=+200`、`--chunk …=+0`，键为 `src/<目录>/<页面>.tsx`（如 `src/nonmonetary-exchange/NonmonetaryExchange.tsx`）；只有 `BorrowingCosts` 的 chunk 为 +10（TL 在 #1073 按实测定）。⑥ 的 `--route …=+0` 已被 ⑦ 取代，不再使用。
   - 开发者先不带预算跑一次，从报告读出所有变化的键（含可能的新 hook chunk），再带预算跑；两次的 run 链接都贴进 PR。
   - 命令照 `scripts/measure/README.md:55–61`。超出或有未列项变化时停下，按规则 17 报 TL，不得为了通过而在预算串里加项。
 - **可读性**：hook 文件 ≤ 30 行；测试文件各 ≤ 250 行；参数表与步骤分开写，不在每页复制一份步骤。
@@ -159,4 +160,4 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1255 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候选页与 CashForecast（另一对照流程）各在新页面文档中扣住面板模块、逐步确认前置后做带无效输入的 A→B→A，前置未达到记“未测”，结果附 plan，TL 定范围；PO 建议结构相同的 20 页一并迁移；<br>② **共享 hook** `src/ui/use-reset-on-company-change.ts`，语义与 FA-32 本地版逐字相同，不加选项；<br>③ **共享往返测试**：参数化覆盖除 FA-32、FA-33 外的每个迁移页（这两页由各自页面测试承担），带变异检验；<br>④ **与 FAMA-64**：后合并者收敛本地副本；<br>⑤ **自查与 QA**：往返适用、窄屏不适用；独立 QA 需要；抽样只取已迁移页，不足时全验，允许独立重复；<br>⑥ **bundle**：首屏 ±0，路由 chunk 不增，新 hook chunk ≤ +300 B；<br>⑦ **补充**（TL 裁定，#1073）：豁免验收 #6 的“路由 chunk 不增”。共享 hook 是独立 chunk（172 B），各迁移页路由 +154 至 +177 B，首屏 ±0；预算定为 route +200、hook chunk +300、`BorrowingCosts` chunk +10 | 设计（PO 提议，TL 已裁定，照提议通过；⑦ 为 TL 补充裁定） | [S71](S71.md)；D1253 ①③；D1254 ①；#1069 |
+| D1255 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候选页与 CashForecast（另一对照流程）各在新页面文档中扣住面板模块、逐步确认前置后做带无效输入的 A→B→A，前置未达到记“未测”，结果附 plan，TL 定范围；PO 建议结构相同的 20 页一并迁移；<br>② **共享 hook** `src/ui/use-reset-on-company-change.ts`，语义与 FA-32 本地版逐字相同，不加选项；<br>③ **共享往返测试**：参数化覆盖除 FA-32、FA-33 外的每个迁移页（这两页由各自页面测试承担），带变异检验；<br>④ **与 FAMA-64**：后合并者收敛本地副本；<br>⑤ **自查与 QA**：往返适用、窄屏不适用；独立 QA 需要；抽样只取已迁移页，不足时全验，允许独立重复；<br>⑥ **bundle**（已被 ⑦ 取代，只留作记录）：首屏 ±0，路由 chunk 不增，新 hook chunk ≤ +300 B；<br>⑦ **补充**（TL 裁定，#1073）：豁免验收 #6 的“路由 chunk 不增”。共享 hook 是独立 chunk（172 B），各迁移页路由 +154 至 +177 B，首屏 ±0；预算定为每个迁移页 `--route`（路由新增，含 hook chunk）+200、页面 `--chunk`（自身字节）+0、`BorrowingCosts` chunk +10、hook chunk +300；验收 #6 与“性能”的预算串按本条 | 设计（PO 提议，TL 已裁定，照提议通过；⑦ 为 TL 补充裁定） | [S71](S71.md)；D1253 ①③；D1254 ①；#1069 |

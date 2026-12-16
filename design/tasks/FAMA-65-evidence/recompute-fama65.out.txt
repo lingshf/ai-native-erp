@@ -141,3 +141,49 @@ unreachable ('indifferent', 'equityOnly') seen: False
 unreachable ('indifferent', 'neither') seen: False
 DFL_B > DFL_A whenever both defined: True
 EPS order matches choice: True
+rounding:
+    h2 M 10000.00 F 9900.00 I 33.00 PD 0: DOL 100.00 DFL_A 1.49 DTL_A 149.25 shown product 149.00 equity / equityOnly
+    z M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 298 dN 3 dI 0.01: EBIT 1.00 EBIT* 1.00 exact EBIT* 301/3 EPS 0.0033 / 0.0033 equity / both / ebit
+    z+ M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 987 dN 10 dI 0.01: EBIT 1.00 EBIT* 1.00 exact EBIT* 997/10 EPS 0.0010 / 0.0010 debt / both / ebit
+    q1 M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 1000000 dN 1000000 dI 1.00: EBIT 1.00 EBIT* 2.00 exact EBIT* 200 EPS 0.0000 / 0.0000 equity / equityOnly / eps
+    q2 M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 1 dN 1000 dI 1.00: EBIT 1.00 EBIT* 1.00 exact EBIT* 1001/10 EPS 0.0010 / 0.0000 equity / equityOnly / ebit
+    q3 M 1.00 F 0.00 I 101.00 PD 0.00 T 0.00 N 10000 dN 1 dI 0.01: EBIT 1.00 EBIT* 201.01 exact EBIT* 20101 EPS -0.0100 / -0.0100 equity / neither / eps
+    tie sample: none
+    tie b: none
+    tie c: none
+    tie c+: eps
+    tie c-: eps
+    tie d: none
+    tie e: none
+    tie e+: none
+    tie f: none
+    tie f+: none
+    tie g: none
+    tie h: none
+    seed 651 ('debt', 'both', 'none') 25265 first M 463.64 F 230.53 I 0.00 PD 0.00 T 93.12 N 2 dN 6 dI 0.01
+    seed 651 ('debt', 'both', 'eps') 10938 first M 9.99 F 7.11 I 0.00 PD 0.00 T 0.00 N 387503 dN 75034369 dI 0.04
+    seed 651 ('debt', 'both', 'ebit') 21 first M 0.02 F 0.00 I 0.00 PD 0.00 T 0.00 N 23157898 dN 45404533 dI 0.01
+    seed 651 ('debt', 'equityOnly', 'none') 0
+    seed 651 ('debt', 'equityOnly', 'eps') 0
+    seed 651 ('debt', 'equityOnly', 'ebit') 0
+    seed 651 ('debt', 'neither', 'none') 0
+    seed 651 ('debt', 'neither', 'eps') 0
+    seed 651 ('debt', 'neither', 'ebit') 0
+    seed 651 ('indifferent', 'both', 'none') 50000 first M 34647.13 F 16660.72 I 0.00 PD 0.00 T 0.00 N 599546 dN 1 dI 0.03
+    seed 651 ('indifferent', 'both', 'eps') 0
+    seed 651 ('indifferent', 'both', 'ebit') 0
+    seed 651 ('indifferent', 'equityOnly', 'none') 0
+    seed 651 ('indifferent', 'equityOnly', 'eps') 0
+    seed 651 ('indifferent', 'equityOnly', 'ebit') 0
+    seed 651 ('indifferent', 'neither', 'none') 0
+    seed 651 ('indifferent', 'neither', 'eps') 0
+    seed 651 ('indifferent', 'neither', 'ebit') 0
+    seed 651 ('equity', 'both', 'none') 2233 first M 9850.11 F 2652.80 I 981.19 PD 0.06 T 0.00 N 85739646 dN 993 dI 4000.47
+    seed 651 ('equity', 'both', 'eps') 14105 first M 861.95 F 406.45 I 0.00 PD 0.09 T 25.00 N 2818226280 dN 6231 dI 0.11
+    seed 651 ('equity', 'both', 'ebit') 24 first M 0.06 F 0.03 I 0.00 PD 0.00 T 0.00 N 870455 dN 425732 dI 0.01
+    seed 651 ('equity', 'equityOnly', 'none') 21418 first M 0.95 F 0.75 I 0.08 PD 0.00 T 14.15 N 2550617 dN 3641414616 dI 684.38
+    seed 651 ('equity', 'equityOnly', 'eps') 13188 first M 770.63 F 99.21 I 0.00 PD 0.00 T 0.00 N 736106445 dN 99202 dI 729.46
+    seed 651 ('equity', 'equityOnly', 'ebit') 265 first M 0.02 F 0.00 I 0.00 PD 0.00 T 25.00 N 74011 dN 142253964 dI 0.02
+    seed 651 ('equity', 'neither', 'none') 36345 first M 0.02 F 0.00 I 7.52 PD 0.00 T 0.00 N 5648309 dN 44 dI 326.69
+    seed 651 ('equity', 'neither', 'eps') 26198 first M 3.56 F 1.85 I 2649.04 PD 58.60 T 25.00 N 9734627637 dN 5 dI 357.44
+    seed 651 ('equity', 'neither', 'ebit') 0

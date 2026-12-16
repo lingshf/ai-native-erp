@@ -2,7 +2,7 @@
 
 - 来源：[S71](S71.md) 有序 Backlog ④（D1254 ①）；设计决定 D1258（PO 提议，TL 授权决定号）。
 - 基线：main `ef0b9b3`（UI-19、FAMA-64 任务书 #1071 已合并；与 `58b6e4a` 相比只改了 `design/`，代码行号相同）。凡描述现有代码的句子都附该基线上核对过的 `path:line`（规则 18）。FAMA-64 合并后，本项在共享面上的插入点会下移；开工与 rebase 时都要重核，不符时停下报 PO。
-- **开工条件**：② [FAMA-64](FAMA-64-held-for-sale.md)（D1256）合并后才开工，因为两项共用教材共享面、解读登记与导航基线（`S71.md:66`）。**合并条件**：③ [UI-20](UI-20-textbook-grouping.md)（D1257）合并后才可合并。本项是第 60 个样例，上限在它之前重新评估（D1254 ④，`S71.md:65–66`）。
+- **开工条件**：② [FAMA-64](FAMA-64-held-for-sale.md)（D1256）合并后才开工，因为两项共用教材共享面、解读登记与导航基线（`S71.md:66`）。**合并条件**：③ [UI-20](UI-20-textbook-grouping.md)（D1257）与 ① [UI-19](UI-19-company-round-trip-reset.md)（D1255）都合并后才可合并；UI-19 的原因见“换公司重置”。按 D1254 ② 位 1 先做 UI-19 再做 UI-20，所以加上 UI-19 这一条不会让本项多等。本项是第 60 个样例，上限在它之前重新评估（D1254 ④，`S71.md:65–66`）。
 - 只计算，不过账，不加迁移（D685；迁移仍为 039）。独立 QA：**需要**（新页面、新样例、新解读范围）。
 - 规则 1–39 与 [S65 DoD](S65.md#dod开发任务书共用逐条勾选后才能请求合并) 适用，包括 D1223 追加的 DoD 项 ②③④、D1228、D1230、D1231 与 D1253 ①②。两项真实 Chrome 自查**都适用**，见“D1253 自查”。本地只用 `npm run test:local` 或 `test:changed`；GUI 与 slow 测试只在 CI 跑，或先向 TL 申请。Demo 窗口内不在本地跑任何 Vitest（规则 16）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FAMA-65-financial-leverage.md` @ `<main 上的提交>`”（规则 22）。
@@ -19,7 +19,7 @@
   - 要做有理数除法与舍入：比率保留 2 位，每股收益保留 4 位；
   - 有两个方案列；
   - 1 条整组规则；
-  - 两个论断，5 个可达分支。
+  - 三个论断，12 个可达分支。
 
 ## 来由
 
@@ -70,7 +70,7 @@
 - 只比较每股收益；预计的边际贡献与固定经营成本对两方案相同。
 - 优先股股利按“优先股股利 ÷（1 − 税率）”换算为税前，与利息一起从息税前利润中扣除。
 - 只计算，不读账，不生成凭证。
-- 固定说明写明：“本页只按每股收益比较两种筹资方案，不考虑风险、企业价值与资本成本；总杠杆系数按精确值计算后舍入，可能与显示的两个系数之积相差 0.01。”
+- 固定说明写明：“本页只按每股收益比较两种筹资方案，不考虑风险、企业价值与资本成本；总杠杆系数按精确值计算后舍入，可能与显示的两个系数之积不同；方案比较按未舍入的值判定。”
 
 ### 输入
 
@@ -127,8 +127,12 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
 - **每股收益为何保留 4 位**：
   - FA-23 每股收益页保留 2 位（`packages/core/src/contracts/earnings-per-share-calc.ts:132–133`），那是对外报告的数字。
   - 本页要比较两方案，2 位会掩盖差异（样例 0.8125 与 0.8250 只差 1.25 分），4 位能让样例与对照用例都精确显示。
-- **TL 不由显示值相乘得到**：用例 h 中，TL_甲 显示 2.14，而显示的 DOL 1.76 × DFL_甲 1.21 = 2.13（见“复算”）。页面固定说明写明这一点（见“口径”）。
-- **判定只用精确值**：用例 c+ 与 c− 的 EBIT 与 EBIT\* 只差 0.01。两方案的 EPS 显示到 4 位都是 0.7500，但论断仍分别为 `debt` 与 `equity`。
+- **TL 不由显示值相乘得到**：用例 h 中，TL_甲 显示 2.14，而显示的 DOL 1.76 × DFL_甲 1.21 = 2.13。差距**不限于 0.01**：用例 h2 中 DOL 100.00 × DFL_甲 1.49 = 149.00，而 TL_甲 为 149.25（见“复算”）。页面固定说明不写差距大小（见“口径”）。
+- **判定只用精确值**：`choice` 只按未舍入的 EBIT 与 EBIT\* 判定，不因显示值相同而改为 `indifferent`。
+  - 显示值可能相同，分两种（论断 `shownTie`，见“论断清单”）：
+    - **按分显示的 EBIT 与 EBIT\* 相同**（`ebit`）：用例 z 中 EBIT 1.00，EBIT\* = 301/300 = 1.00333…，显示为 1.00，`choice = equity`；z+ 中 EBIT\* = 0.997，显示为 1.00，`choice = debt`。这时不得写“1.00 低于 1.00”这类数字比较。
+    - **只有两方案的每股收益按 4 位显示相同**（`eps`）：用例 c+ 与 c− 的 EBIT 与 EBIT\* 只差 0.01，两方案 EPS 显示都是 0.7500，论断仍分别为 `debt` 与 `equity`。
+  - 两种情形下，页面结论句、演示回答与 Copilot 外发指令都写明“差异来自未舍入的值”（措辞见“三端措辞”）。
 - **恒等式**（由单测与性质测试断言，不是论断）：
   - EBIT\* > a_乙 ≥ a_甲；
   - 两方案都有定义时 DFL_乙 > DFL_甲；
@@ -159,7 +163,7 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
 
 ### 对照用例
 
-除列出的字段外都取样例输入。各行的原始输出见“复算”。
+除列出的字段外都取样例输入。各行的原始输出见“复算”。“论断”列写 `choice` / `leverageDefined`；第三项 `shownTie` 只在 h2、z、z+、q1–q3 写出，其余行为 `none`，c+ 与 c− 为 `eps`。
 
 | 用例 | 改动 | 结果 | 论断 |
 | --- | --- | --- | --- |
@@ -178,11 +182,17 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
 | t0 | T 0 | EBIT\* 1,475,000.00（PD 不再放大） | debt / both |
 | x0 | F、I、PD 都为 0 | DOL 1.00；DFL 甲 1.00、乙 1.07 | debt / both |
 | h | F 1,300,000 | DOL 1.76、DFL_甲 1.21、TL_甲 2.14（≠ 2.13） | debt / both |
+| h2 | M 10,000、F 9,900、I 33、PD 0 | DOL 100.00、DFL_甲 1.49、TL_甲 149.25（≠ 149.00）；乙 不适用 | equity / equityOnly / none |
+| z | M 1.00、F、I、PD、T 都为 0；N 298、ΔN 3、ΔI 0.01 | EBIT 与 EBIT\* 都显示 1.00（EBIT\* 精确值 1.00333…）；EPS 都显示 0.0033 | equity / both / ebit |
+| z+ | 同 z，但 N 987、ΔN 10 | EBIT\* 精确值 0.997，显示 1.00；EPS 都显示 0.0010 | debt / both / ebit |
+| q1 | 同 z，但 N 1,000,000、ΔN 1,000,000、ΔI 1.00 | EBIT = a_乙 = 1.00；EBIT\* 2.00；EPS 都显示 0.0000 | equity / equityOnly / eps |
+| q2 | 同 z，但 N 1、ΔN 1,000、ΔI 1.00 | EBIT = a_乙 = 1.00；EBIT\* 精确值 1.001，显示 1.00；EPS 0.0010 / 0.0000 | equity / equityOnly / ebit |
+| q3 | 同 z，但 I 101.00、N 10,000、ΔN 1 | EBIT 1.00 < a_甲；EBIT\* 201.01；EPS 都显示 −0.0100 | equity / neither / eps |
 | ri | F 3,000,000 | `ebit_not_positive` | — |
 | ri+ | F 3,000,000.01 | `ebit_not_positive` | — |
 
 - **边界**：
-  - c+ / c− 钉住 `choice` 的边界；
+  - c+ / c− 钉住 `choice` 的边界；z / z+ 钉住按分显示相同而方向相反的两侧；
   - e / e+ 钉住方案乙是否适用的边界（EBIT = a_乙 时不适用）；
   - f / f+ 钉住方案甲是否适用的边界；
   - ri 钉住整组规则的等号（M = F 也违反）。
@@ -219,23 +229,27 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
 | --- | --- | --- | --- |
 | `choice` | `debt` / `equity` / `indifferent` | EBIT 与 EBIT\* 比较：大于为 `debt`，小于为 `equity`，等于为 `indifferent` | 样例 / c / b |
 | `leverageDefined` | `both` / `equityOnly` / `neither` | EBIT > a_乙 为 `both`；a_甲 < EBIT ≤ a_乙 为 `equityOnly`；EBIT ≤ a_甲 为 `neither` | 样例 / d / g |
+| `shownTie` | `none` / `eps` / `ebit` | `choice = indifferent` 时为 `none`；否则按分舍入的 EBIT\* 等于 EBIT 为 `ebit`；不然两方案 EPS 按 4 位舍入相等为 `eps`；其余为 `none` | 样例 / c+ / z |
 
-- 两个论断在合法输入上都取多个值，所以都是论断（照 FAMA-61 的标准）。“DFL_乙 > DFL_甲”“EBIT = EBIT\* 时两方案每股收益相等”对一切结果都成立，**不是论断**，只作事实句。
-- **分支**：共 3 × 3 = 9 个组合，其中 4 个**不可达**：(`debt` 或 `indifferent`) × (`equityOnly` 或 `neither`)。
-  - 理由：EBIT\* > a_乙。方案乙不适用时 EBIT ≤ a_乙 < EBIT\*，`choice` 必为 `equity`。
-  - 其余 **5 个分支全部可达**，各有不依赖随机的固定见证：
+- 三个论断在合法输入上都取多个值，所以都是论断（照 FAMA-61 的标准）。`shownTie` 是通用的单一规则，只看显示精度，不设开关。“DFL_乙 > DFL_甲”“EBIT = EBIT\* 时两方案每股收益相等”对一切结果都成立，**不是论断**，只作事实句。
+- **分支**：共 3 × 3 × 3 = 27 个组合，其中 15 个**不可达**：
+  - (`debt` 或 `indifferent`) × (`equityOnly` 或 `neither`) × 任一 `shownTie`，共 12 个。理由：EBIT\* > a_乙。方案乙不适用时 EBIT ≤ a_乙 < EBIT\*，`choice` 必为 `equity`。
+  - `indifferent` × `both` × (`eps` 或 `ebit`)，共 2 个：按定义 `indifferent` 时为 `none`。
+  - `equity` × `neither` × `ebit`，1 个：EBIT\* − a_甲 = ΔI ×（N + ΔN）÷ ΔN > ΔI ≥ 0.01，而 EBIT ≤ a_甲，所以 EBIT\* − EBIT > 0.01，按分显示不可能相同。
+  - 其余 **12 个分支全部可达**，各有不依赖随机的固定见证：
 
-  | | `both` | `equityOnly` | `neither` |
+  | `choice` × `leverageDefined` | `none` | `eps` | `ebit` |
   | --- | --- | --- | --- |
-  | `debt` | 样例 | 不可达 | 不可达 |
-  | `indifferent` | b | 不可达 | 不可达 |
-  | `equity` | c | d | g |
+  | `debt` × `both` | 样例 | c+ | z+ |
+  | `indifferent` × `both` | b | 不可达 | 不可达 |
+  | `equity` × `both` | c | c− | z |
+  | `equity` × `equityOnly` | d | q1 | q2 |
+  | `equity` × `neither` | g | q3 | 不可达 |
 
-  - 复算脚本另用 seed 65 的 20,000 组随机输入验证（其中四分之一构造 EBIT = EBIT\*）：
-    - 5 个分支都出现，最少的 (`equity`, `equityOnly`) 有 1,287 组；
-    - 不可达组合 0 组；
-    - DFL 的大小关系与 EPS 的大小关系都恒成立（见“复算”）。
-  - D990 的搜索起点与长度守护按这 5 个分支设计。
+  - 复算脚本另用两组随机输入验证（见“复算”）：
+    - seed 65 的 20,000 组（其中四分之一构造 EBIT = EBIT\*）：前两个论断的 5 个组合都出现，最少的 (`equity`, `equityOnly`) 有 1,287 组；不可达组合 0 组；DFL 的大小关系与 EPS 的大小关系都恒成立。
+    - seed 651 的 200,000 组小数值输入（显示值相同在小数值下常见）：12 个可达分支都出现，最少的 (`debt`, `both`, `ebit`) 有 21 组；15 个不可达组合都是 0 组。
+  - D990 的搜索起点与长度守护按这 12 个分支设计。
 - **三端措辞**（中文；英文同义，演示与出站同取）：
 
   | 论断 = 取值 | 说 | 不说 |
@@ -243,6 +257,9 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
   | `choice` = `debt` | “预计息税前利润 {EBIT} 高于每股收益无差别点 {EBIT\*}，增加债务（方案乙）的每股收益更高” | “增发股票的每股收益更高”“两方案每股收益相等” |
   | `choice` = `equity` | “预计息税前利润 {EBIT} 低于每股收益无差别点 {EBIT\*}，增发股票（方案甲）的每股收益更高” | “增加债务的每股收益更高”“两方案每股收益相等” |
   | `choice` = `indifferent` | “预计息税前利润等于每股收益无差别点 {EBIT\*}，两方案的每股收益相等，都是 {EPS\*}” | “更高”（任一方案） |
+  | `shownTie` = `none` | 按上面 `choice` 的句子，不加句 | “差异来自未舍入的值” |
+  | `shownTie` = `eps` | 在 `choice` 句后加“；两方案每股收益按四位小数显示都是 {EPS_甲}，差异来自未舍入的值” | “两方案每股收益相等” |
+  | `shownTie` = `ebit` | **替换** `choice` 句为“预计息税前利润与每股收益无差别点按分显示都是 {EBIT\*}；按未舍入的值，息税前利润略高于（`equity` 时为“略低于”）无差别点，增加债务（方案乙）（`equity` 时为“增发股票（方案甲）”）的每股收益更高，差异来自未舍入的值” | “{EBIT} 高于 {EBIT\*}”“{EBIT} 低于 {EBIT\*}”这类两个数字的比较；“等于无差别点”“两方案每股收益相等” |
   | `leverageDefined` = `both` | “财务杠杆系数：方案甲 {DFL_甲}，方案乙 {DFL_乙}；总杠杆系数：方案甲 {TL_甲}，方案乙 {TL_乙}” | “不适用” |
   | `leverageDefined` = `equityOnly` | “方案乙的息税前利润不高于利息与税前优先股股利之和，财务杠杆系数不适用；方案甲为 {DFL_甲}” | 方案乙的任何杠杆系数 |
   | `leverageDefined` = `neither` | “两方案的息税前利润都不高于利息与税前优先股股利之和，财务杠杆系数都不适用” | 任何财务杠杆或总杠杆系数 |
@@ -251,13 +268,14 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
   - 最优资本结构、企业价值最大或加权平均资本成本最低；
   - 推荐方案时引入风险偏好，或说“每股收益最高即股价最高”；
   - 财务杠杆风险、破产或财务困境成本；MM 理论、权衡理论、优序融资理论；
-  - 显示的 DOL × DFL 恰好等于显示的总杠杆系数；
+  - 显示的 DOL × DFL 恰好等于显示的总杠杆系数，或两者“相差 0.01”；
+  - 两个显示相同的数字之间说“高于”“低于”；
   - 税率改变无差别点（PD = 0 时）。
-- **单一判定**：`financialLeverageClaims` 放在 contracts 层新子路径 `core/src/contracts/financial-leverage-claims.ts`，照 FAMA-64 的 `held-for-sale-claims.ts`。计算函数返回前**调用一次**，把 `{ choice, leverageDefined }` 放进 `result.claims`；页面、服务端、演示回答与 Copilot `claims?(context)` 都只读 `result.claims`。
+- **单一判定**：`financialLeverageClaims` 放在 contracts 层新子路径 `core/src/contracts/financial-leverage-claims.ts`，照 FAMA-64 的 `held-for-sale-claims.ts`。计算函数返回前**调用一次**，把 `{ choice, leverageDefined, shownTie }` 放进 `result.claims`；页面、服务端、演示回答与 Copilot `claims?(context)` 都只读 `result.claims`。
 - **回答顺序**（每个数字只出现一次，英文从简）：
   1. 事实：EBIT 与 DOL；两方案的利息、股数与每股收益；
   2. `leverageDefined` 的说法；
-  3. 无差别点 EBIT\* 与 EPS\*，以及 `choice` 的说法；
+  3. 无差别点 EBIT\* 与 EPS\*，以及 `choice` 的说法（按 `shownTie` 加句或替换）；
   4. 教学原则段（教学开关打开时），见下表。
 
 ### Claim 渲染清单（D1253 ②）
@@ -267,6 +285,9 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
 | `choice` = `debt` | 无差别点表下的结论句 | 样例：含“1,500,000.00”与“增加债务” |
 | `choice` = `equity` | 同上 | c：含“增发股票”，不含“增加债务” |
 | `choice` = `indifferent` | 同上 | b：含“每股收益相等”与“0.7500” |
+| `shownTie` = `none` | 结论句 | 样例：不含“未舍入” |
+| `shownTie` = `eps` | 结论句 | c+：含“显示都是 0.7500”与“未舍入” |
+| `shownTie` = `ebit` | 结论句 | z：含“按分显示都是 1.00”与“略低于”，不含“1.00 低于 1.00”；z+：含“略高于”与“增加债务” |
 | `leverageDefined` = `both` | 两方案表的财务杠杆、总杠杆行 | 样例：四个单元格分别为 1.23、1.45、2.31、2.73 |
 | `leverageDefined` = `equityOnly` | 同上 + 表下说明句 | d：方案乙两格为“不适用” / “n/a”，说明句含“方案乙” |
 | `leverageDefined` = `neither` | 同上 | g：四格都为“不适用”，说明句含“都不适用” |
@@ -292,16 +313,16 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
 - **AI 上下文** = `{ scope, teaching, language, input, result }`。`result` 白名单恰好 7 键：
   - `ebit`、`operatingLeverage`、`indifferenceEbit`、`indifferenceEps`；
   - `equityPlan`、`debtPlan`：各恰好 5 键：`interest`、`shares`、`eps`、`financialLeverage`、`totalLeverage`。后两个在不适用时为 `null`。
-  - `claims`：恰好 2 键。
+  - `claims`：恰好 3 键。
   - 金额为 `fixed(cents, 2)`，比率为 2 位字符串，每股收益为 4 位字符串，股数为整数字符串。
   - a_p 不进入上下文。
   - 隐私断言照 FAMA-64。
 - **D990（规则 33、35、36）**：
   - **登记**：照 MA-26 `optimalCashBalance` 登记在 `packages/infra/test/support/demo-answer-search-scopes.ts`（导入 `:95–97`、论断函数 `:192`、条目 `:332–337`）。位置都在当前末项之后；FAMA-64 合并后，在 `heldForSale` 之后。
   - **拆分清单**：进哪个拆分清单按规则 37 实测决定。进 `slow` 时在该清单前的注释里补本项（`optimalCashBalance` 在 `:391`）。该文件因此超过 10 s 时报 TL。
-  - **搜索起点**：样例、合法用例 b–x0、h，以及 wDOL、wA、wB、wS、wE、wN。对实际起点集合断言覆盖 5 个分支。
+  - **搜索起点**：样例、合法用例 b–x0、h、h2、z、z+、q1–q3，以及 wDOL、wA、wB、wS、wE、wN。对实际起点集合断言覆盖 12 个分支。
   - **长度守护**：同一批用例进入 `packages/infra/test/support/demo-answer-cases.ts`（照 `:50` 的导入与 `:114` 的展开，接在末项之后），新文件为 `demo-answer-cases-financial-leverage.ts`。n1–n3 与 ri 只走契约测试和 HTTP 测试。
-  - **结构上界**：5 个分支；各数字按“宽度”取最宽；中英 × 教学开关各取最大。
+  - **结构上界**：12 个分支（`ebit` 替换句比原句长，须单独计）；各数字按“宽度”取最宽；中英 × 教学开关各取最大。
     - 本项数字多：两方案各 5 个值，加 EBIT\*（29 字符）与 TL（22 字符）。余量可能**小于** FAMA-64，本文不给 PO 估算。
     - 四种模式都须 ≤ 1200（全局 `aiInterpretLimits.answer` 不变）。超过时按顺序：先删教学段从句；再把事实段中两方案的利息与股数改为只说“见表”。不改上限，并报 PO。
     - PR 分列结构上界与合法实测最大长度。
@@ -327,10 +348,11 @@ EPS*   = ΔI × u / ΔN                             EBIT = EBIT* 时两方案的
   - `aria-label` 为“解读财务杠杆与无差别点” / “Interpret the leverage and EPS indifference point”；`key = 公司`。
   - 只用 D1106 `onPanel` 与 D1115 `onToggle`。
   - 字段有错或输入不完整时为 `blocked`（D1110）；整组规则违反时以 `outOfScope` 原因阻断。
-- **换公司重置**：
-  - UI-19 已合并：导入共享 hook `src/ui/use-reset-on-company-change.ts`。
-  - UI-19 未合并：照 `packages/web/src/fx-statement-translation/FxStatementTranslation.tsx:84–89` 用页面内带重置的本地 hook，收敛规则照 FAMA-64“换公司重置”。
-  - 两种情况都**不用**旧 `usePerCompany`。
+- **换公司重置**（责任在本项）：
+  - 开工时 UI-19 未合并：可先照 `packages/web/src/fx-statement-translation/FxStatementTranslation.tsx:84–89` 用页面内带重置的本地 hook，收敛规则照 FAMA-64“换公司重置”。
+  - **合并前**（最后一次 rebase 到含 UI-19 的 main 之后、请求合并之前）由本项开发者完成：改为导入共享 hook `src/ui/use-reset-on-company-change.ts`，删除本地副本，重跑下面的延迟加载往返测试（含变异检验：去掉 hook 调用时该测试须失败），结果贴进 PR 正文。
+  - 本项**不能**在 UI-19 之前合并（见“合并条件”），所以不需要 UI-19 合并后再迁移本页，也不把本页加入 UI-19 的共享矩阵；往返只由本项自有用例覆盖。
+  - 任何时候都**不用**旧 `usePerCompany`。
   - 照 FAMA-64 加一条延迟加载往返测试：按 ✦ 后扣住面板模块、**不收起** ✦，清空 M → 换 B → 回 A → 放开模块。回到 A 时与放开后，✦ 都为 `blocked`、`aria-expanded="false"`；点击与 Enter 都不打开面板，也不发送请求。
 - **让回答过时的入口**（逐个列出；除这几项外，不得有别的入口让回答过时）：
   - 8 个字段中任一值的规范值变化或有效性变化；
@@ -478,7 +500,7 @@ PR 正文附 `git grep -n -e "calculateFinancialLeverage(" -e "financialLeverage
 - **与 UI-20**：
   - UI-20 不改样例内容与顺序；本项不碰 `packages/web/src/companies/textbook-*.tsx`、契约上限及其注释。
   - 共用 `demo-textbook.test.ts` 与 `teaching-samples.md`，按 UI-20 任务书“冲突域”的分工按行合并。
-- **与 UI-19**：只共用 hook 的收敛（见“换公司重置”）与权重文件。本项不碰 UI-19 的页面与新文件。
+- **与 UI-19**：本项在 UI-19 合并后才可合并，合并前切到共享 hook、删本地副本并重跑自有往返测试（见“换公司重置”）；另共用权重文件。本项只导入 UI-19 的 hook，不改它，也不碰 UI-19 的页面与测试。
 - **与 ⑤ UI-18 第 4 步**：不相交（它只改 `DeferredTax`、`BadDebtAllowance` 及其 CSS 与测试）。
 - **不改**：
   - `web/src/ai-interpret/` 的共用代码（唯一的例外是追加本页登记）；
@@ -492,19 +514,19 @@ PR 正文附 `git grep -n -e "calculateFinancialLeverage(" -e "financialLeverage
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| 1 | **计算**：样例与“对照用例”表各行逐位相等，宽度见证 wDOL、wA、wB、wS、wE、wN 逐位相等；“计算”一节的恒等式恒成立（性质测试）；h 的 TL 与显示值之积不同 | 纯函数单测 + 性质测试 |
+| 1 | **计算**：样例与“对照用例”表各行逐位相等，宽度见证 wDOL、wA、wB、wS、wE、wN 逐位相等；“计算”一节的恒等式恒成立（性质测试）；h、h2 的 TL 与显示值之积不同（h2 差 0.25） | 纯函数单测 + 性质测试 |
 | 2 | **字段规则**：n1–n3、n3′ 各一例；20 / 21 字符；`-0` 在 F、PD 合法、在 M 为 `out_of_range`；股数不接受小数与负号；有字段错误时结果区不显示旧结果 | 契约单测 + 组件测试 |
 | 3 | **整组规则**：ri、ri+ 各一例；有字段错误时不判整组规则；页面只显示规则文案，✦ 以 `outOfScope` 阻断 | 契约单测 + 组件测试 |
-| 4 | **论断**：只在 `financialLeverageClaims` 一处判定；6 个取值各有显式见证，5 个可达分支各有固定见证（见“论断清单”），不依赖随机；4 个不可达组合由性质测试断言；c+ / c−、e / e+、f / f+ 钉住三个边界 | 纯函数单测 + 性质测试 |
+| 4 | **论断**：只在 `financialLeverageClaims` 一处判定；9 个取值各有显式见证，12 个可达分支各有固定见证（见“论断清单”），不依赖随机；15 个不可达组合由性质测试断言；c+ / c−、z / z+、e / e+、f / f+ 钉住四个边界 | 纯函数单测 + 性质测试 |
 | 5 | **服务端重算与隐私**：8 键严格对象；多键、少键或附带 `result` → 400，模型调用 0 次；字段错误 → 400，模型调用 0 次；整组规则 → 200 与 `invalid`，模型调用 0 次；页面接受的等价写法出站也被接受；20/21 字符与首尾空白三例；`result` 白名单恰好 7 键、两个方案各 5 键 | HTTP 测试 |
-| 6 | **D990 与三端措辞**：已登记；5 个分支 × 中英 × 教学开关都 ≤ 1200；对实际起点集合断言覆盖 5 个分支；PR 分列结构上界与合法实测最大长度。每个取值的反例下，三端（完整教学回答中英、Copilot 外发指令、页面文案）只出现该取值的说法，不出现“不说”列与不允许的论断 | 长度测试 + 演示测试 + 适配器测试 + 组件测试 + PR 正文 |
+| 6 | **D990 与三端措辞**：已登记；12 个分支 × 中英 × 教学开关都 ≤ 1200；对实际起点集合断言覆盖 12 个分支；z 与 z+ 的三端都不出现两个显示相同数字之间的“高于”“低于”；PR 分列结构上界与合法实测最大长度。每个取值的反例下，三端（完整教学回答中英、Copilot 外发指令、页面文案）只出现该取值的说法，不出现“不说”列与不允许的论断 | 长度测试 + 演示测试 + 适配器测试 + 组件测试 + PR 正文 |
 | 7 | **Claim 渲染清单与中英对照**（D1253 ②）：渲染清单每行一条组件断言；教学段三句中英按表输出，演示测试逐句断言；PR 正文附两表的逐行勾选 | 组件测试 + 演示测试 + PR 正文 |
-| 8 | **组件测试**：异步事件表 a–i 每行一个（第 i 行点击与 Esc 各一个）；a′ 两种情形；整组规则让回答过时一例；“让回答过时的入口”逐项一个断言；Tab 顺序一次；延迟加载往返测试（同 FAMA-64） | 组件测试 |
+| 8 | **组件测试**：异步事件表 a–i 每行一个（第 i 行点击与 Esc 各一个）；a′ 两种情形；整组规则让回答过时一例；“让回答过时的入口”逐项一个断言；Tab 顺序一次；延迟加载往返测试（同 FAMA-64），最终 head 上用共享 hook 并附变异检验 | 组件测试 |
 | 9 | **宽度与布局**：wA、wS、wN 在 390 px 与 1180 px 下按“宽度”表排版，不溢出；390 px 下项目列每格 ≥ 8rem，单词与记号各 1 个矩形，最宽值单元格 1 个矩形 | 组件测试 + 慢测 |
 | 10 | **bundle**：首屏 ≤ +130 B；新路由 ≤ 20,480 B；公司页 ≤ +128 B；面板 ≤ +450 B；`src/app/nav-search.tsx` ±0（不加别名）；其余 ±0。按 FAMA-64 的方式取证（预算串见“性能”）；base 为 PR 的实际 base；PR 附最终 head 的 Linux bundle 原始数据与 `RESULT` 行（规则 8）。超出或有未列项变化时停下，按规则 17 报 TL，不得为了通过而在预算串里加项 | bundle-measure + PR 正文 |
 | 11 | **端到端与计数**：GUI 走查与 HTTP 端到端按上节；全仓样例数 60（MA 27 个）、✦ 范围 85、导航 81、迁移 039；UI-20 的 t1 含 MA-27 的“资本结构”组；PR 附 P1–P5 逐行回应与 P3 分类 | 慢测 + HTTP 测试 + 教材契约测试 |
 | 12 | **D1253 自查与 CI**：往返与窄屏两项按“D1253 自查”在真实 Chrome 做完，结果附在 PR 正文；请求评审前最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或在请求中写明仍在跑的项（D1223 ④） | PR 正文 + run 链接 |
-| 13 | **PR 正文与耗时**：第一行任务书行（规则 22）；调用点清单；本文用例的复算命令原样重跑（规则 34）；新增测试文件设计目标 ≤ 10 s，按 D1179 有效样本判定 ≤ 15 s（规则 37）；合并前按 D1230 更新正文；合并时 UI-20 已合并 | PR 正文 |
+| 13 | **PR 正文与耗时**：第一行任务书行（规则 22）；调用点清单；本文用例的复算命令原样重跑（规则 34）；新增测试文件设计目标 ≤ 10 s，按 D1179 有效样本判定 ≤ 15 s（规则 37）；合并前按 D1230 更新正文；合并时 UI-20 与 UI-19 都已合并，且本页已改用共享 hook、无本地副本 | PR 正文 |
 | 14 | **独立 QA**：在 Demo 窗口外、真实 Windows Chrome 上：<br>(1) 走查样例与用例 b、c、d、g，读中英回答，确认通顺、同义；确认“优先股股利换算为税前”“只比较每股收益，不考虑风险”“不适用”说法正确；<br>(2) ✦ 入口可见，Tab 顺序按上节；<br>(3) 抽查 D1253 两项自查：往返做冷路径；390 px 与红 / 绿主题下用 wA、wS、wN，按“D1253 自查”的阈值量测；<br>(4) 教学开关开、关各读一次回答；<br>(5) 另验 n1 与 ri：结果区不显示旧结果，✦ 不发送解读请求 | QA 回执 |
 | 15 | **DoD**：逐条勾选（含 D1223 ②③④、D1228、D1230、D1231、D1253 ①②） | PR 正文 |
 
@@ -522,7 +544,7 @@ PR 正文附 `git grep -n -e "calculateFinancialLeverage(" -e "financialLeverage
   - UI-20 合并后，公司页的基线已含其改动；本项的 +128 B 只针对一行目录。
 - **可读性**：按 [roadmap §5](../roadmap.md) ①–⑥ 与 D940。
   - 具名函数各 ≤ 80 行，嵌套 ≤ 3 层；新文件各 ≤ 250 行；PR 列出最长的三个文件与三个函数。
-  - 计算与论断分文件：`-fields.ts` 只判字段；`-calc.ts` 只算数并判整组规则；`-claims.ts` 只判两个论断。页面结果组件只读 `result`，不在 JSX 里算数。
+  - 计算与论断分文件：`-fields.ts` 只判字段；`-calc.ts` 只算数并判整组规则；`-claims.ts` 只判三个论断。页面结果组件只读 `result`，不在 JSX 里算数。
   - **热点**：
     - `packages/web/test/App.test.tsx` 净增 ≤ 5 行，只追加导航基线；
     - `packages/core/src/textbook/index.ts`（> 400 行）只追加，PR 写明，不在本项拆分。
@@ -532,10 +554,10 @@ PR 正文附 `git grep -n -e "calculateFinancialLeverage(" -e "financialLeverage
 
 PO 用 Python 整数与 `fractions.Fraction` 独立复算（金额为分，税率为百分之一，不用浮点）。脚本与输出已入库，只用标准库：
 - 脚本：[`FAMA-65-evidence/recompute-fama65.py`](FAMA-65-evidence/recompute-fama65.py)；
-- 输出：[`FAMA-65-evidence/recompute-fama65.out.txt`](FAMA-65-evidence/recompute-fama65.out.txt)（Python 3.14.4 生成，143 行，LF 行尾，只含 ASCII）。
+- 输出：[`FAMA-65-evidence/recompute-fama65.out.txt`](FAMA-65-evidence/recompute-fama65.out.txt)（Python 3.14.4 生成，189 行，LF 行尾，只含 ASCII）。
 - 复跑命令（仓库根目录）：`python design/tasks/FAMA-65-evidence/recompute-fama65.py > out.txt`。
   - 再与入库输出逐行比较，例如 `git diff --no-index --ignore-cr-at-eol design/tasks/FAMA-65-evidence/recompute-fama65.out.txt out.txt`，应无差异。
-  - 随机段用固定种子 `random.Random(65)`。
+  - 随机段用固定种子 `random.Random(65)` 与 `random.Random(651)`。
 - 开发者在 PR 正文贴同一命令的输出与比较结果（验收 13）。随机段只证明分支可达与不可达，不作测试依据；测试只用上文固定用例。
 
 要点（输出文件中的原行，略去部分行）：
@@ -558,8 +580,16 @@ random seed 65 ('equity', 'equityOnly') 1287
 unreachable ('debt', 'equityOnly') seen: False
 DFL_B > DFL_A whenever both defined: True
 EPS order matches choice: True
+    h2 M 10000.00 F 9900.00 I 33.00 PD 0: DOL 100.00 DFL_A 1.49 DTL_A 149.25 shown product 149.00 equity / equityOnly
+    z M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 298 dN 3 dI 0.01: EBIT 1.00 EBIT* 1.00 exact EBIT* 301/3 EPS 0.0033 / 0.0033 equity / both / ebit
+    z+ M 1.00 F 0.00 I 0.00 PD 0.00 T 0.00 N 987 dN 10 dI 0.01: EBIT 1.00 EBIT* 1.00 exact EBIT* 997/10 EPS 0.0010 / 0.0010 debt / both / ebit
+    tie c+: eps
+    seed 651 ('debt', 'both', 'ebit') 21 first M 0.02 F 0.00 I 0.00 PD 0.00 T 0.00 N 23157898 dN 45404533 dI 0.01
+    seed 651 ('indifferent', 'both', 'eps') 0
+    seed 651 ('equity', 'neither', 'ebit') 0
 ```
 
+- 脚本输出的 exact EBIT\* 以分为单位（301/3 分 = 1.00333…）。
 - 脚本输出中的 `DTL` 只是总杠杆的简写；代码中用 `totalLeverage`（见“现状缺口”）。
 - 开发者的单测须独立实现，不复制脚本。
 
@@ -574,4 +604,4 @@ EPS order matches choice: True
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1258 | FAMA-65 设计：新增 MA-27 财务杠杆、总杠杆与每股收益无差别点计算器 `/management/financial-leverage`（导航“管理会计”组“预算与规划”子组、最佳现金持有量之后；目录 MA 段紧接 MA-26、在 FA-29 之前；样例数 59 → 60；✦ 范围 84 → 85；导航 80 → 81；迁移 039 不变）。<br>① **口径**：两种筹资方案（甲增发普通股、乙增加债务）只按每股收益比较；优先股股利按 ÷（1 − 税率）换算为税前；不含最优资本结构、企业价值、风险与资本成本；<br>② **输入**：8 个字段（金额与百分比照 MA-26，税率 0–99.99；股数为整数 1–9,999,999,999；M、ΔI 须为正）；1 条整组规则 `ebit_not_positive`（M ≤ F）照 FAMA-62 返回 200 与 `invalid`、不调用 AI；8 键严格对象，服务端重算，白名单出站 7 键、两个方案各 5 键；<br>③ **计算**：精确有理数，显示前舍入一次（比率 2 位、每股收益 4 位、金额到分，远离零）；总杠杆由精确值舍入，不由显示值相乘；EBIT\* = I + PD ÷（1 − T）+ ΔI ×（N + ΔN）÷ ΔN；<br>④ **论断**：`choice`（debt / equity / indifferent，按精确 EBIT 与 EBIT\*）与 `leverageDefined`（both / equityOnly / neither），在 contracts 子路径 `financial-leverage-claims.ts` 唯一判定；5 个可达分支各有固定见证，4 个不可达；不说最优资本结构、企业价值、财务杠杆风险、资本结构理论，也不说显示值之积等于总杠杆；<br>⑤ **宽度**：DOL 17、DFL 与总杠杆 22、EBIT\* 29、EPS 19 字符，上界可达；<br>⑥ **顺序与门槛**：FAMA-64 合并后开工，UI-20 合并后才可合并，并把 MA-27 的“资本结构”组加入 UI-20 的 t1；换公司重置照 FAMA-64（UI-19 已合并时用共享 hook）；D1253 两项真实 Chrome 自查都适用；预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B、nav-search ±0，其余 ±0；代码不用裸 `DTL` 标识符；需要独立 QA | 设计（PO 提议，TL 授权决定号） | 本文；CPA《财务成本管理》资本结构章；D990；D1134；D1228；D1233；D1253；D1254；D1256；D1257 |
+| D1258 | FAMA-65 设计：新增 MA-27 财务杠杆、总杠杆与每股收益无差别点计算器 `/management/financial-leverage`（导航“管理会计”组“预算与规划”子组、最佳现金持有量之后；目录 MA 段紧接 MA-26、在 FA-29 之前；样例数 59 → 60；✦ 范围 84 → 85；导航 80 → 81；迁移 039 不变）。<br>① **口径**：两种筹资方案（甲增发普通股、乙增加债务）只按每股收益比较；优先股股利按 ÷（1 − 税率）换算为税前；不含最优资本结构、企业价值、风险与资本成本；<br>② **输入**：8 个字段（金额与百分比照 MA-26，税率 0–99.99；股数为整数 1–9,999,999,999；M、ΔI 须为正）；1 条整组规则 `ebit_not_positive`（M ≤ F）照 FAMA-62 返回 200 与 `invalid`、不调用 AI；8 键严格对象，服务端重算，白名单出站 7 键、两个方案各 5 键；<br>③ **计算**：精确有理数，显示前舍入一次（比率 2 位、每股收益 4 位、金额到分，远离零）；总杠杆由精确值舍入，不由显示值相乘，差距不限于 0.01（h2）；EBIT\* = I + PD ÷（1 − T）+ ΔI ×（N + ΔN）÷ ΔN；<br>④ **论断**：`choice`（debt / equity / indifferent，按精确 EBIT 与 EBIT\*）、`leverageDefined`（both / equityOnly / neither）与 `shownTie`（none / eps / ebit，显示值相同时三端写明差异来自未舍入的值，`ebit` 时不写两个相同数字的高低比较），在 contracts 子路径 `financial-leverage-claims.ts` 唯一判定；12 个可达分支各有固定见证，15 个不可达；不说最优资本结构、企业价值、财务杠杆风险、资本结构理论，也不说显示值之积等于总杠杆；<br>⑤ **宽度**：DOL 17、DFL 与总杠杆 22、EBIT\* 29、EPS 19 字符，上界可达；<br>⑥ **顺序与门槛**：FAMA-64 合并后开工，UI-20 与 UI-19 都合并后才可合并，并把 MA-27 的“资本结构”组加入 UI-20 的 t1；换公司重置照 FAMA-64，合并前由本项切到共享 hook、删本地副本并重跑自有往返测试（含变异检验），不加入 UI-19 共享矩阵；D1253 两项真实 Chrome 自查都适用；预算首屏 ≤ +130 B、新路由 ≤ 20,480 B、公司页 ≤ +128 B、面板 ≤ +450 B、nav-search ±0，其余 ±0；代码不用裸 `DTL` 标识符；需要独立 QA | 设计（PO 提议，TL 授权决定号） | 本文；CPA《财务成本管理》资本结构章；D990；D1134；D1228；D1233；D1253；D1254；D1256；D1257 |

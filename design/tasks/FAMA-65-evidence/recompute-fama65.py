@@ -197,3 +197,82 @@ for key in [("debt", "equityOnly"), ("debt", "neither"),
     print(f"unreachable {key} seen: {key in seen}")
 print("DFL_B > DFL_A whenever both defined:", dfl_ok)
 print("EPS order matches choice:", eps_ok)
+
+# Rounding ties (review of #1072): the choice is judged on exact values, but the shown EBIT and
+# EBIT* (cents) or the shown EPS of the two plans (4 places) can be equal. shownTie is "none"
+# when indifferent; otherwise "ebit" when shown EBIT = shown EBIT*, else "eps" when the shown EPS
+# are equal, else "none".
+def tie(r):
+    if r["status"] != "calculated" or r["choice"] == "indifferent":
+        return "none"
+    if r["EBIT"] == rnd(r["star"], 0):
+        return "ebit"
+    if rnd(r["EPSA"], 4) == rnd(r["EPSB"], 4):
+        return "eps"
+    return "none"
+
+print("rounding:")
+h2 = calc(1000000, 990000, 3300, 0, 2500, 1000000, 200000, 20000000)
+dol, dfl = rnd(h2["DOL"], 2), rnd(h2["DFLA"], 2)
+prod = rnd(Q(dol, 100) * Q(dfl, 100), 2)
+print(f"    h2 M 10000.00 F 9900.00 I 33.00 PD 0: DOL {fixed(dol, 2)} DFL_A {fixed(dfl, 2)}"
+      f" DTL_A {fixed(rnd(h2['DTLA'], 2), 2)} shown product {fixed(prod, 2)}"
+      f" {h2['choice']} / {h2['leverageDefined']}")
+WIT = [
+    ("z", (100, 0, 0, 0, 0, 298, 3, 1)),
+    ("z+", (100, 0, 0, 0, 0, 987, 10, 1)),
+    ("q1", (100, 0, 0, 0, 0, 1000000, 1000000, 100)),
+    ("q2", (100, 0, 0, 0, 0, 1, 1000, 100)),
+    ("q3", (100, 0, 10100, 0, 0, 10000, 1, 1)),
+]
+for label, args in WIT:
+    r = calc(*args)
+    M, F, I, PD, t, N, dN, dI = args
+    print(f"    {label} M {money_in(M)} F {money_in(F)} I {money_in(I)} PD {money_in(PD)} T {money_in(t)}"
+          f" N {N} dN {dN} dI {money_in(dI)}:"
+          f" EBIT {fixed(r['EBIT'], 2)} EBIT* {fixed(rnd(r['star'], 0), 2)} exact EBIT* {r['star']}"
+          f" EPS {fixed(rnd(r['EPSA'], 4), 4)} / {fixed(rnd(r['EPSB'], 4), 4)}"
+          f" {r['choice']} / {r['leverageDefined']} / {tie(r)}")
+for label in ["sample", "b", "c", "c+", "c-", "d", "e", "e+", "f", "f+", "g", "h"]:
+    print(f"    tie {label}: {tie(results[label])}")
+
+# Seeded search over small inputs, where ties are common, for every (choice, leverageDefined,
+# shownTie) combination; prints the first witness of each.
+rng = random.Random(651)
+found = {}
+count = {}
+for i in range(200000):
+    M = rng.randint(1, 10 ** rng.randint(1, 6))
+    F = rng.randint(0, M - 1)
+    I = rng.choice([0, rng.randint(0, 10 ** rng.randint(1, 6))])
+    PD = rng.choice([0, rng.randint(0, 10 ** rng.randint(1, 4))])
+    t = rng.choice([0, 2500, rng.randint(0, TAX_CAP)])
+    N = rng.randint(1, 10 ** rng.randint(1, 10) - 1)
+    dN = rng.randint(1, 10 ** rng.randint(1, 10) - 1)
+    dI = rng.randint(1, 10 ** rng.randint(0, 6))
+    if i % 4 == 0:
+        t, PD = 0, 0
+        dI = dN * rng.randint(1, 3)
+        star = I + dI * (N + dN) // dN
+        if star > CAP or star < 1:
+            continue
+        M = rng.randint(star + (1 if star == 0 else 0), max(star, 1) * 2)
+        F = M - star
+        if F >= M:
+            continue
+    if max(M, I, PD, dI) > CAP or max(N, dN) > SHARES_CAP:
+        continue
+    r = calc(M, F, I, PD, t, N, dN, dI)
+    key = (r["choice"], r["leverageDefined"], tie(r))
+    count[key] = count.get(key, 0) + 1
+    found.setdefault(key, (M, F, I, PD, t, N, dN, dI))
+ALL = [(c, l, k) for c in ("debt", "indifferent", "equity")
+       for l in ("both", "equityOnly", "neither") for k in ("none", "eps", "ebit")]
+for key in ALL:
+    w = found.get(key)
+    if w:
+        M, F, I, PD, t, N, dN, dI = w
+        print(f"    seed 651 {key} {count[key]} first M {money_in(M)} F {money_in(F)} I {money_in(I)}"
+              f" PD {money_in(PD)} T {money_in(t)} N {N} dN {dN} dI {money_in(dI)}")
+    else:
+        print(f"    seed 651 {key} 0")
