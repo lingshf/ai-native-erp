@@ -42,8 +42,9 @@ const markers = {
   en: {
     residual: { pays: "as dividends", none: "the residual policy pays no dividend" },
     comparison: {
-      residual_higher: "the residual policy pays",
-      fixed_higher: "the fixed payout policy pays",
+      // The leading "; " keeps them apart from the residual sentences' "the residual policy pays no".
+      residual_higher: "; the residual policy pays",
+      fixed_higher: "; the fixed payout policy pays",
       equal: "both policies pay the same dividend",
     },
   },

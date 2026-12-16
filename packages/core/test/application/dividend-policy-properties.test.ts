@@ -4,18 +4,15 @@
 // on every result Dr + Rr = NI, Dp + Rp = NI, Rr = min(NI, E), Rr + Xr = E, only Δ is ever
 // negative and every figure lies within [−M, M]. The five reachable branches all occur;
 // `none residual_higher` never does, and `none equal` always has Dr = Dp = 0. The rounding is
-// the shared `roundedUnits`, called exactly twice per result.
+// the shared `roundedUnits`, called exactly twice in the calculation (the suite shares a module
+// graph per worker, so the core project cannot vi.mock it; the source and half-cent cases show it).
 import { calculateDividendPolicy, type DividendPolicyInput } from "@erp/core/application";
 import { ma28Inputs } from "@erp/core/textbook";
-import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
 import { roundedUnits } from "../../src/contracts/exact-decimal.ts";
 import { branchOf, everyBranch, figuresOf } from "../support/dividend-policy.ts";
 import { seededGenerator, twoPlaces } from "../support/seeded-generator.ts";
-
-vi.mock("../../src/contracts/exact-decimal.ts", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("../../src/contracts/exact-decimal.ts")>();
-  return { ...actual, roundedUnits: vi.fn(actual.roundedUnits) };
-});
 
 type Next = (bound: bigint) => bigint;
 const RUNS = 20_000;
@@ -129,12 +126,22 @@ describe("MA-28 properties over 20,000 seeded inputs", () => {
   });
 
   it("E and Dp are rounded by the shared roundedUnits, once each, per 10,000", () => {
-    const spy = vi.mocked(roundedUnits);
-    spy.mockClear();
-    figuresOf(ma28Inputs);
-    expect(spy.mock.calls).toEqual([
-      [180_000_000n * 6_000n, BASIS_POINTS],
-      [200_000_000n * 4_000n, BASIS_POINTS],
-    ]);
+    const source = readFileSync(
+      new URL("../../src/contracts/dividend-policy-calc.ts", import.meta.url),
+      "utf8",
+    );
+    expect(source).toContain('import { fixed, roundedUnits } from "./exact-decimal.ts";');
+    expect(source.match(/roundedUnits\(/gu)).toHaveLength(2);
+    // 0.01 × 50% and 0.03 × 50% are half a cent: both round away from zero, as roundedUnits does.
+    for (const [amount, ratio] of [
+      ["0.01", "50.00"],
+      ["0.03", "50.00"],
+    ] as const) {
+      const input = { ...ma28Inputs, investmentRequirement: amount, targetEquityRatio: ratio };
+      const half = roundedUnits(cents(amount) * cents(ratio), BASIS_POINTS);
+      expect(cents(figuresOf(input).equityNeed), amount).toBe(half);
+      const paid = { ...ma28Inputs, netIncome: amount, payoutRatio: ratio };
+      expect(cents(figuresOf(paid).fixedDividend), amount).toBe(half);
+    }
   });
 });

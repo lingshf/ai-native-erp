@@ -247,7 +247,7 @@ describe("/api/v1/demo/textbook", () => {
       ]),
     ).toEqual([
       ["FA", 35, 26],
-      ["MA", 27, 14],
+      ["MA", 28, 15],
     ]);
   }, 30_000);
 
