@@ -50,14 +50,13 @@ function FieldInput({ field, ...shown }: Shown & { field: HeldForSaleField }) {
   );
 }
 
-/** FAMA-64 (D1256): the fixed notes, then the three groups of inputs in Tab order and FA-33. */
+/** FAMA-64 (D1256): the two notes on the inputs, then the three groups of inputs in Tab order and FA-33. */
 export function HeldForSaleInputsCard(shown: Shown) {
   const { state, t } = shown;
   return (
     <section className="card hfs-inputs" aria-labelledby="hfs-inputs">
       <h3 id="hfs-inputs">{t("hfs.inputs")}</h3>
       <ul className="hfs-note hfs-assumptions">
-        <li>{t("hfs.assume.scope")}</li>
         <li>{t("hfs.assume.depreciation")}</li>
         <li>{t("hfs.assume.prior")}</li>
       </ul>

@@ -83,14 +83,18 @@ describe("FAMA-64 held-for-sale page", () => {
     expect(emphasised.map((cell) => cell.textContent)).toEqual(["50,000.00"]);
   });
 
-  it("says the three fixed notes before the inputs", async () => {
-    await open();
+  it("says two notes before the inputs and the scope note last, after the two claims", async () => {
+    await open("?sample=FA-33");
     const notes = [...document.querySelectorAll(".hfs-assumptions li")].map((li) => li.textContent);
-    expect(notes).toEqual([
-      zh["hfs.assume.scope"],
-      zh["hfs.assume.depreciation"],
-      zh["hfs.assume.prior"],
-    ]);
+    expect(notes).toEqual([zh["hfs.assume.depreciation"], zh["hfs.assume.prior"]]);
+    const result = [...(document.querySelector(".hfs-results-body")?.children ?? [])];
+    const last = result.at(-1);
+    expect(last?.textContent).toBe(zh["hfs.assume.scope"]);
+    const claims = result.filter((element) => element.classList.contains("hfs-claim"));
+    expect(claims).toHaveLength(2);
+    expect(claims.every((claim) => result.indexOf(claim) < result.indexOf(last as Element))).toBe(
+      true,
+    );
   });
 
   it.each([

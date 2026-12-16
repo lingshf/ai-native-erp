@@ -62,7 +62,8 @@ function MeasurementTable({ result, language, t }: Shown) {
 
 /**
  * FAMA-64 (D1256): the measurement table, the two claim sentences — at classification, then at
- * the reporting date — and the fixed principle. The sentences are the shared wording chosen only
+ * the reporting date — then the fixed principle and scope note (task book: table, claims, note).
+ * The sentences are the shared wording chosen only
  * by `result.claims` (S63 rules 23, 27, 31).
  */
 export function HeldForSaleResult(shown: Shown) {
@@ -78,6 +79,7 @@ export function HeldForSaleResult(shown: Shown) {
       <p className="hfs-note">
         {heldForSalePrinciple(language).join(language === "zh" ? "" : " ")}
       </p>
+      <p className="hfs-note hfs-scope">{t("hfs.assume.scope")}</p>
     </div>
   );
 }

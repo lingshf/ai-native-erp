@@ -62,6 +62,8 @@ const principle = (language: Language) =>
 /** Claims the page never makes (task "不允许的论断" and "三端措辞 — 不说"). */
 const NEVER =
   /处置组|终止经营|出售利得|出售损失|期间计提折旧|摊销|转回划分前|递延所得税|不超过原值|全额转回|恢复到原值|划分前的减值一并调整/u;
+/** The results without the fixed scope note, which names what the page leaves out. */
+const claimed = () => shown().replace(zh["hfs.assume.scope"], "");
 
 /** Opens the page with a contrast typed in. */
 async function typed(contrast: HeldForSaleContrast) {
@@ -78,7 +80,7 @@ describe("FAMA-64 figures and claims per contrast (rule 31)", () => {
     for (const [, other] of cases)
       for (const sentence of claimsOf(other, "zh"))
         if (!own.some((mine) => mine.includes(sentence))) expect(shown()).not.toContain(sentence);
-    expect(shown()).not.toMatch(NEVER);
+    expect(claimed()).not.toMatch(NEVER);
     expect(shown()).toContain(principle("zh"));
   });
 
