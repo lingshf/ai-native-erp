@@ -6,9 +6,8 @@ FA-31 / FAMA-62（D1240）。页面 `#/nonmonetary-exchange`：只在浏览器�
 flowchart TD
   A[侧栏 财务会计专题] --> B[资产]
   B --> C[非货币性资产交换 页面]
-  C -->   D[商业实质 是否]
+  C --> D[商业实质 是否]
   D --> G[填 C F 补价方向 税费 T]
-  C --> D
   G --> H{输入有效?}
   H -->|否| I[字段旁写原因 不显示结果]
   H -->|是| N{补价比例低于25%?}
@@ -22,5 +21,5 @@ flowchart TD
 
 ## 与代码核对
 
-- 路由与菜单：`#/nonmonetary-exchange`，“财务会计专题” → “资产”，在政府补助之后。
+- 路由与菜单：`#/nonmonetary-exchange`；菜单项见 `packages/web/src/app/navigation.ts:82`（“财务会计专题” → “资产”，紧接其后是 `/held-for-sale`）。
 - 本图没有 Demo 截图：v0.46.0 窗口尚未运行。

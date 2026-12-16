@@ -46,7 +46,7 @@
 
 ### Changed
 
-- 首屏体积（gzip，绝对上限 154,700 B）：#1064 +75 B（152,947 → 153,022）；#1069 +96 B（→ 153,118）；#1074 +55 B（→ 153,173）；#1078 +98 B（→ 153,271）；#1068、#1073、#1076、#1077 首屏 ±0。终点另有 Bundle measure 实测 [run 49817442122](https://github.com/lingshf/ai-native-erp/actions/runs/49817442122)（base `09f893d`，head `d4f8fe9`，即 #1078 的 PR head；`RESULT: PASS`）：first-screen 153,173 → 153,271，+98 ≤ +130。**其余各项数字来自各 PR 正文，我方未重新测量；该 run 的 head 是 PR head 而非 squash 提交。**
+- 首屏体积（gzip，绝对上限 154,700 B）：#1064 +75 B（152,947 → 153,022）；#1069 +96 B（→ 153,118）；#1074 +55 B（→ 153,173）；#1078 +98 B（→ 153,271）；#1068、#1073、#1076、#1077 首屏 ±0。终点另有 Bundle measure 实测 [run 49817442122](https://github.com/lingshf/ai-native-erp/actions/runs/49817442122)（base `09f893d`，head `d4f8fe9`，即 #1078 的 PR head；`RESULT: PASS`）：first-screen 153,173 → 153,271，+98 ≤ +130。整版本实测（评审方，dc3626f → c62ed8e）：first-screen 152,947 → 153,271，+324，与上列 +75 +96 +55 +98 之和一致。**其余各项数字来自各 PR 正文，我方未重新测量；该 run 的 head 是 PR head 而非 squash 提交。**
 
 ### 流程（无用户可见变化）
 

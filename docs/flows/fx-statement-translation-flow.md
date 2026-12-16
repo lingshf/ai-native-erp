@@ -23,6 +23,6 @@ flowchart TD
 
 ## 与代码核对
 
-- 路由与菜单：“财务会计专题” → “金融工具与长期投资”，在合并抵销之后（#1069 正文）。
-- 差额符号有三种取值（#1069 正文 `differenceSign`）；图里只画正与负，零值的措辞见页面。
+- 路由与菜单：`/fx-statement-translation`，见 `packages/web/src/app/navigation.ts:96`（“财务会计专题” → “金融工具与长期投资”）。
+- 差额符号有三种取值：`gain`、`loss`、`none`（`packages/core/src/contracts/fx-statement-translation-claims.ts:7`，零值判断在第 26 行）；图里只画正与负，零值的措辞见页面。
 - 样例数字已用算术复核（资产 2,000,000.00 × 7.1000 = 14,200,000.00 等）；本图没有 Demo 截图，v0.46.0 窗口尚未运行。
