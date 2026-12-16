@@ -1282,7 +1282,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1250 | 表 | S70 增补二（PO 提议，TL 授权决定号）：<br>① ⑥ ⑦ 已合并，冻结解除，两个开发位空出 | [design/tasks/S70.md:161](tasks/S70.md) |
 | D1251 | 表 | FAMA-63 设计：新增 FA-32 外币报表折算计算器 `/fx-statement-translation`（导航… | [design/tasks/FAMA-63-fx-statement-translation.md:505](tasks/FAMA-63-fx-statement-translation.md) |
 | D1252 | 表 | UI-18 第 3 步的范围（PO 决定，TL 预留决定号）：<br>① **页面族**：“财务会计专题”的“负债”子组… | [design/tasks/UI-18-step3-liabilities.md:292](tasks/UI-18-step3-liabilities.md) |
-| D1253 | 表 | S70 回顾改进（PO 提议，TL 已裁定，照提议通过）：<br>① **真实 Chrome 自查进 DoD**：只适用… | [design/tasks/S71.md:125](tasks/S71.md)；[design/tasks/UI-19-company-round-trip-reset.md:127](tasks/UI-19-company-round-trip-reset.md) |
-| D1254 | 表 | S71 范围与顺序（PO 提议，TL 已裁定，照提议通过）：<br>① **顺序**：UI-19 → FAMA-64 F… | [design/tasks/S71.md:126](tasks/S71.md) |
-| D1255 | 表 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候… | [design/tasks/UI-19-company-round-trip-reset.md:154](tasks/UI-19-company-round-trip-reset.md)；[design/tasks/FAMA-64-held-for-sale.md:366](tasks/FAMA-64-held-for-sale.md) |
-| D1256 | 表 | FAMA-64 设计：新增 FA-33 持有待售资产计算器 `/held-for-sale`（导航“财务会计专题”组“资… | [design/tasks/FAMA-64-held-for-sale.md:457](tasks/FAMA-64-held-for-sale.md) |
+| D1253 | 表 | S70 回顾改进（PO 提议，TL 已裁定，照提议通过）：<br>① **真实 Chrome 自查进 DoD**：只适用… | [design/tasks/S71.md:124](tasks/S71.md)；[design/tasks/UI-19-company-round-trip-reset.md:135](tasks/UI-19-company-round-trip-reset.md) |
+| D1254 | 表 | S71 范围与顺序（PO 提议，TL 已裁定，照提议通过）：<br>① **顺序**：UI-19 → FAMA-64 F… | [design/tasks/S71.md:125](tasks/S71.md) |
+| D1255 | 表 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候… | [design/tasks/UI-19-company-round-trip-reset.md:162](tasks/UI-19-company-round-trip-reset.md)；[design/tasks/FAMA-64-held-for-sale.md:373](tasks/FAMA-64-held-for-sale.md) |
+| D1256 | 表 | FAMA-64 设计：新增 FA-33 持有待售资产计算器 `/held-for-sale`（导航“财务会计专题”组“资… | [design/tasks/FAMA-64-held-for-sale.md:464](tasks/FAMA-64-held-for-sale.md) |

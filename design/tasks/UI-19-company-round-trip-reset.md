@@ -30,13 +30,12 @@ git grep -c "usePerCompany" 58b6e4a -- packages/web/src                     # 20
 git grep -n "|| opened) return undefined" 58b6e4a -- packages/web/src       # 22 行：下表 20 页 + FxStatementTranslation + CashForecast
 ```
 
-PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `key={company}` 的 ✦（各 1 处），都没有 `<Workspace key=…>`。子组按 `src/app/navigation.ts`。
+PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `key={company}` 的 ✦（各 1 处），都没有 `<Workspace key=…>`。子组按 `src/app/navigation.ts`（“负债”子组 `:98–107` 含 `/earnings-per-share`，`:104`）。
 
 | 子组 | 页面（相对 `packages/web/src/`；`usePerCompany` 定义行） |
 | --- | --- |
 | 资产 | `asset-group-impairment/AssetGroupImpairment.tsx:86`、`borrowing-costs/BorrowingCosts.tsx:72`、`government-grant/GovernmentGrant.tsx:75`、`intangible/IntangibleAssets.tsx:82`、`investment-property/InvestmentProperty.tsx:83`、`nonmonetary-exchange/NonmonetaryExchange.tsx:81` |
-| 负债 | `debt-restructuring/DebtRestructuring.tsx:73`、`provisions/Provisions.tsx:75`、`share-based-payment/ShareBasedPayment.tsx:80` |
-| 报表与权益 | `earnings/EarningsPerShare.tsx:78` |
+| 负债 | `debt-restructuring/DebtRestructuring.tsx:73`、`earnings/EarningsPerShare.tsx:78`、`provisions/Provisions.tsx:75`、`share-based-payment/ShareBasedPayment.tsx:80` |
 | 管理会计 | `cost-of-capital/CostOfCapital.tsx:74`、`credit-policy/CreditPolicy.tsx:70`、`economic-value-added/EconomicValueAdded.tsx:80`、`high-low/HighLow.tsx:66`、`management/CashBudget.tsx:69`、`management/EconomicOrderQuantity.tsx:78`、`management/JointProducts.tsx:77`、`management/SupportAllocation.tsx:85`、`optimal-cash-balance/OptimalCashBalance.tsx:81`、`sales-mix/SalesMix.tsx:67` |
 | 已有本地修复 | `fx-statement-translation/FxStatementTranslation.tsx:84`（`useResetOnCompanyChange`） |
 
@@ -54,16 +53,25 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 ### 第一步：复现（只读，不改代码）
 
 - **环境**：真实 Windows Chrome（D1253 ①），`AI_PROVIDER=demo`，两家公司 A、B（一键生成的教学公司即可）。Demo 窗口内不做。
-- **对每个候选页面 + CashForecast**（共 22 页）各做一次：
-  1. 在 A 打开页面，载入该页的教学样例，使结果出现；
-  2. 用 DevTools 把网络节流到能看清面板模块加载（或在 Sources 中对 `interpret-panel` chunk 下断点），按 ✦，使 `aria-expanded="true"` 而面板尚未出现；
-  3. 清空一个必填字段，使结果区不显示结果；
-  4. 切换到 B，再切回 A（在面板模块到达之前）；放开节流；
-  5. 记录 ✦ 的 `aria-expanded`、`aria-disabled`、`title`，再按一次 ✦（点击与 Enter 各一次），记录是否出现面板、是否发出 `/ai/interpret` 请求。
-- **判定**：回到 A 后 `aria-disabled` 不是 `"true"`，或按 ✦ 后出现面板 / 发出请求 → **受影响**。
-- **对照**：同一步骤在 FxStatementTranslation 上应为“不受影响”（已有本地修复）；若它也受影响，停下报 PO。
-- **记录**：plan 中一张表，22 行 × {页面、受影响?、`aria-expanded`、`aria-disabled`、按 ✦ 的结果、截图或录屏链接}。
-- **另做一次不节流的版本**（面板已加载、已有回答时按第 3–4 步）：只记录现象，用于判断旧 `panel` 是否也被恢复（#1069 未证实这一点）。
+- **扣住面板模块的方法**：面板是 `ai-interpret/interpret-button.tsx:5` 的 `lazy(() => import("./interpret-panel.tsx"))`，**模块级共享**：同一页面文档里任何一页加载过它，之后各页都是已加载状态。所以：
+  - **每一行用一个新的页面文档**：新开标签页，DevTools 勾选 Disable cache，打开该页地址后硬刷新；在 Network 中确认 `interpret-panel` 的 chunk 尚未请求。
+  - **只延迟、不暂停**：不得用 Sources 断点（会暂停主线程，B 无法渲染，往返做不完）。用 Network 节流的自定义配置（高延迟，例如 30,000 ms）扣住 chunk 的响应；公司切换只改地址中的 `company=`（见 `fx-statement-translation-loading.test.tsx:105–107`），不必等网络。若所用 Chrome 支持按 URL 节流，只节流该 chunk 更好。plan 中写明所用方法与延迟值。
+- **每个候选页面**（21 页）各做一次，每一步先确认**前置状态**再往下做：
+  1. 新页面文档中打开页面，选 A，载入该页教学样例，结果出现。打开节流。
+  2. 按 ✦。**前置**：`aria-expanded="true"`；面板未出现；Network 中 chunk 请求处于挂起（未完成）。
+  3. 清空一个必填字段（每页取哪一个写在记录表里）。**前置**：结果区不显示结果。
+  4. 切换到 B。**前置**：地址含 `company=<B>`，公司选择器显示 B，页面已按 B 渲染；chunk 仍挂起。
+  5. 切回 A。**前置**：地址含 `company=<A>`；第 3 步清空的字段仍为空，结果区仍无结果；chunk 仍挂起。在**放开之前**记录 ✦ 的 `aria-expanded`、`aria-disabled`、`title`。
+  6. 关闭节流，等 chunk 完成；再次记录三项属性与是否出现面板；然后按 ✦（点击与 Enter 各一次），记录是否出现面板、是否发出 `/ai/interpret` 请求。
+- **判定**：第 5 或第 6 步 `aria-disabled` 不是 `"true"`，或第 6 步出现面板或发出请求 → **受影响**；三项都符合阻断 → **不受影响**。**任何一步的前置没达到（例如 chunk 已到达、B 未渲染、回 A 后字段被恢复为有效），该行记“未测”并写原因，不得记“不受影响”**；可换方法重做。
+- **CashForecast 对照**（另一流程）：本页没有教学样例入口，且 `<Workspace key={company}>`（`CashForecast.tsx:34`）在换公司时重建整个工作区（表单、`panel`、`opened`），回到 A 时是全新状态。
+  1. 新页面文档，选 A；按页面字段手工填写一组使结果出现的假设（plan 中记录所填的值）。打开节流。
+  2–5. 同上（按 ✦、清空一个必填字段、换 B、回 A），前置同上，但回到 A 时**不要求**字段仍为空：先记录回到 A 后各字段是否为默认值、结果区是否有结果。
+  6. 同上记录与按 ✦。
+  - **判定**：回到 A 时 `aria-expanded="true"`，或未经新的点击就出现面板或请求 → 受影响。若回到 A 后默认输入有效、✦ 可用，这是重建后的正确行为，**不算**错误解除阻断；若默认输入无效，✦ 应为阻断，点击无面板、无请求。
+- **对照**：同一流程在 FxStatementTranslation 上应为“不受影响”（已有本地修复）；若它也受影响，停下报 PO。
+- **记录**：plan 中一张表，22 行 × {页面、方法与延迟、清空的字段、第 2–5 步前置是否达到、第 5 步与第 6 步的三项属性、按 ✦ 的结果、结论（受影响 / 不受影响 / 未测及原因）、截图或录屏链接}。
+- **另做一次已加载的版本**（同一页面文档中先让面板加载并得到回答，再做第 3–5 步，不节流）：只记录现象，用于判断旧 `panel` 是否也被恢复（#1069 未证实这一点）。
 - **TL 定范围**：PO 建议——结构相同的 20 页**一并迁移**（即使个别页未复现），FA-32 也改用共享 hook；理由是 hook 语义不变、风险低，且 D1253 ③ 要求不再保留本地副本。若 TL 只定迁移受影响页，未迁移页的本地 `usePerCompany` 在 PR 正文逐页写明原因。
 
 ### 第二步：共享 hook
@@ -89,12 +97,12 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 
 ### 第四步：共享往返测试
 
-- 一个参数化测试，覆盖所有迁移页：`packages/web/test/company-round-trip-reset.test.tsx`。若单文件超过 10 s（规则 37），按导航大组拆为 `company-round-trip-reset-fa.test.tsx` 与 `-ma.test.tsx`，各进权重文件。
+- 一个参数化测试 `packages/web/test/company-round-trip-reset.test.tsx`，**覆盖除 FxStatementTranslation 与 HeldForSale 之外的每个迁移页**。这两页的同一往返由各自的页面测试承担，不在共享矩阵里再跑一遍：FA-32 是 `fx-statement-translation-loading.test.tsx` 的 ③′（`:101–116`），FA-33 是 FAMA-64 任务书要求的延迟加载往返用例。若单文件超过 10 s（规则 37），按导航大组拆为 `company-round-trip-reset-fa.test.tsx` 与 `-ma.test.tsx`，各进权重文件。
 - **每页一行参数**：路由与教学样例 ID（`?sample=`）、要清空的一个必填字段的中文标签、✦ 的可访问名、清空后的阻断理由文案键。参数从各页既有的测试支持文件取（如 `packages/web/test/nonmonetary-exchange-support.tsx`），不在测试里复制页面逻辑。
 - **步骤**照 `fx-statement-translation-loading.test.tsx:36–51`（`vi.doMock` 扣住面板模块、`vi.resetModules()`、按 ✦）与 `:101–116`（③′）：按 ✦ → 清空字段 → 换 B → 换回 A → 放开模块。
 - **断言**（每页）：✦ `aria-expanded="false"`、`aria-disabled="true"`、`title` 为该页阻断理由；再点击一次无面板；`/ai/interpret` 请求 0 次。
 - **变异检验**（证明测试有效）：在本地把共享 hook 的重置行（`setHeld({ company, value: initial })`）临时删掉再跑，受影响页的用例都应失败；PR 正文贴失败输出的摘要（每页一行），然后恢复。复现为“不受影响”但仍迁移的页面，变异检验下若不失败，在 PR 正文写明原因。
-- 既有测试一律不改；FA-32 的 ③′ 保留，作为本页自己的守护。
+- 既有测试一律不改。变异检验时同时跑 ③′ 与（已合并时）FA-33 的往返用例，两者也应失败；PR 正文一并贴出。
 
 ## 冲突域
 
@@ -110,17 +118,17 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| 1 | **复现**：22 页（候选 21 + CashForecast）的复现表附在 plan 中，FxStatementTranslation 为“不受影响”；TL 已据此定范围 | plan + TL 回复 |
+| 1 | **复现**：22 页（候选 21 + CashForecast）的复现表附在 plan 中，每行写明各步前置是否达到；前置未达到的行记“未测”及原因；FxStatementTranslation 为“不受影响”；TL 已据此定范围 | plan + TL 回复 |
 | 2 | **共享 hook**：`src/ui/use-reset-on-company-change.ts` 语义与 FA-32 版本相同；单测三例 | 单测 |
 | 3 | **迁移**：范围内各页只改 hook 定义与调用点；第三步两条检索输出贴进 PR；未迁移页（如有）逐页写原因 | PR 正文 + diff |
-| 4 | **共享往返测试**：覆盖每个迁移页；断言 `aria-expanded`、`aria-disabled`、`title`、无面板、请求 0 次；变异检验输出贴进 PR | 组件测试 + PR 正文 |
+| 4 | **共享往返测试**：覆盖除 FA-32、FA-33 外的每个迁移页（这两页由各自页面测试承担）；断言 `aria-expanded`、`aria-disabled`、`title`、无面板、请求 0 次；变异检验输出贴进 PR | 组件测试 + PR 正文 |
 | 5 | **行为不变**：既有测试不改且全绿；计算、文案、✦ 文案、CSS、`navigation.ts`、`ai-interpret/**` 都无改动（`git diff --stat <base>..<head>` 贴进 PR） | CI + PR 正文 |
 | 6 | **bundle**：首屏 ±0；各迁移页的路由 chunk 不增（允许减少）；共享 hook 若被构建为独立 chunk，≤ +300 B；其余 ±0。预算串见“性能” | bundle-measure + PR 正文 |
-| 7 | **真实 Chrome 自查（D1253 ①）**：往返**适用**（本项改的正是公司切换后的 ✦ 状态）：请求评审前在至少 3 页（资产、负债或报表与权益、管理会计各 1 页）与 FA-32 上按第一步重做，回到 A 时 ✦ 阻断，PR 正文附结果。窄屏**不适用**：本项不改布局、结果表或标签列 | PR 正文 |
+| 7 | **真实 Chrome 自查（D1253 ①）**：往返**适用**（本项改的正是公司切换后的 ✦ 状态）：请求评审前按第一步的流程（新页面文档、扣住模块、各步前置）在 FA-32 与 3 个已迁移页上重做，3 页尽量分属不同子组；已迁移页不足 3 个时全做。回到 A 时 ✦ 阻断，PR 正文附结果。只用已迁移页，未迁移页不能作为修复证据。窄屏**不适用**：本项不改布局、结果表或标签列 | PR 正文 |
 | 8 | **CI 与 Full**：请求评审前，最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或在请求中写明仍在跑的项（D1223 ④） | run 链接 |
 | 9 | **PR 正文**：第一行任务书行（规则 22）；复现表链接；检索与变异检验输出；合并前按 D1230 更新正文 | PR 正文 |
 | 10 | **测试耗时**：新测试文件设计目标 ≤ 10 s，按 D1179 有效样本判定 ≤ 15 s（规则 37）；权重文件有每个新文件的键（`node scripts/ci.ts weights-check`，Demo 窗口内不在本地跑） | PR 正文 + CI |
-| 11 | **独立 QA**：在 Demo 窗口外、真实 Windows Chrome 上，另选与开发自查不同的 3 页（含 1 页管理会计）做第一步的往返：回到 A 时 ✦ 阻断、`title` 为原因、按 ✦ 无面板；再在其中 1 页确认正常路径不变（有效输入下 ✦ 可打开、回答引用页面数字、Esc 收起后焦点回到 ✦） | QA 回执 |
+| 11 | **独立 QA**：在 Demo 窗口外、真实 Windows Chrome 上，按第一步的流程（含各步前置）在 3 个已迁移页上做往返，优先选开发自查没做的页、尽量含 1 页管理会计；已迁移页（不含 FA-32）不足 6 个、选不出 3 个不同页时，允许与开发自查重复（独立重做），仍不足 3 个时全做。只用已迁移页：回到 A 时 ✦ 阻断、`title` 为原因、按 ✦ 无面板；再在其中 1 页确认正常路径不变（有效输入下 ✦ 可打开、回答引用页面数字、Esc 收起后焦点回到 ✦） | QA 回执 |
 | 12 | **DoD**：逐条勾选（含 D1223 ②③④、D1230、D1253 ①②） | PR 正文 |
 
 - **为什么需要独立 QA**：本项改的是 ✦ 可否激活这一 AI 入口行为，组件测试用模拟的模块加载，真实浏览器的懒加载时序只能在 Chrome 上看到。
@@ -151,4 +159,4 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1255 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候选页与 CashForecast 做带无效输入与延迟面板模块的 A→B→A，结果附 plan，TL 定范围；PO 建议结构相同的 20 页一并迁移；<br>② **共享 hook** `src/ui/use-reset-on-company-change.ts`，语义与 FA-32 本地版逐字相同，不加选项；<br>③ **共享往返测试**：参数化覆盖每个迁移页，带变异检验；<br>④ **与 FAMA-64**：后合并者收敛本地副本；<br>⑤ **自查与 QA**：往返适用、窄屏不适用；独立 QA 需要；<br>⑥ **bundle**：首屏 ±0，路由 chunk 不增，新 hook chunk ≤ +300 B | 设计 | [S71](S71.md)；D1253 ①③；D1254 ①；#1069 |
+| D1255 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候选页与 CashForecast（另一对照流程）各在新页面文档中扣住面板模块、逐步确认前置后做带无效输入的 A→B→A，前置未达到记“未测”，结果附 plan，TL 定范围；PO 建议结构相同的 20 页一并迁移；<br>② **共享 hook** `src/ui/use-reset-on-company-change.ts`，语义与 FA-32 本地版逐字相同，不加选项；<br>③ **共享往返测试**：参数化覆盖除 FA-32、FA-33 外的每个迁移页（这两页由各自页面测试承担），带变异检验；<br>④ **与 FAMA-64**：后合并者收敛本地副本；<br>⑤ **自查与 QA**：往返适用、窄屏不适用；独立 QA 需要；抽样只取已迁移页，不足时全验，允许独立重复；<br>⑥ **bundle**：首屏 ±0，路由 chunk 不增，新 hook chunk ≤ +300 B | 设计 | [S71](S71.md)；D1253 ①③；D1254 ①；#1069 |
