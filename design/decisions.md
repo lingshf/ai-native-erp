@@ -1286,6 +1286,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1254 | 表 | S71 范围与顺序（PO 提议，TL 已裁定，照提议通过）：<br>① **顺序**：UI-19 → FAMA-64 F… | [design/tasks/S71.md:125](tasks/S71.md) |
 | D1255 | 表 | UI-19 设计（PO 提议，TL 授权决定号）：<br>① **先复现后定范围**：真实 Chrome 对 21 个候… | [design/tasks/UI-19-company-round-trip-reset.md:163](tasks/UI-19-company-round-trip-reset.md)；[design/tasks/FAMA-64-held-for-sale.md:373](tasks/FAMA-64-held-for-sale.md) |
 | D1256 | 表 | FAMA-64 设计：新增 FA-33 持有待售资产计算器 `/held-for-sale`（导航“财务会计专题”组“资… | [design/tasks/FAMA-64-held-for-sale.md:464](tasks/FAMA-64-held-for-sale.md) |
-| D1257 | 表 | UI-20 教材样例目录分组（PO 提议，TL 授权决定号）：<br>① **规则唯一**：契约子路径 `demo-te`… | [design/tasks/UI-20-textbook-grouping.md:186](tasks/UI-20-textbook-grouping.md) |
+| D1257 | 表 | UI-20 教材样例目录分组（PO 提议，TL 已裁定，照提议通过）：<br>① **规则唯一**：契约子路径 `dem`… | [design/tasks/UI-20-textbook-grouping.md:186](tasks/UI-20-textbook-grouping.md) |
 | D1258 | 表 | FAMA-65 设计：新增 MA-27 财务杠杆、总杠杆与每股收益无差别点计算器 `/management/financ`… | [design/tasks/FAMA-65-financial-leverage.md:607](tasks/FAMA-65-financial-leverage.md) |
-| D1259 | 表 | UI-18 第 4 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“收入与税”… | [design/tasks/UI-18-step4-revenue-tax.md:276](tasks/UI-18-step4-revenue-tax.md) |
+| D1259 | 表 | UI-18 第 4 步的范围（PO 提议，TL 已裁定，照提议通过）：<br>① **页面族**：“财务会计专题”的“收… | [design/tasks/UI-18-step4-revenue-tax.md:276](tasks/UI-18-step4-revenue-tax.md) |
