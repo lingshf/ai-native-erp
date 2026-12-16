@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 const seeded = JSON.parse(readFileSync(process.env.ERP_CAPTURE_FAKE_SEED, "utf8"));
 const invoiceNo = seeded.invoices[0];
-const COUNTS = { catalogue: 54, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
+const COUNTS = { catalogue: 56, invoiceOpeners: seeded.invoices.length, lists: 3, other: 2 };
 
 // One answer that carries every phrase the scenes look for, in both languages, and none of the withheld identifiers.
 const COSTING_ANSWER = "实际制造费用 63500.00 元高于已分配数，少分配 2000.00 元一并借记销售成本，调整后销售成本 102000.00 元；完工 43680.00，在产品 10800.00，作业成本 100000.00；这次结转已冲销。 Actual overhead of 63500.00 is above the amount applied: the under-applied 2000.00 is debited to cost of goods sold as well, adjusted to 102000.00; completed 43680.00, work in process 10800.00, activity cost 100000.00; the posting has been reversed.";
@@ -44,6 +44,8 @@ const IP_ANSWER = "演示解读：成本 8500000.00 元，期末公允价值 112
 const DR_ANSWER = { zh: "演示解读：以资产清偿：应收账款余额 1,000,000.00，坏账准备 100,000.00，放弃债权的公允价值 860,000.00。债权人受让资产成本 870,000.00，债权账面价值 900,000.00。放弃债权的公允价值低于账面价值，差额 40,000.00 借记投资收益。债务人用于清偿的存货账面价值 700,000.00。债务账面价值与存货账面价值的差额 300,000.00 贷记其他收益—债务重组收益。", en: "Demo template, not a real analysis. Settled with inventory: receivable 1,000,000.00, allowance 100,000.00, fair value 860,000.00. Creditor's cost 870,000.00; carrying amount 900,000.00. The claim's fair value is below its carrying amount; the 40,000.00 difference is debited to investment income. The debtor's inventory is carried at 700,000.00. The 300,000.00 difference between the debt's carrying amount and the inventory's carrying amount is credited to other income (debt restructuring gains)." };
 const AGI_ANSWER = "演示解读：可收回金额 4000000.00 元，资产组账面价值 5600000.00 元，减值损失 1600000.00 元。 Demo interpretation: recoverable amount 4000000.00, group carrying amount 5600000.00, impairment loss 1600000.00.";
 const COC_ANSWER = "演示解读：CAPM 权益资本成本 10.20%，股利折现模型 11.00%。 Demo interpretation: CAPM cost of equity 10.20%, dividend discount 11.00%.";
+const CP_ANSWER = "演示解读：单位变动成本率 60.00%，资金成本率 12.00%。现行方案税前损益 8776000.00 元，拟改方案 10440000.00 元，差额 1664000.00 元；变化最大的是边际贡献 2400000.00 元和现金折扣成本 300000.00 元，建议采用拟改方案。 Demo interpretation: variable cost 60.00%, capital cost 12.00%. Current pre-tax profit 8776000.00, proposed 10440000.00, difference 1664000.00; largest changes: contribution 2400000.00 and discount cost 300000.00; adopt the proposal.";
+const OCB_ANSWER = "演示解读：现金需求 360000.00 元，转换成本 300.00 元，机会成本率 6.00%。最佳持有量 60000.00 元，总成本 3600.00 元；现行持有量 100000.00 元，总成本 4080.00 元，高于最佳。 Demo interpretation: requirement 360000.00, conversion cost 300.00, rate 6.00%. Optimal 60000.00 costs 3600.00; the current 100000.00 costs 4080.00, above the optimum.";
 const CF_ANSWER = "演示解读：期初现金 50000.00 元，最低余额 -5000.00 元。 Demo interpretation: opening cash 50000.00, lowest balance -5000.00.";
 const BANK_ANSWER = "演示解读：结束日总账余额 57777.34 元，未达账项 350.00 元，结束日后已匹配 600.00 元，差额 0.00 元。 Demo interpretation: ledger balance at the end date 57777.34, outstanding items 350.00, matched after the end date 600.00, difference 0.00.";
 const CF_TEXT = {
@@ -97,7 +99,11 @@ const TABLES_BY_PAGE = [
 
 const timeoutError = (message) => Object.assign(new Error(message), { name: "TimeoutError" });
 
-const SAMPLE_ROUTES = { "FA-23": "#/earnings-per-share?company=X", "MA-19": "#/management/cash-budget?company=X", "FA-24": "#/provisions?company=X", "MA-20": "#/management/economic-order-quantity?company=X", "FA-25": "#/borrowing-costs?company=X", "MA-21": "#/management/high-low?company=X", "FA-8": "#/inventory-costing?company=X", "FA-11": "#/deferred-tax?company=X", "MA-22": "#/management/sales-mix?company=X", "FA-26": "#/government-grants?company=X", "FA-27": "#/investment-property?company=X", "FA-28": "#/asset-group-impairment?company=X", "FA-30": "#/debt-restructuring?company=X", "FA-20": "#/fixed-asset-depreciation?company=X", "FA-9": "#/inventory-write-down?company=X", "MA-23": "#/management/cost-of-capital?company=X" };
+const SAMPLE_ROUTES = { "FA-23": "#/earnings-per-share?company=X", "MA-19": "#/management/cash-budget?company=X", "FA-24": "#/provisions?company=X", "MA-20": "#/management/economic-order-quantity?company=X", "FA-25": "#/borrowing-costs?company=X", "MA-21": "#/management/high-low?company=X", "FA-8": "#/inventory-costing?company=X", "FA-11": "#/deferred-tax?company=X", "MA-22": "#/management/sales-mix?company=X", "FA-26": "#/government-grants?company=X", "FA-27": "#/investment-property?company=X", "FA-28": "#/asset-group-impairment?company=X", "FA-30": "#/debt-restructuring?company=X", "FA-20": "#/fixed-asset-depreciation?company=X", "FA-9": "#/inventory-write-down?company=X", "MA-23": "#/management/cost-of-capital?company=X", "MA-25": "#/management/credit-policy?company=X", "MA-26": "#/management/optimal-cash-balance?company=X", "FA-15": "#/debt-investment?company=X", "FA-16": "#/fvoci-debt?company=X", "FA-17": "#/fair-value-investment?company=X", "FA-18": "#/expected-credit-loss?company=X", "FA-19": "#/bond-payable?company=X", "FA-12": "#/equity-method?company=X", "FA-13": "#/consolidation-elimination?company=X" };
+// UI-18 buttons that a blocked page keeps aria-disabled (step 1: FA-20, FA-8, FA-9; step 2: the seven finance pages).
+const BLOCKED_BUTTON = "解读这项折旧|Explain this depreciation|让 AI 解读计价方法|Ask AI to interpret these methods|让 AI 解读存货跌价准备|Ask AI to interpret this write-down|解读这项债权投资|Explain this debt investment|解读这项其他债权投资|Explain this FVOCI debt investment|解读这两种处理|Explain both treatments|解读这项减值|Explain this impairment|解读这只可转债|Explain this convertible bond|解读这笔投资|Explain this investment|解读这张底稿|Explain this worksheet";
+const BLOCKED_NOTE = "(?:depreciation|inventory-costing|write-down|debt-investment|fvoci-debt|fair-value-investment|expected-credit-loss|bond-payable|equity-method|consolidation)-blocked";
+const BLOCKED_ROUTES = "fixed-asset-depreciation|inventory-costing|inventory-write-down|debt-investment|fvoci-debt|fair-value-investment|expected-credit-loss|bond-payable|equity-method|consolidation-elimination";
 class Loc {
   constructor(page, desc) {
     this.page = page;
@@ -144,7 +150,7 @@ class Loc {
   }
   async click(options = {}) {
     // Playwright waits for aria-disabled="true" buttons to become enabled unless the click is forced.
-    if (!options.force && /role\(button,\/?(解读这项折旧|Explain this depreciation|让 AI 解读计价方法|Ask AI to interpret these methods|让 AI 解读存货跌价准备|Ask AI to interpret this write-down|解读债务重组|Interpret the debt restructuring)/u.test(this.desc) && (this.page.uiBlocked || this.page.drInvalid)) throw timeoutError("fake: the blocked button is aria-disabled; a plain click waits for it to be enabled");
+    if (!options.force && new RegExp(`role\\(button,/?(${BLOCKED_BUTTON}|解读债务重组|Interpret the debt restructuring)`, "u").test(this.desc) && (this.page.uiBlocked || this.page.drInvalid)) throw timeoutError("fake: the blocked button is aria-disabled; a plain click waits for it to be enabled");
     if (process.env.ERP_FAKE_CLICK_BROKEN && /role\(button,(加载更多|Load more)/u.test(this.desc) && this.page.unlistedNow()) throw new Error("fake: Target page, context or browser has been closed");
     if (this.page.moreGone && /role\(button,(加载更多|Load more)/u.test(this.desc)) throw timeoutError("fake: the Load more button is gone");
     if (/role\(link,(打开|Open) \S+\)$/u.test(this.desc) && this.page.blockedNow()) throw timeoutError("fake: the link is gone (catalogue unlisted or loading)");
@@ -181,7 +187,7 @@ class Loc {
     const row = ROW_OPENER.exec(this.desc);
     if (row) this.page.openedRow = row[1];
     if (row && /N10W|N30/u.test(row[1])) this.page.panelOpen = true;
-    const link = /role\(link,(?:打开|Open) (FA-23|MA-19|FA-24|MA-20|FA-25|MA-21|FA-8|FA-11|MA-22|FA-26|FA-27|FA-28|FA-30|FA-20|FA-9|MA-23)\)$/u.exec(this.desc);
+    const link = /role\(link,(?:打开|Open) (FA-23|MA-19|FA-24|MA-20|FA-25|MA-21|FA-8|FA-11|MA-22|FA-26|FA-27|FA-28|FA-30|FA-20|FA-9|MA-23|MA-25|MA-26|FA-15|FA-16|FA-17|FA-18|FA-19|FA-12|FA-13)\)$/u.exec(this.desc);
     if (link) {
       this.page.hash = SAMPLE_ROUTES[link[1]];
       this.page.drInvalid = false;
@@ -199,7 +205,7 @@ class Loc {
     if (/gg-cost/u.test(this.desc)) this.page.ggWide = value === "999999999.99";
     if (/#ip-life/u.test(this.desc)) this.page.ipInvalid = value === "2";
     if (/#dr-allowance/u.test(this.desc)) this.page.drInvalid = value === "1000000.01";
-    if (/#depreciation-cost|#inventory-costing-openingQuantity|#write-down-1-cost/u.test(this.desc)) this.page.uiBlocked = value === "";
+    if (/#depreciation-cost|#inventory-costing-openingQuantity|#write-down-1-cost|#debt-investment-faceValue|#fvoci-debt-faceValue|#fair-value-investment-purchasePrice|#expected-credit-loss-faceValue|#bond-payable-faceValue|#equity-method-cost|#consolidation-cost/u.test(this.desc)) this.page.uiBlocked = value === "";
     (this.page.fills ??= {})[this.desc] = value;
     if (/cash-capitalSpending-1/u.test(this.desc)) this.page.lastGoto = "#/management/cash-budget?company=DEFAULT";
     if (/costing-sourceRef/u.test(this.desc)) this.page.batch = value;
@@ -273,7 +279,7 @@ class Loc {
       if (name === "aria-disabled") return this.page.drInvalid ? "true" : null;
       if (name === "title") return this.page.drInvalid ? (/Interpret/u.test(this.desc) ? "Fix the inputs first" : "先修正输入") : null;
     }
-    if (/role\(button,\/?(解读这项折旧|Explain this depreciation|让 AI 解读计价方法|Ask AI to interpret these methods|让 AI 解读存货跌价准备|Ask AI to interpret this write-down)/u.test(this.desc) && this.page.uiBlocked) {
+    if (new RegExp(`role\\(button,/?(${BLOCKED_BUTTON})`, "u").test(this.desc) && this.page.uiBlocked) {
       if (name === "aria-disabled") return "true";
       if (name === "title") return "BLOCKED-REASON";
     }
@@ -321,7 +327,7 @@ class Loc {
     if (/ip-results-body|ip-schedule/u.test(d) && this.page.ipInvalid) return 0;
     if (/dr-results-body/u.test(d) && this.page.drInvalid) return 0;
     if (/aside\.ai-interpret|ai-interpret article\.ai-result/u.test(d) && (this.page.uiBlocked || this.page.drInvalid)) return 0;
-    if (/css\(#(depreciation|inventory-costing|write-down)-blocked\)$/u.test(d)) return this.page.uiBlocked ? 1 : 0;
+    if (new RegExp(`css\\(#${BLOCKED_NOTE}\\)$`, "u").test(d)) return this.page.uiBlocked ? 1 : 0;
     if (/css\(\.cf-below-text\)$/u.test(d)) return /company=FC27|cash-forecast/u.test(this.page.hash ?? "") && this.page.fills && Object.entries(this.page.fills).some(([k, v]) => /cf-arDelay/u.test(k) && v === "7") ? 1 : 0;
     const voided = /company=BK(?:ZH|EN)89V\b/u.test(this.page.hash ?? "");
     if (/role\(button,\/?(解读对账单|Interpret the statement)/u.test(d)) return voided ? 0 : COUNTS.other;
@@ -365,7 +371,7 @@ class Loc {
     if (/section\.dr-side\[aria-labelledby="dr-creditor"\]/u.test(d)) return "债权人 Creditor 账面价值 900,000.00 成本 870,000.00 投资收益 -40,000.00";
     if (/section\.dr-side\[aria-labelledby="dr-debtor"\]/u.test(d)) return this.page.drEquity ? "债务人 Debtor 股份公允价值 860,000.00 股本 200,000.00 股本溢价 660,000.00 投资收益 140,000.00" : "债务人 Debtor 其他收益—债务重组收益 300,000.00";
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
-    if (/css\(#(depreciation|inventory-costing|write-down)-blocked\)$/u.test(d)) return "BLOCKED-REASON";
+    if (new RegExp(`css\\(#${BLOCKED_NOTE}\\)$`, "u").test(d)) return "BLOCKED-REASON";
     if (/css\(\.nav-results\)/u.test(d)) return "搜索结果（0） 没有匹配的页面。 Results (0) No matching pages.";
     if (/#\/(deferral-schedules\/|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;
     if (process.env.ERP_FAKE_NOTABLEFIGURE && /eps-table|cash-table|prov-table|eoq-costs-table|bc-totals-table/u.test(d)) return "no figures";
@@ -381,6 +387,8 @@ class Loc {
       if (/#\/asset-group-impairment/u.test(hash)) return AGI_ANSWER;
       if (/#\/management\/cost-of-capital/u.test(hash)) return COC_ANSWER;
       if (/#\/cash-forecast/u.test(hash)) return CF_ANSWER;
+      if (/#\/management\/credit-policy/u.test(hash)) return CP_ANSWER;
+      if (/#\/management\/optimal-cash-balance/u.test(hash)) return OCB_ANSWER;
       if (/#\/bank-statements/u.test(hash)) return BANK_ANSWER;
     }
     if (/css\(\.cf-claims\)/u.test(d)) {
@@ -460,7 +468,7 @@ class Loc {
     if (/^#\/investment-property/u.test(this.page.hash ?? "") && this.page.ipInvalid) return false;
     // FA-30 and the blocked UI-18 asset pages: the badge lives in the ✦ panel, which stays closed until scene 99 opens it.
     if (/^#\/debt-restructuring/u.test(this.page.hash ?? "")) return Boolean(this.page.drPanel);
-    if (/^#\/(fixed-asset-depreciation|inventory-costing|inventory-write-down)/u.test(this.page.hash ?? "") && this.page.uiBlocked) return false;
+    if (new RegExp(`^#/(${BLOCKED_ROUTES})`, "u").test(this.page.hash ?? "") && this.page.uiBlocked) return false;
     // The accrual and period-close pages have no ✦; only the app bar's Ask AI panel, once opened, carries the badge.
     if (/^#\/(deferral-schedules\/accruals|period-close)/u.test(this.page.hash ?? "")) return Boolean(this.page.askPanel);
     return true;
