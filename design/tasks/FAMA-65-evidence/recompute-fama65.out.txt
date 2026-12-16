@@ -1,0 +1,143 @@
+MA-27 recompute (FAMA-65, D1258)
+sample: in M 3000000.00 F 1400000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.23 DTL 2.31 EPS 0.8125
+    B: DFL 1.45 DTL 2.73 EPS 0.8250
+    EBIT* 1,500,000.00 EPS* 0.7500
+    debt / both
+b indifferent F 1,500,000: in M 3000000.00 F 1500000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,500,000.00
+    DOL 2.00
+    A: DFL 1.25 DTL 2.50 EPS 0.7500
+    B: DFL 1.50 DTL 3.00 EPS 0.7500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    indifferent / both
+c equity/both F 1,700,000: in M 3000000.00 F 1700000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,300,000.00
+    DOL 2.31
+    A: DFL 1.30 DTL 3.00 EPS 0.6250
+    B: DFL 1.63 DTL 3.75 EPS 0.6000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / both
+c+ EBIT = EBIT* + 0.01: in M 3000000.00 F 1499999.99 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,500,000.01
+    DOL 2.00
+    A: DFL 1.25 DTL 2.50 EPS 0.7500
+    B: DFL 1.50 DTL 3.00 EPS 0.7500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    debt / both
+c- EBIT = EBIT* - 0.01: in M 3000000.00 F 1500000.01 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,499,999.99
+    DOL 2.00
+    A: DFL 1.25 DTL 2.50 EPS 0.7500
+    B: DFL 1.50 DTL 3.00 EPS 0.7500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / both
+d equity/equityOnly F 2,600,000: in M 3000000.00 F 2600000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 400,000.00
+    DOL 7.50
+    A: DFL 4.00 DTL 30.00 EPS 0.0625
+    B: DFL - DTL - EPS -0.0750
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / equityOnly
+e EBIT = a_B F 2,500,000: in M 3000000.00 F 2500000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 500,000.00
+    DOL 6.00
+    A: DFL 2.50 DTL 15.00 EPS 0.1250
+    B: DFL - DTL - EPS 0.0000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / equityOnly
+e+ EBIT = a_B + 0.01: in M 3000000.00 F 2499999.99 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 500,000.01
+    DOL 6.00
+    A: DFL 2.50 DTL 15.00 EPS 0.1250
+    B: DFL 50,000,001.00 DTL 300,000,000.00 EPS 0.0000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / both
+f EBIT = a_A F 2,700,000: in M 3000000.00 F 2700000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 300,000.00
+    DOL 10.00
+    A: DFL - DTL - EPS 0.0000
+    B: DFL - DTL - EPS -0.1500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / neither
+f+ EBIT = a_A + 0.01: in M 3000000.00 F 2699999.99 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 300,000.01
+    DOL 10.00
+    A: DFL 30,000,001.00 DTL 300,000,000.00 EPS 0.0000
+    B: DFL - DTL - EPS -0.1500
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / equityOnly
+g neither F 2,900,000: in M 3000000.00 F 2900000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 100,000.00
+    DOL 30.00
+    A: DFL - DTL - EPS -0.1250
+    B: DFL - DTL - EPS -0.3000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    equity / neither
+p0 PD 0: in M 3000000.00 F 1400000.00 I 200000.00 PD 0.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.14 DTL 2.14 EPS 0.8750
+    B: DFL 1.33 DTL 2.50 EPS 0.9000
+    EBIT* 1,400,000.00 EPS* 0.7500
+    debt / both
+p0t PD 0 and T 0: in M 3000000.00 F 1400000.00 I 200000.00 PD 0.00 T 0.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.14 DTL 2.14 EPS 1.1667
+    B: DFL 1.33 DTL 2.50 EPS 1.2000
+    EBIT* 1,400,000.00 EPS* 1.0000
+    debt / both
+t0 T 0 (PD 75,000): in M 3000000.00 F 1400000.00 I 200000.00 PD 75000.00 T 0.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,600,000.00
+    DOL 1.88
+    A: DFL 1.21 DTL 2.26 EPS 1.1042
+    B: DFL 1.42 DTL 2.67 EPS 1.1250
+    EBIT* 1,475,000.00 EPS* 1.0000
+    debt / both
+x0 no fixed cost no interest no PD: in M 3000000.00 F 0.00 I 0.00 PD 0.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 3,000,000.00
+    DOL 1.00
+    A: DFL 1.00 DTL 1.00 EPS 1.8750
+    B: DFL 1.07 DTL 1.07 EPS 2.1000
+    EBIT* 1,200,000.00 EPS* 0.7500
+    debt / both
+h rounding DTL vs DOL x DFL: in M 3000000.00 F 1300000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    EBIT 1,700,000.00
+    DOL 1.76
+    A: DFL 1.21 DTL 2.14 EPS 0.8750
+    B: DFL 1.42 DTL 2.50 EPS 0.9000
+    EBIT* 1,500,000.00 EPS* 0.7500
+    debt / both
+ri rule F = M: in M 3000000.00 F 3000000.00 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    invalid ebit_not_positive
+ri+ rule F = M + 0.01: in M 3000000.00 F 3000000.01 I 200000.00 PD 75000.00 T 25.00 N 1000000 dN 200000 dI 200000.00
+    invalid ebit_not_positive
+h plan A: DTL 2.14 shown DOL x shown DFL 2.13 equal False
+h plan B: DTL 2.50 shown DOL x shown DFL 2.50 equal True
+sample checks:
+    EPS_A = EPS_B at EBIT*: True
+    EBIT* = a_B + dI*N/dN: True
+    PD 0: EBIT* same for T 25 and T 0: True
+width:
+    wDOL M max F = M - 0.01: DOL 99,999,999,999.00 (17 chars)
+    wA F 0 I 999999900.00 PD 99.98 T 0.01: DFL_A = DTL_A 999,899,999,990,001.00 (22 chars) exact True
+    wB F 0 I 0 dI 999999900.00 PD 99.98 T 0.01: DFL_B = DTL_B 999,899,999,990,001.00 (22 chars) equity / both
+    ratio bound CAP * 9999 = 999,899,999,990,001.00 (22 chars)
+    wS EBIT* max (I, PD, dI max, T 99.99, N max, dN 1): 10,000,010,000,899,999,899.99 (29 chars)
+    wE EPS_B max (F 0 I 0 PD 0 T 0 N 1 dI 0.01): 999,999,999.9800 (16 chars); EPS* 999,999,999.9900 (dI max, dN 1)
+    wN EPS_B min (F = M - 0.01, I, PD, dI max, T 0, N 1): -2,999,999,999.9600 (19 chars)
+    wN EPS_A -999,999,999.9850
+random seed 65 ('debt', 'both') 9394
+random seed 65 ('indifferent', 'both') 4470
+random seed 65 ('equity', 'both') 2123
+random seed 65 ('equity', 'equityOnly') 1287
+random seed 65 ('equity', 'neither') 2196
+unreachable ('debt', 'equityOnly') seen: False
+unreachable ('debt', 'neither') seen: False
+unreachable ('indifferent', 'equityOnly') seen: False
+unreachable ('indifferent', 'neither') seen: False
+DFL_B > DFL_A whenever both defined: True
+EPS order matches choice: True

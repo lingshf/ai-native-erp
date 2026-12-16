@@ -1,0 +1,107 @@
+samples 58 (FA 32, MA 26)
+FA-1	689	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 2 Introduction to Financial Statements; 3 Analyzing and Recording Transactions; 4 The Adjustment Process; 5 Completing the Accounting Cycle | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第二章 会计基础; 第八章 财务报告 | 《会计》（注册会计师全国统一考试辅导教材）: 第一章 总论
+FA-2	640	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 6 Merchandising Transactions; 10 Inventory | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第三章 流动资产; 第五章 负债; 第七章 收入、费用和利润 | 《会计》（注册会计师全国统一考试辅导教材）: 第二章 存货; 收入
+FA-3	577	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 16 Statement of Cash Flows | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第八章 财务报告 | 《会计》（注册会计师全国统一考试辅导教材）: 财务报告
+MA-1	661	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 2 Building Blocks of Managerial Accounting; 3 Cost-Volume-Profit Analysis | 《管理会计学》（中国人民大学会计系列教材）: 第二章 成本性态分析; 第三章 本量利分析 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 第十五章 本量利分析
+MA-2	578	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 8 Standard Costs and Variances | 《管理会计学》（中国人民大学会计系列教材）: 标准成本控制 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 标准成本法
+MA-3	594	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 9 Responsibility Accounting and Decentralization | 《管理会计学》（中国人民大学会计系列教材）: 责任会计 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 产品成本计算
+MA-4	543	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 7 Budgeting | 《管理会计学》（中国人民大学会计系列教材）: 第 10 章 预算管理 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 全面预算
+FA-4	609	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 16 Statement of Cash Flows | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第八章 财务报告 | 《会计》（注册会计师全国统一考试辅导教材）: 财务报告
+MA-5	660	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 7 Budgeting (7.2); 8 Standard Costs and Variances (8.4–8.5) | 《管理会计学》（中国人民大学会计系列教材）: 第八章 标准成本法 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 第十三章 标准成本法
+MA-6	595	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 11 Capital Budgeting Decisions | 《管理会计学》（中国人民大学会计系列教材）: 长期投资决策 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 投资项目资本预算
+FA-5	638	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 13 Financial Statement Analysis | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第八章 财务报告 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 第二章 财务报表分析
+MA-7	596	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 6 Activity-Based, Variable, and Absorption Costing | 《管理会计学》（中国人民大学会计系列教材）: 作业成本计算 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 作业成本法
+FA-6	554	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 8 Fraud, Internal Controls, and Cash | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 流动资产（货币资金） | 《会计》（注册会计师全国统一考试辅导教材）: 金融资产（货币资金）
+MA-8	607	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 5 Process Costing | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第九章 产品成本核算 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 产品成本计算
+FA-7	604	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 9 Accounting for Receivables | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 流动资产（应收款项减值） | 《会计》（注册会计师全国统一考试辅导教材）: 金融工具（预期信用损失）
+MA-9	569	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 10 Short-Term Decision Making | 《管理会计学》（中国人民大学会计系列教材）: 短期经营决策 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 短期经营决策
+FA-8	539	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 10 Inventory | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 流动资产（存货） | 《会计》（注册会计师全国统一考试辅导教材）: 存货
+MA-10	566	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 10 Short-Term Decision Making | 《管理会计学》（中国人民大学会计系列教材）: 短期经营决策 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 短期经营决策
+FA-9	592	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 10 Inventory | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 流动资产（存货期末计量） | 《会计》（注册会计师全国统一考试辅导教材）: 第二章 存货（期末计量）
+MA-11	572	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 10 Short-Term Decision Making | 《管理会计学》（中国人民大学会计系列教材）: 短期经营决策 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 短期经营决策
+MA-12	577	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 10 Short-Term Decision Making | 《管理会计学》（中国人民大学会计系列教材）: 短期经营决策 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 短期经营决策
+FA-10	559	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 14 Corporation Accounting | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 所有者权益 | 《会计》（注册会计师全国统一考试辅导教材）: 所有者权益
+MA-13	602	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 9 Responsibility Accounting and Decentralization | 《管理会计学》（中国人民大学会计系列教材）: 业绩评价 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 业绩评价
+MA-14	614	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 9 Responsibility Accounting and Decentralization | 《管理会计学》（中国人民大学会计系列教材）: 责任会计 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 责任会计; 业绩评价
+FA-11	573	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 11 Long-Term Assets | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第七章 收入、费用和利润 | 《会计》（注册会计师全国统一考试辅导教材）: 所得税
+MA-15	583	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 4 Job Order Costing | 《管理会计学》（中国人民大学会计系列教材）: 产品成本计算：分批法 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 产品成本计算
+FA-12	453	OpenStax Principles of Accounting, Volume 1: Financial Accounting: Investments: the equity method | 《会计》（注册会计师全国统一考试辅导教材）: 长期股权投资
+FA-13	442	OpenStax Principles of Accounting, Volume 1: Financial Accounting: Investments: consolidation | 《会计》（注册会计师全国统一考试辅导教材）: 财务报告（合并财务报表）
+FA-14	420	OpenStax Principles of Accounting, Volume 1: Financial Accounting: Long-term liabilities | 《会计》（注册会计师全国统一考试辅导教材）: 租赁
+FA-15	406	OpenStax Principles of Accounting, Volume 1: Financial Accounting: Long-term liabilities | 《会计》（注册会计师全国统一考试辅导教材）: 金融工具
+FA-16	287	《会计》（注册会计师全国统一考试辅导教材）: 金融工具
+FA-17	298	《会计》（注册会计师全国统一考试辅导教材）: 金融工具
+FA-18	298	《会计》（注册会计师全国统一考试辅导教材）: 金融工具
+FA-19	278	《会计》（注册会计师全国统一考试辅导教材）: 金融工具
+FA-20	520	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 11 Long-Term Assets | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第四章 固定资产折旧 | 《会计》（注册会计师全国统一考试辅导教材）: 固定资产
+MA-16	572	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 6 Variable and Absorption Costing | 《管理会计学》（中国人民大学会计系列教材）: 变动成本法 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 变动成本法
+FA-21	520	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 4 The Adjustment Process | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 收入、费用和利润 | 《会计》（注册会计师全国统一考试辅导教材）: 收入
+MA-17	447	《管理会计学》（中国人民大学会计系列教材）: 产品成本计算 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 产品成本计算
+FA-22	396	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 11 Long-Term Assets | 《会计》（注册会计师全国统一考试辅导教材）: 无形资产
+MA-18	427	《管理会计学》（中国人民大学会计系列教材）: 产品成本计算 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 产品成本计算
+FA-23	372	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 14 Corporation Accounting | 《会计》（注册会计师全国统一考试辅导教材）: 每股收益
+MA-19	451	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 7 Budgeting | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 全面预算
+FA-24	395	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 12 Current Liabilities | 《会计》（注册会计师全国统一考试辅导教材）: 或有事项
+MA-20	461	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 7 Budgeting | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 营运资本管理
+FA-25	384	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 11 Long-Term Assets | 《会计》（注册会计师全国统一考试辅导教材）: 借款费用
+MA-21	552	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 2 Building Blocks of Managerial Accounting | 《管理会计学》（中国人民大学会计系列教材）: 第二章 成本性态分析 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 成本性态分析
+MA-22	558	OpenStax Principles of Accounting, Volume 2: Managerial Accounting: 3 Cost-Volume-Profit Analysis | 《管理会计学》（中国人民大学会计系列教材）: 第三章 本量利分析 | 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 第十五章 本量利分析
+FA-26	400	《会计》（注册会计师全国统一考试辅导教材）: 政府补助 | OpenStax Principles of Accounting, Volume 1: Financial Accounting: 11 Long-Term Assets
+FA-27	316	《会计》（注册会计师全国统一考试辅导教材）: 投资性房地产
+FA-28	287	《会计》（注册会计师全国统一考试辅导教材）: 资产减值
+MA-23	327	《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 资本成本
+MA-24	311	《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 业绩评价
+MA-25	315	《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 营运资本管理
+MA-26	323	《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分: 营运资本管理
+FA-29	256	《会计》（注册会计师全国统一考试辅导教材）: 股份支付
+FA-30	254	《会计》（注册会计师全国统一考试辅导教材）: 债务重组
+FA-31	289	《会计》（注册会计师全国统一考试辅导教材）: 非货币性资产交换
+FA-32	286	《会计》（注册会计师全国统一考试辅导教材）: 外币折算
+samples array bytes 27851; mean 480.2; max 689
+books: OpenStax Principles of Accounting, Volume 1: Financial Accounting=22, 《初级会计实务》（全国会计专业技术资格考试辅导教材）=14, 《会计》（注册会计师全国统一考试辅导教材）=31, OpenStax Principles of Accounting, Volume 2: Managerial Accounting=20, 《管理会计学》（中国人民大学会计系列教材）=19, 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分=27
+refs per sample: 3,2,1
+host FA-1: 4 FA-1,FA-3,MA-4,FA-4
+host FA-2: 2 FA-2,FA-5
+host MA-3: 1 MA-3
+hosts worst-case bytes 15001
+response worst-case bytes 42873
+section FA: 23 groups
+  总论: FA-1
+  存货: FA-2, FA-8, FA-9
+  财务报告: FA-3, FA-4, FA-13
+  财务报表分析: FA-5
+  金融资产: FA-6
+  金融工具: FA-7, FA-15, FA-16, FA-17, FA-18, FA-19
+  所有者权益: FA-10
+  所得税: FA-11
+  长期股权投资: FA-12
+  租赁: FA-14
+  固定资产: FA-20
+  收入: FA-21
+  无形资产: FA-22
+  每股收益: FA-23
+  或有事项: FA-24
+  借款费用: FA-25
+  政府补助: FA-26
+  投资性房地产: FA-27
+  资产减值: FA-28
+  股份支付: FA-29
+  债务重组: FA-30
+  非货币性资产交换: FA-31
+  外币折算: FA-32
+section MA: 13 groups
+  本量利分析: MA-1, MA-22
+  标准成本法: MA-2, MA-5
+  产品成本计算: MA-3, MA-8, MA-15, MA-17, MA-18
+  全面预算: MA-4, MA-19
+  投资项目资本预算: MA-6
+  作业成本法: MA-7
+  短期经营决策: MA-9, MA-10, MA-11, MA-12
+  业绩评价: MA-13, MA-24
+  责任会计: MA-14
+  变动成本法: MA-16
+  营运资本管理: MA-20, MA-25, MA-26
+  成本性态分析: MA-21
+  资本成本: MA-23
+groups total 36; table rows = 1 header + 2 sections + 36 groups + 58 samples = 97
+cap 100: samples 69001 + hosts 41401 -> response 110423
