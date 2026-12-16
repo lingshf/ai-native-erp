@@ -134,7 +134,8 @@ function EntryTable({ result, t, group }: Table & { result: NonmonetaryExchangeF
 }
 
 /**
- * FAMA-62 (D1240): the ratio line, the two bases side by side, the gain or loss claim, the entry
+ * FAMA-62 (D1240): the ratio line, the two bases side by side, the basis claim with its cost
+ * (at carrying amount it also says no gain or loss is recognised), the gain or loss claim, the entry
  * preview and the fixed notes. The sentences are the shared wording chosen only by
  * `result.claims` (S63 rules 23, 27, 31); a loss is emphasised and says 借记 in words.
  */
@@ -152,6 +153,7 @@ export function NonmonetaryExchangeResult({ result, language, t }: Shown) {
       <p className="ne-ratio">{nonmonetaryExchangeRatioText(language, result.bootRatio)}</p>
       <h4>{t("ne.measure")}</h4>
       <MeasureTable {...table} result={result} />
+      <p className="ne-note">{claims.basis}</p>
       {claims.gainLoss && <p className={lossClass}>{claims.gainLoss}</p>}
       <h4>{t("ne.entries")}</h4>
       <EntryTable {...table} result={result} />

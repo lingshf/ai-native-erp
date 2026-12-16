@@ -1,7 +1,7 @@
 // FAMA-62 (D1240 ⑥, S63 rules 27, 31): every contrast typed into the page shows its own figures —
-// the chosen column marked 本例, the other 对照 or 不适用 (k) — exactly the gain or loss sentence of
-// its own `result.claims` and none of another value's, the fixed note and the entry's total. A
-// loss is shown in words too (“（损失）” and 借记), not by colour alone.
+// the chosen column marked 本例, the other 对照 or 不适用 (k) — exactly the basis and the gain or loss
+// sentences of its own `result.claims` and none of another value's, the fixed note and the
+// entry's total. A loss is shown in words too (“（损失）” and 借记), not by colour alone.
 import {
   nonmonetaryExchangeClaimFigures,
   nonmonetaryExchangeClaimText,
@@ -41,12 +41,12 @@ const cases: [string, NonmonetaryExchangeContrast][] = [
   ...Object.entries(fa31Contrasts),
 ];
 
-/** The gain or loss sentence a contrast's claims choose, as the page words it ("" for none). */
-function gainLossOf({ expected }: NonmonetaryExchangeContrast, language: Language) {
+/** The claim sentences a contrast's claims choose, as the page words them (gainLoss "" for none). */
+function claimsOf({ expected }: NonmonetaryExchangeContrast, language: Language) {
   const figures = nonmonetaryExchangeClaimFigures(expected, (value) =>
     decimalText(value, language),
   );
-  return nonmonetaryExchangeClaimText(language, expected.claims, figures).gainLoss;
+  return nonmonetaryExchangeClaimText(language, expected.claims, figures);
 }
 
 /** One cell as the page shows it: 不适用, the amount, or a loss with its words. */
@@ -77,11 +77,13 @@ describe("FAMA-62 figures and claims per contrast (rule 31)", () => {
     const chosen = contrast.expected.basis === "fairValue" ? 0 : 1;
     expect(columnHeads()[chosen]).toContain(zh["ne.chosen"]);
     expect(columnHeads()[1 - chosen]).toContain(zh["ne.compared"]);
-    const own = gainLossOf(contrast, "zh");
-    if (own) expect(shown()).toContain(own);
-    const others = cases.map(([, other]) => gainLossOf(other, "zh"));
-    for (const sentence of others.filter((other) => other && other !== own))
-      expect(shown()).not.toContain(sentence);
+    const own = claimsOf(contrast, "zh");
+    expect(shown()).toContain(own.basis);
+    if (own.gainLoss) expect(shown()).toContain(own.gainLoss);
+    const others = cases.map(([, other]) => claimsOf(other, "zh"));
+    for (const key of ["basis", "gainLoss"] as const)
+      for (const sentence of others.map((other) => other[key]))
+        if (sentence && sentence !== own[key]) expect(shown()).not.toContain(sentence);
     expect(shown()).not.toMatch(NEVER);
     expect(shown()).toContain(nonmonetaryExchangePrinciple("zh"));
     expect(entryTotal()?.at(-1)).toBe(decimalText(contrast.total, "zh"));
@@ -96,18 +98,24 @@ describe("FAMA-62 figures and claims per contrast (rule 31)", () => {
     expect(emphasised).toContain("借记资产处置损益");
   });
 
-  it("c: at carrying amount there is no gain or loss sentence and no disposal line", async () => {
+  it("c: the basis sentence gives the cost and no gain or loss; no disposal line", async () => {
     await open();
     fill(fa31Contrasts.carryingBasis.inputs);
+    expect(shown()).toContain(
+      "以账面价值为基础计量，换入资产成本 = 换出资产账面价值 + 支付的补价 − 收到的补价 + 相关税费 = 660,000.00，不确认损益。",
+    );
     expect(shown()).not.toContain("资产处置损益");
+    expect(entries().map(([, name]) => name)).not.toContain(zh["ne.account.disposalGainLoss"]);
   });
 
   it.each([
     ["zh", zh],
     ["en", en],
-  ] as const)("speaks the sample's sentence and the fixed note in %s", async (language, t) => {
+  ] as const)("speaks the sample's sentences and the fixed note in %s", async (language, t) => {
     await open("?sample=FA-31", [], t as Text);
-    expect(shown()).toContain(gainLossOf(fa31NonmonetaryExchange, language));
+    const claims = claimsOf(fa31NonmonetaryExchange, language);
+    expect(shown()).toContain(claims.basis);
+    expect(shown()).toContain(claims.gainLoss);
     expect(shown()).toContain(nonmonetaryExchangePrinciple(language));
     expect(shown()).toContain(t["ne.previewOnly"]);
   });
