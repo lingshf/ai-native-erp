@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { parseBudgetInput } from "../../../../scripts/measure/bundle-budgets.mjs";
 import {
   assetBytes,
   checkBudgets,
@@ -223,4 +224,79 @@ test("M7: bundle-measure refuses short SHAs, branch names, an existing --work an
   assert.equal(missingWork.exitCode, EXIT_CODES.usage);
   assert.match(missingWork.message, /--work needs a value/);
   assert.equal(exitCodeOf(args(FULL_SHA)).exitCode, EXIT_CODES.pass);
+});
+
+// D1239: budgets text with the M7 arguments; noPathCheck fails if a path is checked first.
+const MEASURE_ARGS = ["--base", FULL_SHA, "--head", FULL_SHA, "--work", "w"];
+const BUDGET_FLAGS = [
+  ...["--first-screen", "+84", "--route", "src/A.tsx=+201"],
+  ...["--chunk", "_common.js=7", "--chunk", "assets/index.css=±3", "--d454"],
+];
+const noPathCheck = (): boolean => {
+  throw new Error("a path was checked before the budget input was refused");
+};
+const budgetsOf = (argv: string[]) => parseMeasureArgs(argv, () => false).budgets;
+const withBudgetInput = (text: string) => [...MEASURE_ARGS, "--budget-input", text];
+function exitCodeOf(run: () => unknown) {
+  try {
+    run();
+  } catch (error) {
+    return error.exitCode;
+  }
+  return EXIT_CODES.pass;
+}
+
+test("B1: --budget-input gives the same budgets as the equivalent budget flags", () => {
+  const text =
+    "--first-screen +84\t--route src/A.tsx=+201\n--chunk _common.js=7\r\n--chunk assets/index.css=±3 --d454";
+  assert.deepEqual(parseBudgetInput(text), BUDGET_FLAGS);
+  assert.deepEqual(parseBudgetArgs(parseBudgetInput(text)), parseBudgetArgs(BUDGET_FLAGS));
+  assert.deepEqual(budgetsOf(withBudgetInput(text)), budgetsOf([...MEASURE_ARGS, ...BUDGET_FLAGS]));
+});
+
+test("B2: only space, tab, LF and CR are whitespace; U+FEFF and U+00A0 are refused tokens", () => {
+  for (const blank of ["", " \t\n\r "]) {
+    assert.deepEqual(parseBudgetInput(blank), []);
+    assert.deepEqual(budgetsOf(withBudgetInput(blank)), NO_BUDGETS);
+  }
+  for (const notBlank of ["\uFEFF", " \u00A0 "]) {
+    assert.equal(
+      exitCodeOf(() => parseBudgetInput(notBlank)),
+      EXIT_CODES.usage,
+      notBlank,
+    );
+  }
+});
+
+test("B3: --budget-input refuses other flags, unsafe keys, bad limits and repeated items before any path check", () => {
+  const refused = [
+    ...["--verbose", `--base ${FULL_SHA}`, "--work /tmp/x", "--budget-input --d454"],
+    ...["--route src/A;.tsx=+1", "--chunk $x=+1", "--chunk `x`=+1", "--route a|b=+1"],
+    ...["--route -x.tsx=+1", "--route src/A.tsx", "--first-screen 1kb"],
+    ...["--route src/A.tsx=+1;echo", "--d454 --d454", "--first-screen +1 --first-screen 2"],
+    "--route src/A.tsx=+1 --route src/A.tsx=+2",
+  ];
+  for (const text of refused) {
+    const run = () => parseMeasureArgs(withBudgetInput(text), noPathCheck);
+    assert.equal(exitCodeOf(run), EXIT_CODES.usage, text);
+  }
+});
+
+test("B4: --budget-input and direct budget flags together are a usage error before any path check", () => {
+  let pathChecks = 0;
+  const countPathChecks = () => {
+    pathChecks += 1;
+    return false;
+  };
+  const both = [...withBudgetInput("--chunk _common.js=+1"), "--route", "src/A.tsx=+1"];
+  assert.equal(
+    exitCodeOf(() => parseMeasureArgs(both, countPathChecks)),
+    EXIT_CODES.usage,
+  );
+  const twice = [...withBudgetInput(""), "--budget-input", ""];
+  assert.equal(
+    exitCodeOf(() => parseMeasureArgs(twice, countPathChecks)),
+    EXIT_CODES.usage,
+  );
+  assert.equal(pathChecks, 0);
 });

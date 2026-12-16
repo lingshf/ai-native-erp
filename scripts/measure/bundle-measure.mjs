@@ -1,12 +1,13 @@
 // Builds base and head in fresh detached worktrees, prints the build provenance of each side
 // (D460 / D487) and compares the two builds with bundle-compare.mjs.
 // Usage: node scripts/measure/bundle-measure.mjs --base <sha> --head <sha> --work <new-dir>
-//          [--repo <dir>] [budget flags of bundle-compare.mjs]
+//          [--repo <dir>] [budget flags of bundle-compare.mjs | --budget-input "<budget flags>"]
 // The script never deletes anything; it prints the cleanup commands at the end.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { release, type, version } from "node:os";
 import { join, resolve } from "node:path";
+import { isBudgetFlag, parseBudgetInput } from "./bundle-budgets.mjs";
 import {
   compareDists,
   EXIT_CODES,
@@ -20,6 +21,7 @@ const FULL_SHA = new RegExp(`^[0-9a-f]{${SHA_LENGTH}}$`);
 const SIDES = ["base", "head"];
 const MEASURE_FLAGS = { "--base": "base", "--head": "head", "--work": "work", "--repo": "repo" };
 const REQUIRED_FLAGS = ["--base", "--head", "--work"];
+const BUDGET_INPUT_FLAG = "--budget-input";
 const INSTALL_ARGS = ["ci", "--no-audit", "--no-fund"];
 const BUILD_ARGS = ["run", "build", "--workspace", "@erp/web", "--", "--manifest"];
 const DIST_PATH = join("packages", "web", "dist");
@@ -40,9 +42,24 @@ function readMeasureFlags(rest) {
   return values;
 }
 
+// D1239: `--budget-input <text>` stands for the budget flags it contains, so it excludes them.
+function expandBudgetInput(argv) {
+  const index = argv.indexOf(BUDGET_INPUT_FLAG);
+  if (index === -1) return argv;
+  const text = argv[index + 1];
+  if (text === undefined) throw usageError(`${BUDGET_INPUT_FLAG} needs a value`);
+  const others = [...argv.slice(0, index), ...argv.slice(index + 2)];
+  if (others.includes(BUDGET_INPUT_FLAG)) throw usageError(`${BUDGET_INPUT_FLAG} is given twice`);
+  if (others.some(isBudgetFlag)) {
+    throw usageError(`${BUDGET_INPUT_FLAG} cannot be combined with budget flags`);
+  }
+  return [...others, ...parseBudgetInput(text)];
+}
+
 // D487: only exact commits are measured, each in a new directory that this script creates.
+// Usage errors in the arguments, budgets included, are thrown before any worktree exists.
 export function parseMeasureArgs(argv, pathExists = existsSync) {
-  const { budgets, rest } = parseBudgetArgs(argv);
+  const { budgets, rest } = parseBudgetArgs(expandBudgetInput(argv));
   const values = readMeasureFlags(rest);
   for (const side of SIDES) {
     if (!FULL_SHA.test(values[side])) {

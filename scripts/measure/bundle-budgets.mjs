@@ -81,10 +81,47 @@ const BUDGET_FLAGS = {
   "--chunk": (budgets, value) => addKeyedLimit(budgets.chunk, "--chunk", value),
   "--route": (budgets, value) => addKeyedLimit(budgets.route, "--route", value),
 };
-function addKeyedLimit(target, flag, value) {
+function splitKeyedLimit(flag, value) {
   const separator = value?.lastIndexOf("=") ?? -1;
   if (separator <= 0) throw usageError(`${flag} needs <key>=<limit>, got "${value}"`);
-  target.set(value.slice(0, separator), parseLimit(value.slice(separator + 1)));
+  return { key: value.slice(0, separator), limit: value.slice(separator + 1) };
+}
+function addKeyedLimit(target, flag, value) {
+  const { key, limit } = splitKeyedLimit(flag, value);
+  target.set(key, parseLimit(limit));
+}
+
+export const isBudgetFlag = (token) => token === "--d454" || Object.hasOwn(BUDGET_FLAGS, token);
+
+// D1239: --budget-input separators are exactly these four ASCII characters, shared with the
+// workflow's `trimmed`; U+FEFF, U+00A0 and other characters are tokens, not whitespace.
+const BUDGET_INPUT_WHITESPACE = /[ \t\n\r]+/;
+const BUDGET_INPUT_KEY = /^[A-Za-z0-9._/@][A-Za-z0-9._/@-]*$/;
+
+function budgetInputItem(flag, value) {
+  if (flag === "--first-screen") return flag;
+  const { key } = splitKeyedLimit(flag, value);
+  if (!BUDGET_INPUT_KEY.test(key)) {
+    throw usageError(
+      `--budget-input: key "${key}" may only use A-Z a-z 0-9 . _ / @ - and not start with -`,
+    );
+  }
+  return `${flag} ${key}`;
+}
+
+// D1239: splits the workflow's budgets text into the argv of the budget flags; only those flags
+// are allowed, each item at most once. Limits are left to parseBudgetArgs.
+export function parseBudgetInput(text) {
+  const tokens = text.split(BUDGET_INPUT_WHITESPACE).filter((token) => token !== "");
+  const seen = new Set();
+  for (let index = 0; index < tokens.length; index += 1) {
+    const flag = tokens[index];
+    if (!isBudgetFlag(flag)) throw usageError(`--budget-input: "${flag}" is not a budget flag`);
+    const item = flag === "--d454" ? flag : budgetInputItem(flag, tokens[++index]);
+    if (seen.has(item)) throw usageError(`--budget-input: ${item} is given twice`);
+    seen.add(item);
+  }
+  return tokens;
 }
 
 // Takes the budget flags out of argv; every other token is returned in `rest` for the caller.

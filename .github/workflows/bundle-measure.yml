@@ -14,6 +14,14 @@ on:
         description: Head branch, tag or SHA (normally the PR's final head)
         required: true
         type: string
+      budgets:
+        description: >-
+          Same budget flags as bundle-measure.mjs, separated by spaces, for example
+          --first-screen +130 --route src/X.tsx=+20480 --chunk src/X.tsx=+20480
+          (empty: no budgets, exit 1 is evidence only)
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -25,6 +33,8 @@ jobs:
     env:
       BASE_REF: ${{ inputs.base }}
       HEAD_REF: ${{ inputs.head }}
+      # D1239: the budgets text only reaches the steps through env and is passed as one argument.
+      BUDGETS: ${{ inputs.budgets }}
       REPORT: artifacts/ci/bundle-measure.txt
     steps:
       # No credential is left in .git: the selected revisions' npm scripts and Vite config run below.
@@ -54,24 +64,36 @@ jobs:
           HEAD_SHA: ${{ steps.sha.outputs.head }}
         run: |
           mkdir -p "$(dirname "$REPORT")"
+          # Whitespace is exactly space, tab, LF and CR, as in parseBudgetInput; U+FEFF is not.
+          trimmed="${BUDGETS//[$' \t\n\r']/}"
+          budgeted=$([ -n "$trimmed" ] && echo true || echo false)
+          echo "budgeted=$budgeted" >> "$GITHUB_OUTPUT"
           set +e
           node scripts/measure/bundle-measure.mjs --base "$BASE_SHA" --head "$HEAD_SHA" \
-            --work "$RUNNER_TEMP/bundle-measure" 2>&1 | tee "$REPORT"
+            --work "$RUNNER_TEMP/bundle-measure" --budget-input "$BUDGETS" 2>&1 | tee "$REPORT"
           code=${PIPESTATUS[0]}
           echo "exit-code=$code" >> "$GITHUB_OUTPUT"
-          # No budgets are passed, so 1 only means "some item is not ±0": that is the evidence.
-          # 2 (usage) and 3 (provenance: lockfile differs, npm ci or build failed) fail the job.
-          [ "$code" -le 1 ]
+          # Without budgets, 1 only means "some item is not ±0": that is the evidence, the job passes.
+          # With budgets, 1 means an item is over its limit or an unlisted item changed: the job fails.
+          # 2 (usage) and 3 (provenance: lockfile differs, npm ci or build failed) always fail the job.
+          if [ "$budgeted" = true ]; then [ "$code" -eq 0 ]; else [ "$code" -le 1 ]; fi
       - name: Job summary
         if: always() && steps.measure.outputs.exit-code != ''
         env:
           BASE_SHA: ${{ steps.sha.outputs.base }}
           HEAD_SHA: ${{ steps.sha.outputs.head }}
           EXIT_CODE: ${{ steps.measure.outputs.exit-code }}
+          BUDGETED: ${{ steps.measure.outputs.budgeted }}
         run: |
           {
             echo "# Bundle measure (D695, Linux)"
             echo "base \`$BASE_SHA\` → head \`$HEAD_SHA\`, bundle-measure exit code $EXIT_CODE"
+            if [ "$BUDGETED" = true ]; then
+              printf 'budgets: %s\n' "$BUDGETS"
+            else
+              echo "budgets: (none; exit 1 is evidence only)"
+            fi
+            grep '^RESULT: ' "$REPORT" || echo "RESULT: (none; stopped before the comparison)"
             echo
             sed -n '/^## First screen/,/^## Asset SHA-256/p' "$REPORT" | sed '$d'
           } >> "$GITHUB_STEP_SUMMARY"
