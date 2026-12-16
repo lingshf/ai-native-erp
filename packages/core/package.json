@@ -153,6 +153,9 @@
     "./contracts/nonmonetary-exchange": "./src/contracts/nonmonetary-exchange.ts",
     "./contracts/nonmonetary-exchange-claims": "./src/contracts/nonmonetary-exchange-claims.ts",
     "./contracts/nonmonetary-exchange-schema": "./src/contracts/nonmonetary-exchange-schema.ts",
+    "./contracts/fx-statement-translation": "./src/contracts/fx-statement-translation.ts",
+    "./contracts/fx-statement-translation-claims": "./src/contracts/fx-statement-translation-claims.ts",
+    "./contracts/fx-statement-translation-schema": "./src/contracts/fx-statement-translation-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

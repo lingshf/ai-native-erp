@@ -33,6 +33,7 @@ import { fa28AssetGroupImpairment as fa28 } from "./fa28-asset-group-impairment.
 import { fa29ShareBasedPayment as fa29 } from "./fa29-share-based-payment.ts";
 import { fa30DebtRestructuring as fa30 } from "./fa30-debt-restructuring.ts";
 import { fa31NonmonetaryExchange as fa31 } from "./fa31-nonmonetary-exchange.ts";
+import { fa32FxStatementTranslation as fa32 } from "./fa32-fx-statement-translation.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -56,6 +57,7 @@ import { fa28Figures } from "./figures-fa28.ts";
 import { fa29Figures } from "./figures-fa29.ts";
 import { fa30Figures } from "./figures-fa30.ts";
 import { fa31Figures } from "./figures-fa31.ts";
+import { fa32Figures } from "./figures-fa32.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -212,4 +214,10 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
   { ...about(fa29), ...calculator, route: "/share-based-payment", figures: fa29Figures(fa29) },
   { ...about(fa30), ...calculator, route: "/debt-restructuring", figures: fa30Figures(fa30) },
   { ...about(fa31), ...calculator, route: "/nonmonetary-exchange", figures: fa31Figures(fa31) },
+  {
+    ...about(fa32),
+    ...calculator,
+    route: "/fx-statement-translation",
+    figures: fa32Figures(fa32),
+  },
 ];

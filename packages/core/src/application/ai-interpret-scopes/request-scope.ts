@@ -125,4 +125,5 @@ export type AiInterpretScope =
   | { readonly kind: "debtRestructuring"; readonly input: unknown }
   | { readonly kind: "creditPolicy"; readonly input: unknown }
   | { readonly kind: "optimalCashBalance"; readonly input: unknown }
-  | { readonly kind: "nonmonetaryExchange"; readonly input: unknown };
+  | { readonly kind: "nonmonetaryExchange"; readonly input: unknown }
+  | { readonly kind: "fxStatementTranslation"; readonly input: unknown };

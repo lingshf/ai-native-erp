@@ -161,6 +161,9 @@ export const OptimalCashBalance = lazy(
 export const NonmonetaryExchange = lazy(
   () => import("../nonmonetary-exchange/NonmonetaryExchange.tsx"),
 );
+export const FxStatementTranslation = lazy(
+  () => import("../fx-statement-translation/FxStatementTranslation.tsx"),
+);
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));

@@ -361,6 +361,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-63 (D1251): appended after nonmonetary-exchange.
+  [
+    "/fx-statement-translation",
+    "/fx-statement-translation",
+    "../src/fx-statement-translation/FxStatementTranslation.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -567,6 +575,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.instruments",
     "shell.consolidationElimination",
     "/consolidation-elimination",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.fxStatementTranslation",
+    "/fx-statement-translation",
     false,
   ],
   ["shell.nav.topics", "shell.nav.liabilities", "shell.leaseLiability", "/lease-liability", false],

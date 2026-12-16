@@ -139,6 +139,7 @@ export * from "./debt-restructuring.ts";
 export * from "./credit-policy.ts";
 export * from "./optimal-cash-balance.ts";
 export * from "./nonmonetary-exchange.ts";
+export * from "./fx-statement-translation.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

@@ -1,0 +1,97 @@
+/* FAMA-63 (D1251): the foreign-currency statement translation page. Shared looks live in
+ * components.css; this lays out the three groups of inputs and the translated balance sheet, and
+ * keeps every figure on one line: the table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.fst,
+.fst-inputs,
+.fst-results,
+.fst-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.fst h3,
+.fst h4,
+.fst-note,
+.fst-line,
+.fst-claim {
+  margin: 0;
+}
+.fst-note,
+.fst .fst-muted {
+  color: var(--color-text-muted);
+}
+.fst-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.fst-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.fst-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.fst-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.fst-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.fst-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to −301,999,699,996.98 stays on one line (rule 28); a row's label wraps instead,
+   between words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere
+   would otherwise split it into letters at 390 px, and the table scrolls in its wrapper. */
+.fst-table th,
+.fst-table td {
+  white-space: nowrap;
+}
+.fst-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.fst .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.fst-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative figure has a minus sign and a debit claim says 借记, not only the colour. */
+.fst .fst-negative {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.fst-line {
+  overflow-wrap: anywhere;
+}
+.fst-claim,
+.fst-stale {
+  font-weight: 600;
+}
+.fst-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.fst-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

@@ -156,6 +156,9 @@ const domainContracts = [
   "nonmonetary-exchange",
   "nonmonetary-exchange-claims",
   "nonmonetary-exchange-schema",
+  "fx-statement-translation",
+  "fx-statement-translation-claims",
+  "fx-statement-translation-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",
