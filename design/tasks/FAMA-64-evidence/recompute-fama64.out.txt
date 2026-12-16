@@ -1,0 +1,65 @@
+sample: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 525,000.00 D1 25,000.00 L1 0.00 R 25,000.00 U 0.00 CA1 525,000.00 net 25,000.00 {'classification': 'impaired', 'remeasurement': 'reversal'}
+a capped FV1 600,000: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 600000.00 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 585,000.00 D1 85,000.00 L1 0.00 R 50,000.00 U 35,000.00 CA1 550,000.00 net 0.00 {'classification': 'impaired', 'remeasurement': 'capped'}
+b impairment FV1 480,000: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 480000.00 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 465,000.00 D1 -35,000.00 L1 35,000.00 R 0.00 U 0.00 CA1 465,000.00 net 85,000.00 {'classification': 'impaired', 'remeasurement': 'impairment'}
+c none FV1 520,000 CS1 20,000: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 520000.00 CS1 20000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 500,000.00 D1 0.00 L1 0.00 R 0.00 U 0.00 CA1 500,000.00 net 50,000.00 {'classification': 'impaired', 'remeasurement': 'none'}
+d FV0 600,000: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 600000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    BV 550,000.00 NRV0 580,000.00 L0 0.00 CA0 550,000.00 NRV1 525,000.00 D1 -25,000.00 L1 25,000.00 R 0.00 U 0.00 CA1 525,000.00 net 25,000.00 {'classification': 'none', 'remeasurement': 'impairment'}
+e d + FV1 600,000: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 600000.00 CS0 20000.00 FV1 600000.00 CS1 15000.00
+    BV 550,000.00 NRV0 580,000.00 L0 0.00 CA0 550,000.00 NRV1 585,000.00 D1 35,000.00 L1 0.00 R 0.00 U 35,000.00 CA1 550,000.00 net 0.00 {'classification': 'none', 'remeasurement': 'capped'}
+f d + FV1 565,000: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 600000.00 CS0 20000.00 FV1 565000.00 CS1 15000.00
+    BV 550,000.00 NRV0 580,000.00 L0 0.00 CA0 550,000.00 NRV1 550,000.00 D1 0.00 L1 0.00 R 0.00 U 0.00 CA1 550,000.00 net 0.00 {'classification': 'none', 'remeasurement': 'none'}
+g NRV0 = BV (FV0 570,000): in C 1000000.00 AD 400000.00 I0 50000.00 FV0 570000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    BV 550,000.00 NRV0 550,000.00 L0 0.00 CA0 550,000.00 NRV1 525,000.00 D1 -25,000.00 L1 25,000.00 R 0.00 U 0.00 CA1 525,000.00 net 25,000.00 {'classification': 'none', 'remeasurement': 'impairment'}
+r= NRV1 550,000.00: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 565000.00 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 550,000.00 D1 50,000.00 L1 0.00 R 50,000.00 U 0.00 CA1 550,000.00 net 0.00 {'classification': 'impaired', 'remeasurement': 'reversal'}
+r+ NRV1 550,000.01: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 565000.01 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 550,000.01 D1 50,000.01 L1 0.00 R 50,000.00 U 0.01 CA1 550,000.00 net 0.00 {'classification': 'impaired', 'remeasurement': 'capped'}
+z0 C = AD, BV 0: in C 100000.00 AD 100000.00 I0 0 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    BV 0.00 NRV0 500,000.00 L0 0.00 CA0 0.00 NRV1 525,000.00 D1 525,000.00 L1 0.00 R 0.00 U 525,000.00 CA1 0.00 net 0.00 {'classification': 'none', 'remeasurement': 'capped'}
+k FV1 = CS1, NRV1 0: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 15000.00 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 0.00 D1 -500,000.00 L1 500,000.00 R 0.00 U 0.00 CA1 0.00 net 550,000.00 {'classification': 'impaired', 'remeasurement': 'impairment'}
+w1 widest L0 and R: in C 999999999.99 AD 0 I0 0 FV0 0 CS0 0 FV1 999999999.99 CS1 0
+    BV 999,999,999.99 NRV0 0.00 L0 999,999,999.99 CA0 0.00 NRV1 999,999,999.99 D1 999,999,999.99 L1 0.00 R 999,999,999.99 U 0.00 CA1 999,999,999.99 net 0.00 {'classification': 'impaired', 'remeasurement': 'reversal'}
+w2 widest L1: in C 999999999.99 AD 0 I0 0 FV0 999999999.99 CS0 0 FV1 0 CS1 0
+    BV 999,999,999.99 NRV0 999,999,999.99 L0 0.00 CA0 999,999,999.99 NRV1 0.00 D1 -999,999,999.99 L1 999,999,999.99 R 0.00 U 0.00 CA1 0.00 net 999,999,999.99 {'classification': 'none', 'remeasurement': 'impairment'}
+w3 widest U: in C 0.01 AD 0.01 I0 0 FV0 0 CS0 0 FV1 999999999.99 CS1 0
+    BV 0.00 NRV0 0.00 L0 0.00 CA0 0.00 NRV1 999,999,999.99 D1 999,999,999.99 L1 0.00 R 0.00 U 999,999,999.99 CA1 0.00 net 0.00 {'classification': 'none', 'remeasurement': 'capped'}
+n1: in C  AD abc I0 50000.00 FV0 520000.00 CS0 -0.01 FV1 540000.00 CS1 15000.00
+    field cost:required accumulatedDepreciation:invalid classificationCostsToSell:out_of_range
+n2: in C -0 AD 400000.00 I0 -0 FV0 520000.00 CS0 20000.00 FV1 1000000000.00 CS1 15000.00
+    field cost:out_of_range closingFairValue:out_of_range
+n3: in C 000000000001000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 1.001
+    field cost:invalid closingCostsToSell:invalid
+n3' 20 chars: in C 00000000001000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    BV 550,000.00 NRV0 500,000.00 L0 50,000.00 CA0 500,000.00 NRV1 525,000.00 D1 25,000.00 L1 0.00 R 25,000.00 U 0.00 CA1 525,000.00 net 25,000.00 {'classification': 'impaired', 'remeasurement': 'reversal'}
+rb AD + I0 > C: in C 1000000.00 AD 400000.00 I0 600000.01 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    invalid book_value_negative
+rb= AD + I0 = C: in C 1000000.00 AD 400000.00 I0 600000.00 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 15000.00
+    BV 0.00 NRV0 500,000.00 L0 0.00 CA0 0.00 NRV1 525,000.00 D1 525,000.00 L1 0.00 R 0.00 U 525,000.00 CA1 0.00 net 0.00 {'classification': 'none', 'remeasurement': 'capped'}
+rc0 CS0 > FV0: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 520000.01 FV1 540000.00 CS1 15000.00
+    invalid classification_net_negative
+rc1 CS1 > FV1: in C 1000000.00 AD 400000.00 I0 50000.00 FV0 520000.00 CS0 20000.00 FV1 540000.00 CS1 540000.01
+    invalid closing_net_negative
+rall three rules: in C 1000000.00 AD 400000.00 I0 600000.01 FV0 520000.00 CS0 520000.01 FV1 540000.00 CS1 540000.01
+    invalid book_value_negative classification_net_negative closing_net_negative
+cap M 999,999,999.99 -> 14 chars; every shown amount lies in [0, M]
+reached: w1 L0 = M True ; w1 R = M True ; w2 L1 = M True ; w3 U = M True
+branch ('impaired', 'capped') first witness: a capped FV1 600,000
+branch ('impaired', 'impairment') first witness: b impairment FV1 480,000
+branch ('impaired', 'none') first witness: c none FV1 520,000 CS1 20,000
+branch ('impaired', 'reversal') first witness: sample
+branch ('none', 'capped') first witness: e d + FV1 600,000
+branch ('none', 'impairment') first witness: d FV0 600,000
+branch ('none', 'none') first witness: f d + FV1 565,000
+random seed 64 ('impaired', 'capped') 1877
+random seed 64 ('impaired', 'impairment') 681
+random seed 64 ('impaired', 'none') 357
+random seed 64 ('impaired', 'reversal') 671
+random seed 64 ('none', 'capped') 13959
+random seed 64 ('none', 'impairment') 2266
+random seed 64 ('none', 'none') 189
+unreachable ('none', 'reversal') seen: False
