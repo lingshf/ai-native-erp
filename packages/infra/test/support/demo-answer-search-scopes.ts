@@ -98,6 +98,9 @@ import {
   type NonmonetaryExchangeInput,
   calculateNonmonetaryExchange,
   nonmonetaryExchangeContextResult,
+  type FxStatementTranslationInput,
+  calculateFxStatementTranslation,
+  fxStatementTranslationContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -193,6 +196,11 @@ const optimalCashBalanceClaims = (input: OptimalCashBalanceInput) => {
 /** FA-31's two enum claims, decided inside the calculation (FAMA-62, D1240). */
 const nonmonetaryExchangeClaims = (input: NonmonetaryExchangeInput) => {
   const calculated = calculateNonmonetaryExchange(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** FA-32's one enum claim, decided inside the calculation (FAMA-63, D1251). */
+const fxStatementTranslationClaims = (input: FxStatementTranslationInput) => {
+  const calculated = calculateFxStatementTranslation(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -337,6 +345,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: nonmonetaryExchangeClaims,
   },
+  {
+    ...reshaped(
+      "fxStatementTranslation",
+      "input",
+      calculateFxStatementTranslation,
+      fxStatementTranslationContextResult,
+    ),
+    claim: fxStatementTranslationClaims,
+  },
 ];
 
 /**
@@ -361,7 +378,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61 and FAMA-62 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62 and FAMA-63 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -373,6 +390,7 @@ export const splitSearchScopes = {
     "creditPolicy",
     "optimalCashBalance",
     "nonmonetaryExchange",
+    "fxStatementTranslation",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

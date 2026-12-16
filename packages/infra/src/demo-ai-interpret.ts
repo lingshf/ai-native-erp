@@ -71,6 +71,7 @@ import { demoDebtRestructuring } from "./demo-ai-debt-restructuring.ts";
 import { demoCreditPolicy } from "./demo-ai-credit-policy.ts";
 import { demoOptimalCashBalance } from "./demo-ai-optimal-cash-balance.ts";
 import { demoNonmonetaryExchange } from "./demo-ai-nonmonetary-exchange.ts";
+import { demoFxStatementTranslation } from "./demo-ai-fx-statement-translation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
@@ -188,6 +189,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "creditPolicy") return demoCreditPolicy(context);
   if (context.scope === "optimalCashBalance") return demoOptimalCashBalance(context);
   if (context.scope === "nonmonetaryExchange") return demoNonmonetaryExchange(context);
+  if (context.scope === "fxStatementTranslation") return demoFxStatementTranslation(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

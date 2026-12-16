@@ -59,6 +59,7 @@ import { debtRestructuringInputSchema } from "./debt-restructuring-schema.ts";
 import { creditPolicyInputSchema } from "./credit-policy-schema.ts";
 import { optimalCashBalanceInputSchema } from "./optimal-cash-balance-schema.ts";
 import { nonmonetaryExchangeInputSchema } from "./nonmonetary-exchange-schema.ts";
+import { fxStatementTranslationInputSchema } from "./fx-statement-translation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -185,6 +186,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-60 (D1232) swaps `creditPolicy`.
 // FAMA-61 (D1233) swaps `optimalCashBalance`.
 // FAMA-62 (D1240) swaps `nonmonetaryExchange`.
+// FAMA-63 (D1251) swaps `fxStatementTranslation`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -312,6 +314,10 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("creditPolicy"), input: creditPolicyInputSchema }),
   z.strictObject({ kind: z.literal("optimalCashBalance"), input: optimalCashBalanceInputSchema }),
   z.strictObject({ kind: z.literal("nonmonetaryExchange"), input: nonmonetaryExchangeInputSchema }),
+  z.strictObject({
+    kind: z.literal("fxStatementTranslation"),
+    input: fxStatementTranslationInputSchema,
+  }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

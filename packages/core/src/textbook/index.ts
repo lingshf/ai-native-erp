@@ -422,3 +422,16 @@ export {
 } from "./fa31-nonmonetary-exchange.ts";
 export { fa31Contrasts, fa31Grid, fa31RuleCases } from "./fa31-nonmonetary-exchange-contrasts.ts";
 export { fa31Figures } from "./figures-fa31.ts";
+export type * from "./fx-statement-translation-types.ts";
+export {
+  type Fa32Change,
+  type Fa32Equity,
+  type Fa32Translated,
+  fa32Expectation,
+  fa32FieldErrors,
+  fa32FxStatementTranslation,
+  fa32Inputs,
+  withFa32,
+} from "./fa32-fx-statement-translation.ts";
+export { fa32Contrasts } from "./fa32-fx-statement-translation-contrasts.ts";
+export { fa32Figures } from "./figures-fa32.ts";

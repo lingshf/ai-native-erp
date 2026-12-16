@@ -92,6 +92,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/bond-payable" },
           { to: "/equity-method" },
           { to: "/consolidation-elimination" },
+          { to: "/fx-statement-translation" },
         ],
       },
       {

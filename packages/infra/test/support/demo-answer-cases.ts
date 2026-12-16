@@ -49,6 +49,7 @@ import { debtRestructuringAnswerCases } from "./demo-answer-cases-debt-restructu
 import { creditPolicyAnswerCases } from "./demo-answer-cases-credit-policy.ts";
 import { optimalCashBalanceAnswerCases } from "./demo-answer-cases-optimal-cash-balance.ts";
 import { nonmonetaryExchangeAnswerCases } from "./demo-answer-cases-nonmonetary-exchange.ts";
+import { fxStatementTranslationAnswerCases } from "./demo-answer-cases-fx-statement-translation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -112,6 +113,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...creditPolicyAnswerCases,
   ...optimalCashBalanceAnswerCases,
   ...nonmonetaryExchangeAnswerCases,
+  ...fxStatementTranslationAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

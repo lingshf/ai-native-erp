@@ -339,6 +339,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("nonmonetaryExchange"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-63 (D1251): FA-32's nine translation inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("fxStatementTranslation"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
