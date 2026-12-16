@@ -344,6 +344,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("fxStatementTranslation"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-64 (D1256): FA-33's seven held-for-sale inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("heldForSale"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

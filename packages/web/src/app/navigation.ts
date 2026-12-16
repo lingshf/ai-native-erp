@@ -80,6 +80,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/borrowing-costs" },
           { to: "/government-grants" },
           { to: "/nonmonetary-exchange" },
+          { to: "/held-for-sale" },
         ],
       },
       {

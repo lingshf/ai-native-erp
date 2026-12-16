@@ -92,3 +92,4 @@ export type { CreditPolicyContext } from "./credit-policy.ts";
 export type { OptimalCashBalanceContext } from "./optimal-cash-balance.ts";
 export type { NonmonetaryExchangeContext } from "./nonmonetary-exchange.ts";
 export type { FxStatementTranslationContext } from "./fx-statement-translation.ts";
+export type { HeldForSaleContext } from "./held-for-sale.ts";

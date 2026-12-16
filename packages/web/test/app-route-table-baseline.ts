@@ -369,6 +369,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-64 (D1256): appended after fx-statement-translation.
+  [
+    "/held-for-sale",
+    "/held-for-sale",
+    "../src/held-for-sale/HeldForSale.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -552,6 +560,7 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "/nonmonetary-exchange",
     false,
   ],
+  ["shell.nav.topics", "shell.nav.assets", "shell.heldForSale", "/held-for-sale", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.debtInvestment", "/debt-investment", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.fvociDebt", "/fvoci-debt", false],
   [

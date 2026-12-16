@@ -985,5 +985,17 @@
   "packages/web/test/fx-statement-translation-state.test.tsx": 4200,
   "packages/web/test/use-reset-on-company-change.test.tsx": 100,
   "packages/web/test/company-round-trip-reset-fa.test.tsx": 6500,
-  "packages/web/test/company-round-trip-reset-ma.test.tsx": 6500
+  "packages/web/test/company-round-trip-reset-ma.test.tsx": 6500,
+  "packages/core/test/application/held-for-sale.test.ts": 100,
+  "packages/core/test/application/held-for-sale-fields.test.ts": 100,
+  "packages/core/test/application/held-for-sale-interpret.test.ts": 100,
+  "packages/core/test/application/held-for-sale-properties.test.ts": 1400,
+  "packages/infra/test/demo-ai-held-for-sale.test.ts": 50,
+  "packages/infra/test/http/ai-interpret-fa-s71-held-for-sale.test.ts": 3100,
+  "packages/infra/test/scenarios/textbook/fa33-held-for-sale.test.ts": 900,
+  "packages/web/test/held-for-sale.test.tsx": 2000,
+  "packages/web/test/held-for-sale-claims.test.tsx": 2900,
+  "packages/web/test/held-for-sale-loading.test.tsx": 2900,
+  "packages/web/test/held-for-sale-races.test.tsx": 3600,
+  "packages/web/test/held-for-sale-state.test.tsx": 4200
 }
