@@ -111,7 +111,7 @@ describe("make-or-buy page: the contrasts (FAMA-21)", () => {
       expect(decision()).toBe(word);
       expect(screen.getByText(price)).toBeTruthy();
       expect(Boolean(screen.queryByText(zh["makeOrBuy.decisionNote.indifferent"]))).toBe(note);
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     },
   );
 });
@@ -136,8 +136,13 @@ describe("make-or-buy page: inputs and errors (FAMA-21)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noResult(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("make-or-buy-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["makeOrBuy.explain"]}`,
+          description: `${zh["makeOrBuy.incomplete"]} ${zh["makeOrBuy.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -150,7 +155,7 @@ describe("make-or-buy page: inputs and errors (FAMA-21)", () => {
     expect(noResult(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await relevant(zh))).toEqual(expectedTables(zh, "zh", ma10).relevant);
   });

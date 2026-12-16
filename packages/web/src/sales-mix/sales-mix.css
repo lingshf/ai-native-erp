@@ -13,11 +13,11 @@
   align-items: start;
 }
 .sm h3,
-.sm h4,
-.sm-note {
+.sm h4 {
   margin: 0;
 }
 .sm-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .sm-assumptions {
@@ -63,8 +63,8 @@
 /* Negative margins, W ≤ 0 and an unreachable target (D1174). */
 .sm .sm-emphasis {
   color: var(--color-primary);
+  font-weight: 600;
 }
-.sm .sm-emphasis,
 .sm-stale {
   font-weight: 600;
 }

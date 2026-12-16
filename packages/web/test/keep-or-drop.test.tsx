@@ -113,7 +113,7 @@ describe("keep-or-drop page: the contrasts (FAMA-23)", () => {
       expect(decision()).toBe(word);
       expect(screen.getByText(change(difference))).toBeTruthy();
       expect(Boolean(screen.queryByText(zh["keepOrDrop.decisionNote.indifferent"]))).toBe(note);
-      expect(explain(zh).disabled).toBe(false);
+      expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     },
   );
 });
@@ -137,8 +137,13 @@ describe("keep-or-drop page: inputs and errors (FAMA-23)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noResult(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("keep-or-drop-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["keepOrDrop.explain"]}`,
+          description: `${zh["keepOrDrop.incomplete"]} ${zh["keepOrDrop.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -151,7 +156,7 @@ describe("keep-or-drop page: inputs and errors (FAMA-23)", () => {
     expect(noResult(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await product(zh))).toEqual(expectedTables(zh, "zh", ma11).product);
   });

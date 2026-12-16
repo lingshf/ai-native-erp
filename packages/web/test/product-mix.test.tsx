@@ -122,7 +122,7 @@ describe("product mix page: the contrasts (FAMA-24)", () => {
     expect(screen.queryByText(/全部需求已满足/u)).toBeNull();
     expect(screen.queryByText(/负贡献|为负/u)).toBeNull();
     expect(contrastText(zh)).not.toContain(zh["productMix.notOptimal"]);
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("says none is ranked when no unit contribution is positive, never that demand is met", async () => {
@@ -174,8 +174,13 @@ describe("product mix page: inputs and errors (FAMA-24)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noResult(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("product-mix-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["productMix.explain"]}`,
+          description: `${zh["productMix.incomplete"]} ${zh["productMix.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -197,7 +202,7 @@ describe("product mix page: inputs and errors (FAMA-24)", () => {
     expect(noResult(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: removeName(zh, 1) }));
     expect(screen.getByRole("alert").textContent).toBe(
       zh["productMix.issue.products_out_of_range"],
