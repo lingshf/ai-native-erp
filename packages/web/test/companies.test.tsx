@@ -180,8 +180,8 @@ describe("companies page (FAMA-02b)", () => {
     const list = await screen.findByRole("table", { name: companyEn["tb.list"] });
     const sections = await within(list).findAllByRole("heading", { level: 4 });
     expect(sections.map(({ textContent }) => textContent)).toEqual([
-      "Financial accounting (FA) · 1 samples",
-      "Management accounting (MA) · 1 samples",
+      "Financial accounting (FA) · 1 sample",
+      "Management accounting (MA) · 1 sample",
     ]);
   });
   it("flags MA-4 of a pre-FAMA-09 host even when it is not on the loaded company page (D886)", async () => {

@@ -1,4 +1,4 @@
-samples 58 (FA 32, MA 26)
+samples 59 (FA 33, MA 26)
 FA-1	689	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 2 Introduction to Financial Statements; 3 Analyzing and Recording Transactions; 4 The Adjustment Process; 5 Completing the Accounting Cycle | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第二章 会计基础; 第八章 财务报告 | 《会计》（注册会计师全国统一考试辅导教材）: 第一章 总论
 FA-2	640	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 6 Merchandising Transactions; 10 Inventory | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第三章 流动资产; 第五章 负债; 第七章 收入、费用和利润 | 《会计》（注册会计师全国统一考试辅导教材）: 第二章 存货; 收入
 FA-3	577	OpenStax Principles of Accounting, Volume 1: Financial Accounting: 16 Statement of Cash Flows | 《初级会计实务》（全国会计专业技术资格考试辅导教材）: 第八章 财务报告 | 《会计》（注册会计师全国统一考试辅导教材）: 财务报告
@@ -57,15 +57,16 @@ FA-29	256	《会计》（注册会计师全国统一考试辅导教材）: 股�
 FA-30	254	《会计》（注册会计师全国统一考试辅导教材）: 债务重组
 FA-31	289	《会计》（注册会计师全国统一考试辅导教材）: 非货币性资产交换
 FA-32	286	《会计》（注册会计师全国统一考试辅导教材）: 外币折算
-samples array bytes 27851; mean 480.2; max 689
-books: OpenStax Principles of Accounting, Volume 1: Financial Accounting=22, 《初级会计实务》（全国会计专业技术资格考试辅导教材）=14, 《会计》（注册会计师全国统一考试辅导教材）=31, OpenStax Principles of Accounting, Volume 2: Managerial Accounting=20, 《管理会计学》（中国人民大学会计系列教材）=19, 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分=27
+FA-33	302	《会计》（注册会计师全国统一考试辅导教材）: 持有待售的非流动资产、处置组和终止经营
+samples array bytes 28154; mean 477.2; max 689
+books: OpenStax Principles of Accounting, Volume 1: Financial Accounting=22, 《初级会计实务》（全国会计专业技术资格考试辅导教材）=14, 《会计》（注册会计师全国统一考试辅导教材）=32, OpenStax Principles of Accounting, Volume 2: Managerial Accounting=20, 《管理会计学》（中国人民大学会计系列教材）=19, 《财务成本管理》（注册会计师全国统一考试辅导教材）成本与管理会计部分=27
 refs per sample: 3,2,1
 host FA-1: 4 FA-1,FA-3,MA-4,FA-4
 host FA-2: 2 FA-2,FA-5
 host MA-3: 1 MA-3
 hosts worst-case bytes 15001
-response worst-case bytes 42873
-section FA: 23 groups
+response worst-case bytes 43176
+section FA: 24 groups
   总论: FA-1
   存货: FA-2, FA-8, FA-9
   财务报告: FA-3, FA-4, FA-13
@@ -89,6 +90,7 @@ section FA: 23 groups
   债务重组: FA-30
   非货币性资产交换: FA-31
   外币折算: FA-32
+  持有待售的非流动资产、处置组和终止经营: FA-33
 section MA: 13 groups
   本量利分析: MA-1, MA-22
   标准成本法: MA-2, MA-5
@@ -103,5 +105,5 @@ section MA: 13 groups
   营运资本管理: MA-20, MA-25, MA-26
   成本性态分析: MA-21
   资本成本: MA-23
-groups total 36; table rows = 1 header + 2 sections + 36 groups + 58 samples = 97
+groups total 37; table rows = 1 header + 2 sections + 37 groups + 59 samples = 99
 cap 100: samples 69001 + hosts 41401 -> response 110423

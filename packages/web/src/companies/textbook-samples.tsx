@@ -3,8 +3,8 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import {
   type TextbookCatalogueDto,
   type TextbookGeneratedDto,
-  type TextbookSampleGroup,
-  textbookSampleGroups,
+  type TextbookSampleSection,
+  textbookSampleSections,
 } from "@erp/core/contracts/demo-textbook";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { CompanyKey, CompanyText } from "../ui/company-labels.ts";
@@ -75,17 +75,14 @@ export function TextbookSamples({
               <th scope="col">{t("tb.explainColumn")}</th>
             </tr>
           </thead>
-          {bySection(textbookSampleGroups(catalogue.data?.samples ?? [])).map(
-            ([section, groups]) => (
-              <SampleSection
-                key={section}
-                section={section}
-                groups={groups}
-                hosts={hosts}
-                row={{ active, legacy, blocked: blocked && NOTICE, away, ...shared }}
-              />
-            ),
-          )}
+          {textbookSampleSections(catalogue.data?.samples ?? []).map((section) => (
+            <SampleSection
+              key={section.section}
+              section={section}
+              hosts={hosts}
+              row={{ active, legacy, blocked: blocked && NOTICE, away, ...shared }}
+            />
+          ))}
         </table>
       </div>
     </section>
@@ -94,14 +91,6 @@ export function TextbookSamples({
 
 /** The props every sample row shares, apart from the sample and its hosts. */
 type RowProps = Omit<ComponentProps<typeof TextbookSampleRow>, "sample" | "hosts">;
-
-/** The groups of each section, sections in the order the groups come (D1257 ①). */
-function bySection(groups: readonly TextbookSampleGroup[]) {
-  const sections = new Map<string, TextbookSampleGroup[]>();
-  for (const group of groups)
-    sections.set(group.section, [...(sections.get(group.section) ?? []), group]);
-  return [...sections];
-}
 
 const sectionNames: Readonly<Record<string, CompanyKey>> = {
   FA: "tb.sectionFa",
@@ -113,26 +102,24 @@ const sectionNames: Readonly<Record<string, CompanyKey>> = {
  * per chapter, headed by the chapter as written in the textbook (or "Other chapters").
  */
 function SampleSection({
-  section,
-  groups,
+  section: { section, count, groups },
   hosts,
   row,
 }: {
-  section: string;
-  groups: readonly TextbookSampleGroup[];
+  section: TextbookSampleSection;
   hosts: ReadonlyMap<string, string[]>;
   row: RowProps;
 }) {
   const { t } = row;
   const name = sectionNames[section];
-  const count = groups.reduce((sum, { samples }) => sum + samples.length, 0);
+  const title = count === 1 ? "tb.sectionCountOne" : "tb.sectionCount";
   return (
     <>
       <tbody className="textbook-section">
         <tr>
           <th scope="rowgroup" colSpan={COLUMNS}>
             <h4 className="textbook-section-title">
-              {t("tb.sectionCount", { section: name ? t(name) : section, count })}
+              {t(title, { section: name ? t(name) : section, count })}
             </h4>
           </th>
         </tr>

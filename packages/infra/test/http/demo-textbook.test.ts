@@ -6,6 +6,7 @@ import {
   type TextbookSampleDto,
   textbookCatalogueSchema,
   textbookSampleGroups,
+  textbookSampleSections,
   textbookSampleSchema,
 } from "@erp/core/contracts/demo-textbook";
 import { openApiDocument } from "@erp/core/contracts/openapi";
@@ -213,6 +214,7 @@ describe("/api/v1/demo/textbook", () => {
       ["FA", "债务重组", ["FA-30"]],
       ["FA", "非货币性资产交换", ["FA-31"]],
       ["FA", "外币折算", ["FA-32"]],
+      ["FA", "持有待售的非流动资产、处置组和终止经营", ["FA-33"]],
       ["MA", "本量利分析", ["MA-1", "MA-22"]],
       ["MA", "标准成本法", ["MA-2", "MA-5"]],
       ["MA", "产品成本计算", ["MA-3", "MA-8", "MA-15", "MA-17", "MA-18"]],
@@ -229,6 +231,16 @@ describe("/api/v1/demo/textbook", () => {
     ]);
     const grouped = groups.flatMap(({ samples }) => samples.map(({ id }) => id));
     expect([...grouped].sort()).toEqual(textbookCatalogue.map(({ id }) => id).sort());
+    expect(
+      textbookSampleSections(samples).map(({ section, count, groups }) => [
+        section,
+        count,
+        groups.length,
+      ]),
+    ).toEqual([
+      ["FA", 33, 24],
+      ["MA", 26, 13],
+    ]);
   }, 30_000);
 
   it("groups by the section's book, the first chapter without its number or note (UI-20, D1257 ①)", () => {

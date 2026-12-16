@@ -156,6 +156,13 @@ export type TextbookSampleGroup = {
   samples: TextbookSampleDto[];
 };
 
+export type TextbookSampleSection = {
+  section: string;
+  /** The samples in all of the section's groups. */
+  count: number;
+  groups: TextbookSampleGroup[];
+};
+
 /** Each section's books, most preferred first, matched by title prefix (UI-20, D1257 ①). */
 const preferredBooks: Readonly<Record<string, readonly string[]>> = {
   FA: ["《会计》", "《财务成本管理》"],
@@ -190,10 +197,13 @@ function rankSections(sections: readonly string[]) {
 }
 
 /**
- * UI-20 (D1257 ①): the catalogue grouped by section (id prefix) and chapter. Groups keep their first
- * appearance within a section and samples keep catalogue order; every sample appears exactly once.
+ * UI-20 (D1257 ①): the catalogue grouped by section (id prefix), then by chapter within each section.
+ * Groups keep their first appearance within a section and samples keep catalogue order; every sample
+ * appears exactly once.
  */
-export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): TextbookSampleGroup[] {
+export function textbookSampleSections(
+  samples: readonly TextbookSampleDto[],
+): TextbookSampleSection[] {
   const sections = new Map<string, Map<string | null, TextbookSampleDto[]>>();
   for (const sample of samples) {
     const section = sectionOf(sample);
@@ -202,11 +212,17 @@ export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): Tex
     const chapter = chapterOf(sample, section);
     chapters.set(chapter, [...(chapters.get(chapter) ?? []), sample]);
   }
-  return rankSections([...sections.keys()]).flatMap((section) =>
-    [...(sections.get(section) ?? [])].map(([chapter, grouped]) => ({
+  return rankSections([...sections.keys()]).map((section) => {
+    const chapters = [...(sections.get(section) ?? [])];
+    return {
       section,
-      chapter,
-      samples: grouped,
-    })),
-  );
+      count: chapters.reduce((sum, [, grouped]) => sum + grouped.length, 0),
+      groups: chapters.map(([chapter, grouped]) => ({ section, chapter, samples: grouped })),
+    };
+  });
+}
+
+/** The groups of {@link textbookSampleSections}, section by section. */
+export function textbookSampleGroups(samples: readonly TextbookSampleDto[]): TextbookSampleGroup[] {
+  return textbookSampleSections(samples).flatMap(({ groups }) => groups);
 }
