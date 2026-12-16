@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 31 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 33 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1256,17 +1256,29 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1224 | 表 | S69 范围与顺序（TL 裁定，PO 记录）：<br>① **顺序**：FLAKY-07（#1041）→ FAMA-59… | [design/tasks/S69.md:268](tasks/S69.md)；[design/tasks/S69.md:6](tasks/S69.md) |
 | D1225 | 表 | FAMA-59 设计：新增 FA-30 债务重组计算器 `/debt-restructuring`（导航“财务会计专题”… | [design/tasks/FAMA-59-debt-restructuring.md:334](tasks/FAMA-59-debt-restructuring.md) |
 | D1226 | 表 | UI-18 第 1 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“资产”子组… | [design/tasks/S69.md:269](tasks/S69.md) |
-| D1227 | 表 | S70 范围与顺序（PO 提议，TL 裁定采纳）：<br>① **顺序**：FLAKY-08（#1046）→ FAMA-… | [design/tasks/S70.md:141](tasks/S70.md) |
-| D1228 | 表 | 走查金额按精确十进制比较：共享 `textbook-walkthrough.ts` 的 `money()` 改为十进制字… | [design/tasks/S70.md:142](tasks/S70.md)；[design/tasks/FAMA-60-credit-policy.md:238](tasks/FAMA-60-credit-policy.md)；[design/tasks/FAMA-61-optimal-cash.md:243](tasks/FAMA-61-optimal-cash.md) 等 5 处 |
-| D1229 | 表 | bundle-measure 接受预算：工作流增加预算输入（或读取 PR 中的预算文件），按任务书的单项上限判定，未列项… | [design/tasks/S70.md:143](tasks/S70.md) |
-| D1230 | 表 | 合并前更新 PR 正文：DoD 加一条，请求合并前 PR 正文的 DoD 勾选与 QA / 评审状态与实际回执一致 | [design/tasks/S70.md:144](tasks/S70.md) |
-| D1231 | 表 | 任务书的重复选择器按完整选择器统计：PO 的复算脚本按完整选择器（含后代、子代组合）统计，命令写进任务书，评审复算 | [design/tasks/S70.md:145](tasks/S70.md) |
+| D1227 | 表 | S70 范围与顺序（PO 提议，TL 裁定采纳）：<br>① **顺序**：FLAKY-08（#1046）→ FAMA-… | [design/tasks/S70.md:154](tasks/S70.md) |
+| D1228 | 表 | 走查金额按精确十进制比较：共享 `textbook-walkthrough.ts` 的 `money()` 改为十进制字… | [design/tasks/S70.md:155](tasks/S70.md)；[design/tasks/FAMA-60-credit-policy.md:238](tasks/FAMA-60-credit-policy.md)；[design/tasks/FAMA-61-optimal-cash.md:243](tasks/FAMA-61-optimal-cash.md) 等 6 处 |
+| D1229 | 表 | bundle-measure 接受预算：工作流增加预算输入（或读取 PR 中的预算文件），按任务书的单项上限判定，未列项… | [design/tasks/S70.md:156](tasks/S70.md) |
+| D1230 | 表 | 合并前更新 PR 正文：DoD 加一条，请求合并前 PR 正文的 DoD 勾选与 QA / 评审状态与实际回执一致 | [design/tasks/S70.md:157](tasks/S70.md) |
+| D1231 | 表 | 任务书的重复选择器按完整选择器统计：PO 的复算脚本按完整选择器（含后代、子代组合）统计，命令写进任务书，评审复算 | [design/tasks/S70.md:158](tasks/S70.md) |
 | D1232 | 表 | FAMA-60 设计：新增 MA-25 信用政策决策计算器 `/management/credit-policy`（导航… | [design/tasks/FAMA-60-credit-policy.md:295](tasks/FAMA-60-credit-policy.md) |
 | D1233 | 表 | FAMA-61 设计：新增 MA-26 最佳现金持有量计算器 `/management/optimal-cash-bal`… | [design/tasks/FAMA-61-optimal-cash.md:337](tasks/FAMA-61-optimal-cash.md) |
 | D1234 | 表 | UI-18 第 2 步的范围（PO 提议，TL 授权决定号）：<br>① **页面族**：“财务会计专题”的“金融工具”… | [design/tasks/UI-18-step2-financial-instruments.md:284](tasks/UI-18-step2-financial-instruments.md)；[design/tasks/FAMA-61-optimal-cash.md:281](tasks/FAMA-61-optimal-cash.md) |
 | D1235 | 表 | FLAKY-08 成本过账 GUI 过账后跳转（TL 预留，PO 设计）：<br>① **口径**：Vitest `ex`… | [design/tasks/FLAKY-08-costing-post-redirect.md:110](tasks/FLAKY-08-costing-post-redirect.md) |
 | D1236 | 表 | MA-20 与 MA-26 共用独立模块 `integer-square-root.ts` | [design/tasks/FAMA-61-optimal-cash.md:338](tasks/FAMA-61-optimal-cash.md) |
-| D1237 | 表 | v0.45.0 范围选项 A（TL 裁定）：<br>① **范围**：应用树 f1b29d5cb902b2e40a26b… | [design/tasks/S70.md:146](tasks/S70.md) |
-| D1238 | 表 | S70 增补（PO 提议，TL 授权决定号）：<br>⓪ v0.45.0 冻结期间（D1237）两项只在分支开发，证据 … | [design/tasks/S70.md:147](tasks/S70.md) |
+| D1237 | 表 | v0.45.0 范围选项 A（TL 裁定）：<br>① **范围**：应用树 f1b29d5cb902b2e40a26b… | [design/tasks/S70.md:159](tasks/S70.md) |
+| D1238 | 表 | S70 增补（PO 提议，TL 授权决定号）：<br>⓪ v0.45.0 冻结期间（D1237）两项只在分支开发，证据 … | [design/tasks/S70.md:160](tasks/S70.md) |
 | D1239 | 表 | OPS-03 Bundle measure 工作流接受预算（D1229 的实现，PO 提议，TL 授权决定号）：<br>… | [design/tasks/OPS-03-bundle-measure-budgets.md:109](tasks/OPS-03-bundle-measure-budgets.md) |
 | D1240 | 表 | FAMA-62 设计：新增 FA-31 非货币性资产交换计算器 `/nonmonetary-exchange`（导航“财… | [design/tasks/FAMA-62-nonmonetary-exchange.md:455](tasks/FAMA-62-nonmonetary-exchange.md) |
+| D1241 | 无 | | |
+| D1242 | 无 | | |
+| D1243 | 无 | | |
+| D1244 | 无 | | |
+| D1245 | 无 | | |
+| D1246 | 无 | | |
+| D1247 | 无 | | |
+| D1248 | 无 | | |
+| D1249 | 无 | | |
+| D1250 | 表 | S70 增补二（PO 提议，TL 授权决定号）：<br>① ⑥ ⑦ 已合并，冻结解除，两个开发位空出 | [design/tasks/S70.md:161](tasks/S70.md) |
+| D1251 | 表 | FAMA-63 设计：新增 FA-32 外币报表折算计算器 `/fx-statement-translation`（导航… | [design/tasks/FAMA-63-fx-statement-translation.md:505](tasks/FAMA-63-fx-statement-translation.md) |
+| D1252 | 表 | UI-18 第 3 步的范围（PO 决定，TL 预留决定号）：<br>① **页面族**：“财务会计专题”的“负债”子组… | [design/tasks/UI-18-step3-liabilities.md:292](tasks/UI-18-step3-liabilities.md) |
