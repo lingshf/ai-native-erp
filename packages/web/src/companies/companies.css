@@ -47,3 +47,23 @@
   gap: var(--space-2);
   margin: var(--space-1) 0 0;
 }
+/* UI-20 (D1257 ②): section and chapter headers scroll with their rows (only the column headers
+ * stick) and wrap between words only, not at main's inherited overflow-wrap: anywhere. */
+.companies .textbook-table th[scope="rowgroup"] {
+  position: static;
+  white-space: normal;
+  overflow-wrap: normal;
+  text-align: start;
+}
+.companies .textbook-section th[scope="rowgroup"] {
+  padding-block: var(--space-3) var(--space-2);
+  background: none;
+}
+.textbook-section-title {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+.companies .textbook-table .textbook-chapter-title {
+  font-weight: normal;
+}

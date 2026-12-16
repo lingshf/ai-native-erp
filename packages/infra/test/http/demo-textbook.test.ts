@@ -2,7 +2,13 @@
 // trials equal the sample's hand-calculated constants, and leaves every existing company unchanged.
 // FAMA-09 (D880): a click now creates three companies; the FA-1 one is the first of them.
 import { nextTextbookCode } from "@erp/core/application";
-import { textbookCatalogueSchema, textbookSampleSchema } from "@erp/core/contracts/demo-textbook";
+import {
+  type TextbookSampleDto,
+  textbookCatalogueSchema,
+  textbookSampleGroups,
+  textbookSampleSections,
+  textbookSampleSchema,
+} from "@erp/core/contracts/demo-textbook";
 import { openApiDocument } from "@erp/core/contracts/openapi";
 import { fa1ServiceCycle as sample, textbookCatalogue } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
@@ -172,9 +178,140 @@ describe("/api/v1/demo/textbook", () => {
     expect(host?.samples).toContain("FA-4");
   }, 30_000);
 
-  it("accepts a catalogue of up to 60 samples and refuses 61 (FAMA-45, D1134)", () => {
-    const sampleNumbered = (number: number) => ({
-      id: `FA-${number}`,
+  it("groups the served catalogue by section and chapter (UI-20, D1257 ①)", async () => {
+    const { call } = await startTextbookApiAt();
+    const { samples } = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
+    const groups = textbookSampleGroups(samples);
+    // The sample that is added later adds itself here (D1257 ⑤); rerun
+    // design/tasks/UI-20-evidence/measure-ui20.ts to see its group.
+    expect(
+      groups.map(({ section, chapter, samples }) => [
+        section,
+        chapter,
+        samples.map(({ id }) => id),
+      ]),
+    ).toEqual([
+      ["FA", "总论", ["FA-1"]],
+      ["FA", "存货", ["FA-2", "FA-8", "FA-9"]],
+      ["FA", "财务报告", ["FA-3", "FA-4", "FA-13"]],
+      ["FA", "财务报表分析", ["FA-5"]],
+      ["FA", "金融资产", ["FA-6"]],
+      ["FA", "金融工具", ["FA-7", "FA-15", "FA-16", "FA-17", "FA-18", "FA-19"]],
+      ["FA", "所有者权益", ["FA-10"]],
+      ["FA", "所得税", ["FA-11"]],
+      ["FA", "长期股权投资", ["FA-12"]],
+      ["FA", "租赁", ["FA-14"]],
+      ["FA", "固定资产", ["FA-20"]],
+      ["FA", "收入", ["FA-21"]],
+      ["FA", "无形资产", ["FA-22"]],
+      ["FA", "每股收益", ["FA-23"]],
+      ["FA", "或有事项", ["FA-24"]],
+      ["FA", "借款费用", ["FA-25"]],
+      ["FA", "政府补助", ["FA-26"]],
+      ["FA", "投资性房地产", ["FA-27"]],
+      ["FA", "资产减值", ["FA-28"]],
+      ["FA", "股份支付", ["FA-29"]],
+      ["FA", "债务重组", ["FA-30"]],
+      ["FA", "非货币性资产交换", ["FA-31"]],
+      ["FA", "外币折算", ["FA-32"]],
+      ["FA", "持有待售的非流动资产、处置组和终止经营", ["FA-33"]],
+      ["MA", "本量利分析", ["MA-1", "MA-22"]],
+      ["MA", "标准成本法", ["MA-2", "MA-5"]],
+      ["MA", "产品成本计算", ["MA-3", "MA-8", "MA-15", "MA-17", "MA-18"]],
+      ["MA", "全面预算", ["MA-4", "MA-19"]],
+      ["MA", "投资项目资本预算", ["MA-6"]],
+      ["MA", "作业成本法", ["MA-7"]],
+      ["MA", "短期经营决策", ["MA-9", "MA-10", "MA-11", "MA-12"]],
+      ["MA", "业绩评价", ["MA-13", "MA-24"]],
+      ["MA", "责任会计", ["MA-14"]],
+      ["MA", "变动成本法", ["MA-16"]],
+      ["MA", "营运资本管理", ["MA-20", "MA-25", "MA-26"]],
+      ["MA", "成本性态分析", ["MA-21"]],
+      ["MA", "资本成本", ["MA-23"]],
+    ]);
+    const grouped = groups.flatMap(({ samples }) => samples.map(({ id }) => id));
+    expect([...grouped].sort()).toEqual(textbookCatalogue.map(({ id }) => id).sort());
+    expect(
+      textbookSampleSections(samples).map(({ section, count, groups }) => [
+        section,
+        count,
+        groups.length,
+      ]),
+    ).toEqual([
+      ["FA", 33, 24],
+      ["MA", 26, 13],
+    ]);
+  }, 30_000);
+
+  it("groups by the section's book, the first chapter without its number or note (UI-20, D1257 ①)", () => {
+    const sample = (
+      id: string,
+      ...references: TextbookSampleDto["references"]
+    ): TextbookSampleDto => ({
+      id,
+      title: "t",
+      month: "2026-01",
+      kind: "calculator",
+      route: "/intangible-assets",
+      steps: 0,
+      references,
+    });
+    const accounting = (...chapters: string[]) => ({ book: "《会计》（注册会计师）", chapters });
+    const management = (...chapters: string[]) => ({
+      book: "《财务成本管理》（注册会计师）",
+      chapters,
+    });
+    const other = { book: "OpenStax", chapters: ["3"] };
+    const chapters = (...samples: TextbookSampleDto[]) =>
+      textbookSampleGroups(samples).map(({ section, chapter, samples }) => [
+        section,
+        chapter,
+        samples.map(({ id }) => id),
+      ]);
+    // FA without 《会计》 takes 《财务成本管理》 (as FA-5 does); MA prefers 《财务成本管理》.
+    expect(chapters(sample("FA-1", other, management("第二章 财务报表分析")))).toEqual([
+      ["FA", "财务报表分析", ["FA-1"]],
+    ]);
+    expect(
+      chapters(sample("MA-1", accounting("第一章 总论"), management("第二十章 全面预算"))),
+    ).toEqual([["MA", "全面预算", ["MA-1"]]]);
+    // No reference, or no chapter, is null ("Other chapters").
+    expect(chapters(sample("FA-1"), sample("FA-2", accounting()))).toEqual([
+      ["FA", null, ["FA-1", "FA-2"]],
+    ]);
+    // Only a leading chapter number and one trailing full-width note go.
+    expect(
+      chapters(
+        sample("FA-1", accounting("第 10 章 预算管理")),
+        sample("FA-2", accounting("财务报告（合并财务报表）")),
+        sample("FA-3", accounting("产品成本计算：分批法")),
+      ),
+    ).toEqual([
+      ["FA", "预算管理", ["FA-1"]],
+      ["FA", "财务报告", ["FA-2"]],
+      ["FA", "产品成本计算：分批法", ["FA-3"]],
+    ]);
+    // Other prefixes follow MA, on their first reference; groups keep first appearance, samples input order.
+    expect(
+      chapters(
+        sample("FG-1", other),
+        sample("MA-1", management("本量利分析")),
+        sample("FA-1", accounting("存货")),
+        sample("FA-2", accounting("收入")),
+        sample("FA-3", accounting("第二章 存货（期末计量）")),
+      ),
+    ).toEqual([
+      ["FA", "存货", ["FA-1", "FA-3"]],
+      ["FA", "收入", ["FA-2"]],
+      ["MA", "本量利分析", ["MA-1"]],
+      ["FG", "3", ["FG-1"]],
+    ]);
+  });
+
+  it("accepts up to 100 samples and refuses 101 (FAMA-45, D1134; UI-20, D1257)", () => {
+    // FA-1, MA-1, FA-2, MA-2, …: ids stay within the two-digit pattern.
+    const sampleNumbered = (index: number) => ({
+      id: `${index % 2 === 0 ? "FA" : "MA"}-${Math.floor(index / 2) + 1}`,
       title: "t",
       month: "2026-01",
       kind: "calculator",
@@ -184,12 +321,24 @@ describe("/api/v1/demo/textbook", () => {
     });
     const parsesWith = (count: number) =>
       textbookCatalogueSchema.safeParse({
-        samples: Array.from({ length: count }, (_, index) => sampleNumbered(index + 1)),
+        samples: Array.from({ length: count }, (_, index) => sampleNumbered(index)),
         hosts: [],
       }).success;
-    expect(parsesWith(60)).toBe(true);
-    expect(parsesWith(61)).toBe(false);
+    expect(parsesWith(100)).toBe(true);
+    expect(parsesWith(101)).toBe(false);
   });
+
+  it("serves no sample over 1,024 bytes, the size the 100-sample cap assumes (UI-20, D1257 ④)", async () => {
+    const { call } = await startTextbookApiAt();
+    const { samples } = textbookCatalogueSchema.parse(await call("GET", "/api/v1/demo/textbook"));
+    for (const sample of samples) {
+      const bytes = Buffer.byteLength(JSON.stringify(sample), "utf8");
+      expect(
+        bytes,
+        `${sample.id} is ${bytes} B: re-assess the cap under D1257 ④ or shorten the sample first; do not only raise this guard`,
+      ).toBeLessThanOrEqual(1024);
+    }
+  }, 30_000);
 
   it("accepts the MA-5 and MA-6 routes and still rejects any other (FAMA-12, D905 ⑥)", () => {
     const listed = { id: "MA-5", title: "t", month: "2026-01", kind: "calculator", steps: 0 };

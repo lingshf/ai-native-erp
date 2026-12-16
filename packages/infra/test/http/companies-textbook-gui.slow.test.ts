@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
 import type { Locator, Page } from "playwright";
 import { MasterDataService } from "@erp/core/application";
+import { textbookCatalogueSchema, textbookSampleGroups } from "@erp/core/contracts/demo-textbook";
 import { ma1Cvp, ma2StandardCost, textbookCatalogue } from "@erp/core/textbook";
 import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
 import { aiStatusLabels } from "../../../web/src/ai-panel/ai-status-labels.ts";
@@ -70,6 +71,18 @@ const sampleRow = (page: Page, id: string) =>
     .filter({ has: page.getByRole("rowheader", { name: new RegExp(`^${id} ·`, "u") }) });
 const hostLink = (page: Page, id: string, code: string) =>
   sampleRow(page, id).getByRole("link", { name: code, exact: true });
+/** UI-20 (D1257 ②): one row per sample, plus the header, one per section and one per chapter. */
+async function expectGroupedRows(page: Page, origin: string) {
+  const served = await (await fetch(`${origin}/api/v1/demo/textbook`)).json();
+  const groups = textbookSampleGroups(textbookCatalogueSchema.parse(served).samples);
+  const sections = new Set(groups.map(({ section }) => section)).size;
+  const sampleHeaders = samples(page).getByRole("rowheader", { name: /^[A-Z]{2,4}-\d{1,2} ·/u });
+  assert.equal(await sampleHeaders.count(), textbookCatalogue.length);
+  assert.equal(
+    await samples(page).getByRole("row").count(),
+    1 + sections + groups.length + textbookCatalogue.length,
+  );
+}
 const generatedText = (list: string) => companyZh["tb.generated"].replace("{list}", list);
 const generatedList = (first: number) => {
   const code = (n: number) => `TB${String(n).padStart(2, "0")}`;
@@ -149,7 +162,7 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
-      assert.equal(await samples(page).getByRole("row").count(), 1 + textbookCatalogue.length);
+      await expectGroupedRows(page, address);
       const ma18 = sampleRow(page, "MA-18");
       await visible(ma18);
       const href =

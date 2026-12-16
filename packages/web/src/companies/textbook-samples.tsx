@@ -1,13 +1,21 @@
+import type { ComponentProps } from "react";
 import type { CompanyDto } from "@erp/core/contracts/master-data";
-import type { TextbookCatalogueDto, TextbookGeneratedDto } from "@erp/core/contracts/demo-textbook";
+import {
+  type TextbookCatalogueDto,
+  type TextbookGeneratedDto,
+  type TextbookSampleSection,
+  textbookSampleSections,
+} from "@erp/core/contracts/demo-textbook";
 import { MessageBar } from "../ui/components/index.tsx";
-import type { CompanyText } from "../ui/company-labels.ts";
+import type { CompanyKey, CompanyText } from "../ui/company-labels.ts";
 import { type RowShared, TextbookSampleRow } from "./textbook-sample-row.tsx";
 import { generateFailureText, useGenerateTextbook, useTextbookCatalogue } from "./use-companies.ts";
 import { type Blocked, useTextbookHost } from "./use-textbook-host.ts";
 
 /** The notice every disabled "Open" is described by (TBLINK-01, D960). */
 const NOTICE = "textbook-notice";
+/** The table's columns, which section and chapter headers span. */
+const COLUMNS = 5;
 
 /** "TB04（FA-1、FA-3、MA-4）、TB05（FA-2）、TB06（MA-3）" — what one generation created. */
 function generatedList({ companies }: TextbookGeneratedDto, t: CompanyText) {
@@ -67,23 +75,73 @@ export function TextbookSamples({
               <th scope="col">{t("tb.explainColumn")}</th>
             </tr>
           </thead>
-          <tbody>
-            {(catalogue.data?.samples ?? []).map((sample) => (
-              <TextbookSampleRow
-                key={sample.id}
-                sample={sample}
-                hosts={hosts.get(sample.id) ?? []}
-                active={active}
-                legacy={legacy}
-                blocked={blocked && NOTICE}
-                away={away}
-                {...shared}
-              />
-            ))}
-          </tbody>
+          {textbookSampleSections(catalogue.data?.samples ?? []).map((section) => (
+            <SampleSection
+              key={section.section}
+              section={section}
+              hosts={hosts}
+              row={{ active, legacy, blocked: blocked && NOTICE, away, ...shared }}
+            />
+          ))}
         </table>
       </div>
     </section>
+  );
+}
+
+/** The props every sample row shares, apart from the sample and its hosts. */
+type RowProps = Omit<ComponentProps<typeof TextbookSampleRow>, "sample" | "hosts">;
+
+const sectionNames: Readonly<Record<string, CompanyKey>> = {
+  FA: "tb.sectionFa",
+  MA: "tb.sectionMa",
+};
+
+/**
+ * UI-20 (D1257 ②): one section — a `tbody` with its `h4` title and sample count — then one `tbody`
+ * per chapter, headed by the chapter as written in the textbook (or "Other chapters").
+ */
+function SampleSection({
+  section: { section, count, groups },
+  hosts,
+  row,
+}: {
+  section: TextbookSampleSection;
+  hosts: ReadonlyMap<string, string[]>;
+  row: RowProps;
+}) {
+  const { t } = row;
+  const name = sectionNames[section];
+  const title = count === 1 ? "tb.sectionCountOne" : "tb.sectionCount";
+  return (
+    <>
+      <tbody className="textbook-section">
+        <tr>
+          <th scope="rowgroup" colSpan={COLUMNS}>
+            <h4 className="textbook-section-title">
+              {t(title, { section: name ? t(name) : section, count })}
+            </h4>
+          </th>
+        </tr>
+      </tbody>
+      {groups.map(({ chapter, samples }) => (
+        <tbody key={chapter ?? ""} className="textbook-chapter">
+          <tr>
+            <th scope="rowgroup" colSpan={COLUMNS} className="textbook-chapter-title">
+              {chapter ?? t("tb.otherChapter")}
+            </th>
+          </tr>
+          {samples.map((sample) => (
+            <TextbookSampleRow
+              key={sample.id}
+              sample={sample}
+              hosts={hosts.get(sample.id) ?? []}
+              {...row}
+            />
+          ))}
+        </tbody>
+      ))}
+    </>
   );
 }
 
