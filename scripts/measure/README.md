@@ -29,7 +29,8 @@ node scripts/measure/bundle-measure.mjs `
 
 - `--work`：工作目录，必须是不存在的新目录。脚本在其中建 `base\`、`head\` 两个分离 worktree。
 - `--repo`：仓库目录，默认是当前目录。
-- 其余参数是预算，原样交给 `bundle-compare.mjs`（见下节）。
+- 其余参数是预算，原样交给 `bundle-compare.mjs`（见下节）。也可以改用 `--budget-input "<预算参数>"` 把整串作为一个参数传入
+  （工作流就这样传，见下节），两种写法不能同时出现。
 
 已经有两份 `vite build --manifest` 的产物时，可以只做比较：
 
@@ -43,18 +44,33 @@ D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.gi
 只能手动触发）。它在 `ubuntu-latest` 上用 `resolve-ref.mjs` 把 `base`、`head` 解析成唯一的完整 SHA（短名只按完整
 命名空间查 `refs/remotes/origin/<名>`、`refs/tags/<名>` 与 SHA 前缀，多于一个提交即报歧义；`refs/...` 按原样查，本地没有时从
 origin 抓取，如 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
-有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较，不带预算参数。
+有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较。可选输入 `budgets` 是与
+`bundle-measure.mjs` 相同的预算参数（空格分隔，见“预算参数”），只经 `env:` 读入，整串作为 `--budget-input` 的一个参数
+交给脚本，不经 shell 拆词；脚本只接受 `--first-screen`、`--route`、`--chunk`、`--d454`，键只能用 `A-Z a-z 0-9 . _ / @ -`
+且不以 `-` 开头，同一项写两次或有其他记号都是用法错误（退出码 2），在建 worktree 之前失败。
 检出不保留凭据（`persist-credentials: false`），所选版本的 npm 脚本与构建运行时拿不到仓库令牌。
-完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要。
+完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要；摘要还写出
+`budgets: <原样输入>`（不带预算时为 `budgets: (none; exit 1 is evidence only)`）与报告的 `RESULT` 行。
 
 ```powershell
 gh workflow run bundle-measure.yml --ref main -f base=<合并基> -f head=refs/pull/<PR 号>/head
+gh workflow run bundle-measure.yml --ref main -f base=<合并基> -f head=refs/pull/<PR 号>/head `
+  -f budgets="--first-screen +130 --route src/X.tsx=+20480 --chunk src/X.tsx=+20480"
 gh run list --workflow bundle-measure.yml --limit 1   # 取 run 链接
 gh run download <run id>                               # 下载工件
 ```
 
-没有预算时，任一项不是 ±0 都会使脚本退出 1；工作流把 0、1 都当作测量成功（是否放行由 PR 按预算或决定判断），
-只有 2（用法错误）和 3（来源问题，如两侧 lockfile 不同、`npm ci` 或构建失败）使作业失败。
+`±N` 可写成不带符号的 `N`（含义相同），这样终端里不必输入非 ASCII 字符。
+
+| `budgets`                                          | 脚本退出码 | 作业                       |
+| -------------------------------------------------- | ---------- | -------------------------- |
+| 空，或只有空格、制表、换行、回车                   | 0 或 1     | 成功（退出 1 只是证据）    |
+| 去掉上述四个字符后非空（U+FEFF、U+00A0 不算空白） | 0          | 成功                       |
+| 去掉上述四个字符后非空                             | 1          | 失败                       |
+| 任意                                               | 2 或 3     | 失败                       |
+
+不带预算时，任一项不是 ±0 都会使脚本退出 1，是否放行由 PR 按预算或决定判断；带预算时退出 1 表示有项超预算或未列项有变化。
+2 是用法错误，3 是来源问题（如两侧 lockfile 不同、`npm ci` 或构建失败）。作业失败时工件与摘要照常输出。
 
 ### 预算参数
 
