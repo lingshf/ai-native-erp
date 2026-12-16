@@ -6,7 +6,7 @@
 
 ## [Unreleased]
 
-v0.47.0 候选（见下）之后尚无新的产品合并。
+`6c89ae0` 之后尚无新的产品合并（`08bf25a` 只改文档与 Demo 脚本）。
 
 ## [0.47.0] - 候选（未定日期）
 
@@ -30,7 +30,7 @@ v0.47.0 候选（见下）之后尚无新的产品合并。
 ### Added（用户可见）
 
 - **资产负债表日后调整事项 FA-34**（FAMA-66，[#1083](https://github.com/lingshf/ai-native-erp/pull/1083)，D1261）：财务会计专题 → 负债与权益，在“债务重组”之后（`#/subsequent-events`）。只算一项资产负债表日未决、报告批准报出前判决的诉讼；只计算，不读账簿，不生成凭证。结果表 5 行（营业外支出、所得税费用、净利润、盈余公积、未分配利润），状况在资产负债表日已存在的为调整事项，否则五行为 0.00。“✦ 解读日后调整事项”（范围 `subsequentEvents`）；教学样例 FA-34。流程图见 [subsequent-events-flow](docs/flows/subsequent-events-flow.md)。
-- **前期差错更正 FA-35**（FAMA-67，[#1090](https://github.com/lingshf/ai-native-erp/pull/1090)，D1263）：同一子组，在资产负债表日后事项之后（`#/error-correction`）。重要差错追溯重述（以前年度损益调整），不重要的计入本期损益、年初留存收益不调整（后两行显示 0.00）。“✦ 解读前期差错更正”（范围 `errorCorrection`）；教学样例 FA-35。英文回答为满足 1200 字上限做了压缩，中文不变。流程图见 [error-correction-flow](docs/flows/error-correction-flow.md)。
+- **前期差错更正 FA-35**（FAMA-67，[#1090](https://github.com/lingshf/ai-native-erp/pull/1090)，D1263）：同一子组，在资产负债表日后事项之后（`#/error-correction`）。重要差错追溯重述（以前年度损益调整），不重要的计入本期损益、年初留存收益不调整（后两行显示 0.00）。“✦ 解读前期差错更正”（范围 `errorCorrection`）；教学样例 FA-35。流程图见 [error-correction-flow](docs/flows/error-correction-flow.md)。
 - **股利政策 MA-28**（FAMA-68，[#1092](https://github.com/lingshf/ai-native-erp/pull/1092)，D1265）：管理会计 → 预算与规划，在“财务杠杆与无差别点”之后（`#/management/dividend-policy`）。比较剩余股利政策与固定股利支付率政策，7 行对比表（E、Dr、Rr、Xr、Dp、Rp、Δ），只比较一年。“✦ 解读股利政策”（范围 `dividendPolicy`）；教学样例 MA-28。教学说明总是显示（照 #1090 先例；仅页头 `TeachingTip` 跟随教学开关）。流程图见 [dividend-policy-flow](docs/flows/dividend-policy-flow.md)。
 - **UI-18 第 5、6 步**（[#1081](https://github.com/lingshf/ai-native-erp/pull/1081) D1262；[#1088](https://github.com/lingshf/ai-native-erp/pull/1088) D1264）：“决策”子组 4 页（特殊订单、自制或外购、亏损产品、产品组合）与“成本核算”子组 4 页（作业成本、分步、分批、变动成本法）的被阻断 ✦ 与前几步一致：可 Tab 聚焦、`aria-disabled="true"`、说明为页面可见理由。见[界面指南](docs/user/ui-guide.md)。
 - **计数**：教学样例目录 60 → 63 行；✦ 范围 85 → 88；导航 81 → 84（`git grep` 在 `6c89ae0` 上核对：`kind: z.literal(` 88，`{ to: ` 84）。
@@ -41,7 +41,7 @@ v0.47.0 候选（见下）之后尚无新的产品合并。
 
 ### Changed
 
-- 首屏体积（gzip，绝对上限 154,700 B）：#1083 +66 B（153,271 → 153,337）；#1090 +73 B（→ 153,410）；#1092 +57 B（→ 153,467）；#1081、#1088、#1091 首屏 ±0。整版本 Bundle measure 实测 [run 49891717556](https://github.com/lingshf/ai-native-erp/actions/runs/49891717556)（base `c62ed8e`，head `6c89ae0`；未带预算参数，所以表中的 ±0 限值显示 FAIL，仅作证据）：first-screen 153,271 → 153,467，**+196**，与上列 +66 +73 +57 之和一致；路由 Companies +39、ActivityCosting +29、VariableCosting +8 与 #1088 的 TL 裁定预算一致。**其余数字来自各 PR 正文，我方未重新测量。**
+- 首屏体积（gzip，绝对上限 154,700 B）：#1083 +66 B（153,271 → 153,337）；#1090 +73 B（→ 153,410）；#1092 +57 B（→ 153,467）；#1081、#1088、#1091 首屏 ±0。整版本 Bundle measure 实测 [run 49891717556](https://github.com/lingshf/ai-native-erp/actions/runs/49891717556)（base `c62ed8e`，head `6c89ae0`；未带预算参数，所以表中的 ±0 限值显示 FAIL，仅作证据）：first-screen 153,271 → 153,467，**+196**，与上列 +66 +73 +57 之和一致；非零的路由行按来源：Companies +39（#1083、#1090、#1091、#1092 累加，其中 #1091 +8、#1092 +10）、ActivityCosting +29 与 VariableCosting +8（#1088 的 TL 裁定预算）、interpret-panel route/chunk +575（新增 3 个 ✦ 范围）；决策与成本核算子组的 6 个页面（SpecialOrder、MakeOrBuy、KeepOrDrop、ProductMix、ProcessCosting、JobCosting）route/chunk 缩减 10 至 32 B，5 个 CSS 缩减 2 至 6 B（#1081、#1088 合并重复选择器）；完整行见该 run 的表。**其余数字来自各 PR 正文，我方未重新测量。**
 - #1088 的预算由 ±0 改为 ActivityCosting +29 B、VariableCosting +8 B（TL 裁定，可读性优先）。
 
 ### 流程（无用户可见变化）
