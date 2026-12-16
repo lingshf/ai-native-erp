@@ -45,7 +45,7 @@ const zh: Language = {
 const en: Language = {
   method: {
     retrospective_restatement:
-      "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives go through the prior-year profit and loss adjustment.",
+      "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives are adjusted through the prior-year P&L adjustment account.",
     current_period:
       "The prior-period error is immaterial, so it is not restated retrospectively: it is corrected in current-period profit or loss, and opening retained earnings are not adjusted.",
   },
@@ -58,7 +58,7 @@ const en: Language = {
   },
   teaching: [
     "Materiality decides the method: restate a material error retrospectively, correct an immaterial one in the period it is found.",
-    "A restatement deducts the tax effect and charges the net effect to the opening surplus reserve at the statutory rate, the rest to opening undistributed profit; a current-period correction leaves both at 0, as the reserve comes from this year's net profit at year end.",
+    "A restatement deducts the tax effect and takes the net effect to the opening surplus reserve at the statutory rate, the rest to opening undistributed profit; a current-period correction leaves both opening adjustments at 0, as the reserve comes from this year's net profit at year end.",
     "This page assumes the expense is tax-deductible.",
   ],
 };

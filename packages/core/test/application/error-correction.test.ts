@@ -95,7 +95,7 @@ describe("FA-35 wire schema (D1263)", () => {
 
 const restated = {
   zh: "该前期差错重要，采用追溯重述法：通过以前年度损益调整，调整年初留存收益和比较报表的相关数字。",
-  en: "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives go through the prior-year profit and loss adjustment.",
+  en: "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives are adjusted through the prior-year P&L adjustment account.",
 };
 const current = {
   zh: "该前期差错不重要，不追溯重述，直接计入本期损益，年初留存收益不调整。",
