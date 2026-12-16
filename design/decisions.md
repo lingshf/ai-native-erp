@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 36 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 38 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1289,6 +1289,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1257 | 表 | UI-20 教材样例目录分组（PO 提议，TL 已裁定，照提议通过）：<br>① **规则唯一**：契约子路径 `dem`… | [design/tasks/UI-20-textbook-grouping.md:186](tasks/UI-20-textbook-grouping.md) |
 | D1258 | 表 | FAMA-65 设计：新增 MA-27 财务杠杆、总杠杆与每股收益无差别点计算器 `/management/financ`… | [design/tasks/FAMA-65-financial-leverage.md:607](tasks/FAMA-65-financial-leverage.md) |
 | D1259 | 表 | UI-18 第 4 步的范围（PO 提议，TL 已裁定，照提议通过）：<br>① **页面族**：“财务会计专题”的“收… | [design/tasks/UI-18-step4-revenue-tax.md:276](tasks/UI-18-step4-revenue-tax.md) |
-| D1260 | 表 | S72 范围与顺序（PO 提议，待 TL 裁定）：<br>① **顺序**：FAMA-66 FA-34 资产负债表日后调… | [design/tasks/S72.md:111](tasks/S72.md) |
-| D1261 | 表 | FAMA-66 设计：新增 FA-34 资产负债表日后调整事项计算器 `/subsequent-events`（导航“财… | [design/tasks/FAMA-66-subsequent-events.md:304](tasks/FAMA-66-subsequent-events.md) |
-| D1262 | 表 | UI-18 第 5 步（PO 提议，TL 授权决定号）：① “决策”子组中仍手写阻断 ✦ 的 4 页（特殊订单、自制或外… | [design/tasks/UI-18-step5-decisions.md:227](tasks/UI-18-step5-decisions.md)；[design/tasks/FAMA-66-subsequent-events.md:230](tasks/FAMA-66-subsequent-events.md) |
+| D1260 | 表 | S72 范围与顺序（PO 提议，TL 已裁定，照提议通过）：<br>① **顺序**：FAMA-66 FA-34 资产负… | [design/tasks/S72.md:111](tasks/S72.md) |
+| D1261 | 表 | FAMA-66 设计：新增 FA-34 资产负债表日后调整事项计算器 `/subsequent-events`（导航“财… | [design/tasks/FAMA-66-subsequent-events.md:306](tasks/FAMA-66-subsequent-events.md) |
+| D1262 | 表 | UI-18 第 5 步（PO 提议，TL 已裁定，照提议通过）：① “决策”子组中仍手写阻断 ✦ 的 4 页（特殊订单、… | [design/tasks/UI-18-step5-decisions.md:226](tasks/UI-18-step5-decisions.md)；[design/tasks/FAMA-66-subsequent-events.md:232](tasks/FAMA-66-subsequent-events.md) |
+| D1263 | 表 | FAMA-67 设计：新增 FA-35 前期差错更正计算器 `/error-correction`（导航“财务会计专题”… | [design/tasks/FAMA-67-error-correction.md:318](tasks/FAMA-67-error-correction.md) |
+| D1264 | 表 | UI-18 第 6 步（PO 提议，待 TL 裁定）：① “成本核算”子组中仍手写阻断 ✦ 的 4 页（作业成本、分步成… | [design/tasks/UI-18-step6-costing.md:259](tasks/UI-18-step6-costing.md)；[design/tasks/FAMA-68-dividend-policy.md:256](tasks/FAMA-68-dividend-policy.md) |
+| D1265 | 表 | FAMA-68 设计：新增 MA-28 股利政策计算器 `/management/dividend-policy`（导航… | [design/tasks/FAMA-68-dividend-policy.md:332](tasks/FAMA-68-dividend-policy.md) |

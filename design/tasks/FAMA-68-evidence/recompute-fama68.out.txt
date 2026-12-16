@@ -1,0 +1,61 @@
+sample: in NI 2,000,000.00 I 1,800,000.00 e 60.00% p 40.00%
+    E 1,080,000.00 Dr 920,000.00 Rr 1,080,000.00 Xr 0.00 Dp 800,000.00 Rp 1,200,000.00 Delta 120,000.00 ('pays', 'residual_higher')
+a NI 1,000,000 (NI < E): in NI 1,000,000.00 I 1,800,000.00 e 60.00% p 40.00%
+    E 1,080,000.00 Dr 0.00 Rr 1,000,000.00 Xr 80,000.00 Dp 400,000.00 Rp 600,000.00 Delta -400,000.00 ('none', 'fixed_higher')
+b NI 1,080,000 (NI = E): in NI 1,080,000.00 I 1,800,000.00 e 60.00% p 40.00%
+    E 1,080,000.00 Dr 0.00 Rr 1,080,000.00 Xr 0.00 Dp 432,000.00 Rp 648,000.00 Delta -432,000.00 ('none', 'fixed_higher')
+c p 0: in NI 2,000,000.00 I 1,800,000.00 e 60.00% p 0.00%
+    E 1,080,000.00 Dr 920,000.00 Rr 1,080,000.00 Xr 0.00 Dp 0.00 Rp 2,000,000.00 Delta 920,000.00 ('pays', 'residual_higher')
+d p 100: in NI 2,000,000.00 I 1,800,000.00 e 60.00% p 100.00%
+    E 1,080,000.00 Dr 920,000.00 Rr 1,080,000.00 Xr 0.00 Dp 2,000,000.00 Rp 0.00 Delta -1,080,000.00 ('pays', 'fixed_higher')
+e e 0: in NI 2,000,000.00 I 1,800,000.00 e 0.00% p 40.00%
+    E 0.00 Dr 2,000,000.00 Rr 0.00 Xr 0.00 Dp 800,000.00 Rp 1,200,000.00 Delta 1,200,000.00 ('pays', 'residual_higher')
+f e 100: in NI 2,000,000.00 I 1,800,000.00 e 100.00% p 40.00%
+    E 1,800,000.00 Dr 200,000.00 Rr 1,800,000.00 Xr 0.00 Dp 800,000.00 Rp 1,200,000.00 Delta -600,000.00 ('pays', 'fixed_higher')
+g p 46 (Dr = Dp): in NI 2,000,000.00 I 1,800,000.00 e 60.00% p 46.00%
+    E 1,080,000.00 Dr 920,000.00 Rr 1,080,000.00 Xr 0.00 Dp 920,000.00 Rp 1,080,000.00 Delta 0.00 ('pays', 'equal')
+h NI 1,000,000 p 0 (none, equal): in NI 1,000,000.00 I 1,800,000.00 e 60.00% p 0.00%
+    E 1,080,000.00 Dr 0.00 Rr 1,000,000.00 Xr 80,000.00 Dp 0.00 Rp 1,000,000.00 Delta 0.00 ('none', 'equal')
+d1 half up Dp: NI 0.01 I 0 p 50: in NI 0.01 I 0.00 e 60.00% p 50.00%
+    E 0.00 Dr 0.01 Rr 0.00 Xr 0.00 Dp 0.01 Rp 0.00 Delta 0.00 ('pays', 'equal')
+d2 half up E: NI 0.02 I 0.01 e 50: in NI 0.02 I 0.01 e 50.00% p 40.00%
+    E 0.01 Dr 0.01 Rr 0.01 Xr 0.00 Dp 0.01 Rp 0.01 Delta 0.00 ('pays', 'equal')
+d3 below half: NI 0.01 I 0.01 e 49.99 p 49.99: in NI 0.01 I 0.01 e 49.99% p 49.99%
+    E 0.00 Dr 0.01 Rr 0.00 Xr 0.00 Dp 0.00 Rp 0.01 Delta 0.01 ('pays', 'residual_higher')
+w1 NI M I 0 e 0 p 0: in NI 999,999,999.99 I 0.00 e 0.00% p 0.00%
+    E 0.00 Dr 999,999,999.99 Rr 0.00 Xr 0.00 Dp 0.00 Rp 999,999,999.99 Delta 999,999,999.99 ('pays', 'residual_higher')
+w2 NI M I M e 100 p 100: in NI 999,999,999.99 I 999,999,999.99 e 100.00% p 100.00%
+    E 999,999,999.99 Dr 0.00 Rr 999,999,999.99 Xr 0.00 Dp 999,999,999.99 Rp 0.00 Delta -999,999,999.99 ('none', 'fixed_higher')
+w3 NI 0 I M e 100 p 40: in NI 0.00 I 999,999,999.99 e 100.00% p 40.00%
+    E 999,999,999.99 Dr 0.00 Rr 0.00 Xr 999,999,999.99 Dp 0.00 Rp 0.00 Delta 0.00 ('none', 'equal')
+w4 NI M I M e 0 p 100: in NI 999,999,999.99 I 999,999,999.99 e 0.00% p 100.00%
+    E 0.00 Dr 999,999,999.99 Rr 0.00 Xr 0.00 Dp 999,999,999.99 Rp 0.00 Delta 0.00 ('pays', 'equal')
+sample fixed witnesses per branch:
+    ('pays', 'residual_higher') sample c e d3 w1
+    ('pays', 'fixed_higher') d f
+    ('pays', 'equal') g d1 d2 w4
+    ('none', 'residual_higher') UNREACHABLE (no witness)
+    ('none', 'fixed_higher') a b w2
+    ('none', 'equal') h w3
+cap M 999,999,999.99 -> 14 chars; signed -M -999,999,999.99 -> 15 chars
+reached: w1 Dr = M True ; w1 Rp = M True ; w1 Delta = M True ; w2 E = M True ; w2 Rr = M True ; w2 Dp = M True ; w2 Delta = -M True ; w3 Xr = M True ; w4 Dr = Dp = M True
+random seed 68 ('pays', 'residual_higher') 6680
+random seed 68 ('pays', 'fixed_higher') 1600
+random seed 68 ('pays', 'equal') 2184
+random seed 68 ('none', 'residual_higher') 0
+random seed 68 ('none', 'fixed_higher') 2935
+random seed 68 ('none', 'equal') 6601
+every random amount in [-M, M]: True
+every amount but Delta >= 0: True ; Delta < 0 seen: True
+unreachable ('none', 'residual_higher') seen: False
+('none', 'equal') always has Dr = Dp = 0: True
+python 3.14.4
+P1 42aad48 packages: 0
+P1b 42aad48 packages scripts docs/user: 0
+P1w 42aad48 -i -w MA-28 ma28: 0
+prefix /management/dividend 42aad48 : 0
+chapter group 42aad48 packages/core/src/textbook: 0
+P4 42aad48 financial-leverage lines: 20
+P5 42aad48 MA-27 lines in packages/infra/test: 38
+scopes 42aad48 : 85
+nav 42aad48 : 81
