@@ -50,6 +50,7 @@ import { fxStatementTranslationInterpretLabels } from "./interpret-labels-fx-sta
 import { heldForSaleInterpretLabels } from "./interpret-labels-held-for-sale.ts";
 import { financialLeverageInterpretLabels } from "./interpret-labels-financial-leverage.ts";
 import { subsequentEventsInterpretLabels } from "./interpret-labels-subsequent-events.ts";
+import { errorCorrectionInterpretLabels } from "./interpret-labels-error-correction.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -112,6 +113,7 @@ export const calculatorInterpretLabels = {
     heldForSale: heldForSaleInterpretLabels.zh,
     financialLeverage: financialLeverageInterpretLabels.zh,
     subsequentEvents: subsequentEventsInterpretLabels.zh,
+    errorCorrection: errorCorrectionInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -173,6 +175,7 @@ export const calculatorInterpretLabels = {
     heldForSale: heldForSaleInterpretLabels.en,
     financialLeverage: financialLeverageInterpretLabels.en,
     subsequentEvents: subsequentEventsInterpretLabels.en,
+    errorCorrection: errorCorrectionInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

@@ -119,6 +119,8 @@ export const textbookSampleSchema = z.strictObject({
     "/held-for-sale",
     // FAMA-66 (D1261): FA-34's page alone; appended after FA-33.
     "/subsequent-events",
+    // FAMA-67 (D1263): FA-35's page alone; appended after FA-34.
+    "/error-correction",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

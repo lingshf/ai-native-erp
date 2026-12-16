@@ -474,3 +474,15 @@ export {
 } from "./fa34-subsequent-events.ts";
 export { fa34Contrasts } from "./fa34-subsequent-events-contrasts.ts";
 export { fa34Figures } from "./figures-fa34.ts";
+export type * from "./error-correction-types.ts";
+export {
+  type Fa35Change,
+  type Fa35Figures,
+  fa35Expectation,
+  fa35FieldErrors,
+  fa35Inputs,
+  fa35ErrorCorrection,
+  withFa35,
+} from "./fa35-error-correction.ts";
+export { fa35Contrasts } from "./fa35-error-correction-contrasts.ts";
+export { fa35Figures } from "./figures-fa35.ts";

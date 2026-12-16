@@ -165,6 +165,9 @@
     "./contracts/subsequent-events": "./src/contracts/subsequent-events.ts",
     "./contracts/subsequent-events-claims": "./src/contracts/subsequent-events-claims.ts",
     "./contracts/subsequent-events-schema": "./src/contracts/subsequent-events-schema.ts",
+    "./contracts/error-correction": "./src/contracts/error-correction.ts",
+    "./contracts/error-correction-claims": "./src/contracts/error-correction-claims.ts",
+    "./contracts/error-correction-schema": "./src/contracts/error-correction-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
