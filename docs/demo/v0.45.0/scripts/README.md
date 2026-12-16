@@ -61,5 +61,5 @@ pwsh -NoProfile -File docs/demo/v0.45.0/scripts/window-commands.ps1 -AppRoot <�
 | 四个 `*.selftest.mjs`（`node --test`，一次运行，最终 head） | 111 / 111 通过，0 失败（含假浏览器整套 114 个场景、284 张截图的计数）。此前一次运行 110 通过、1 失败：“97-100c”用例没有选入新场景，已改为选入 100d–102b 并更名为“97-102b”，随后在最终 head 上全套重跑 |
 | `stub-rehearsal.ps1`（端口 6743） | `REHEARSAL PASSED`，退出码 0（未记录 ok 项总数） |
 
-截图数：假浏览器整套 284 张（114 个场景）；真实 Chrome 的张数由门 2 确定。门 2（真实 Chrome 预演）在本 PR 合并后、在合并后的工具树上进行，本 PR 未跑。
+截图数：假浏览器整套 284 张（114 个场景）；真实 Chrome（门 2 第 4 次运行）286 张，见 [run-through](../run-through.md)。
 截图数：假浏览器整套 222 张 = v0.42.0 的 168 张 + 新增 54 张（27 / 语言）；其中含假浏览器在场景 28 补的 2 张滚动图，真实 Chrome 的张数由门 2 确定。门 2（真实 Chrome 预演）在本 PR 合并后、在合并后的工具树上进行，本 PR 未跑。
