@@ -1,0 +1,83 @@
+== sample and contrast cases
+sample: in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 7.1000 rK 6.8000 rAvg 7.0500
+    A' 14,200,000.00 L' 5,680,000.00 K' 6,800,000.00 NP' 1,057,500.00 RE_close' 1,402,500.00 OCI_close' 317,500.00 equity 8,520,000.00 delta 165,000.00 {'differenceSign': 'gain'}
+a rC 6.9: in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 6.9000 rK 6.8000 rAvg 7.0500
+    A' 13,800,000.00 L' 5,520,000.00 K' 6,800,000.00 NP' 1,057,500.00 RE_close' 1,402,500.00 OCI_close' 77,500.00 equity 8,280,000.00 delta -75,000.00 {'differenceSign': 'loss'}
+b rC 6.9625: in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 6.9625 rK 6.8000 rAvg 7.0500
+    A' 13,925,000.00 L' 5,570,000.00 K' 6,800,000.00 NP' 1,057,500.00 RE_close' 1,402,500.00 OCI_close' 152,500.00 equity 8,355,000.00 delta 0.00 {'differenceSign': 'none'}
+c net loss NP -150,000 A 1,700,000: in A 1,700,000.00 L 800,000.00 K 1,000,000.00 NP -150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 7.1000 rK 6.8000 rAvg 7.0500
+    A' 12,070,000.00 L' 5,680,000.00 K' 6,800,000.00 NP' -1,057,500.00 RE_close' -712,500.00 OCI_close' 302,500.00 equity 6,390,000.00 delta 150,000.00 {'differenceSign': 'gain'}
+c2 = c with rC 6.9: in A 1,700,000.00 L 800,000.00 K 1,000,000.00 NP -150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 6.9000 rK 6.8000 rAvg 7.0500
+    A' 11,730,000.00 L' 5,520,000.00 K' 6,800,000.00 NP' -1,057,500.00 RE_close' -712,500.00 OCI_close' 122,500.00 equity 6,210,000.00 delta -30,000.00 {'differenceSign': 'loss'}
+d negative net assets A 700,000: in A 700,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 7.1000 rK 6.8000 rAvg 7.0500
+    A' 4,970,000.00 L' 5,680,000.00 K' 6,800,000.00 NP' 1,057,500.00 RE_close' 1,402,500.00 OCI_close' -8,912,500.00 equity -710,000.00 delta -9,065,000.00 {'differenceSign': 'loss'}
+e all rates 7.1: in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 7.1000 rK 7.1000 rAvg 7.1000
+    A' 14,200,000.00 L' 5,680,000.00 K' 7,100,000.00 NP' 1,065,000.00 RE_close' 1,410,000.00 OCI_close' 10,000.00 equity 8,520,000.00 delta -142,500.00 {'differenceSign': 'loss'}
+e0 = e with RE0 355,000 OCI0 0: in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 355,000.00 OCI0 0.00 rC 7.1000 rK 7.1000 rAvg 7.1000
+    A' 14,200,000.00 L' 5,680,000.00 K' 7,100,000.00 NP' 1,065,000.00 RE_close' 1,420,000.00 OCI_close' 0.00 equity 8,520,000.00 delta 0.00 {'differenceSign': 'none'}
+f rC 7.0 (rC < rAvg, gain): in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 7.0000 rK 6.8000 rAvg 7.0500
+    A' 14,000,000.00 L' 5,600,000.00 K' 6,800,000.00 NP' 1,057,500.00 RE_close' 1,402,500.00 OCI_close' 197,500.00 equity 8,400,000.00 delta 45,000.00 {'differenceSign': 'gain'}
+g rK 7.2 (rC > rAvg, loss): in A 2,000,000.00 L 800,000.00 K 1,000,000.00 NP 150,000.00 RE0 345,000.00 OCI0 152,500.00 rC 7.1000 rK 7.2000 rAvg 7.0500
+    A' 14,200,000.00 L' 5,680,000.00 K' 7,200,000.00 NP' 1,057,500.00 RE_close' 1,402,500.00 OCI_close' -82,500.00 equity 8,520,000.00 delta -235,000.00 {'differenceSign': 'loss'}
+z+ NP 0 A 1,850,000: in A 1,850,000.00 L 800,000.00 K 1,000,000.00 NP 0.00 RE0 345,000.00 OCI0 152,500.00 rC 7.1000 rK 6.8000 rAvg 7.0500
+    A' 13,135,000.00 L' 5,680,000.00 K' 6,800,000.00 NP' 0.00 RE_close' 345,000.00 OCI_close' 310,000.00 equity 7,455,000.00 delta 157,500.00 {'differenceSign': 'gain'}
+z- NP 0 A 1,850,000 rC 6.9: in A 1,850,000.00 L 800,000.00 K 1,000,000.00 NP 0.00 RE0 345,000.00 OCI0 152,500.00 rC 6.9000 rK 6.8000 rAvg 7.0500
+    A' 12,765,000.00 L' 5,520,000.00 K' 6,800,000.00 NP' 0.00 RE_close' 345,000.00 OCI_close' 100,000.00 equity 7,245,000.00 delta -52,500.00 {'differenceSign': 'loss'}
+z0 NP 0 A 1,850,000 rC 6.95: in A 1,850,000.00 L 800,000.00 K 1,000,000.00 NP 0.00 RE0 345,000.00 OCI0 152,500.00 rC 6.9500 rK 6.8000 rAvg 7.0500
+    A' 12,857,500.00 L' 5,560,000.00 K' 6,800,000.00 NP' 0.00 RE_close' 345,000.00 OCI_close' 152,500.00 equity 7,297,500.00 delta 0.00 {'differenceSign': 'none'}
+q1 rounding: equal rates, exact 0: in A 0.03 L 0.01 K 0.01 NP 0.01 RE0 0.00 OCI0 0.00 rC 0.5000 rK 0.5000 rAvg 0.5000
+    A' 0.02 L' 0.01 K' 0.01 NP' 0.01 RE_close' 0.01 OCI_close' -0.01 equity 0.01 delta -0.01 {'differenceSign': 'loss'}
+    unrounded formula 0.0000 cents; rounded delta -1 cents
+q2 rounding: NP -0.01: in A 0.01 L 0.01 K 0.01 NP -0.01 RE0 0.00 OCI0 0.00 rC 0.5000 rK 0.5000 rAvg 0.5000
+    A' 0.01 L' 0.01 K' 0.01 NP' -0.01 RE_close' -0.01 OCI_close' 0.00 equity 0.00 delta 0.00 {'differenceSign': 'none'}
+w1 widest gain: in A 999,999,999.99 L 0.01 K 0.01 NP -999,999,999.99 RE0 -999,999,999.99 OCI0 -999,999,999.99 rC 99.9999 rK 0.0001 rAvg 99.9999
+    A' 99,999,899,999.00 L' 1.00 K' 0.00 NP' -99,999,899,999.00 RE_close' -100,999,899,998.99 OCI_close' 200,999,799,996.99 equity 99,999,899,998.00 delta 201,999,799,996.98 {'differenceSign': 'gain'}
+    unrounded formula 20,199,979,999,698.0002 cents; rounded delta 20,199,979,999,698 cents
+w2 widest loss: in A 0.01 L 999,999,999.99 K 999,999,999.99 NP 999,999,999.99 RE0 999,999,999.99 OCI0 999,999,999.99 rC 99.9999 rK 99.9999 rAvg 99.9999
+    A' 1.00 L' 99,999,899,999.00 K' 99,999,899,999.00 NP' 99,999,899,999.00 RE_close' 100,999,899,998.99 OCI_close' -300,999,699,995.99 equity -99,999,899,998.00 delta -301,999,699,995.98 {'differenceSign': 'loss'}
+    unrounded formula -30,199,969,999,598.0004 cents; rounded delta -30,199,969,999,598 cents
+w3 smallest rates: in A 999,999,999.99 L 999,999,999.99 K 999,999,999.99 NP 999,999,999.99 RE0 0.00 OCI0 0.00 rC 0.0001 rK 0.0001 rAvg 0.0001
+    A' 100,000.00 L' 100,000.00 K' 100,000.00 NP' 100,000.00 RE_close' 100,000.00 OCI_close' -200,000.00 equity 0.00 delta -200,000.00 {'differenceSign': 'loss'}
+    unrounded formula -19,999,999.9998 cents; rounded delta -20,000,000 cents
+w4 widest RE_close': in A 999,999,999.99 L 999,999,999.99 K 999,999,999.99 NP 999,999,999.99 RE0 999,999,999.99 OCI0 0.00 rC 0.0001 rK 0.0001 rAvg 99.9999
+    A' 100,000.00 L' 100,000.00 K' 100,000.00 NP' 99,999,899,999.00 RE_close' 100,999,899,998.99 OCI_close' -100,999,999,998.99 equity 0.00 delta -100,999,999,998.99 {'differenceSign': 'loss'}
+== textbook decomposition of the sample (opening net assets 1,050,000 at 6.95)
+1,050,000 x (7.10 - 6.95) + 150,000 x (7.10 - 7.05) = 165,000.00 ; page delta 165,000.00
+net assets x closing rate 8,520,000.00 - K' - RE_close' - OCI0 = 165,000.00
+w3 small amounts: 0.01 x 0.0001 -> 0.00 ; 49.99 x 0.0001 -> 0.00 ; 50.00 x 0.0001 -> 0.01
+== field errors (length after trim, code)
+n1 {'A': (0, 'required'), 'rC': (7, 'invalid'), 'NP': (14, 'out_of_range')}
+n2 {'rK': (1, 'out_of_range'), 'rAvg': (3, 'out_of_range'), 'RE0': (3, 'invalid'), 'L': (1, 'out_of_range')}
+n3 {'K': (21, 'invalid'), 'rC': (4, 'out_of_range')}
+legal edges {'K': (20, None), 'NP': (2, None), 'RE0': (13, None), 'rC': (7, None), 'rK': (6, None), 'OCI0': (1, None), 'A': (4, None)}
+== structural upper bounds (cents)
+translated A' L' K' <= T: 99,999,899,999.00 -> 17 chars unsigned, 18 signed; < 2^53 True
+|NP'| <= T: 99,999,899,999.00 -> 17 chars unsigned, 18 signed; < 2^53 True
+|equity A'-L'| <= T: 99,999,899,999.00 -> 17 chars unsigned, 18 signed; < 2^53 True
+|RE_close'| <= M + T: 100,999,899,998.99 -> 18 chars unsigned, 19 signed; < 2^53 True
+|OCI_close'| <= 3T + M: 300,999,699,996.99 -> 18 chars unsigned, 19 signed; < 2^53 True
+|delta| <= 3T + 2M: 301,999,699,996.98 -> 18 chars unsigned, 19 signed; < 2^53 True
+reached: w1 OCI_close' 200,999,799,996.99 = 2T + M - 100 True ; w2 OCI_close' -300,999,699,995.99 = -(3T + M) + 100 True
+reached: w1 delta 201,999,799,996.98 = 2T + 2M - 100 True ; w2 delta -301,999,699,995.98 = -(3T + 2M) + 100 True
+reached: w1 RE_close' -100,999,899,998.99 = -(M + T) True ; w4 RE_close' 100,999,899,998.99 = M + T True
+reached: w1 equity 99,999,899,998.00 ; w2 equity -99,999,899,998.00
+largest product before division M x 999,999 = 99,999,899,999,000,001 (1.000e+17); 2^53 = 9,007,199,254,740,992; exceeds True; doubled numerator 2 x product + 10000 = 199,999,799,998,010,002
+input echo: amount 14 signed 15 ; rate 7
+rejected cap 999.9999: product 999,999,899,990,000,001 (1.000e+18); T 999,999,899,990.00 (18); 3T + 2M -3,001,999,699,969.98 (21); < 2^53 True
+foreign RE shown (A - L - K, derived): 999,999,999.97 to -1,999,999,999.97 17 chars; foreign equity A - L: 999,999,999.98 to -999,999,999.98 15 chars
+== random (seed 63)
+('gain', 'NP<0') 3954
+('gain', 'NP=0') 171
+('gain', 'NP>0') 870
+('loss', 'NP<0') 3917
+('loss', 'NP=0') 662
+('loss', 'NP>0') 7237
+('none', 'NP<0') 1541
+('none', 'NP=0') 164
+('none', 'NP>0') 1484
+max |rounded - unrounded| = 1.8090 cents (< 2); sign differs from the unrounded formula in 3573 of 20,000
+== answer length estimate (design margin only)
+zh plain 432
+zh teaching 542
+en plain 764
+en teaching 1025

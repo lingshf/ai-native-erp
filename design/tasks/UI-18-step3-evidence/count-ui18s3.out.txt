@@ -1,0 +1,106 @@
+commit 0f890d2290778b2ec110bd04ca5859c3228de45e
+A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
+  /lease-liability       lease/LeaseLiability.tsx                      disabled 1 (:79)  blocked= 0 (-)  describedby 1 (:80)
+  /provisions            provisions/Provisions.tsx                     disabled 0 (-)  blocked= 1 (:120)  describedby 0 (-)
+  /profit-appropriation  equity/ProfitAppropriation.tsx                disabled 1 (:84)  blocked= 0 (-)  describedby 1 (:85)
+  /earnings-per-share    earnings/EarningsPerShare.tsx                 disabled 0 (-)  blocked= 1 (:123)  describedby 0 (-)
+  /share-based-payment   share-based-payment/ShareBasedPayment.tsx     disabled 0 (-)  blocked= 1 (:125)  describedby 0 (-)
+  /debt-restructuring    debt-restructuring/DebtRestructuring.tsx      disabled 0 (-)  blocked= 1 (:118)  describedby 0 (-)
+B. packages/web/src
+  blocked= 39 lines / 38 files; hand-written disabled 18 lines
+C. tests: lines containing 'disabled'
+  lease-liability*: 3
+    packages/web/test/lease-liability-keys.test.tsx:133:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/lease-liability.test.tsx:110:      expect(explain(zh).disabled).toBe(false);
+    packages/web/test/lease-liability.test.tsx:166:    expect(explain(zh).disabled).toBe(true);
+  provisions*: 19
+    packages/web/test/provisions-races.test.tsx:70:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/provisions-races.test.tsx:81:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/provisions-races.test.tsx:84:    expect(input("likelihood").disabled).toBe(false);
+    packages/web/test/provisions-races.test.tsx:90:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-races.test.tsx:95:    expect(outcome(2, "probability").disabled).toBe(false);
+    packages/web/test/provisions-races.test.tsx:99:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-races.test.tsx:170:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-races.test.tsx:205:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-races.test.tsx:222:      expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-state.test.tsx:43:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-state.test.tsx:48:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/provisions-state.test.tsx:61:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/provisions-state.test.tsx:64:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/provisions.test.tsx:139:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/provisions.test.tsx:181:    expect(add.disabled).toBe(true);
+    packages/web/test/provisions.test.tsx:182:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/provisions.test.tsx:194:    expect(button("删除结果 1").disabled).toBe(true);
+    packages/web/test/provisions.test.tsx:195:    expect(button(zh["prov.add"]).disabled).toBe(false);
+    packages/web/test/provisions.test.tsx:208:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+  profit-appropriation*: 5
+    packages/web/test/profit-appropriation-keys.test.tsx:86:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/profit-appropriation-keys.test.tsx:90:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/profit-appropriation.test.tsx:124:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/profit-appropriation.test.tsx:179:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/profit-appropriation.test.tsx:195:    expect(explain(zh).disabled).toBe(true);
+  earnings-per-share*: 17
+    packages/web/test/earnings-per-share-races.test.tsx:68:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/earnings-per-share-races.test.tsx:79:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/earnings-per-share-races.test.tsx:82:    expect(field("options", 0, "averagePrice").disabled).toBe(false);
+    packages/web/test/earnings-per-share-races.test.tsx:88:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-races.test.tsx:93:    expect(field("convertibles", 0, "shares").disabled).toBe(false);
+    packages/web/test/earnings-per-share-races.test.tsx:97:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-races.test.tsx:170:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-races.test.tsx:205:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-races.test.tsx:222:      expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-state.test.tsx:43:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-state.test.tsx:48:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/earnings-per-share-state.test.tsx:61:    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    packages/web/test/earnings-per-share-state.test.tsx:64:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/earnings-per-share.test.tsx:158:    expect(add.disabled).toBe(true);
+    packages/web/test/earnings-per-share.test.tsx:166:    expect(add.disabled).toBe(false);
+    packages/web/test/earnings-per-share.test.tsx:178:      expect(add.disabled).toBe(true);
+    packages/web/test/earnings-per-share.test.tsx:180:      expect(add.disabled).toBe(false);
+  share-based-payment*: 6
+    packages/web/test/share-based-payment-races.test.tsx:76:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/share-based-payment-races.test.tsx:79:    expect(input("left.1").disabled).toBe(false);
+    packages/web/test/share-based-payment-races.test.tsx:90:    expect(input("exercisedPersons").disabled).toBe(false);
+    packages/web/test/share-based-payment-support.tsx:95:export const usable = () => explain().getAttribute("aria-disabled") === null;
+    packages/web/test/share-based-payment-support.tsx:98:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/share-based-payment.test.tsx:40:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+  debt-restructuring*: 6
+    packages/web/test/debt-restructuring-races.test.tsx:75:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/debt-restructuring-races.test.tsx:78:    expect(input("inventoryCarrying").disabled).toBe(false);
+    packages/web/test/debt-restructuring-races.test.tsx:89:    expect(input("allowance").disabled).toBe(false);
+    packages/web/test/debt-restructuring-support.tsx:99:export const usable = () => explain().getAttribute("aria-disabled") === null;
+    packages/web/test/debt-restructuring-support.tsx:102:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/debt-restructuring.test.tsx:40:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+  TOTAL 56
+D1. this step's six CSS files
+  lease/lease-liability.css (100 lines, 27 selectors): 1 duplicate(s)
+    .lease-liability-timing  [(top level)]  :30, :35
+  provisions/provisions.css (91 lines, 27 selectors): 2 duplicate(s)
+    .prov-note  [(top level)]  :17, :21
+    .prov-tier  [(top level)]  :18, :69
+  equity/profit-appropriation.css (96 lines, 24 selectors): 2 duplicate(s)
+    .appropriation-basis  [(top level)]  :50, :73
+    .appropriation-flag  [(top level)]  :74, :80
+  earnings/earnings-per-share.css (110 lines, 28 selectors): 2 duplicate(s)
+    .eps-note  [(top level)]  :17, :20
+    .eps-row-actions  [(top level)]  :46, :49
+  share-based-payment/share-based-payment.css (94 lines, 25 selectors): 2 duplicate(s)
+    .sbp-note  [(top level)]  :16, :19
+    .sbp .sbp-emphasis  [(top level)]  :79, :82
+  debt-restructuring/debt-restructuring.css (109 lines, 27 selectors): 2 duplicate(s)
+    .dr-note  [(top level)]  :17, :20
+    .dr .dr-emphasis  [(top level)]  :94, :97
+  TOTAL duplicate selectors: 11 in 6 files
+D2. step 2's eleven CSS files (regression)
+  financial-instruments/debt-investment.css (88 lines, 24 selectors): 0 duplicate(s)
+  financial-instruments/fvoci-debt.css (100 lines, 26 selectors): 0 duplicate(s)
+  financial-instruments/fair-value-investment.css (112 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/expected-credit-loss.css (109 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/bond-payable.css (102 lines, 26 selectors): 0 duplicate(s)
+  long-term-investment/equity-method.css (110 lines, 30 selectors): 0 duplicate(s)
+  consolidation/consolidation.css (131 lines, 36 selectors): 0 duplicate(s)
+  asset-group-impairment/asset-group-impairment.css (89 lines, 24 selectors): 0 duplicate(s)
+  borrowing-costs/borrowing-costs.css (86 lines, 25 selectors): 0 duplicate(s)
+  government-grant/government-grant.css (73 lines, 19 selectors): 0 duplicate(s)
+  investment-property/investment-property.css (73 lines, 19 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 0 in 11 files
