@@ -26,4 +26,4 @@ flowchart TD
 
 - 路由与菜单：`/held-for-sale`，见 `packages/web/src/app/navigation.ts:83`（“财务会计专题” → “资产”，紧接 `/nonmonetary-exchange` 之后）。
 - 划分前的减值不转回；样例复核：账面价值 550,000.00，划分时净额 500,000.00，转回 25,000.00，期末 525,000.00（算术复核）。
-- 本图没有 Demo 截图：v0.46.0 窗口尚未运行。
+- Demo：v0.46.0 窗口已运行（场景 105，截图见 [Demo 证据](../demo/v0.46.0/run-through.md)；无 QA 目检）。

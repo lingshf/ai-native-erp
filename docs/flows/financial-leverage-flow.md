@@ -25,4 +25,4 @@ flowchart TD
 
 - 路由与菜单：`#/management/financial-leverage`，见 `packages/web/src/app/navigation.ts:147`（“管理会计” → “预算与规划”）。
 - 系数无定义时页面显示“不适用”。
-- 本图没有 Demo 截图：v0.46.0 窗口尚未运行。
+- Demo：v0.46.0 窗口已运行（场景 106，截图见 [Demo 证据](../demo/v0.46.0/run-through.md)；无 QA 目检）。
