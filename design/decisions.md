@@ -1282,3 +1282,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1250 | 表 | S70 增补二（PO 提议，TL 授权决定号）：<br>① ⑥ ⑦ 已合并，冻结解除，两个开发位空出 | [design/tasks/S70.md:161](tasks/S70.md) |
 | D1251 | 表 | FAMA-63 设计：新增 FA-32 外币报表折算计算器 `/fx-statement-translation`（导航… | [design/tasks/FAMA-63-fx-statement-translation.md:505](tasks/FAMA-63-fx-statement-translation.md) |
 | D1252 | 表 | UI-18 第 3 步的范围（PO 决定，TL 预留决定号）：<br>① **页面族**：“财务会计专题”的“负债”子组… | [design/tasks/UI-18-step3-liabilities.md:292](tasks/UI-18-step3-liabilities.md) |
+| D1253 | 表 | S70 回顾改进（PO 提议，待 TL 裁定）：<br>① **真实 Chrome 自查进 DoD**：只适用于改动 U… | [design/tasks/S71.md:125](tasks/S71.md) |
+| D1254 | 表 | S71 范围与顺序（PO 提议，待 TL 裁定）：<br>① **顺序**：UI-19 → FAMA-64 FA-33 … | [design/tasks/S71.md:126](tasks/S71.md) |
