@@ -359,6 +359,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("subsequentEvents"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-67 (D1263): FA-35's five error-correction inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("errorCorrection"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

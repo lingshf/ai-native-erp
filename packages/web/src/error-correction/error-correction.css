@@ -1,0 +1,102 @@
+/* FAMA-67 (D1263): the error-correction page. Shared looks live in components.css; this lays out
+ * the two groups of inputs and the effect table, and keeps every figure on one line: the table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.erc,
+.erc-inputs,
+.erc-results,
+.erc-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.erc h3,
+.erc h4,
+.erc-note,
+.erc-claim {
+  margin: 0;
+}
+.erc-note {
+  color: var(--color-text-muted);
+}
+.erc-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.erc-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.erc-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.erc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.erc-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.erc-field input,
+.erc-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.erc-field input {
+  text-align: end;
+}
+/* A figure up to −999,999,999.99 stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.erc-table th,
+.erc-table td {
+  white-space: nowrap;
+}
+.erc-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* The sign note spans both columns and wraps between words. */
+.erc-table thead .erc-sign-note {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.erc .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.erc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative amount carries its minus sign, not only the colour. */
+.erc .erc-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.erc-claim,
+.erc-stale {
+  font-weight: 600;
+}
+.erc-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.erc-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

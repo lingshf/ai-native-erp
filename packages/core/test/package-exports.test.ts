@@ -168,6 +168,9 @@ const domainContracts = [
   "subsequent-events",
   "subsequent-events-claims",
   "subsequent-events-schema",
+  "error-correction",
+  "error-correction-claims",
+  "error-correction-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

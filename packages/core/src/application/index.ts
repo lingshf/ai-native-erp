@@ -143,6 +143,7 @@ export * from "./fx-statement-translation.ts";
 export * from "./held-for-sale.ts";
 export * from "./financial-leverage.ts";
 export * from "./subsequent-events.ts";
+export * from "./error-correction.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

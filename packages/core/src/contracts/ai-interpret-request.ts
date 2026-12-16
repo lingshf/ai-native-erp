@@ -63,6 +63,7 @@ import { fxStatementTranslationInputSchema } from "./fx-statement-translation-sc
 import { heldForSaleInputSchema } from "./held-for-sale-schema.ts";
 import { financialLeverageInputSchema } from "./financial-leverage-schema.ts";
 import { subsequentEventsInputSchema } from "./subsequent-events-schema.ts";
+import { errorCorrectionInputSchema } from "./error-correction-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -193,6 +194,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-64 (D1256) swaps `heldForSale`.
 // FAMA-65 (D1258) swaps `financialLeverage`.
 // FAMA-66 (D1261) swaps `subsequentEvents`.
+// FAMA-67 (D1263) swaps `errorCorrection`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -327,6 +329,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("heldForSale"), input: heldForSaleInputSchema }),
   z.strictObject({ kind: z.literal("financialLeverage"), input: financialLeverageInputSchema }),
   z.strictObject({ kind: z.literal("subsequentEvents"), input: subsequentEventsInputSchema }),
+  z.strictObject({ kind: z.literal("errorCorrection"), input: errorCorrectionInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

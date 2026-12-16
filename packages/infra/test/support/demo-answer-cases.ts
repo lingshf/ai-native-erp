@@ -53,6 +53,7 @@ import { fxStatementTranslationAnswerCases } from "./demo-answer-cases-fx-statem
 import { heldForSaleAnswerCases } from "./demo-answer-cases-held-for-sale.ts";
 import { financialLeverageAnswerCases } from "./demo-answer-cases-financial-leverage.ts";
 import { subsequentEventsAnswerCases } from "./demo-answer-cases-subsequent-events.ts";
+import { errorCorrectionAnswerCases } from "./demo-answer-cases-error-correction.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -120,6 +121,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...heldForSaleAnswerCases,
   ...financialLeverageAnswerCases,
   ...subsequentEventsAnswerCases,
+  ...errorCorrectionAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

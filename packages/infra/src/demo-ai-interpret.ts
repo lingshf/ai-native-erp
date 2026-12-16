@@ -75,6 +75,7 @@ import { demoFxStatementTranslation } from "./demo-ai-fx-statement-translation.t
 import { demoHeldForSale } from "./demo-ai-held-for-sale.ts";
 import { demoFinancialLeverage } from "./demo-ai-financial-leverage.ts";
 import { demoSubsequentEvents } from "./demo-ai-subsequent-events.ts";
+import { demoErrorCorrection } from "./demo-ai-error-correction.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
@@ -196,6 +197,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "heldForSale") return demoHeldForSale(context);
   if (context.scope === "financialLeverage") return demoFinancialLeverage(context);
   if (context.scope === "subsequentEvents") return demoSubsequentEvents(context);
+  if (context.scope === "errorCorrection") return demoErrorCorrection(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

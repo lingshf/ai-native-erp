@@ -46,6 +46,7 @@ import { fxStatementTranslationInstructions } from "./fx-statement-translation.t
 import { heldForSaleInstructions } from "./held-for-sale.ts";
 import { financialLeverageInstructions } from "./financial-leverage.ts";
 import { subsequentEventsInstructions } from "./subsequent-events.ts";
+import { errorCorrectionInstructions } from "./error-correction.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -103,5 +104,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     heldForSale: joined(heldForSaleInstructions),
     financialLeverage: joined(financialLeverageInstructions),
     subsequentEvents: joined(subsequentEventsInstructions),
+    errorCorrection: joined(errorCorrectionInstructions),
   };
 }

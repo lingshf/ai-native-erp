@@ -1021,5 +1021,17 @@
   "packages/web/test/subsequent-events-claims.test.tsx": 1483,
   "packages/web/test/subsequent-events-loading.test.tsx": 3010,
   "packages/web/test/subsequent-events-races.test.tsx": 3367,
-  "packages/web/test/subsequent-events-state.test.tsx": 3016
+  "packages/web/test/subsequent-events-state.test.tsx": 3016,
+  "packages/core/test/application/error-correction.test.ts": 14,
+  "packages/core/test/application/error-correction-fields.test.ts": 9,
+  "packages/core/test/application/error-correction-interpret.test.ts": 8,
+  "packages/core/test/application/error-correction-properties.test.ts": 931,
+  "packages/infra/test/demo-ai-error-correction.test.ts": 35,
+  "packages/infra/test/http/ai-interpret-fa-s72-error-correction.test.ts": 1652,
+  "packages/infra/test/scenarios/textbook/fa35-error-correction.test.ts": 301,
+  "packages/web/test/error-correction.test.tsx": 1928,
+  "packages/web/test/error-correction-claims.test.tsx": 1483,
+  "packages/web/test/error-correction-loading.test.tsx": 3010,
+  "packages/web/test/error-correction-races.test.tsx": 3367,
+  "packages/web/test/error-correction-state.test.tsx": 3016
 }
