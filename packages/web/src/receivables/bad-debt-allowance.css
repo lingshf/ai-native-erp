@@ -3,14 +3,15 @@
  * column in view on narrow screens — the adjustment figure and the journal preview. */
 .bad-debt,
 .bad-debt-inputs,
-.bad-debt-results,
-.bad-debt-buckets {
+.bad-debt-results {
   display: grid;
   gap: var(--space-4);
   align-items: start;
 }
 .bad-debt-buckets {
+  display: grid;
   gap: var(--space-2);
+  align-items: start;
 }
 .bad-debt h3,
 .bad-debt h4,

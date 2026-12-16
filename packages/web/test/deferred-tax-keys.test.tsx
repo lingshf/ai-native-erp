@@ -6,10 +6,18 @@ import {
   type DeferredTaxWholeField,
   deferredTaxWholeFields,
 } from "@erp/core/contracts/deferred-tax";
-import { fa11DeferredTax as fa11 } from "@erp/core/textbook";
+import { fa11Contrasts, fa11DeferredTax as fa11 } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { deferredTaxEn as en } from "../src/income-tax/deferred-tax-labels-en.ts";
 import { deferredTaxZh as zh } from "../src/income-tax/deferred-tax-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -19,8 +27,10 @@ import {
   cellName,
   differences,
   explain,
+  fill,
   removeName,
   table,
+  type Text,
   whole,
 } from "./deferred-tax-support.ts";
 
@@ -34,6 +44,12 @@ afterEach(() => {
 
 const taxableIncome = () =>
   table(zh, "taxableTable")?.querySelector(".deferred-tax-total td")?.textContent;
+
+/** Removes the sample's four items, bottom first, which leaves no result. */
+const removeEveryRow = (t: Text) => {
+  for (let row = 4; row >= 1; row -= 1)
+    fireEvent.click(screen.getByRole("button", { name: removeName(t, row) }));
+};
 
 describe("deferred tax by keyboard (FAMA-28)", () => {
   it("Tabs to a field, types, adds and removes a row, and opens ✦ with Enter", async () => {
@@ -87,11 +103,10 @@ describe("deferred tax by keyboard (FAMA-28)", () => {
     prefer("zh", false, "red");
     render(<App />);
     await differences(zh);
-    for (let row = 4; row >= 1; row -= 1)
-      fireEvent.click(screen.getByRole("button", { name: removeName(zh, row) }));
+    removeEveryRow(zh);
     expect(screen.getByRole("alert").textContent).toBe(zh["deferredTax.issue.items_out_of_range"]);
     expect(table(zh, "differencesTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -130,7 +145,7 @@ describe("deferred tax field bounds (FAMA-28)", () => {
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(table(zh, "differencesTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("shows no result while a row has no item chosen", async () => {
@@ -140,6 +155,54 @@ describe("deferred tax field bounds (FAMA-28)", () => {
     await differences(zh);
     fireEvent.change(cell(zh, 1, "item"), { target: { value: "" } });
     expect(table(zh, "differencesTable")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+/** The ✦ is blocked without a result (`incomplete`) and on a tax loss (`explainTaxLoss`). */
+const blockedExplain = (
+  language: Language,
+  t: Text,
+  why: "incomplete" | "explainTaxLoss",
+): BlockedExplain => ({
+  language,
+  label: t["deferredTax.explain"],
+  reasonId: "deferred-tax-blocked",
+  reason: `${t[`deferredTax.${why}`]} ${t["deferredTax.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("deferred tax's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("without a result is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await differences(t);
+    removeEveryRow(t);
+    const page = blockedExplain(language, t, "incomplete");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("on a tax loss is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await differences(t);
+    fill(t, fa11Contrasts.taxLoss.inputs);
+    expect(await differences(t)).toBeTruthy();
+    const page = blockedExplain(language, t, "explainTaxLoss");
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when the inputs become a tax loss", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await differences(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t, "explainTaxLoss"), () =>
+      fill(t, fa11Contrasts.taxLoss.inputs),
+    );
   });
 });

@@ -1,12 +1,30 @@
 // FAMA-18 (D944 AC): the bad debt allowance page by keyboard alone, and every kind of field's bound
 // N passing and N+1 refused on the page — the same rule the HTTP and unit tests hold at their layers.
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BadDebtAllowanceField } from "@erp/core/contracts/bad-debt-allowance";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
-import { badDebtAllowanceZh as zh } from "../src/receivables/bad-debt-allowance-labels.ts";
-import { at, cell, existing, explain, losses, noLosses } from "./bad-debt-allowance-support.ts";
+import {
+  badDebtAllowanceEn as en,
+  badDebtAllowanceZh as zh,
+} from "../src/receivables/bad-debt-allowance-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
+import {
+  at,
+  cell,
+  existing,
+  explain,
+  losses,
+  noLosses,
+  type Text,
+} from "./bad-debt-allowance-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 
@@ -80,10 +98,52 @@ describe("bad debt allowance field bounds (FAMA-18)", () => {
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(await losses(zh)).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     type(over);
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(noLosses(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["badDebt.explain"],
+  reasonId: "bad-debt-blocked",
+  reason: `${t["badDebt.incomplete"]} ${t["badDebt.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("bad debt allowance's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["badDebt.sample"] });
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("gives the same reason when a field is out of range", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await losses(t);
+    fireEvent.change(cell(t, 1, "rate"), { target: { value: "100.01" } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await losses(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(cell(t, 1, "balance"), { target: { value: "" } }),
+    );
   });
 });
