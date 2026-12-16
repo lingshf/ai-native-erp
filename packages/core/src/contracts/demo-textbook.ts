@@ -113,6 +113,8 @@ export const textbookSampleSchema = z.strictObject({
     "/nonmonetary-exchange",
     // FAMA-63 (D1251): FA-32's page alone; appended after FA-31.
     "/fx-statement-translation",
+    // FAMA-64 (D1256): FA-33's page alone; appended after FA-32.
+    "/held-for-sale",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

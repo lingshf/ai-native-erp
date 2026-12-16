@@ -159,6 +159,9 @@ const domainContracts = [
   "fx-statement-translation",
   "fx-statement-translation-claims",
   "fx-statement-translation-schema",
+  "held-for-sale",
+  "held-for-sale-claims",
+  "held-for-sale-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

@@ -34,6 +34,7 @@ import { fa29ShareBasedPayment as fa29 } from "./fa29-share-based-payment.ts";
 import { fa30DebtRestructuring as fa30 } from "./fa30-debt-restructuring.ts";
 import { fa31NonmonetaryExchange as fa31 } from "./fa31-nonmonetary-exchange.ts";
 import { fa32FxStatementTranslation as fa32 } from "./fa32-fx-statement-translation.ts";
+import { fa33HeldForSale as fa33 } from "./fa33-held-for-sale.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -58,6 +59,7 @@ import { fa29Figures } from "./figures-fa29.ts";
 import { fa30Figures } from "./figures-fa30.ts";
 import { fa31Figures } from "./figures-fa31.ts";
 import { fa32Figures } from "./figures-fa32.ts";
+import { fa33Figures } from "./figures-fa33.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -219,5 +221,11 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/fx-statement-translation",
     figures: fa32Figures(fa32),
+  },
+  {
+    ...about(fa33),
+    ...calculator,
+    route: "/held-for-sale",
+    figures: fa33Figures(fa33),
   },
 ];

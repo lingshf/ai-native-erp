@@ -435,3 +435,16 @@ export {
 } from "./fa32-fx-statement-translation.ts";
 export { fa32Contrasts } from "./fa32-fx-statement-translation-contrasts.ts";
 export { fa32Figures } from "./figures-fa32.ts";
+export type * from "./held-for-sale-types.ts";
+export {
+  type Fa33Change,
+  type Fa33Figures,
+  fa33Expectation,
+  fa33FieldErrors,
+  fa33HeldForSale,
+  fa33Inputs,
+  fa33RuleBreaks,
+  withFa33,
+} from "./fa33-held-for-sale.ts";
+export { fa33Contrasts } from "./fa33-held-for-sale-contrasts.ts";
+export { fa33Figures } from "./figures-fa33.ts";

@@ -1,0 +1,95 @@
+/* FAMA-64 (D1256): the held-for-sale page. Shared looks live in components.css; this lays out the
+ * three groups of inputs and the measurement table, and keeps every figure on one line: the table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.hfs,
+.hfs-inputs,
+.hfs-results,
+.hfs-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.hfs h3,
+.hfs h4,
+.hfs-note,
+.hfs-claim,
+.hfs-rules {
+  margin: 0;
+}
+.hfs-note {
+  color: var(--color-text-muted);
+}
+.hfs-assumptions,
+.hfs-rules {
+  padding-inline-start: var(--space-5);
+}
+.hfs-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.hfs-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.hfs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.hfs-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.hfs-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 999,999,999.99 stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.hfs-table th,
+.hfs-table td {
+  white-space: nowrap;
+}
+.hfs-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.hfs .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.hfs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A write-down's row says 减记 and a broken rule explains itself in words, not only the colour. */
+.hfs .hfs-emphasis,
+.hfs-rules {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.hfs-claim,
+.hfs-stale {
+  font-weight: 600;
+}
+.hfs-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.hfs-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

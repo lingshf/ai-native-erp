@@ -156,6 +156,9 @@
     "./contracts/fx-statement-translation": "./src/contracts/fx-statement-translation.ts",
     "./contracts/fx-statement-translation-claims": "./src/contracts/fx-statement-translation-claims.ts",
     "./contracts/fx-statement-translation-schema": "./src/contracts/fx-statement-translation-schema.ts",
+    "./contracts/held-for-sale": "./src/contracts/held-for-sale.ts",
+    "./contracts/held-for-sale-claims": "./src/contracts/held-for-sale-claims.ts",
+    "./contracts/held-for-sale-schema": "./src/contracts/held-for-sale-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
