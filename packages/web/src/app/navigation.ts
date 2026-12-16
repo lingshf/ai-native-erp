@@ -147,6 +147,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/credit-policy" },
           { to: "/management/optimal-cash-balance" },
           { to: "/management/financial-leverage" },
+          { to: "/management/dividend-policy" },
         ],
       },
       {

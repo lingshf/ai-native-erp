@@ -361,6 +361,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-68 (D1265): appended after financial-leverage.
+  [
+    "/management/dividend-policy",
+    "/management/dividend-policy",
+    "../src/dividend-policy/DividendPolicy.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-62 (D1240): appended after optimal-cash-balance.
   [
     "/nonmonetary-exchange",
@@ -769,6 +777,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.financialLeverage",
     "/management/financial-leverage",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.dividendPolicy",
+    "/management/dividend-policy",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

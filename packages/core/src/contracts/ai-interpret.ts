@@ -364,6 +364,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("errorCorrection"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-68 (D1265): MA-28's four dividend-policy inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("dividendPolicy"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

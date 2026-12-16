@@ -171,6 +171,9 @@ const domainContracts = [
   "error-correction",
   "error-correction-claims",
   "error-correction-schema",
+  "dividend-policy",
+  "dividend-policy-claims",
+  "dividend-policy-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

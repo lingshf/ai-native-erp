@@ -399,6 +399,18 @@ export {
 export { ma27Contrasts } from "./ma27-financial-leverage-contrasts.ts";
 export { ma27Edges } from "./ma27-financial-leverage-edges.ts";
 export { ma27Figures } from "./figures-ma27.ts";
+export type * from "./dividend-policy-types.ts";
+export {
+  type Ma28Change,
+  type Ma28Figures,
+  ma28DividendPolicy,
+  ma28Expectation,
+  ma28FieldErrors,
+  ma28Inputs,
+  withMa28,
+} from "./ma28-dividend-policy.ts";
+export { ma28Contrasts } from "./ma28-dividend-policy-contrasts.ts";
+export { ma28Figures } from "./figures-ma28.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,
