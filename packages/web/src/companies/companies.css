@@ -62,6 +62,15 @@
 .companies .textbook-table td:last-child > .btn {
   min-width: 10rem;
 }
+/* Auto layout hands spare width to the long sample and chapter columns, so with the panel closed
+ * at 1440 px the host and ✦ columns reserve enough for one English line (≈ 191 and 203 px of the
+ * 1128 px table). Narrower tables fall back to the minimums above. */
+.companies .textbook-table thead th:nth-child(3) {
+  width: 17.5%;
+}
+.companies .textbook-table thead th:last-child {
+  width: 18.5%;
+}
 /* UI-20 (D1257 ②): section and chapter headers scroll with their rows (only the column headers
  * stick) and wrap between words only, not at main's inherited overflow-wrap: anywhere. */
 .companies .textbook-table th[scope="rowgroup"] {
