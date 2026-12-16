@@ -173,7 +173,7 @@
 | 分录金额（不带符号） | 成本 ≤ 16；C、P、G ≤ 14；R ≤ ⌊(MAX − 1)/4⌋ = 249,999,999.99，14；T ≤ 13 | ≤ 16 | w1、w4 |
 | 分录合计 | ≤ max(F, C) + P + T ≤ 1,433,333,333.30 | 16 | w1 |
 
-- 最大的中间值约 1.4 × 10¹¹ 分，小于 2⁵³；仍照 FA-30 用 BigInt（`packages/core/src/contracts/debt-restructuring-calc.ts:12` 的注释）。走查金额照 D1228 以字符串传入。
+- 金额的最大值约 1.4 × 10¹¹ 分（1,433,333,333.30）；比例按基点截取时，分子 `10000 × P` 先于除法，最大可达 10000 × 33,333,333,332 = 333,333,333,320,000（约 3.3 × 10¹⁴），收到补价时 `10000 × R` ≤ 249,999,999,990,000；都小于 2⁵³ ≈ 9.0 × 10¹⁵；仍照 FA-30 用 BigInt（`packages/core/src/contracts/debt-restructuring-calc.ts:12` 的注释）。走查金额照 D1228 以字符串传入。
 
 ### 论断清单（规则 19、23、27、31）
 
@@ -411,7 +411,14 @@ PR 正文附 `git grep -n -e "calculateNonmonetaryExchange(" -e "nonmonetaryExch
 
 ## 复算（规则 34）
 
-PO 用 Python 整数（分）独立复算，比例判定另用 `fractions.Fraction` 交叉核对。脚本是 PO 会话文件 `fama62_recompute.py`，输出为 `fama62_out.txt`，原样贴在 PR 正文。要点：
+PO 用 Python 整数（分）独立复算，比例判定另用 `fractions.Fraction` 交叉核对。脚本与输出已入库，只用标准库：
+
+- 脚本：[`FAMA-62-evidence/recompute-fama62.py`](FAMA-62-evidence/recompute-fama62.py)；
+- 输出：[`FAMA-62-evidence/recompute-fama62.out.txt`](FAMA-62-evidence/recompute-fama62.out.txt)（Python 3.14.4 生成）；
+- 复跑命令（仓库根目录）：`python design/tasks/FAMA-62-evidence/recompute-fama62.py > out.txt`，再与入库输出逐行比较（如 `git diff --no-index design/tasks/FAMA-62-evidence/recompute-fama62.out.txt out.txt`），应无差异；随机段用固定种子 `random.Random(62)`。
+- 开发者在 PR 正文贴同一命令的输出与比较结果（验收 12）。随机段只证明论断组合可达，不作测试依据；测试只用下文固定用例。
+
+要点：
 
 ```text
 sample: ratio 6.25% cost 810,000.00 gain 150,000.00 alt[carryingAmount] cost 660,000.00 claims {basis: fairValue, gainLoss: gain}

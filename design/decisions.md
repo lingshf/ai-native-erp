@@ -1268,5 +1268,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1236 | 表 | MA-20 与 MA-26 共用独立模块 `integer-square-root.ts` | [design/tasks/FAMA-61-optimal-cash.md:338](tasks/FAMA-61-optimal-cash.md) |
 | D1237 | 提及 | | [design/tasks/FAMA-62-nonmonetary-exchange.md](tasks/FAMA-62-nonmonetary-exchange.md)；[design/tasks/S70.md](tasks/S70.md) |
 | D1238 | 表 | S70 增补（PO 提议，TL 授权决定号）：<br>⓪ v0.45.0 冻结期间（D1237）两项只在分支开发，证据 … | [design/tasks/S70.md:146](tasks/S70.md) |
-| D1239 | 表 | OPS-03 Bundle measure 工作流接受预算（D1229 的实现，PO 提议，TL 授权决定号）：<br>… | [design/tasks/OPS-03-bundle-measure-budgets.md:99](tasks/OPS-03-bundle-measure-budgets.md) |
-| D1240 | 表 | FAMA-62 设计：新增 FA-31 非货币性资产交换计算器 `/nonmonetary-exchange`（导航“财… | [design/tasks/FAMA-62-nonmonetary-exchange.md:448](tasks/FAMA-62-nonmonetary-exchange.md) |
+| D1239 | 表 | OPS-03 Bundle measure 工作流接受预算（D1229 的实现，PO 提议，TL 授权决定号）：<br>… | [design/tasks/OPS-03-bundle-measure-budgets.md:107](tasks/OPS-03-bundle-measure-budgets.md) |
+| D1240 | 表 | FAMA-62 设计：新增 FA-31 非货币性资产交换计算器 `/nonmonetary-exchange`（导航“财… | [design/tasks/FAMA-62-nonmonetary-exchange.md:455](tasks/FAMA-62-nonmonetary-exchange.md) |

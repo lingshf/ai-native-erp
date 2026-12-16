@@ -1,0 +1,63 @@
+== sample and contrast cases
+sample: ratio 6.25% cost 810,000.00 gain 150,000.00 alt[carryingAmount] cost 660,000.00 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 810,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（支付补价） 50,000.00；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 150,000.00（合计 810,000.00）
+a 收到补价: ratio 6.66% cost 710,000.00 gain 150,000.00 alt[carryingAmount] cost 560,000.00 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 710,000.00；借 银行存款（收到补价） 50,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 150,000.00（合计 760,000.00）
+b 公允价值损失: ratio 8.33% cost 610,000.00 gain -50,000.00 alt[carryingAmount] cost 660,000.00 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'loss'}
+    借 换入资产 610,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（支付补价） 50,000.00；贷 银行存款（相关税费） 10,000.00；借 资产处置损益 50,000.00（合计 660,000.00）
+c 账面价值计量: ratio 6.25% cost 660,000.00 gain 0.00 alt[fairValue] cost 810,000.00 gain 150,000.00 claims {'basis': 'carryingAmount', 'gainLoss': 'none'}
+    借 换入资产 660,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（支付补价） 50,000.00；贷 银行存款（相关税费） 10,000.00（合计 660,000.00）
+d 无补价: ratio 0.00% cost 760,000.00 gain 150,000.00 alt[carryingAmount] cost 610,000.00 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 760,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 150,000.00（合计 760,000.00）
+e 无税费: ratio 6.25% cost 800,000.00 gain 150,000.00 alt[carryingAmount] cost 650,000.00 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 800,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（支付补价） 50,000.00；贷 资产处置损益 150,000.00（合计 800,000.00）
+f 公允价值=账面价值: ratio 7.69% cost 660,000.00 gain 0.00 alt[carryingAmount] cost 660,000.00 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'none'}
+    借 换入资产 660,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（支付补价） 50,000.00；贷 银行存款（相关税费） 10,000.00（合计 660,000.00）
+g 账面价值计量+收到补价: ratio 6.66% cost 560,000.00 gain 0.00 alt[fairValue] cost 710,000.00 gain 150,000.00 claims {'basis': 'carryingAmount', 'gainLoss': 'none'}
+    借 换入资产 560,000.00；借 银行存款（收到补价） 50,000.00；贷 换出资产（账面价值） 600,000.00；贷 银行存款（相关税费） 10,000.00（合计 610,000.00）
+r- 支付 249,999.99: ratio 24.99% cost 1,009,999.99 gain 150,000.00 alt[carryingAmount] cost 859,999.99 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 1,009,999.99；贷 换出资产（账面价值） 600,000.00；贷 银行存款（支付补价） 249,999.99；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 150,000.00（合计 1,009,999.99）
+r= 支付 250,000.00: invalid ['boot_ratio_at_least_25']
+s- 收到 187,499.99: ratio 24.99% cost 572,500.01 gain 150,000.00 alt[carryingAmount] cost 422,500.01 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 572,500.01；借 银行存款（收到补价） 187,499.99；贷 换出资产（账面价值） 600,000.00；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 150,000.00（合计 760,000.00）
+s= 收到 187,500.00: invalid ['boot_ratio_at_least_25']
+k 对照不适用: ratio 20.00% cost 610,000.00 gain 650,000.00 alt[carryingAmount] cost 不适用 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 610,000.00；借 银行存款（收到补价） 150,000.00；贷 换出资产（账面价值） 100,000.00；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 650,000.00（合计 760,000.00）
+k0 对照恰为 0: ratio 20.00% cost 610,000.00 gain 610,000.00 alt[carryingAmount] cost 不适用 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 610,000.00；借 银行存款（收到补价） 150,000.00；贷 换出资产（账面价值） 140,000.00；贷 银行存款（相关税费） 10,000.00；贷 资产处置损益 610,000.00（合计 760,000.00）
+k1 账面价值计量恰为 0: invalid ['carrying_cost_not_positive']
+k2 账面价值计量 0.01: ratio 20.00% cost 0.01 gain 0.00 alt[fairValue] cost 610,000.00 gain 609,999.99 claims {'basis': 'carryingAmount', 'gainLoss': 'none'}
+    借 换入资产 0.01；借 银行存款（收到补价） 150,000.00；贷 换出资产（账面价值） 140,000.01；贷 银行存款（相关税费） 10,000.00（合计 150,000.01）
+k3 两条整组规则: invalid ['boot_ratio_at_least_25', 'carrying_cost_not_positive']
+w1 最宽成本与收益: ratio 24.99% cost 1,433,333,333.30 gain 999,999,999.98 alt[carryingAmount] cost 433,333,333.32 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 1,433,333,333.30；贷 换出资产（账面价值） 0.01；贷 银行存款（支付补价） 333,333,333.32；贷 银行存款（相关税费） 99,999,999.99；贷 资产处置损益 999,999,999.98（合计 1,433,333,333.30）
+w2 最宽损失: ratio 0.00% cost 100,000,000.00 gain -999,999,999.98 alt[carryingAmount] cost 1,099,999,999.98 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'loss'}
+    借 换入资产 100,000,000.00；贷 换出资产（账面价值） 999,999,999.99；贷 银行存款（相关税费） 99,999,999.99；借 资产处置损益 999,999,999.98（合计 1,099,999,999.98）
+w3 账面价值计量最宽成本: ratio 24.99% cost 1,433,333,333.30 gain 0.00 alt[fairValue] cost 1,433,333,333.30 gain 0.00 claims {'basis': 'carryingAmount', 'gainLoss': 'none'}
+    借 换入资产 1,433,333,333.30；贷 换出资产（账面价值） 999,999,999.99；贷 银行存款（支付补价） 333,333,333.32；贷 银行存款（相关税费） 99,999,999.99（合计 1,433,333,333.30）
+w4 收到补价最宽: ratio 24.99% cost 849,999,999.99 gain 999,999,999.98 alt[carryingAmount] cost 不适用 gain 0.00 claims {'basis': 'fairValue', 'gainLoss': 'gain'}
+    借 换入资产 849,999,999.99；借 银行存款（收到补价） 249,999,999.99；贷 换出资产（账面价值） 0.01；贷 银行存款（相关税费） 99,999,999.99；贷 资产处置损益 999,999,999.98（合计 1,099,999,999.98）
+== structural upper bounds
+p_max 333,333,333.32 r_max 249,999,999.99 cost bound 1,433,333,333.30 16
+gain bound 999,999,999.98 14 loss -999,999,999.98 15
+slot <10^10 yuan -> 16 ; |gain|<10^9 -> 15
+ratio max shown 24.99% 24.99%
+== random (seed 62)
+('carryingAmount', 'none', 'none', 'alt') 3449
+('carryingAmount', 'none', 'paid', 'alt') 2701
+('carryingAmount', 'none', 'received', 'alt') 1971
+('fairValue', 'gain', 'none', 'alt') 1447
+('fairValue', 'gain', 'paid', 'alt') 1294
+('fairValue', 'gain', 'received', 'alt') 990
+('fairValue', 'loss', 'none', 'alt') 1562
+('fairValue', 'loss', 'paid', 'alt') 1326
+('fairValue', 'loss', 'received', 'alt') 886
+('fairValue', 'none', 'none', 'alt') 263
+('fairValue', 'none', 'paid', 'alt') 181
+('fairValue', 'none', 'received', 'alt') 121
+invalid {('boot_ratio_at_least_25',): 3776, ('boot_ratio_at_least_25', 'carrying_cost_not_positive'): 33}
+== answer length estimate (design margin only)
+zh plain 301
+zh teaching 405
+en plain 583
+en teaching 714
