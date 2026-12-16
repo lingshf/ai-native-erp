@@ -251,7 +251,7 @@ net  = L0 + L1 − R = BV − CA1      持有待售资产减值准备期末余�
 - **✦ 入口**：一个 `InterpretButton`，在结果区标题“持有待售资产”旁；`aria-label` 为“解读持有待售资产” / “Interpret the asset held for sale”；`key = 公司`；只用 D1106 `onPanel` 与 D1115 `onToggle`；字段有错或输入不完整时为 `blocked`（D1110），整组规则违反时以 `outOfScope` 原因阻断。
 - **换公司重置**：`panel` 与 `opened` 用页面内**带重置**的 `useResetOnCompanyChange`，照 `FxStatementTranslation.tsx:84–89`（重置在 `:86`）原样复制，**不用**旧的 `usePerCompany`（`NonmonetaryExchange.tsx:81–85` 那种不重置的写法，正是 UI-19 要收敛的问题）。与 UI-19 的收敛规则：
   - UI-19 先合并：本项 rebase 后改为导入共享 hook `src/ui/use-reset-on-company-change.ts`，删掉本地副本；
-  - 本项先合并：由 UI-19 把 HeldForSale 纳入迁移与共享往返测试（见 UI-19 任务书“冲突域”）。
+  - 本项先合并：由 UI-19 把 HeldForSale 的 hook 迁移为共享 hook，保留并重跑本项自有的延迟加载往返用例（含 UI-19 的变异检验），**不在**共享往返矩阵里加行（见 UI-19 任务书“冲突域”）。无论先后，该场景只有本项这一份测试。
   - 无论先后，本项都加一条延迟加载往返测试，照 `packages/web/test/fx-statement-translation-loading.test.tsx`（`openHeld` 在 `:36–51`，③′ 在 `:101–116`）：按 ✦ 后扣住面板模块、**不收起** ✦，清空 C → 换 B → 回 A → 放开模块；回到 A 时与放开后 ✦ 都为 `blocked`、`aria-expanded="false"`，点击与 Enter 都不打开面板，也不发送请求。（先收起会把 `opened` 复位，旧实现也能通过，不能作证据。）
 - **让回答过时的入口**（逐个列出）：
   - 7 个字段中任一值的规范值变化或有效性变化；

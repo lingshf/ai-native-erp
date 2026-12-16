@@ -111,7 +111,7 @@ PO 逐页核对：下表 20 页都有 `|| opened) return undefined`、都有 `ke
 - **与 ② FAMA-64**（并行）：
   - FAMA-64 新增 `src/held-for-sale/`，改 `navigation.ts` 一行与教材共享面；本项不碰这些文件。共用的只有权重文件，各加自己新文件的键（本项的键排在文件末尾另起；现末键在 `scripts/test-shard-weights.json:985`，文件在 `:986` 结束）。
   - FAMA-64 在本项合并前用页面内**带重置**的本地 hook（照 `FxStatementTranslation.tsx:84–89`，不用旧 `usePerCompany`）。
-  - **后合并者负责收敛**：本项先合并时，FAMA-64 rebase 后改为导入共享 hook 并删掉本地副本；FAMA-64 先合并时，本项把 HeldForSale 纳入迁移与共享往返测试。后合并者在实际 base 上重跑第三步的两条检索。
+  - **后合并者负责收敛**：本项先合并时，FAMA-64 rebase 后改为导入共享 hook 并删掉本地副本；FAMA-64 先合并时，本项把 HeldForSale 的 hook 迁移为共享 hook，保留并重跑 FA-33 自有的延迟加载往返用例（含变异检验），**不在**共享矩阵里加行；无论先后，该场景只有 FA-33 自有的这一份测试。后合并者在实际 base 上重跑第三步的两条检索。
 - **与 ⑤ UI-18 第 4 步**：不相交。`src/income-tax/DeferredTax.tsx`、`src/receivables/BadDebtAllowance.tsx` 不在候选页中（两文件 `usePerCompany` 为 0 处）。
 
 ## 验收标准
