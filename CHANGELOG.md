@@ -6,14 +6,64 @@
 
 ## [Unreleased]
 
-以下 PR 在 v0.46.0 应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018` 之后合入 main，**不属于 v0.46.0**，待下一版（候选时再整理说明）：
+`6c89ae0` 之后尚无新的产品合并（`08bf25a` 只改文档与 Demo 脚本）。
 
-- [#1081](https://github.com/lingshf/ai-native-erp/pull/1081)：UI-18 决策子组 ✦ 统一为 `blocked=`（D1262）。
-- [#1083](https://github.com/lingshf/ai-native-erp/pull/1083)：FA-34 资产负债表日后调整事项（D1261）。
-- [#1088](https://github.com/lingshf/ai-native-erp/pull/1088)：UI-18 第 6 步，成本核算子组 ✦ 入口一致化（D1264）。
-- [#1090](https://github.com/lingshf/ai-native-erp/pull/1090)：FA-35 前期差错更正（D1263）。
-- [#1091](https://github.com/lingshf/ai-native-erp/pull/1091)：UI-21 公司页教学样例表 ✦ 列在 AI 面板展开时完整可见（D1267）。
-- [#1092](https://github.com/lingshf/ai-native-erp/pull/1092)：MA-28 股利政策计算器（D1265）。
+## [0.47.0] - 候选（未定日期）
+
+> **状态：候选（未打 tag、未发 Release）。** 发布日待证据 PR 合并后的日期 PR 填写。**Demo 尚未运行**（门 1、门 2 待跑，证据 PR 另开）。应用树 `6c89ae07c3f9a60d4c5aea3d3df2ee50861529b0`（FAMA-68 [#1092](https://github.com/lingshf/ai-native-erp/pull/1092)，Sprint S72 产品终点；main Full 49883491709 绿）。之后 main 只多了文档与 Demo 脚本提交 `08bf25a`（#1093；`git diff --name-only 6c89ae0 08bf25a -- packages` 为空）。tag 目标是证据 PR 的合并提交，须保持 `packages/` 树等于 `6c89ae0`（D1022 ③），并须用户授权。v0.40.0 至 v0.46.0 也尚未打 tag 或发布；v0.46.0 的拟定 tag 目标是 `dcab8415a151e757da9e34af6900f7eb0a34cf69`。
+>
+> **版本号**：minor（0.46.0 → 0.47.0）：0.x 阶段，有新的用户可见功能（FA-34、FA-35、MA-28 三个计算器，UI-18 第 5、6 步，UI-21 公司页 ✦ 列修复），**没有数据库迁移**。
+>
+> **范围**：自 v0.46.0 应用树 `c62ed8ef77764b09a56f3a7eb1c66a758604a018` 到 `08bf25a`：`git log --first-parent --oneline c62ed8e..08bf25a` 为 15 个提交，其中 6 个是产品提交，其余只改文档或 Demo 脚本（含 v0.46.0 的 #1079、#1084、#1085 与 S72 任务书）。排除文档、CHANGELOG 与 `design/` 下 Markdown 之后的 `git diff --shortstat c62ed8e 08bf25a`：193 files changed, 13978 insertions(+), 264 deletions(-)。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1081](https://github.com/lingshf/ai-native-erp/pull/1081) | UI-18 第 5 步“决策”子组（D1262） | `86e6028` |
+> | [#1083](https://github.com/lingshf/ai-native-erp/pull/1083) | FAMA-66 FA-34 资产负债表日后调整事项（D1261） | `41d2c62` |
+> | [#1088](https://github.com/lingshf/ai-native-erp/pull/1088) | UI-18 第 6 步“成本核算”子组（D1264） | `1d39d21` |
+> | [#1090](https://github.com/lingshf/ai-native-erp/pull/1090) | FAMA-67 FA-35 前期差错更正（D1263） | `5609b52` |
+> | [#1091](https://github.com/lingshf/ai-native-erp/pull/1091) | UI-21 公司页 ✦ 列完整可见（D1267） | `f5dc6fa` |
+> | [#1092](https://github.com/lingshf/ai-native-erp/pull/1092) | FAMA-68 MA-28 股利政策（D1265） | `6c89ae07c3f9a60d4c5aea3d3df2ee50861529b0` |
+>
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only c62ed8e 08bf25a -- packages/infra/migrations package.json package-lock.json` 无输出，最新仍是 `039-accruals.sql`）；`packages/core/package.json` 新增 9 个 `exports` 子路径（FA-34、FA-35、MA-28 各 3 个）。
+
+### Added（用户可见）
+
+- **资产负债表日后调整事项 FA-34**（FAMA-66，[#1083](https://github.com/lingshf/ai-native-erp/pull/1083)，D1261）：财务会计专题 → 负债与权益，在“债务重组”之后（`#/subsequent-events`）。只算一项资产负债表日未决、报告批准报出前判决的诉讼；只计算，不读账簿，不生成凭证。结果表 5 行（营业外支出、所得税费用、净利润、盈余公积、未分配利润），状况在资产负债表日已存在的为调整事项，否则五行为 0.00。“✦ 解读日后调整事项”（范围 `subsequentEvents`）；教学样例 FA-34。流程图见 [subsequent-events-flow](docs/flows/subsequent-events-flow.md)。
+- **前期差错更正 FA-35**（FAMA-67，[#1090](https://github.com/lingshf/ai-native-erp/pull/1090)，D1263）：同一子组，在资产负债表日后事项之后（`#/error-correction`）。重要差错追溯重述（以前年度损益调整），不重要的计入本期损益、年初留存收益不调整（后两行显示 0.00）。“✦ 解读前期差错更正”（范围 `errorCorrection`）；教学样例 FA-35。流程图见 [error-correction-flow](docs/flows/error-correction-flow.md)。
+- **股利政策 MA-28**（FAMA-68，[#1092](https://github.com/lingshf/ai-native-erp/pull/1092)，D1265）：管理会计 → 预算与规划，在“财务杠杆与无差别点”之后（`#/management/dividend-policy`）。比较剩余股利政策与固定股利支付率政策，7 行对比表（E、Dr、Rr、Xr、Dp、Rp、Δ），只比较一年。“✦ 解读股利政策”（范围 `dividendPolicy`）；教学样例 MA-28。教学说明总是显示（照 #1090 先例；仅页头 `TeachingTip` 跟随教学开关）。流程图见 [dividend-policy-flow](docs/flows/dividend-policy-flow.md)。
+- **UI-18 第 5、6 步**（[#1081](https://github.com/lingshf/ai-native-erp/pull/1081) D1262；[#1088](https://github.com/lingshf/ai-native-erp/pull/1088) D1264）：“决策”子组 4 页（特殊订单、自制或外购、亏损产品、产品组合）与“成本核算”子组 4 页（作业成本、分步、分批、变动成本法）的被阻断 ✦ 与前几步一致：可 Tab 聚焦、`aria-disabled="true"`、说明为页面可见理由。见[界面指南](docs/user/ui-guide.md)。
+- **计数**：教学样例目录 60 → 63 行；✦ 范围 85 → 88；导航 81 → 84（`git grep` 在 `6c89ae0` 上核对：`kind: z.literal(` 88，`{ to: ` 84）。
+
+### Fixed
+
+- **公司页教学样例表 ✦ 列被裁**（UI-21，[#1091](https://github.com/lingshf/ai-native-erp/pull/1091)，D1267）：1440 px、AI 面板展开时，最右“AI 讲解”列与每行 ✦ 曾被挤出可滚动区；现在不滚动即完整可见。代价：面板展开且为英文时，✦ 与计算器徽章折成两行；390 px 仍可横向滚动并带渐隐提示。
+
+### Changed
+
+- 首屏体积（gzip，绝对上限 154,700 B）：#1083 +66 B（153,271 → 153,337）；#1090 +73 B（→ 153,410）；#1092 +57 B（→ 153,467）；#1081、#1088、#1091 首屏 ±0。整版本 Bundle measure 实测 [run 49891717556](https://github.com/lingshf/ai-native-erp/actions/runs/49891717556)（base `c62ed8e`，head `6c89ae0`；未带预算参数，所以表中的 ±0 限值显示 FAIL，仅作证据）：first-screen 153,271 → 153,467，**+196**，与上列 +66 +73 +57 之和一致；非零的路由行按来源：Companies +39（#1083、#1090、#1091、#1092 累加，其中 #1091 +8、#1092 +10）、ActivityCosting +29 与 VariableCosting +8（#1088 的 TL 裁定预算）、interpret-panel route/chunk +575（新增 3 个 ✦ 范围）；决策与成本核算子组的 6 个页面（SpecialOrder、MakeOrBuy、KeepOrDrop、ProductMix、ProcessCosting、JobCosting）route/chunk 缩减 10 至 32 B，5 个 CSS 缩减 2 至 6 B（#1081、#1088 合并重复选择器）；完整行见该 run 的表。**其余数字来自各 PR 正文，我方未重新测量。**
+- #1088 的预算由 ±0 改为 ActivityCosting +29 B、VariableCosting +8 B（TL 裁定，可读性优先）。
+
+### 流程（无用户可见变化）
+
+- 其余提交只改文档与 Demo 脚本：v0.46.0 候选、证据与日期（#1079、#1084、#1085）、S72 任务书与决策索引（#1080、#1082、#1086、#1087、#1089）、Demo 锚点自检（#1093：`staleAfterEdit` 新增必填 `region`，104b、105b 最底一行不再被截）。
+
+### 已知限制
+
+- FA-34、FA-35、MA-28 都只计算，不读账簿、不生成凭证；FA-34 只处理未决诉讼，FA-35 只处理一项费用差错，详见[总账与结账](docs/user/ledger.md)与[管理会计](docs/user/management-accounting.md)。
+- UI-18 做到第 6 步；其余页面的 ✦ 入口不在本版范围。
+- Demo 未运行，无 QA 目检；74c/74d 根因与脚本拆分是后续项。
+- 上面的数字（除整版本首屏）来自 PR 正文，不是我方测量。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。
+
+- **数据库**：无迁移，升级不改库结构。
+- **`ai-interpret`**：请求联合类型新增 `subsequentEvents`、`errorCorrection`、`dividendPolicy`；对联合做穷尽匹配的调用方须补上。
+- **包导出**：`@erp/core` 新增 9 个子路径：`./contracts/subsequent-events`、`error-correction`、`dividend-policy`，各带 `-claims` 与 `-schema`。
+- **路由**：`/subsequent-events`、`/error-correction`、`/management/dividend-policy`。
+- **可访问性**：决策与成本核算两个子组 8 页的 ✦ 阻断态使用 `aria-disabled="true"`。
 
 ## [0.46.0] - 2026-12-16
 
