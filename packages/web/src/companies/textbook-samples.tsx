@@ -64,7 +64,7 @@ export function TextbookSamples({
         />
       )}
       {companies.length === 0 && <p className="empty-state">{t("tb.none")}</p>}
-      <div className="grid-wrap">
+      <div className="grid-wrap scroll-hint">
         <table className="grid textbook-table" aria-label={t("tb.list")}>
           <thead>
             <tr>
