@@ -12,17 +12,14 @@
   align-items: start;
 }
 .flv h3,
-.flv h4,
-.flv-note,
-.flv-claim,
-.flv-rules {
+.flv h4 {
   margin: 0;
 }
 .flv-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
-.flv-assumptions,
-.flv-rules {
+.flv-assumptions {
   padding-inline-start: var(--space-5);
 }
 .flv-group {
@@ -76,12 +73,20 @@
 }
 /* A negative EPS keeps its minus sign, "不适用" is a word and a broken rule explains itself:
    the colour is never the only signal. */
-.flv .flv-emphasis,
-.flv-rules {
+.flv .flv-emphasis {
   color: var(--color-primary);
   font-weight: 600;
 }
-.flv-claim,
+.flv-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.flv-claim {
+  margin: 0;
+  font-weight: 600;
+}
 .flv-stale {
   font-weight: 600;
 }
