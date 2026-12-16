@@ -108,7 +108,7 @@ describe("special order page: the contrasts (FAMA-19)", () => {
     expect(rows(profit(zh))).toEqual(tables.profit);
     expect(decision()).toBe(word);
     expect(screen.getByText(note)).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 });
 
@@ -133,8 +133,13 @@ describe("special order page: inputs and errors (FAMA-19)", () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(noResult(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("special-order-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(
+        screen.getByRole("button", {
+          name: `✦ ${zh["specialOrder.explain"]}`,
+          description: `${zh["specialOrder.incomplete"]} ${zh["specialOrder.explainBlocked"]}`,
+        }),
+      ).toBe(explain(zh));
     },
   );
 
@@ -147,7 +152,7 @@ describe("special order page: inputs and errors (FAMA-19)", () => {
     expect(noResult(zh)).toBeNull();
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await incremental(zh))).toEqual(expectedTables(zh, "zh", ma9.expected).incremental);
   });

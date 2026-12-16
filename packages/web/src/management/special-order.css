@@ -41,14 +41,12 @@
   inline-size: 100%;
   text-align: end;
 }
-.special-order-note,
-.special-order-displaced {
-  margin: 0;
-}
 .special-order-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .special-order-displaced {
+  margin: 0;
   font-weight: 600;
 }
 .special-order .ui-error-text {

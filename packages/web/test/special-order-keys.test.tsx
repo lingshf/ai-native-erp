@@ -5,7 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SpecialOrderField } from "@erp/core/contracts/special-order";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
-import { specialOrderZh as zh } from "../src/management/special-order-labels.ts";
+import {
+  specialOrderEn as en,
+  specialOrderZh as zh,
+} from "../src/management/special-order-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -16,6 +26,7 @@ import {
   fill,
   incremental,
   noResult,
+  type Text,
 } from "./special-order-support.ts";
 
 beforeEach(() => at("?sample=MA-9"));
@@ -90,10 +101,52 @@ describe("special order field bounds (FAMA-19)", () => {
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(await incremental(zh)).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     type(over);
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(noResult(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["specialOrder.explain"],
+  reasonId: "special-order-blocked",
+  reason: `${t["specialOrder.incomplete"]} ${t["specialOrder.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("special order's blocked ✦ in %s (UI-18)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["specialOrder.sample"] });
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("gives the same reason when a field is out of range", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await incremental(t);
+    fireEvent.change(field(t, "orderUnits"), { target: { value: "0" } });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t));
+  });
+
+  it("closes the open panel when an input is cleared", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await incremental(t);
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(field(t, "orderUnits"), { target: { value: "" } }),
+    );
   });
 });
