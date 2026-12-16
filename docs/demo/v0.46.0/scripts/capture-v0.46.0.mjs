@@ -2528,8 +2528,8 @@ async function openPanel(page, combo, opener) {
   await page.getByText(L.badge[combo.lang]).first().waitFor();
 }
 
-/** Scene 71b's shape: an edit that keeps the inputs valid shows the stale hint and keeps the old answer; the field, the table, the hint and the answer are all on screen. */
-async function staleAfterEdit({ page, combo, tag }, { id, field, value, part, name, after = [] }) {
+/** Scene 71b's shape: an edit that keeps the inputs valid shows the stale hint and keeps the old answer; the field, the table, the hint and the answer are all on screen. `region` is the whole results element when text sits below the table (v0.46.0 104b and 105b were cut at the bottom): its lowest edge sets the viewport and must lie on screen. */
+async function staleAfterEdit({ page, combo, tag }, { id, field, value, part, region = part, name, after = [] }) {
   const input = page.locator(field);
   await input.fill(value);
   const hint = page.getByText(L.staleInput[combo.lang], { exact: true });
@@ -2538,11 +2538,12 @@ async function staleAfterEdit({ page, combo, tag }, { id, field, value, part, na
   const stale = async () => {
     await mustBeOnScreen(page, input, `${tag} ${id} edited field`);
     await mustBeOnScreen(page, part, `${tag} ${id} result table`);
+    if (region !== part) await mustBeOnScreen(page, region, `${tag} ${id} whole results (bottom edge)`);
     await mustBeOnScreen(page, hint, `${tag} ${id} stale hint`);
     await mustBeOnScreen(page, oldAnswer(page), `${tag} ${id} old answer`);
     must(Number((await input.inputValue()).replace(/,/gu, "")) === Number(value), `${tag} ${id} field does not hold ${value}`);
   };
-  await fitViewport(page, [input, part, oldAnswer(page)], `${tag} ${id}`);
+  await fitViewport(page, [input, region, oldAnswer(page)], `${tag} ${id}`);
   await stale();
   log.push({ step: `${tag} ${id} stale`, hint: await hint.innerText() });
   await shoot(page, combo, `${name}-${tag}`, { keepScroll: true, check: stale });
@@ -3648,28 +3649,28 @@ const flvResults = (page) => page.locator(".flv-results-body");
 async function fa31NonmonetaryExchange(args) {
   const results = neResults(args.page).locator("table").first();
   await calculatorInterpret(args, { id: "FA-31", figure: money("810,000.00"), explain: L71.explainNe, name: "103-fa31-nonmonetary-exchange", route: NE_ROUTE, answerFigure: [plain("600000.00"), plain("750000.00"), plain("810000.00"), plain("150000.00"), plain("6.25")], anchor: () => results, also: resultFigures(neResults, "FA-31 result", ["810,000.00", "150,000.00", "6.25"]), still: true });
-  await staleAfterEdit(args, { id: "FA-31", field: "#ne-fees", value: "20000.00", part: results, name: "103b-fa31-nonmonetary-exchange-stale", after: ["820,000.00"] });
+  await staleAfterEdit(args, { id: "FA-31", field: "#ne-fees", value: "20000.00", part: results, region: neResults(args.page), name: "103b-fa31-nonmonetary-exchange-stale", after: ["820,000.00"] });
 }
 
 // Scene 104 (FA-32): assets 2,000,000.00 at 7.1000, average rate 7.0500: net profit 1,057,500.00, closing retained earnings 1,402,500.00, difference 165,000.00, closing translation difference 317,500.00. 104b: the average rate becomes 7.0000, so the net profit is 1,050,000.00 and the retained earnings 1,395,000.00, with the stale hint.
 async function fa32FxTranslation(args) {
   const results = fstResults(args.page).locator("table").first();
   await calculatorInterpret(args, { id: "FA-32", figure: money("1,402,500.00"), explain: L71.explainFst, name: "104-fa32-fx-translation", route: FST_ROUTE, answerFigure: [plain("14200000.00"), plain("1057500.00"), plain("1402500.00"), plain("165000.00"), plain("317500.00")], anchor: () => results, also: resultFigures(fstResults, "FA-32 result", ["14,200,000.00", "1,057,500.00", "1,402,500.00", "165,000.00", "317,500.00"]), still: true });
-  await staleAfterEdit(args, { id: "FA-32", field: "#fst-averageRate", value: "7.0000", part: results, name: "104b-fa32-fx-translation-stale", after: ["1,395,000.00"] });
+  await staleAfterEdit(args, { id: "FA-32", field: "#fst-averageRate", value: "7.0000", part: results, region: fstResults(args.page), name: "104b-fa32-fx-translation-stale", after: ["1,395,000.00"] });
 }
 
 // Scene 105 (FA-33): book value 550,000.00, written down by 50,000.00 to 500,000.00, then 25,000.00 reversed to a closing 525,000.00. 105b: the closing fair value becomes 560,000.00, so the closing net amount is 545,000.00, with the stale hint.
 async function fa33HeldForSale(args) {
   const results = hfsResults(args.page).locator("table").first();
   await calculatorInterpret(args, { id: "FA-33", figure: money("525,000.00"), explain: L71.explainHfs, name: "105-fa33-held-for-sale", route: HFS_ROUTE, answerFigure: [plain("50000.00"), plain("500000.00"), plain("25000.00"), plain("525000.00")], anchor: () => results, also: resultFigures(hfsResults, "FA-33 result", ["550,000.00", "50,000.00", "500,000.00", "25,000.00", "525,000.00"]), still: true });
-  await staleAfterEdit(args, { id: "FA-33", field: "#hfs-closingFairValue", value: "560000.00", part: results, name: "105b-fa33-held-for-sale-stale", after: ["545,000.00"] });
+  await staleAfterEdit(args, { id: "FA-33", field: "#hfs-closingFairValue", value: "560000.00", part: results, region: hfsResults(args.page), name: "105b-fa33-held-for-sale-stale", after: ["545,000.00"] });
 }
 
 // Scene 106 (MA-27): EBIT 1,600,000.00, operating leverage 1.88; plan A (equity) EPS 0.8125, plan B (debt) EPS 0.8250; indifference EBIT 1,500,000.00 at EPS 0.7500. 106b: the tax rate becomes 40.00, so the EPS are 0.6375 and 0.6450, with the stale hint.
 async function ma27FinancialLeverage(args) {
   const results = flvResults(args.page).locator("table").nth(1);
   await calculatorInterpret(args, { id: "MA-27", figure: /0\.8125/u, explain: L71.explainFlv, name: "106-ma27-financial-leverage", route: FLV_ROUTE, answerFigure: [plain("1600000.00"), plain("1.88"), plain("0.8125"), plain("0.8250"), plain("1500000.00"), plain("0.7500")], anchor: () => results, also: resultFigures(flvResults, "MA-27 result", ["1,600,000.00", "1.88", "0.8125", "0.8250", "1,500,000.00", "0.7500"]), still: true });
-  await staleAfterEdit(args, { id: "MA-27", field: "#flv-taxRate", value: "40.00", part: results, name: "106b-ma27-financial-leverage-stale", after: ["0.6375", "0.6450"] });
+  await staleAfterEdit(args, { id: "MA-27", field: "#flv-taxRate", value: "40.00", part: results, region: flvResults(args.page), name: "106b-ma27-financial-leverage-stale", after: ["0.6375", "0.6450"] });
 }
 
 // Scenes 107, 107b (UI-18 step 3): FA-14 lease liability and FA-10 profit appropriation, each with one input emptied.
