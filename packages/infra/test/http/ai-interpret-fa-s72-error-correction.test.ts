@@ -63,7 +63,7 @@ const withSample = (change: Record<string, unknown>) => body({ ...fa35.inputs, .
 
 /** The sample's claims: a material error that overstated the prior profit. */
 const sampleClaims =
-  "Claims allowed for this result: The prior-period error is material, so it is restated retrospectively: through the prior-year profit and loss adjustment, opening retained earnings and the comparative figures are restated. The correct expense exceeds the recorded expense by 500000.00, so the prior period's profit before tax was overstated by 500000.00.";
+  "Claims allowed for this result: The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives go through the prior-year profit and loss adjustment. The correct expense exceeds the recorded one by 500000.00, so prior-period profit before tax was overstated by 500000.00.";
 const expected = (prompt: string): AiCall => ({
   mode: "interpret",
   prompt,

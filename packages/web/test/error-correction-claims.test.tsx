@@ -133,8 +133,8 @@ describe("FAMA-67 Claim 渲染清单 (D1253 ②)", () => {
   it("speaks the English rows with the same figures", async () => {
     await open("?sample=FA-35", [], en);
     expect(claims()).toEqual([
-      "The prior-period error is material, so it is restated retrospectively: through the prior-year profit and loss adjustment, opening retained earnings and the comparative figures are restated.",
-      "The correct expense exceeds the recorded expense by 500,000.00, so the prior period's profit before tax was overstated by 500,000.00.",
+      "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives go through the prior-year profit and loss adjustment.",
+      "The correct expense exceeds the recorded one by 500,000.00, so prior-period profit before tax was overstated by 500,000.00.",
     ]);
   });
 });

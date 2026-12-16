@@ -51,9 +51,9 @@ const teaching = {
     "本页假定该费用可在税前扣除。",
   ],
   en: [
-    "Whether the error is material decides the method: a material prior-period error is restated retrospectively, an immaterial one is corrected in the profit or loss of the period it is found.",
-    "In a restatement the expense adjustment is first reduced by its income tax effect, and the net effect reduces the opening surplus reserve at the statutory rate and the rest the opening undistributed profit; in a current-period correction opening retained earnings are not adjusted and the surplus reserve is set aside at year end from this year's net profit, so these two figures are 0.",
-    "This page assumes the expense is deductible for income tax.",
+    "Materiality decides the method: restate a material error retrospectively, correct an immaterial one in the period it is found.",
+    "A restatement deducts the tax effect and charges the net effect to the opening surplus reserve at the statutory rate, the rest to opening undistributed profit; a current-period correction leaves both at 0, as the reserve comes from this year's profit at year end.",
+    "This page assumes the expense is tax-deductible.",
   ],
 };
 
@@ -114,10 +114,10 @@ describe("demoErrorCorrection", () => {
       "本页只计算，不记账。",
     ]);
     expectInOrder(answer("en", fa35.inputs), [
-      "Expense recorded 0.00, expense that should have been recorded 500,000.00, income tax rate 25.00%, statutory surplus reserve rate 10.00%.",
+      "Recorded expense 0.00, correct expense 500,000.00, tax rate 25.00%, reserve rate 10.00%.",
       "so it is restated retrospectively",
       "was overstated by 500,000.00.",
-      "Income tax expense decreases by 125,000.00, net profit by 375,000.00, the opening surplus reserve by 37,500.00 and the opening undistributed profit by 337,500.00;",
+      "Tax expense decreases by 125,000.00, net profit by 375,000.00, opening surplus reserve by 37,500.00, opening undistributed profit by 337,500.00;",
       "Accounting principles: ",
       ...teaching.en,
       "Nothing is posted.",
@@ -136,7 +136,7 @@ describe("demoErrorCorrection", () => {
     expect(zh).toContain("本期所得税费用调减 125,000.00，本期净利润调减 375,000.00；");
     expect(zh).not.toMatch(/年初盈余公积调减|年初未分配利润调减/u);
     const en = answer("en", cases.immaterial.inputs, false);
-    expect(en).toContain("This period's income tax expense decreases by 125,000.00");
+    expect(en).toContain("This period's tax expense decreases by 125,000.00");
     expect(en).not.toMatch(/opening surplus reserve by|opening undistributed profit by/u);
   });
 

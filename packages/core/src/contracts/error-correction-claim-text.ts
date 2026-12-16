@@ -45,22 +45,21 @@ const zh: Language = {
 const en: Language = {
   method: {
     retrospective_restatement:
-      "The prior-period error is material, so it is restated retrospectively: through the prior-year profit and loss adjustment, opening retained earnings and the comparative figures are restated.",
+      "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives go through the prior-year profit and loss adjustment.",
     current_period:
       "The prior-period error is immaterial, so it is not restated retrospectively: it is corrected in current-period profit or loss, and opening retained earnings are not adjusted.",
   },
   effect: {
     profit_overstated: (f) =>
-      `The correct expense exceeds the recorded expense by ${f.expenseDifference}, so the prior period's profit before tax was overstated by ${f.expenseDifference}.`,
+      `The correct expense exceeds the recorded one by ${f.expenseDifference}, so prior-period profit before tax was overstated by ${f.expenseDifference}.`,
     profit_understated: (f) =>
-      `The recorded expense exceeds the correct expense by ${f.expenseDifference}, so the prior period's profit before tax was understated by ${f.expenseDifference}.`,
-    none: () =>
-      "The recorded expense equals the correct expense, so there is no amount to correct.",
+      `The recorded expense exceeds the correct one by ${f.expenseDifference}, so prior-period profit before tax was understated by ${f.expenseDifference}.`,
+    none: () => "The recorded expense equals the correct one, so there is no amount to correct.",
   },
   teaching: [
-    "Whether the error is material decides the method: a material prior-period error is restated retrospectively, an immaterial one is corrected in the profit or loss of the period it is found.",
-    "In a restatement the expense adjustment is first reduced by its income tax effect, and the net effect reduces the opening surplus reserve at the statutory rate and the rest the opening undistributed profit; in a current-period correction opening retained earnings are not adjusted and the surplus reserve is set aside at year end from this year's net profit, so these two figures are 0.",
-    "This page assumes the expense is deductible for income tax.",
+    "Materiality decides the method: restate a material error retrospectively, correct an immaterial one in the period it is found.",
+    "A restatement deducts the tax effect and charges the net effect to the opening surplus reserve at the statutory rate, the rest to opening undistributed profit; a current-period correction leaves both at 0, as the reserve comes from this year's profit at year end.",
+    "This page assumes the expense is tax-deductible.",
   ],
 };
 

@@ -45,11 +45,11 @@ const words: Record<DemoLanguage, Words> = {
   },
   en: {
     facts: (i) =>
-      `Expense recorded ${typed(i.recordedExpense)}, expense that should have been recorded ${typed(i.correctExpense)}, income tax rate ${typed(i.taxRate)}%, statutory surplus reserve rate ${typed(i.reserveRate)}%.`,
+      `Recorded expense ${typed(i.recordedExpense)}, correct expense ${typed(i.correctExpense)}, tax rate ${typed(i.taxRate)}%, reserve rate ${typed(i.reserveRate)}%.`,
     restated: (r) =>
-      `Income tax expense decreases by ${demoAmount(r.taxExpenseReduction)}, net profit by ${demoAmount(r.netProfitReduction)}, the opening surplus reserve by ${demoAmount(r.surplusReserveReduction)} and the opening undistributed profit by ${demoAmount(r.retainedEarningsReduction)}; a negative amount means the opposite direction.`,
+      `Tax expense decreases by ${demoAmount(r.taxExpenseReduction)}, net profit by ${demoAmount(r.netProfitReduction)}, opening surplus reserve by ${demoAmount(r.surplusReserveReduction)}, opening undistributed profit by ${demoAmount(r.retainedEarningsReduction)}; negative means an increase.`,
     currentPeriod: (r) =>
-      `This period's income tax expense decreases by ${demoAmount(r.taxExpenseReduction)} and its net profit by ${demoAmount(r.netProfitReduction)}; a negative amount means the opposite direction.`,
+      `This period's tax expense decreases by ${demoAmount(r.taxExpenseReduction)} and its net profit by ${demoAmount(r.netProfitReduction)}; negative means an increase.`,
     separator: " ",
   },
 };

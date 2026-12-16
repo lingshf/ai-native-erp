@@ -95,7 +95,7 @@ describe("FA-35 wire schema (D1263)", () => {
 
 const restated = {
   zh: "该前期差错重要，采用追溯重述法：通过以前年度损益调整，调整年初留存收益和比较报表的相关数字。",
-  en: "The prior-period error is material, so it is restated retrospectively: through the prior-year profit and loss adjustment, opening retained earnings and the comparative figures are restated.",
+  en: "The prior-period error is material, so it is restated retrospectively: opening retained earnings and comparatives go through the prior-year profit and loss adjustment.",
 };
 const current = {
   zh: "该前期差错不重要，不追溯重述，直接计入本期损益，年初留存收益不调整。",
@@ -103,7 +103,7 @@ const current = {
 };
 const noAmount = {
   zh: "原已确认的费用等于应确认的费用，没有需要更正的金额。",
-  en: "The recorded expense equals the correct expense, so there is no amount to correct.",
+  en: "The recorded expense equals the correct one, so there is no amount to correct.",
 };
 
 describe("FA-35 Claim 渲染清单 (D1253 ②)", () => {
@@ -114,7 +114,7 @@ describe("FA-35 Claim 渲染清单 (D1253 ②)", () => {
       [restated.zh, "应确认的费用比原已确认的多 500,000.00，前期利润多计 500,000.00（税前）。"],
       [
         restated.en,
-        "The correct expense exceeds the recorded expense by 500,000.00, so the prior period's profit before tax was overstated by 500,000.00.",
+        "The correct expense exceeds the recorded one by 500,000.00, so prior-period profit before tax was overstated by 500,000.00.",
       ],
     ]);
   });
@@ -125,7 +125,7 @@ describe("FA-35 Claim 渲染清单 (D1253 ②)", () => {
       "原已确认的费用比应确认的多 300,000.00，前期利润少计 300,000.00（税前）。",
     );
     expect(en?.[1]).toBe(
-      "The recorded expense exceeds the correct expense by 300,000.00, so the prior period's profit before tax was understated by 300,000.00.",
+      "The recorded expense exceeds the correct one by 300,000.00, so prior-period profit before tax was understated by 300,000.00.",
     );
   });
 

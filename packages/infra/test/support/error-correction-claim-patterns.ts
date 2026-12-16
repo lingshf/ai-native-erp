@@ -19,21 +19,21 @@ export const claimPatterns = {
   },
   effect: {
     profit_overstated: pattern(
-      "应确认的费用比原已确认的多 {n}，前期利润多计 {n}|The correct expense exceeds the recorded expense by {n}, so the prior period's profit before tax was overstated",
+      "应确认的费用比原已确认的多 {n}，前期利润多计 {n}|The correct expense exceeds the recorded one by {n}, so prior-period profit before tax was overstated",
     ),
     profit_understated: pattern(
-      "原已确认的费用比应确认的多 {n}，前期利润少计 {n}|The recorded expense exceeds the correct expense by {n}, so the prior period's profit before tax was understated",
+      "原已确认的费用比应确认的多 {n}，前期利润少计 {n}|The recorded expense exceeds the correct one by {n}, so prior-period profit before tax was understated",
     ),
     none: pattern(
-      "原已确认的费用等于应确认的费用，没有需要更正的金额|The recorded expense equals the correct expense, so there is no amount to correct",
+      "原已确认的费用等于应确认的费用，没有需要更正的金额|The recorded expense equals the correct one, so there is no amount to correct",
     ),
   },
 } as const;
 
 /** The changes sentence of each method: opening retained earnings, or this period only. */
 export const changes = {
-  retrospective_restatement: /年初未分配利润调减 |the opening undistributed profit by /u,
-  current_period: /本期所得税费用调减|This period's income tax expense decreases by/u,
+  retrospective_restatement: /年初未分配利润调减 |opening undistributed profit by /u,
+  current_period: /本期所得税费用调减|This period's tax expense decreases by/u,
 } as const;
 
 /** The sentences to say for `claims`, and every other value's sentence not to. */
