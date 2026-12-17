@@ -23,6 +23,7 @@ import {
   decisions,
   expectedTable,
   explain,
+  explainDescribedBy,
   field,
   figures,
   fill,
@@ -145,7 +146,7 @@ describe("investment-centre page: the contrasts (FAMA-26)", () => {
     expectConflict(key, expected);
     if (key === "conflictEven") expect(document.body.textContent).not.toContain("对公司有利");
     if (key === "conflictReverse") expect(decisions()[0]).toContain("✓ 接受（接受后 10.46 % ≥");
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("shows only the centre now, without decisions, once the project is cleared", async () => {
@@ -159,7 +160,7 @@ describe("investment-centre page: the contrasts (FAMA-26)", () => {
     expect(decisions()).toEqual([]);
     expect(screen.getByText(zh["center.noProject"])).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("shows each value of 7b rounded on its own: 50.00 and 50.01 beside 100.00", async () => {
@@ -226,8 +227,8 @@ describe("investment-centre page: inputs and errors (FAMA-26)", () => {
       expect(input.parentElement?.contains(alert)).toBe(true);
       expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(alert.id);
       expect(noResult(zh)).toBeNull();
-      expect(explain(zh).disabled).toBe(true);
-      expect(explain(zh).getAttribute("aria-describedby")).toBe("investment-blocked");
+      expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+      expect(explainDescribedBy(zh, zh["center.explainBlocked"])).toBe(explain(zh));
       // The centre is complete, so the note does not ask for it.
       expect(document.getElementById("investment-blocked")?.textContent).toBe(
         zh["center.explainBlocked"],
@@ -244,7 +245,7 @@ describe("investment-centre page: inputs and errors (FAMA-26)", () => {
     expect(field(zh, "sales").value).toBe("");
     expect(noResult(zh)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("investment-blocked")?.textContent).toBe(
       `${zh["center.incomplete"]} ${zh["center.explainBlocked"]}`,
     );

@@ -5,10 +5,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TransferPricingField } from "@erp/core/contracts/transfer-pricing";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
+import { transferPricingEn as en } from "../src/management/transfer-pricing-labels-en.ts";
 import { transferPricingZh as zh } from "../src/management/transfer-pricing-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import { prefer, press, tabTo, type } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
-import { at, explain, field, figures, noResult, row } from "./transfer-pricing-support.ts";
+import {
+  at,
+  explain,
+  field,
+  figures,
+  fill,
+  noResult,
+  row,
+  type Text,
+} from "./transfer-pricing-support.ts";
 
 beforeEach(() => at("?sample=MA-14"));
 afterEach(() => {
@@ -73,10 +90,52 @@ describe("transfer-pricing field bounds (FAMA-27)", () => {
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(await figures(zh)).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     type(over);
     expect(screen.getByRole("alert").textContent).toBe(message);
     expect(noResult(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+  });
+});
+
+const blockedExplain = (language: Language, t: Text, incomplete: boolean): BlockedExplain => ({
+  language,
+  label: t["transfer.explain"],
+  reasonId: "transfer-blocked",
+  reason: `${incomplete ? `${t["transfer.incomplete"]} ` : ""}${t["transfer.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("transfer pricing's blocked ✦ in %s (UI-18)", (language, t) => {
+  const load = async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await figures(t);
+  };
+  const breakQuantity = () => fill(t, { quantity: "1.5" });
+
+  it("on an empty page asks for all seven, takes Tab, ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["transfer.sample"] });
+    const page = blockedExplain(language, t, true);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("asks only to fix the inputs when a filled field is invalid", async () => {
+    await load();
+    breakQuantity();
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expectBlockedAndDescribed(blockedExplain(language, t, false));
+  });
+
+  it("closes the open panel when a field becomes invalid", async () => {
+    await load();
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t, false), breakQuantity);
   });
 });

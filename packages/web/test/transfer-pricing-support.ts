@@ -15,6 +15,9 @@ export const field = (t: Text, key: TransferPricingField) =>
   screen.getByLabelText(t[`transfer.field.${key}`]) as HTMLInputElement;
 export const explain = (t: Text) =>
   screen.getByRole("button", { name: `✦ ${t["transfer.explain"]}` }) as HTMLButtonElement;
+/** The ✦ found by its accessible description too; throws unless that is the given reason. */
+export const explainDescribedBy = (t: Text, reason: string) =>
+  screen.getByRole("button", { name: `✦ ${t["transfer.explain"]}`, description: reason });
 export const figures = (t: Text) => screen.findByRole("table", { name: t["transfer.table"] });
 export const noResult = (t: Text) => screen.queryByRole("table", { name: t["transfer.table"] });
 

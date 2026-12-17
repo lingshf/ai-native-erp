@@ -14,6 +14,7 @@ import {
   at,
   conflicts,
   explain,
+  explainDescribedBy,
   field,
   figures,
   noResult,
@@ -150,8 +151,8 @@ describe("transfer-pricing page: inputs and errors (FAMA-27)", () => {
     expect(input.parentElement?.contains(alert)).toBe(true);
     expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(alert.id);
     expect(noResult(zh)).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
-    expect(explain(zh).getAttribute("aria-describedby")).toBe("transfer-blocked");
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+    expect(explainDescribedBy(zh, zh["transfer.explainBlocked"])).toBe(explain(zh));
     expect(document.getElementById("transfer-blocked")?.textContent).toBe(
       zh["transfer.explainBlocked"],
     );
@@ -166,7 +167,7 @@ describe("transfer-pricing page: inputs and errors (FAMA-27)", () => {
     expect(field(zh, "quantity").value).toBe("");
     expect(noResult(zh)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     expect(document.getElementById("transfer-blocked")?.textContent).toBe(
       `${zh["transfer.incomplete"]} ${zh["transfer.explainBlocked"]}`,
     );
