@@ -24,15 +24,17 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+/* S73 ④b: the centre block (four fields) gets twice the project block's (two) width so each lays
+ * its fields in one row at 1440 px and the first result row is in a 900 px view after Tab to ✦. */
 .investment-blocks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
 .investment-block {
   display: grid;
-  /* S73 ④b: fields side by side where the block is wide, so the results start in a 900 px view. */
+  /* As many 11rem field columns as the block fits; one on a 390 px phone. */
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: var(--space-3);
   margin: 0;
