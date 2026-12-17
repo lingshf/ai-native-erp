@@ -39,6 +39,9 @@ export async function generate(page, combo) {
     }
     await page.waitForTimeout(100);
   }
+  // The ✦ opener stays disabled while the page is still busy loading on a slow machine; a click on it would wait the full timeout.
+  const opener = page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first();
+  for (let i = 0; i < 600 && !(await opener.isEnabled({ timeout: 500 }).catch(recoverable(true))); i++) await page.waitForTimeout(200);
   return table;
 }
 
