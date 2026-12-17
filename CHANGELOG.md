@@ -6,15 +6,15 @@
 
 ## [Unreleased]
 
-`88f717f` 之后尚无新的产品合并（[#1115](https://github.com/lingshf/ai-native-erp/pull/1115)：FA-26 中文表头 390 px 不折行，④b 评审 N3，未合并）。
+`7a6a741` 之后尚无新的产品合并。
 
 ## [0.48.0] - 2026-12-17
 
-> **状态：待发布（未打 tag、未发 Release）；候选，Demo 尚未运行**（计划见 [Demo 计划](docs/demo/v0.48.0/README.md)）。发布日 2026-12-17。应用树 `88f717f76496e7c0c9e63592ce107a6565fd456f`（#1113）；tag 目标是本版 release-docs PR 的合并提交（证据与日期并入同一 PR，D1022 ③），须检查 `git diff --name-only 88f717f <tag 目标> -- packages` 为空。main Full：`fcfd973` 绿（run 50005175633）；`88f717f` 的 run 50006881348 写本稿时仍在运行。tag 与 Release 须用户授权；v0.40.0 至 v0.47.0 也尚未打 tag。
+> **状态：待发布（未打 tag、未发 Release）。** 发布日 2026-12-17。**Demo 已运行**（2026-12-17 门 2 通过，dry 与 slot 各 384 张截图，见 [Demo 证据](docs/demo/v0.48.0/run-through.md)；目检由评审负责）。应用树 `7a6a741214114ae98b42f601cad15ca44e76c131`（#1115，Sprint S73 产品终点）；main Full 50009535078 绿（日志行 “Tested commit 7a6a741214114ae98b42f601cad15ca44e76c131” 已核对）。tag 目标是本版 release-docs PR 的合并提交（证据与日期并入同一 PR，D1022 ③），其 `packages/` 树须与 `7a6a741` 相同（`git diff --name-only 7a6a741 <tag 目标> -- packages` 为空）；tag 与 Release 须用户授权；v0.40.0 至 v0.47.0 也尚未打 tag。
 >
 > **版本号**：minor（0.47.0 → 0.48.0）：0.x 阶段，有新的用户可见功能（FA-36）与行为变化（面板标题固定、输入无效即关闭面板），**没有数据库迁移**。
 >
-> **范围**：自 v0.47.0 应用树 `6c89ae0` 到 `88f717f`：`git log --first-parent --oneline 6c89ae0..88f717f` 为 22 个提交，其中 9 个是产品或测试支持提交，其余只改文档或 Demo 脚本。
+> **范围**：自 v0.47.0 应用树 `6c89ae0` 到 `7a6a741`：`git log --first-parent --oneline 6c89ae0..7a6a741` 为 24 个提交，其中 10 个是产品或测试支持提交（`-- packages` 过滤），其余只改文档或 Demo 脚本。
 >
 > | PR | 项 | 提交 |
 > | --- | --- | --- |
@@ -27,15 +27,16 @@
 > | [#1112](https://github.com/lingshf/ai-native-erp/pull/1112) | ④d2 29 页输入无效即关闭面板 | `0e237de` |
 > | [#1113](https://github.com/lingshf/ai-native-erp/pull/1113) | ④b FA-26 英文表头与投资中心 | `88f717f` |
 > | [#1114](https://github.com/lingshf/ai-native-erp/pull/1114) | F1 取消后焦点回到 ✦ | `fcfd973` |
+> | [#1115](https://github.com/lingshf/ai-native-erp/pull/1115) | ④b 后续 FA-26 中文表头 390 px 不折行 | `7a6a741` |
 >
-> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 6c89ae0 88f717f -- packages/infra/migrations package.json package-lock.json` 无输出，最新仍是 `039-accruals.sql`）；`packages/core/package.json` 新增 3 个 `exports` 子路径（accounting-policy-change 及其 `-claims`、`-schema`）；没有新增依赖。
+> **迁移与依赖**：**没有数据库迁移**（`git diff --name-only 6c89ae0 7a6a741 -- packages/infra/migrations package.json package-lock.json` 无输出，最新仍是 `039-accruals.sql`）；`packages/core/package.json` 新增 3 个 `exports` 子路径（accounting-policy-change 及其 `-claims`、`-schema`）；没有新增依赖。
 
 ### Added（用户可见）
 
 - **会计政策变更 FA-36**（FAMA-69，[#1102](https://github.com/lingshf/ai-native-erp/pull/1102)，D1271）：财务会计专题 → 负债与权益，在“前期差错更正”之后（`#/accounting-policy-change`，`packages/web/src/app/navigation.ts:110`）。6 个输入（累积影响数能否切实可行确定、三段税前利润差异、所得税税率、法定盈余公积提取比例），9 行结果表；“能”用追溯调整法，“不能”用未来适用法（前 5 行“不计算”，年初留存收益两行 0.00）。只计算，不读账簿，不生成凭证。“✦ 解读会计政策变更”（范围 `accountingPolicyChange`）与“载入教学样例 FA-36”。见[总账与结账](docs/user/ledger.md)。
 - **AI 面板标题固定**（UI-22，[#1101](https://github.com/lingshf/ai-native-erp/pull/1101)，D1270）：标题、演示徽标与关闭按钮固定在面板顶部，只有正文（`.ai-interpret-body`，`packages/web/src/ai-interpret/ai-interpret.css:34`）滚动。
 - **UI-18 第 7 步**（[#1104](https://github.com/lingshf/ai-native-erp/pull/1104)，D1272）：投资中心、转移定价的 ✦ 阻断态由原生 `disabled` 改为 `aria-disabled`，可 Tab 聚焦，理由即可访问描述，Enter 与点击不开面板。银行对账与公司页样例行仍是原生 `disabled`，留到 S74。
-- **计数**：教学样例目录 63 → 64 行；✦ 范围 88 → 89；导航 84 → 85（`git grep` 在 `6c89ae0` 与 `88f717f` 上核对：`kind: z.literal(` 于 `ai-interpret.ts` 88 → 89，`navigation.ts` 中 `{ to: ` 84 → 85）。
+- **计数**：教学样例目录 63 → 64 行；✦ 范围 88 → 89；导航 84 → 85（`git grep` 在 `6c89ae0` 与 `7a6a741` 上核对：`kind: z.literal(` 于 `ai-interpret.ts` 88 → 89，`navigation.ts` 中 `{ to: ` 84 → 85）。
 
 ### Changed
 
@@ -51,8 +52,8 @@
 
 - 现金预测第一次点 ✦ 时面板模块还在加载，界面上什么都没出现；此时做一次有效的假设修改，✦ 因“正在计算”不可用，面板不出现，也不发请求；读数完成后再点 ✦ 即可（D1273 ⑨）。
 - FA-36 只算一项政策变更，假定差异全部计入损益，不拆应交与递延所得税，不涉及比较报表重述、附注披露与会计估计变更。
-- 银行对账与公司页样例行的 ✦ 仍是原生 `disabled`（S74 第 8 步）。N3 后续 [#1115](https://github.com/lingshf/ai-native-erp/pull/1115)（FA-26 中文表头 390 px 不折行）未合并。
-- Demo 尚未运行；预期截图 360 → 358 张（74c、74d 不再拍摄）。
+- 银行对账与公司页样例行的 ✦ 仍是原生 `disabled`（S74 第 8 步）。N3 后续 [#1115](https://github.com/lingshf/ai-native-erp/pull/1115)（FA-26 中文表头 390 px 不折行）已合并，包含在本版。
+- Demo 已运行：截图 384 张（358 基线 + 场景 116–120 的 26 张；74c、74d 不再拍摄），见 [Demo 证据](docs/demo/v0.48.0/run-through.md)。
 - 上面的数字来自 PR 正文，不是我方测量。
 
 ### 破坏性变化 / 升级影响

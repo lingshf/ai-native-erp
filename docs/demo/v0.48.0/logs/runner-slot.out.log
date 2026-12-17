@@ -1,0 +1,52 @@
+day=2026-12-17 start=2026-12-17 13:35:16 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-17T21:34:19.6119687Z head-commit=2026-12-17T08:23:13.0000000Z
+demo-account=erp-demo-331840f3-8ba8-47f8-9a02-a8a7b62d3ea3 (under TEMP)
+prepared %TEMP%\erp-demo-331840f3-8ba8-47f8-9a02-a8a7b62d3ea3\demo.sqlite 2026
+ready port=4410 pid=70480 at=13:35:31
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+posted AR AR-ADJ37
+posted AR AR-LEDGER37A
+posted AR AR-LEDGER37B
+saved order PO-DEMO35
+saved quote QT-DEMO35
+confirmed event AI26-DEMO
+saved JPY rates 2026-03-10
+saved dimensions DEPT, COST
+saved payment terms N10W
+seeded forecast company FC27
+seeded bank company BKZH83 empty
+seeded bank company BKZH84 registered
+seeded bank company BKZH85 imported
+seeded bank company BKZH86 autoMatched
+seeded bank company BKZH87 matched
+seeded bank company BKZH88 matchedNoFee
+seeded bank company BKZH89 matched
+seeded bank company BKZH89V voided
+seeded bank company BKEN83 empty
+seeded bank company BKEN84 registered
+seeded bank company BKEN85 imported
+seeded bank company BKEN86 autoMatched
+seeded bank company BKEN87 matched
+seeded bank company BKEN88 matchedNoFee
+seeded bank company BKEN89 matched
+seeded bank company BKEN89V voided
+seeded accrual company ACPZH
+seeded accrual company ACYZH
+seeded accrual company ACAZH
+seeded accrual company ACBZH
+seeded accrual company ACPEN
+seeded accrual company ACYEN
+seeded accrual company ACAEN
+seeded accrual company ACBEN
+capture done shots=384
+capture exit 0
+account receipt: 8 files -> <evidence>\slot\account-receipt.txt
+cleanup ok
+cleanup evidence: helper exit=0
+cleanup evidence: receipt path=<evidence>\slot\account-receipt.txt lines=10 sha256=f6336b0ea3d12a9bf1b9c007c327676e2349ecda79f348e145ae2ec99de06239
+cleanup evidence: account path=%TEMP%\erp-demo-331840f3-8ba8-47f8-9a02-a8a7b62d3ea3 exists=False
+cleanup evidence: port=4410 listening=False
