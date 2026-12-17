@@ -1,9 +1,9 @@
-// FAMA-67 (D1263): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
-// sent, and every entry the task lists that makes an answer stale — each of the five fields,
-// loading FA-35 — while nothing else does (the business key: the company and each field's validity
-// and normalised value). Also a′'s two cases, the two legal edits (cases a and c), async row i:
-// closing an open panel after B is cleared (`required`), once by click and once by Esc, and the
-// loaded path of A → B → A. Switching company is also in -races (row g) and -loading.
+// FAMA-67 (D1263): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is sent, and
+// every entry the task lists that makes an answer stale — each of the five fields, loading FA-35 —
+// while nothing else does (the business key: the company and each field's validity and normalised
+// value). Also a′'s two cases, the two legal edits (cases a and c), async row i: B cleared
+// (`required`) closing an open panel (D1273 ②), and the loaded path of A → B → A. Switching company
+// is also in -races (row g) and -loading.
 import type { ErrorCorrectionField } from "@erp/core/contracts/error-correction";
 import { fa35Contrasts, fa35Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
@@ -118,13 +118,13 @@ describe("FAMA-67 ✦ state table", () => {
     expect(effect()).toHaveLength(5);
   });
 
-  it("a′: C 500000 → 500000.001 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: C 500000 → 500000.001 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered(() => type(input("correctExpense"), "500000"));
     threePlaceCorrect();
-    expect(stale()).toBe(zh["erc.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("correctExpense")).toBe(zh["erc.issue.invalid"]);
     expect(effect()).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["erc.fixFields"]);
   });
 
@@ -153,33 +153,18 @@ describe("FAMA-67 ✦ state table", () => {
     );
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after B is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearRecorded();
-      expect(effect()).toEqual([]);
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["erc.incomplete"]);
-      mendRecorded();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: B cleared closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("recordedExpense").focus();
+    clearRecorded();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("recordedExpense"));
+    expectReblocked(zh["erc.incomplete"]);
+    mendRecorded();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 
   it("loaded path: after an answer, B cleared → company B → A leaves ✦ blocked; click and Enter send nothing", async () => {
     const fetcher = await answered();

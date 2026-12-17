@@ -9,9 +9,7 @@ import {
   open,
   overExercise,
   panel,
-  panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   switchCompany,
@@ -63,15 +61,16 @@ describe("FAMA-58 ✦ while the panel module first loads (row h)", () => {
     expect(sentBodies(fetcher)[0]?.scope).toMatchObject({ input: { exercisedPersons: "55" } });
   });
 
-  it("①b: M 127: the panel comes blank, no result shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: M 127: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     overExercise();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(years()).toEqual([]);
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

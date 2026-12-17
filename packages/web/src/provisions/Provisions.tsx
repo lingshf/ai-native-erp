@@ -49,17 +49,13 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
- * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and a tie block only a
- * closed ✦, so an open one can still be collapsed; a pending answer blocks it either way.
+ * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and a tie block ✦, and the
+ * button closes an open panel (D1273 ②); a pending answer comes first, so a waiting panel stays
+ * open.
  */
-function blockedReason(
-  state: ProvisionsState,
-  panel: PanelState,
-  opened: boolean,
-  t: ProvisionsText,
-) {
+function blockedReason(state: ProvisionsState, panel: PanelState, t: ProvisionsText) {
   if (panel.pending) return t("prov.pending");
-  if (state.result?.status === "calculated" || opened) return undefined;
+  if (state.result?.status === "calculated") return undefined;
   return t(state.issues.size > 0 || state.result ? "prov.fixFields" : "prov.incomplete");
 }
 
@@ -75,22 +71,16 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: Provisions
 
 /**
  * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside
- * "Provision": a changed input keeps the panel and marks its answer stale; another company
- * starts with no panel. Esc and the panel's own collapse reach the page through `onPanel` only,
- * so `opened` follows its closing report (S59 rule 20, row i).
+ * "Provision": a changed input keeps the panel and marks its answer stale; another company starts
+ * with no panel.
  */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useProvisions();
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
-  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
-  const blocked = blockedReason(state, panel, opened, t);
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
+  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <ProvisionsInputsCard state={state} language={language} t={t} />
@@ -108,8 +98,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("prov.explain")}
             ariaLabel={t("prov.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>

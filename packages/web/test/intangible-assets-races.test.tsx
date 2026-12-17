@@ -11,7 +11,6 @@ import {
   collapse,
   explain,
   held,
-  holdReply,
   input,
   mendMonth,
   open,
@@ -19,7 +18,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   schedule,
   send,
   sentBodies,
@@ -52,40 +50,29 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** FA-22 sent with answer A held, the month broken while pending, then A released. */
-async function invalidWhilePending(replies: Reply[] = []) {
+/**
+ * FA-22 sent with answer A held, the month broken while pending, then A released: the panel
+ * closes (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=FA-22", [a.reply, ...replies]);
+  const fetcher = await open("?sample=FA-22", [a.reply]);
   await openAndSend(fetcher);
   breakMonth();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["intangible.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(spending()).toBeNull();
   return fetcher;
 }
 
-/** FA-22 answered, then the month broken: the open panel holds a stale answer. */
-async function answeredThenBroken() {
-  const fetcher = await open("?sample=FA-22");
-  await openAndSend(fetcher);
-  await screen.findByText("演示解读");
-  breakMonth();
-  return fetcher;
-}
-
-/** Row i's ending: ✦ is blocked and opens nothing; the month mended, it is usable again. */
-function expectBlockedUntilMended() {
-  expect(panel()).toBeNull();
-  expect(document.activeElement).toBe(explain());
+/** ✦ is blocked by the broken month and opens nothing. */
+function expectReblocked() {
   expect(blocked()).toBe(true);
   expect(explain().title).toBe(zh["intangible.fixFields"]);
   fireEvent.click(explain());
   expect(panel()).toBeNull();
-  mendMonth();
-  expect(blocked()).toBe(false);
-  fireEvent.click(explain());
-  expect(panel()).toBeTruthy();
 }
 
 describe("FAMA-43 ✦ async events", () => {
@@ -105,31 +92,13 @@ describe("FAMA-43 ✦ async events", () => {
     expect(blocked()).toBe(false);
   });
 
-  it("a′: an invalid change while pending leaves only field errors; mending it clears the notice", async () => {
-    await invalidWhilePending();
+  it("a′: an invalid change while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expect(input("startMonth").disabled).toBe(false);
+    expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
     mendMonth();
-    expect(stale()).toBe("");
-    breakMonth();
     expect(blocked()).toBe(false);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
-    expect(blocked()).toBe(true);
-    expect(explain().title).toBe(zh["intangible.fixFields"]);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
-  });
-
-  it("a′: resending the invalid input is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending([refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({ input: { startMonth: "13" } });
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
@@ -221,15 +190,18 @@ describe("FAMA-43 ✦ async events", () => {
     expect(stale()).toBe("");
   });
 
-  it("i: Esc in the panel after an invalid change closes it, focuses ✦ and blocks it", async () => {
-    await answeredThenBroken();
-    fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" });
-    expectBlockedUntilMended();
-  });
-
-  it("i: the panel's collapse button after an invalid change does the same", async () => {
-    await answeredThenBroken();
-    collapse();
-    expectBlockedUntilMended();
+  it("i: the month → 13 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    const fetcher = await open("?sample=FA-22");
+    await openAndSend(fetcher);
+    await screen.findByText("演示解读");
+    input("startMonth").focus();
+    breakMonth();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("startMonth"));
+    expectReblocked();
+    mendMonth();
+    expect(blocked()).toBe(false);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
   });
 });

@@ -16,7 +16,6 @@ import {
   figure,
   fixedCost,
   held,
-  holdReply,
   mendTie,
   moveForecast,
   open,
@@ -24,14 +23,12 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
   signals,
   stale,
   switchCompany,
-  type,
 } from "./high-low-support.tsx";
 
 afterEach(() => {
@@ -54,15 +51,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-21 sent with answer A held, `change` made while pending, then A released. */
-async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
+/**
+ * MA-21 sent with answer A held, `change` made while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending(change: () => void) {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-21", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-21", [a.reply]);
   await openAndSend(fetcher);
   change();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["hl.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(fixedCost()).toBeUndefined();
   return fetcher;
 }
@@ -92,32 +93,13 @@ describe("FAMA-51 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: a tie made while pending leaves only the tie note; ending it clears the notice", async () => {
-    await invalidWhilePending(breakTie);
+  it("a′: a tie made while pending closes the panel once A lands; ✦ waits for the tie to end", async () => {
+    const fetcher = await invalidWhilePending(breakTie);
     expect(field("rows.0.activity").disabled).toBe(false);
-    mendTie();
-    expect(stale()).toBe("");
-    breakTie();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
-  });
-
-  it("a′: resending a bad cost is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending(
-      () => type(field("rows.1.cost"), "1.234"),
-      [refused.reply],
-    );
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    const resent = sentBodies(fetcher).at(-1)?.scope as { input: { rows: { cost: string }[] } };
-    expect(resent.input.rows[1]?.cost).toBe("1.234");
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendTie();
+    expect(usable()).toBe(true);
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
@@ -209,31 +191,18 @@ describe("FAMA-51 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after a tie blocks ✦ again until it ends",
-    async (_how, close) => {
-      const fetcher = await open("?sample=MA-21");
-      await openAndSend(fetcher);
-      await screen.findByText("演示解读");
-      breakTie();
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked();
-      mendTie();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: a tie closes the open panel, keeps focus and blocks ✦ until it ends", async () => {
+    const fetcher = await open("?sample=MA-21");
+    await openAndSend(fetcher);
+    await screen.findByText("演示解读");
+    field("rows.0.activity").focus();
+    breakTie();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("rows.0.activity"));
+    expectReblocked();
+    mendTie();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

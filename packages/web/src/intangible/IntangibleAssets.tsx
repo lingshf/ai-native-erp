@@ -55,18 +55,12 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
- * Why ✦ cannot open now, or undefined. Field problems block only a closed ✦ (D1115: `opened`
- * follows each click before the panel has loaded), so an open one can still be collapsed; a
- * pending answer blocks it either way (S59 rule 12).
+ * Why ✦ cannot open now, or undefined. Field problems block ✦, and the button closes an open panel
+ * (D1273 ②); a pending answer comes first, so a waiting panel stays open (S59 rule 12).
  */
-function blockedReason(
-  state: IntangibleAssetsState,
-  panel: PanelState,
-  opened: boolean,
-  t: IntangibleText,
-) {
+function blockedReason(state: IntangibleAssetsState, panel: PanelState, t: IntangibleText) {
   if (panel.pending) return t("intangible.pending");
-  if (state.result || opened) return undefined;
+  if (state.result) return undefined;
   return t(state.issues.size > 0 ? "intangible.fixFields" : "intangible.incomplete");
 }
 
@@ -89,16 +83,9 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useIntangibleAssets(sampleName[language]);
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
-  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
-  const blocked = blockedReason(state, panel, opened, t);
-  // S59 rule 20: Esc and the panel's own collapse close it without a click on ✦, so onToggle
-  // never hears of it; the loaded panel's closing report does.
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
+  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <IntangibleAssetsInputsCard state={state} language={language} t={t} />
@@ -116,8 +103,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("intangible.explain")}
             ariaLabel={t("intangible.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>

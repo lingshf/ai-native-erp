@@ -1,8 +1,7 @@
 // FAMA-60 (D1232): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
 // sent, and when the answer is marked stale by the business key (the company and each field's
-// validity and normalised value), and async row i: closing an open panel after the
-// current plan's S is cleared (`required`), once by click and once by Esc. The other async events
-// are in -races and -loading.
+// validity and normalised value), and async row i: clearing the current plan's S (`required`)
+// closes an open panel by itself (D1273 ②). The other async events are in -races and -loading.
 import { ma25Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -68,14 +67,13 @@ describe("FAMA-60 ✦ state table", () => {
       expect(sent).not.toContain(text);
   });
 
-  it("p → 50 with no discount blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("p → 50 with no discount hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     shareWithoutDiscount();
     expect(issueOf("current.discountShare")).toBe(zh["cp.issue.shareWithoutDiscount"]);
     expect(figures()).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["cp.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -105,30 +103,16 @@ describe("FAMA-60 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after S is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearSales();
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["cp.incomplete"]);
-      mendSales();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing S closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    field("current.sales").focus();
+    clearSales();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("current.sales"));
+    expectReblocked(zh["cp.incomplete"]);
+    mendSales();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

@@ -13,7 +13,6 @@ import {
   cost,
   explain,
   held,
-  holdReply,
   mendRow,
   moveUp,
   open,
@@ -21,7 +20,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -53,15 +51,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-17 sent with answer A held, S1's row broken while pending, then A released. */
-async function invalidWhilePending(replies: Reply[] = []) {
+/**
+ * MA-17 sent with answer A held, S1's row broken while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-17", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-17", [a.reply]);
   await openAndSend(fetcher);
   breakRow();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["support.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(comparison()).toBeNull();
   return fetcher;
 }
@@ -83,39 +85,16 @@ describe("FAMA-42 ✦ async events", () => {
     expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("a′: an invalid change while pending leaves only field errors; mending it clears the notice", async () => {
-    await invalidWhilePending();
+  it("a′: an invalid change while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expect(share(0, "toProduction", 0).disabled).toBe(false);
-    mendRow();
-    expect(stale()).toBe("");
-    breakRow();
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
     expect(explain().title).toBe(zh["support.fixFields"]);
     fireEvent.click(explain());
     expect(panel()).toBeNull();
-  });
-
-  it("a′: resending the invalid input is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending([refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
-      input: { services: [{ toProduction: ["40", "30"] }, {}] },
-    });
-    fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" });
-    expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(explain());
-    expect(explain().getAttribute("aria-disabled")).toBe("true");
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendRow();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {

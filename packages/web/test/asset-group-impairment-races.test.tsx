@@ -1,7 +1,7 @@
 // FAMA-55 (D1192 AC 7): the async events × states table (S59 shared table rows a, a′, b, b2 and
 // c–g). Each answer is held back and released by the test, so every ordering is exercised on
-// purpose. The valid change is PV → 6,000,000.00 (no impairment); the invalid ones k → 6
-// (`out_of_range`) and NF_1 → 1.234 (`invalid`). Row h is in -loading; row i (CA_2 cleared,
+// purpose. The valid change is PV → 6,000,000.00 (no impairment); the invalid one k → 6
+// (`out_of_range`). Row h is in -loading; row i (CA_2 cleared,
 // `required`) in -state.
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +19,6 @@ import {
   field,
   held,
   higherValueInUse,
-  holdReply,
   mendCount,
   netFairValue,
   open,
@@ -27,7 +26,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   rowCount,
   send,
   sentBodies,
@@ -60,15 +58,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** FA-28 sent with answer A held, `change` made while pending, then A released. */
-async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
+/**
+ * FA-28 sent with answer A held, k → 6 made while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=FA-28", [a.reply, ...replies]);
+  const fetcher = await open("?sample=FA-28", [a.reply]);
   await openAndSend(fetcher);
-  change();
+  tooManyAssets();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["agi.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(rowCount()).toBe(0);
   return fetcher;
 }
@@ -100,26 +102,22 @@ describe("FAMA-55 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: k = 6 made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending(tooManyAssets);
+  it("a′: k = 6 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expect(field("count").disabled).toBe(false);
-    mendCount();
-    expect(stale()).toBe("");
-    tooManyAssets();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendCount();
+    expect(usable()).toBe(true);
   });
 
   // Team Leader ruling (#940): stale iff a field's validity or its normalised value changes.
-  it("a′: k 3 → 3.0 is the same number but invalid: stale, result hidden, ✦ still collapses", async () => {
+  it("a′: k 3 → 3.0 is the same number but invalid: stale, result hidden, the panel closes (D1273 ②)", async () => {
     await answeredWithShortCarrying();
     type(field("count"), "3.0");
-    expect(stale()).toBe(zh["agi.stale"]);
+    expect(stale()).toBe("");
     expect(rowCount()).toBe(0);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -136,25 +134,6 @@ describe("FAMA-55 ✦ async events", () => {
       expect(stale()).toBe("");
       expect(rowCount()).toBe(3);
       expect(answer("演示解读")).toBeTruthy();
-    },
-  );
-
-  it.each([
-    ["assets.0.netFairValue", "1.234", { assets: [{ netFairValue: "1.234" }, {}, {}] }],
-    // k is not on the wire: while it is wrong no asset is sent, so the server refuses too.
-    ["count", "6", { assets: [] }],
-  ] as const)(
-    "a′: resending %s %s is refused with an error bar; the old answer hides at once",
-    async (name: Field, text, sent) => {
-      const refused = holdReply(refusal);
-      const fetcher = await invalidWhilePending(() => type(field(name), text), [refused.reply]);
-      await send(fetcher);
-      expect(answer("回答 A")).toBeNull();
-      expect(stale()).toBe("");
-      await settle(refused.release);
-      expect((await panelAlert()).textContent).toBeTruthy();
-      expect(answer("回答 A")).toBeNull();
-      expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({ input: sent });
     },
   );
 

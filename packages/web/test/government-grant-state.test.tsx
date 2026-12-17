@@ -56,14 +56,13 @@ describe("FAMA-52 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("grant_exceeds blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("grant_exceeds hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     overGrant();
     expect(issueOf("grant")).toBe(zh["gg.issue.exceeds"]);
     expect(yearCount()).toBe(0);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["gg.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -94,36 +93,50 @@ describe("FAMA-52 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  // Team Leader ruling (#940): stale iff a field's validity or its normalised value changes.
-  it.each([
-    ["life", "10.00", zh["gg.stale"]],
-    ["residual", "-0.00", ""],
-    ["cost", "01200000.00", zh["gg.stale"]],
-  ] as const)("after FA-26's answer, %s → %s shows the notice %j", async (name, text, notice) => {
+  // Team Leader ruling (#940): stale iff a field's normalised value changes; "-0.00" is the same.
+  it("after FA-26's answer, residual → -0.00 shows no notice", async () => {
     await answered();
-    type(field(name), text);
-    expect(stale()).toBe(notice);
+    type(field("residual"), "-0.00");
+    expect(stale()).toBe("");
     expect(answer("演示解读")).toBeTruthy();
   });
 
-  it("an invalid cost marks the answer stale; mending it clears the notice", async () => {
+  // "10.00" and "01200000.00" read as the answered value but are refused (QA #940).
+  it.each([
+    ["life", "10.00"],
+    ["cost", "01200000.00"],
+  ] as const)(
+    "after FA-26's answer, %s → %s is refused: the panel closes, the answer hides",
+    async (name, text) => {
+      await answered();
+      type(field(name), text);
+      expect(panel()).toBeNull();
+      expect(answer("演示解读")).toBeNull();
+      expect(stale()).toBe("");
+      expect(explain().title).toBe(zh["gg.fixFields"]);
+    },
+  );
+
+  it("an invalid cost closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     type(field("cost"), "1.234");
     expect(issueOf("cost")).toBe(zh["gg.issue.amount"]);
-    expect(stale()).toBe(zh["gg.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     expect(explain().title).toBe(zh["gg.fixFields"]);
     type(field("cost"), "1200000.00");
-    expect(stale()).toBe("");
     expect(usable()).toBe(true);
   });
 
-  it("grant_exceeds marks the answer stale; mending it clears the notice", async () => {
+  it("grant_exceeds closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     overGrant();
-    expect(stale()).toBe(zh["gg.stale"]);
-    mendGrant();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendGrant();
+    expect(usable()).toBe(true);
   });
 
   it("loading FA-26 restores the answered input; collapsing drops the notice", async () => {

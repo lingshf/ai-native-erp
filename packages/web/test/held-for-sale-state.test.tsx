@@ -1,9 +1,9 @@
-// FAMA-64 (D1256): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
-// sent, and every entry the task lists that makes an answer stale — each of the seven fields, a
-// broken whole-set rule (rb), loading FA-33 — while nothing else does (the business key: the
-// company and each field's validity and normalised value). Also a′'s two cases, async row i:
-// closing an open panel after C is cleared (`required`), once by click and once by Esc, and the
-// loaded path of A → B → A. Switching company is also in -races (row g) and -loading.
+// FAMA-64 (D1256): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is sent, and
+// every entry the task lists that makes an answer stale — each of the seven fields, a broken
+// whole-set rule (rb), loading FA-33 — while nothing else does (the business key: the company and
+// each field's validity and normalised value). Also a′'s two cases, async row i: C cleared
+// (`required`) closing an open panel (D1273 ②), and the loaded path of A → B → A. Switching company
+// is also in -races (row g) and -loading.
 import type { HeldForSaleField } from "@erp/core/contracts/held-for-sale";
 import { fa33Contrasts, fa33Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
@@ -112,23 +112,22 @@ describe("FAMA-64 ✦ state table", () => {
     expect(measurement()).toHaveLength(10);
   });
 
-  it("a′: FV1 540000 → 540000.001 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: FV1 540000 → 540000.001 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered(() => type(input("closingFairValue"), "540000"));
     threePlaceValue();
-    expect(stale()).toBe(zh["hfs.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("closingFairValue")).toBe(zh["hfs.issue.invalid"]);
     expect(measurement()).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["hfs.fixFields"]);
   });
 
-  it("rb: I0 600,000.01 makes the answer stale; a closed ✦ is blocked as out of scope", async () => {
+  it("rb: I0 600,000.01 closes the open panel; ✦ is blocked as out of scope (D1273 ②)", async () => {
     await answered();
     breakBookValue();
     expect(ruleNotes()).toEqual([zh["hfs.rule.book_value_negative"]]);
     expect(measurement()).toEqual([]);
-    expect(stale()).toBe(zh["hfs.stale"]);
-    expect(usable()).toBe(true);
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked(zh["hfs.outOfScope"]);
@@ -136,33 +135,18 @@ describe("FAMA-64 ✦ state table", () => {
     expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after C is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearCost();
-      expect(measurement()).toEqual([]);
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["hfs.incomplete"]);
-      mendCost();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: C cleared closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("cost").focus();
+    clearCost();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("cost"));
+    expectReblocked(zh["hfs.incomplete"]);
+    mendCost();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 
   it("loaded path: after an answer, C cleared → B → A leaves ✦ blocked; click and Enter send nothing", async () => {
     const fetcher = await answered();

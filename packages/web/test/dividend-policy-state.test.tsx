@@ -2,8 +2,7 @@
 // sent, and every entry the task lists that makes an answer stale — each of the four fields,
 // loading MA-28 — while nothing else does (the business key: the company and each field's validity
 // and normalised value). Also a′'s two cases, the two legal edits (cases a and h), async row i:
-// closing an open panel after NI is cleared (`required`), once by click and once by Esc, and the
-// loaded path of A → B → A. Switching company is also in -races (row g) and -loading.
+// clearing NI (`required`) closes an open panel by itself (D1273 ②), and the loaded path of A → B → A. Switching company is also in -races (row g) and -loading.
 import type { DividendPolicyField } from "@erp/core/contracts/dividend-policy";
 import { ma28Contrasts, ma28Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
@@ -110,13 +109,13 @@ describe("FAMA-68 ✦ state table", () => {
     expect(comparison()).toHaveLength(7);
   });
 
-  it("a′: NI 2000000 → 2000000.001 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: NI 2000000 → 2000000.001 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered(() => type(input("netIncome"), "2000000"));
     threePlaceIncome();
-    expect(stale()).toBe(zh["dvp.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("netIncome")).toBe(zh["dvp.issue.invalid"]);
     expect(comparison()).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["dvp.fixFields"]);
   });
 
@@ -133,33 +132,19 @@ describe("FAMA-68 ✦ state table", () => {
     expect(claims()[1]).toContain("两种政策的股利相同");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after NI is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearIncome();
-      expect(comparison()).toEqual([]);
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["dvp.incomplete"]);
-      mendIncome();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing NI closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("netIncome").focus();
+    clearIncome();
+    expect(comparison()).toEqual([]);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("netIncome"));
+    expectReblocked(zh["dvp.incomplete"]);
+    mendIncome();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 
   it("loaded path: after an answer, NI cleared → company B → A leaves ✦ blocked; click and Enter send nothing", async () => {
     const fetcher = await answered();

@@ -52,13 +52,12 @@ describe("FAMA-43 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("a field error blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("a field error hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     breakMonth();
     expect(spending()).toBeNull();
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["intangible.stale"]);
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -108,12 +107,14 @@ describe("FAMA-43 ✦ state table", () => {
     expect(stale()).toBe(zh["intangible.stale"]);
   });
 
-  it("an invalid input marks the answer stale; mending it clears the notice", async () => {
+  it("an invalid input closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     breakMonth();
-    expect(stale()).toBe(zh["intangible.stale"]);
-    mendMonth();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendMonth();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("loading FA-22 counts as changing the input; collapsing drops the notice", async () => {

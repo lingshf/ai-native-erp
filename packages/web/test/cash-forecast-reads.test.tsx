@@ -11,11 +11,8 @@ import {
   forecastFor,
   open,
   panel,
-  panelAlert,
   type Reply,
   readNotice,
-  refusal,
-  send,
   sentBodies,
   settle,
   shown,
@@ -95,30 +92,33 @@ async function openHeldPanel(replies: Reply[] = []) {
   expect(panel()).toBeNull();
   return { ...opened, release: () => act(async () => release()) };
 }
-const blankPanel = () => screen.findByRole("complementary", { name: interpretLabels.zh.title });
+const _blankPanel = () => screen.findByRole("complementary", { name: interpretLabels.zh.title });
 const loadingDone = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe("FG27-A ✦ while the panel module first loads (row h)", () => {
-  it("①a: a valid change: the panel comes blank, sends nothing, then sends AR delay 7", async () => {
+  it("①a: a valid change before the module arrives closes ✦ for the read; no panel appears", async () => {
     const { fetcher, release } = await openHeldPanel();
     toSeven();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().title).toBe(zh["cf.calculating"]);
     await release();
-    await blankPanel();
-    expect(sentBodies(fetcher)).toHaveLength(0);
+    await loadingDone();
+    expect(panel()).toBeNull();
     await vi.waitFor(() => expect(balances()[0]).toBe(gapBalance));
-    await send(fetcher);
+    expect(usable()).toBe(true);
+    await openAndSend(fetcher);
     expect(sentBodies(fetcher)[0]?.scope).toMatchObject({ arDelay: 7 });
   });
 
-  it("①b: weeks 14: the panel comes blank, only the field issue shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeldPanel([async () => refusal()]);
+  it("①b: weeks 14 before the module arrives closes and blocks ✦; no panel appears", async () => {
+    const { fetcher, release } = await openHeldPanel();
     breakWeeks();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expectReblocked();
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
-    expect(weeksTable()).toBeNull();
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

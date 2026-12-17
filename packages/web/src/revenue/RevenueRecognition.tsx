@@ -58,12 +58,12 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
- * Why ✦ cannot open now, or undefined. Field problems block only a closed panel, so an open one
- * can still be collapsed with ✦; a pending answer blocks it either way (S57 rule 12).
+ * Why ✦ cannot open now, or undefined. Field problems block ✦, and the button closes an open panel
+ * (D1273 ②); a pending answer comes first, so a waiting panel stays open (S57 rule 12).
  */
 function blockedReason(state: RevenueRecognitionState, panel: PanelState, t: RevenueText) {
   if (panel.pending) return t("revenue.pending");
-  if (state.result || panel.open) return undefined;
+  if (state.result) return undefined;
   return t(state.issues.size > 0 ? "revenue.fixFields" : "revenue.incomplete");
 }
 

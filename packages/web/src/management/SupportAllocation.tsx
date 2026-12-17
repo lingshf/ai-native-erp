@@ -58,18 +58,12 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
- * Why ✦ cannot open now, or undefined. Field problems block only a closed ✦ (D1115: `opened`
- * follows each click before the panel has loaded), so an open one can still be collapsed; a
- * pending answer blocks it either way (S57 rule 12).
+ * Why ✦ cannot open now, or undefined. Field problems block ✦, and the button closes an open panel
+ * (D1273 ②); a pending answer comes first, so a waiting panel stays open (S57 rule 12).
  */
-function blockedReason(
-  state: SupportAllocationState,
-  panel: PanelState,
-  opened: boolean,
-  t: SupportText,
-) {
+function blockedReason(state: SupportAllocationState, panel: PanelState, t: SupportText) {
   if (panel.pending) return t("support.pending");
-  if (state.result || opened) return undefined;
+  if (state.result) return undefined;
   return t(state.issues.size > 0 ? "support.fixFields" : "support.incomplete");
 }
 
@@ -92,17 +86,9 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useSupportAllocation(sampleNames[language]);
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
-  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
-  const blocked = blockedReason(state, panel, opened, t);
-  // Esc and the panel's own collapse close it without a click on ✦, so onToggle never hears of
-  // it; the loaded panel's closing report does. Before the module loads it reports nothing, so a
-  // click still counts at once (row h).
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
+  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <SupportAllocationInputsCard state={state} language={language} t={t} />
@@ -120,8 +106,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("support.explain")}
             ariaLabel={t("support.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>

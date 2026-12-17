@@ -8,10 +8,8 @@ import {
   figures,
   open,
   panel,
-  panelAlert,
   type Reply,
   raiseCost,
-  refusal,
   send,
   sentBodies,
   shareWithoutDiscount,
@@ -65,15 +63,16 @@ describe("FAMA-60 ✦ while the panel module first loads (row h)", () => {
     });
   });
 
-  it("①b: p → 50 with no discount: the panel comes blank, no result shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: p → 50 with no discount: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     shareWithoutDiscount();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(figures()).toEqual([]);
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

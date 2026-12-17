@@ -1,6 +1,6 @@
-// FG27-A (D1185): the cash forecast's ✦ async events × states (S59 shared table rows a–g and i,
-// with i once by click and once by Esc). The valid change is AR delay 0 → 7 (use case 1 → 2), the
-// invalid one weeks → 14; answers are held back and released by the test. Reads in flight (g′, h′)
+// FG27-A (D1185): the cash forecast's ✦ async events × states (S59 shared table rows a–g and i).
+// The valid change is AR delay 0 → 7 (use case 1 → 2), the invalid one weeks → 14, which closes an
+// open panel (D1273 ②); answers are held back and released by the test. Reads in flight (g′, h′)
 // and the panel module's first load (row h) are in cash-forecast-reads.test.tsx.
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -13,14 +13,12 @@ import {
   explain,
   field,
   held,
-  holdReply,
   issueOf,
   panel,
   panelAlert,
   type Reply,
   readNotice,
   refresh,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -52,70 +50,63 @@ afterEach(() => {
 });
 
 /** Use case 1 answered once, then `change` made: the answer is stale. */
-async function staleAnswer(replies: Reply[], change = toSeven) {
+async function staleAnswer(replies: Reply[]) {
   const opened = await ready([demo, ...replies]);
   await openAndSend(opened.fetcher);
   await screen.findByText("演示解读");
-  change();
+  toSeven();
   expect(stale()).toBe(zh["cf.staleAnswer"]);
   return opened;
 }
 /** Use case 1 sent with answer A held, `change` made while pending, then A released. */
-async function changedWhilePending(change: () => void, replies: Reply[] = []) {
+async function changedWhilePending(change: () => void) {
   const a = held("回答 A");
-  const opened = await ready([a.reply, ...replies]);
+  const opened = await ready([a.reply]);
   await openAndSend(opened.fetcher);
   expect(explain().title).toBe(zh["cf.pending"]);
   change();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["cf.staleAnswer"]);
   return opened;
 }
 
 describe("FG27-A ✦ async events (S59 a–g, i)", () => {
   it("a: a valid change while pending shows the late answer as stale beside the new forecast", async () => {
     await changedWhilePending(toSeven);
+    expect(await screen.findByText("回答 A")).toBeTruthy();
+    expect(stale()).toBe(zh["cf.staleAnswer"]);
     await vi.waitFor(() => expect(balances()[0]).toBe(gapBalance));
     expect(usable()).toBe(true);
   });
 
-  it("a′: weeks 14 while pending leaves only the field issue; ✦ collapses, then blocks", async () => {
-    const { books } = await changedWhilePending(breakWeeks);
+  it("a′: weeks 14 while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const { fetcher, books } = await changedWhilePending(breakWeeks);
+    expect(panel()).toBeNull();
+    expect(answer("回答 A")).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("weeks")).toBe(
       zh["cf.issue.range"].replace("{min}", "1").replace("{max}", "13"),
     );
     expect(weeksTable()).toBeNull();
+    expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
     const reads = books.reads.length;
     type(field("weeks"), "8");
-    expect(stale()).toBe("");
     expect(weeksTable()).toBeTruthy();
     expect(books.reads).toHaveLength(reads);
-    breakWeeks();
-    explain().focus();
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
-    expectReblocked();
+    expect(usable()).toBe(true);
   });
 
-  it("a′: resending with weeks 14 is refused: error bar, the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const { fetcher } = await changedWhilePending(breakWeeks, [refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({ snapshot: "" });
-  });
-
-  it("a′: weeks 8 → 8.0 is invalid and stale; 08 is the same value and not stale", async () => {
-    const { books } = await staleAnswer([], () => type(field("weeks"), "8.0"));
+  it("a′: weeks 8 → 8.0 is invalid and closes the panel; 08 is the same value, no new read", async () => {
+    const { fetcher, books } = await ready([demo]);
+    await openAndSend(fetcher);
+    await screen.findByText("演示解读");
+    type(field("weeks"), "8.0");
     expect(issueOf("weeks")).toBe(zh["cf.issue.integer"]);
     expect(weeksTable()).toBeNull();
+    expect(panel()).toBeNull();
     type(field("weeks"), "08");
-    expect(stale()).toBe("");
     expect(weeksTable()).toBeTruthy();
+    expect(usable()).toBe(true);
     expect(books.reads).toHaveLength(1);
   });
 
@@ -220,17 +211,14 @@ describe("FG27-A ✦ async events (S59 a–g, i)", () => {
     expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    ["collapse", () => collapse()],
-  ])("i: closing the panel by %s after weeks 14 blocks ✦ until mended", async (_how, close) => {
+  it("i: weeks 14 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
     const { fetcher } = await ready();
     await openAndSend(fetcher);
     await screen.findByText("演示解读");
+    field("weeks").focus();
     breakWeeks();
-    close();
     expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(explain());
+    expect(document.activeElement).toBe(field("weeks"));
     expectReblocked();
     type(field("weeks"), "8");
     expect(usable()).toBe(true);

@@ -2,8 +2,8 @@
 // sent, and every entry the task lists that makes an answer stale — each shown field of either
 // method, the method itself, loading FA-30 — while a hidden field's change does not (the business
 // key: the company, the method and each shown field's validity and normalised value). Also a′'s
-// two cases and async row i: closing an open panel after B is cleared (`required`), once by click
-// and once by Esc. Switching company is row g in -races; the other async events are there and in
+// two cases and async row i: clearing B (`required`) closes an open panel by itself (D1273 ②).
+// Switching company is row g in -races; the other async events are there and in
 // -loading.
 import type { DebtRestructuringField } from "@erp/core/contracts/debt-restructuring";
 import { fa30Contrasts, fa30Inputs } from "@erp/core/textbook";
@@ -142,24 +142,23 @@ describe("FAMA-59 ✦ state table", () => {
     expect(figures("creditor")).toHaveLength(3);
   });
 
-  it("a′: B 1000000 → 1000000.000 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: B 1000000 → 1000000.000 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered(() => type(input("balance"), "1000000"));
     type(input("balance"), "1000000.000");
-    expect(stale()).toBe(zh["dr.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("balance")).toBe(zh["dr.issue.invalidAmount"]);
     expect(figures("creditor")).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["dr.fixFields"]);
   });
 
-  it("A 1,000,000.01 blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("A 1,000,000.01 hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     overAllow();
     expect(issueOf("allowance")).toBe(zh["dr.issue.allowanceOverBalance"]);
     expect(figures("creditor")).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["dr.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -167,30 +166,16 @@ describe("FAMA-59 ✦ state table", () => {
     expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after B is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearBalance();
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["dr.incomplete"]);
-      mendBalance();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing B closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("balance").focus();
+    clearBalance();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("balance"));
+    expectReblocked(zh["dr.incomplete"]);
+    mendBalance();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

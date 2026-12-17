@@ -59,17 +59,16 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
- * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block only a closed ✦, so
- * an open one can still be collapsed (row i); a pending answer blocks it either way.
+ * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
+ * closes an open panel (D1273 ②); a pending answer comes first, so a waiting panel stays open.
  */
 function blockedReason(
   state: AssetGroupImpairmentState,
   panel: PanelState,
-  opened: boolean,
   t: AssetGroupImpairmentText,
 ) {
   if (panel.pending) return t("agi.pending");
-  if (state.result || opened) return undefined;
+  if (state.result) return undefined;
   return t(state.issues.size > 0 ? "agi.fixFields" : "agi.incomplete");
 }
 
@@ -87,22 +86,16 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: AssetGroup
 /**
  * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside "Asset
  * group impairment": a changed input keeps the panel and marks its answer stale; another company
- * starts with no panel. Esc and the panel's own collapse reach the page through `onPanel` only, so
- * `opened` follows its closing report (S59 rule 20, row i).
+ * starts with no panel.
  */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useAssetGroupImpairment();
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
-  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.form);
-  const blocked = blockedReason(state, panel, opened, t);
+  const blocked = blockedReason(state, panel, t);
   const input = wireInput(state.form);
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
   return (
     <>
       <AssetGroupImpairmentInputsCard state={state} language={language} t={t} />
@@ -120,8 +113,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("agi.explain")}
             ariaLabel={t("agi.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>

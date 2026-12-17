@@ -8,9 +8,7 @@ import {
   explain,
   open,
   panel,
-  panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   shortenLife,
@@ -63,15 +61,16 @@ describe("FAMA-43 ✦ while the panel module first loads (row h)", () => {
     expect(sentBodies(fetcher)[0]?.scope).toMatchObject({ input: { lifeYears: "5" } });
   });
 
-  it("①b: an invalid change: the panel comes blank, only field errors show, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: an invalid change: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     breakMonth();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(spending()).toBeNull();
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

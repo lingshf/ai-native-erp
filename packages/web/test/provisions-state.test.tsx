@@ -52,13 +52,12 @@ describe("FAMA-48 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("a field error blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("a field error hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     breakSum();
     expect(carrying()).toBeUndefined();
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["prov.stale"]);
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -102,12 +101,14 @@ describe("FAMA-48 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("an invalid input marks the answer stale; mending it clears the notice", async () => {
+  it("an invalid input closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     breakSum();
-    expect(stale()).toBe(zh["prov.stale"]);
-    mendSum();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendSum();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("another basis is a change; back and loading FA-24 restore it; collapsing drops the notice", async () => {
@@ -116,7 +117,8 @@ describe("FAMA-48 ✦ state table", () => {
     expect(stale()).toBe(zh["prov.stale"]);
     fireEvent.change(input("mode"), { target: { value: "population" } });
     expect(stale()).toBe("");
-    fireEvent.click(screen.getByRole("button", { name: "删除结果 3" }));
+    // Removing row 3 would leave 95%, a field issue that closes the panel (D1273 ②).
+    disclose();
     expect(stale()).toBe(zh["prov.stale"]);
     fireEvent.click(screen.getByRole("button", { name: zh["prov.sample"] }));
     expect(stale()).toBe("");

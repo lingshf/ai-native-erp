@@ -122,13 +122,12 @@ describe("FAMA-41 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("a field error blocks a closed ✦ and hides the old result; an open panel still collapses", async () => {
+  it("a field error hides the old result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     const fetcher = await open("?sample=FA-21");
     await openAndSend(fetcher);
     await screen.findByText("演示解读");
     type(field(zh, "transactionPrice"), "12x");
     expect(resultTable()).toBeNull();
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");

@@ -14,14 +14,12 @@ import {
   explain,
   field,
   held,
-  holdReply,
   mendUnit,
   open,
   openAndSend,
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -53,15 +51,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-19 sent with answer A held, the borrowing unit set to zero while pending, then A released. */
-async function invalidWhilePending(replies: Reply[] = []) {
+/**
+ * MA-19 sent with answer A held, the borrowing unit set to zero while pending, then A released:
+ * the panel closes (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-19", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-19", [a.reply]);
   await openAndSend(fetcher);
   breakUnit();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["cash.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(budget()).toBeNull();
   return fetcher;
 }
@@ -91,30 +93,13 @@ describe("FAMA-47 ✦ async events", () => {
     expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("a′: an invalid change while pending leaves only field errors; mending it clears the notice", async () => {
-    await invalidWhilePending();
+  it("a′: an invalid change while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expect(field("borrowUnit").disabled).toBe(false);
-    mendUnit();
-    expect(stale()).toBe("");
-    breakUnit();
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
-  });
-
-  it("a′: resending the invalid input is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending([refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
-      input: { borrowUnit: "0" },
-    });
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendUnit();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
@@ -206,23 +191,18 @@ describe("FAMA-47 ✦ async events", () => {
     expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    ["the collapse button", collapse],
-  ])(
-    "i: closing the panel with %s on an invalid input blocks ✦ again until it is mended",
-    async (_how, close) => {
-      const fetcher = await open("?sample=MA-19");
-      await openAndSend(fetcher);
-      await screen.findByText("演示解读");
-      breakUnit();
-      close();
-      expect(panel()).toBeNull();
-      expectReblocked();
-      mendUnit();
-      expect(explain().getAttribute("aria-disabled")).toBeNull();
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: a zero borrowing unit closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    const fetcher = await open("?sample=MA-19");
+    await openAndSend(fetcher);
+    await screen.findByText("演示解读");
+    field("borrowUnit").focus();
+    breakUnit();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("borrowUnit"));
+    expectReblocked();
+    mendUnit();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });
