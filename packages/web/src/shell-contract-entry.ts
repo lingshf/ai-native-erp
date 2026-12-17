@@ -1,2 +1,2 @@
-// D1276: the dynamic entry of the shell contract; see shell-contract.ts.
+// D1276: a web-local dynamic entry keeps Rolldown's runtime in the entry chunk; re-exports only.
 export { errorSchema, healthSchema } from "@erp/core/contracts/shell";

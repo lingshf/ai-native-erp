@@ -11,8 +11,13 @@ import {
 } from "./bundle-graph.mjs";
 
 export const MOVED_OFF_FLAG = "--moved-off-first-screen";
-// D1276 ⑤ (c): the only chunk that may be moved: zod + `contracts/shell`. A new key needs a new TL ruling.
-export const MOVED_OFF_WHITELIST = Object.freeze(["_shell.js"]);
+// D1276 ⑤ (c): the only chunk that may be moved (zod + `contracts/shell`), with the web dynamic entry that
+// only re-exports it (it keeps Rolldown's runtime in the entry chunk). A new key needs a new TL ruling.
+const MOVED_OFF_ENTRIES = Object.freeze({ "_shell.js": "src/shell-contract-entry.ts" });
+export const MOVED_OFF_WHITELIST = Object.freeze(Object.keys(MOVED_OFF_ENTRIES));
+// A re-export entry is a single `export{…}from"…"` statement; anything larger carries code of its own.
+const REEXPORT_ENTRY_MAX_RAW = 128;
+const SPLIT_RUNTIME = /^_rolldown-runtime\b/;
 // D1276 ⑤ (a): the most each route's "first screen + route" and the sum of all JS chunks may grow.
 const MOVED_OFF_LIMIT = Object.freeze({ text: "+64", min: -Infinity, max: 64 });
 
@@ -63,13 +68,37 @@ export function movedOffItems(base, head) {
   ];
 }
 
-// D1276 ⑤ (a): the PR shows the moved chunk's bytes and how many lazy routes load it statically.
-export function movedOffLines(head, key) {
-  const { raw, gzip } = bytesOf(head, [key]);
-  const routes = routeKeys(head);
-  const users = routes.filter((route) => staticClosure(head, [route]).has(key)).length;
+// TL ruling on D1276 ⑤ (a): the re-export entry stays a bare re-export of the moved chunk, and Rolldown's
+// runtime does not split into a first-screen chunk of its own.
+function movedOffGuards(head, key) {
+  const entryKey = MOVED_OFF_ENTRIES[key];
+  const entry = head.chunks.get(entryKey);
+  const reexportOnly =
+    entry?.isDynamicEntry === true &&
+    entry.imports.length === 1 &&
+    entry.imports[0] === key &&
+    bytesOf(head, [entryKey]).raw <= REEXPORT_ENTRY_MAX_RAW;
+  const runtimeSplit = [...firstScreenClosure(head)].some((chunk) => SPLIT_RUNTIME.test(chunk));
   return [
+    {
+      rule: `${entryKey} only re-exports ${key} (≤ ${REEXPORT_ENTRY_MAX_RAW} B raw)`,
+      pass: reexportOnly,
+    },
+    { rule: "no _rolldown-runtime chunk on the first screen", pass: !runtimeSplit },
+  ];
+}
+
+// D1276 ⑤ (a): the PR shows the moved chunk's bytes and how many lazy routes load it statically;
+// a failed guard counts as a budget failure.
+export function movedOffReport(head, key) {
+  const { raw, gzip } = bytesOf(head, [key]);
+  const routes = routeKeys(head).filter((route) => route !== MOVED_OFF_ENTRIES[key]);
+  const users = routes.filter((route) => staticClosure(head, [route]).has(key)).length;
+  const guards = movedOffGuards(head, key);
+  const lines = [
     "## Moved off the first screen (D1276 ⑤)",
     `${key}: raw ${raw} B, masked gzip-9 ${gzip} B; static closure of ${users} / ${routes.length} lazy routes`,
+    ...guards.map(({ rule, pass }) => `guard ${rule}: ${pass ? "PASS" : "FAIL"}`),
   ];
+  return { lines, failures: guards.filter(({ pass }) => !pass).length };
 }

@@ -303,25 +303,43 @@ test("B4: --budget-input and direct budget flags together are a usage error befo
   assert.equal(pathChecks, 0);
 });
 
-// D1276 ⑤: head moves `payload` off the first screen (out of _shared) into _shell, which both routes load.
-const MOVED_PAYLOAD = Array.from({ length: 300 }, (_, index) =>
-  ((index * 7919) % 997).toString(36),
-).join("");
-function writeMovedOffDists(t, shellPayload = MOVED_PAYLOAD) {
+// D1276 ⑤: head moves `payload` off the first screen (out of _shared) into _shell, which both routes load
+// and src/shell-contract-entry.ts re-exports. `runtimeOnFirstScreen` adds a split runtime to the entry.
+const incompressible = (length, step) =>
+  Array.from({ length }, (_, index) => ((index * step) % 997).toString(36)).join("");
+const MOVED_PAYLOAD = incompressible(300, 7919);
+// The first-screen code that used the moved payload, which head no longer ships.
+const MOVED_USAGE = incompressible(60, 6007);
+const SHELL_ENTRY = "src/shell-contract-entry.ts";
+function writeMovedOffDists(
+  t,
+  { shellPayload = MOVED_PAYLOAD, entryText = `export{shell}from"./shell-${HEAD_HASH}.js";` } = {},
+  runtimeOnFirstScreen = false,
+) {
   const sharedWith = (payload) =>
     `import"./deep-${BASE_HASH}.js";export const shared="${payload}";`;
-  const baseDir = writeDist(t, BASE_HASH, { "_shared.js": sharedWith(MOVED_PAYLOAD) });
+  const baseDir = writeDist(t, BASE_HASH, {
+    "_shared.js": sharedWith(MOVED_PAYLOAD + MOVED_USAGE),
+  });
   const headDir = writeDist(t, HEAD_HASH, { "_shared.js": sharedWith("") });
   const manifestPath = join(headDir, ".vite/manifest.json");
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-  manifest[`_shell-${HEAD_HASH}.js`] = { file: `assets/shell-${HEAD_HASH}.js`, imports: [] };
+  const addChunk = (key, name, text, extra = {}) => {
+    manifest[key] = { file: `assets/${name}-${HEAD_HASH}.js`, imports: [], ...extra };
+    writeFileSync(join(headDir, manifest[key].file), text);
+  };
+  addChunk(`_shell-${HEAD_HASH}.js`, "shell", `export const shell="${shellPayload}";`);
+  addChunk(SHELL_ENTRY, "shell-contract-entry", entryText, {
+    imports: [`_shell-${HEAD_HASH}.js`],
+    isDynamicEntry: true,
+  });
   for (const route of ["src/A.tsx", "src/B.tsx"])
     manifest[route].imports.push(`_shell-${HEAD_HASH}.js`);
+  if (runtimeOnFirstScreen) {
+    addChunk(`_rolldown-runtime-${HEAD_HASH}.js`, "rolldown-runtime", "export const r=1;");
+    manifest["index.html"].imports.push(`_rolldown-runtime-${HEAD_HASH}.js`);
+  }
   writeFileSync(manifestPath, JSON.stringify(manifest));
-  writeFileSync(
-    join(headDir, `assets/shell-${HEAD_HASH}.js`),
-    `export const shell="${shellPayload}";`,
-  );
   return [baseDir, headDir];
 }
 const movedOff = (...flags: string[]) =>
@@ -331,7 +349,7 @@ test("MO1: a moved-off chunk is judged by each route's first screen + route and 
   const { lines, exitCode } = compareDists(...writeMovedOffDists(t), movedOff());
   assert.equal(exitCode, EXIT_CODES.pass);
   const kinds = lines
-    .filter((line) => /^\| (route|chunk)/.test(line))
+    .filter((line) => /^\| (route|chunk).*\| (PASS|FAIL) \|$/.test(line))
     .map((line) => line.split(" | ")[0]);
   assert.deepEqual([...new Set(kinds)], ["| route-total", "| chunk-total", "| chunk"]);
   assert.ok(lines.some((line) => /^\| chunk \| assets\/index\.css \|/.test(line)));
@@ -343,7 +361,10 @@ test("MO1: a moved-off chunk is judged by each route's first screen + route and 
     ),
   );
 
-  const grown = compareDists(...writeMovedOffDists(t, MOVED_PAYLOAD.repeat(2)), movedOff());
+  const grown = compareDists(
+    ...writeMovedOffDists(t, { shellPayload: MOVED_PAYLOAD + incompressible(120, 4001) }),
+    movedOff(),
+  );
   assert.equal(grown.exitCode, EXIT_CODES.budgetFail);
   assert.ok(
     grown.lines.some((line) =>
@@ -386,4 +407,22 @@ test("MO2: only the whitelisted chunk may be moved off, and only when head moved
     exitCodeOf(() => compareDists(baseDir, headDir, routeBudget)),
     EXIT_CODES.usage,
   );
+});
+
+test("MO3: the re-export entry carries no code of its own and the runtime stays in the entry chunk (TL ruling on D1276 ⑤ (a))", (t) => {
+  const guardLines = (lines: string[]) => lines.filter((line) => line.startsWith("guard "));
+  const good = compareDists(...writeMovedOffDists(t), movedOff());
+  assert.deepEqual(guardLines(good.lines), [
+    `guard ${SHELL_ENTRY} only re-exports _shell.js (≤ 128 B raw): PASS`,
+    "guard no _rolldown-runtime chunk on the first screen: PASS",
+  ]);
+  const withCode = `${"export const copied=1;".repeat(8)}export{shell}from"./shell-${HEAD_HASH}.js";`;
+  const fat = compareDists(...writeMovedOffDists(t, { entryText: withCode }), movedOff());
+  assert.equal(fat.exitCode, EXIT_CODES.budgetFail);
+  assert.ok(
+    fat.lines.includes(`guard ${SHELL_ENTRY} only re-exports _shell.js (≤ 128 B raw): FAIL`),
+  );
+  const split = compareDists(...writeMovedOffDists(t, {}, true), movedOff());
+  assert.equal(split.exitCode, EXIT_CODES.budgetFail);
+  assert.ok(split.lines.includes("guard no _rolldown-runtime chunk on the first screen: FAIL"));
 });

@@ -107,6 +107,9 @@ gh run download <run id>                               # 下载工件
     扩充须新的 TL 裁定，不得用作绕过预算的通道。
   - 该 chunk 须在 head 里、不在 head 首屏、且 base 里没有（即确是这次移出的那一个），否则是用法错误。
   - 报告另列“Moved off the first screen”：该 chunk 的字节与静态闭包含它的路由数，写进 PR。
+  - 两条守卫（TL 对 D1276 ⑤ (a) 的裁定），任一 FAIL 计入失败、退出码 1：动态导入该 chunk 的 web 入口
+    （`_shell.js` 对应 `src/shell-contract-entry.ts`）只静态导入该 chunk、原始字节 ≤ 128 B，即只做转出、不带 zod 或契约代码；
+    首屏没有 `_rolldown-runtime` chunk（直接动态导入共用 chunk 会让 Rolldown 把运行时拆出、进首屏并扰动约 150 个 chunk）。
   - 只用于移出的那个 PR；此后首屏增长仍按各任务原有的逐项预算判定（D1276 ⑤ (e)）。
 - **首屏预加载顺序（D454）**：首屏只有预加载顺序不同时，同时满足以下四条即视同 ±0：
   ① 预加载集合相同（首屏闭包与 `m.f` 表的集合都相同）；② 原始字节 ±0；
