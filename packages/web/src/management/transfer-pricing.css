@@ -5,20 +5,20 @@
 .transfer,
 .transfer-inputs,
 .transfer-results,
-.transfer-range,
 .transfer-stack {
   display: grid;
   gap: var(--space-4);
   align-items: start;
 }
 .transfer-range {
+  display: grid;
   gap: var(--space-2);
+  align-items: start;
 }
 .transfer h3,
 .transfer h4,
 .transfer-stack p,
-.transfer-range p,
-.transfer-conflict {
+.transfer-range p {
   margin: 0;
 }
 .transfer-note {
@@ -82,18 +82,16 @@
 .transfer-table td {
   white-space: nowrap;
 }
-.transfer-yes,
-.transfer-no,
-.transfer-flag {
-  font-weight: 600;
-}
 .transfer-yes {
+  font-weight: 600;
   color: var(--color-success);
 }
 .transfer-no {
+  font-weight: 600;
   color: var(--color-danger);
 }
 .transfer-flag {
+  font-weight: 600;
   color: var(--color-warning);
 }
 .transfer-none,

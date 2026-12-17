@@ -12,11 +12,11 @@
   align-items: start;
 }
 .eva h3,
-.eva h4,
-.eva-note {
+.eva h4 {
   margin: 0;
 }
 .eva-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .eva-assumptions {
@@ -74,8 +74,8 @@
 /* `destroyed`; its sentence says so in words too (D1213). */
 .eva .eva-emphasis {
   color: var(--color-primary);
+  font-weight: 600;
 }
-.eva .eva-emphasis,
 .eva-stale {
   font-weight: 600;
 }

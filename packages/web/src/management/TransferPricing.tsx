@@ -44,7 +44,18 @@ export default function TransferPricing({ preferences }: { preferences: Preferen
 
 const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
-/** The read-only ✦ beside the results heading; while an input is empty or broken it says why. */
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: TransferPricingState, t: TransferPricingText) {
+  if (state.result) return undefined;
+  const empty = Object.values(state.inputs).some((value) => value === "");
+  return `${empty ? `${t("transfer.incomplete")} ` : ""}${t("transfer.explainBlocked")}`;
+}
+
+/**
+ * The read-only ✦ beside the results heading; while an input is empty or broken it is blocked
+ * (D1110) and says why. The blocked button has its own key, so an open panel closes when an input
+ * breaks.
+ */
 function ExplainButton({
   company,
   state,
@@ -57,10 +68,11 @@ function ExplainButton({
   t: TransferPricingText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -69,23 +81,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("transfer.explain")}
+        blocked={blocked}
       />
-    );
-  const empty = Object.values(state.inputs).some((value) => value === "");
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="transfer-blocked"
-      >
-        ✦ {t("transfer.explain")}
-      </button>
-      <span id="transfer-blocked" className="transfer-note">
-        {empty && `${t("transfer.incomplete")} `}
-        {t("transfer.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="transfer-blocked" className="transfer-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }
