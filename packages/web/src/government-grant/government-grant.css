@@ -49,6 +49,11 @@
   white-space: normal;
   overflow-wrap: normal;
 }
+/* A hyphen is a break opportunity CSS cannot turn off, so the middle headers are kept wide enough
+ * for "Gross-method" and "Net-method" with the cell padding; six columns still fit beside ✦. */
+.gg-table thead th:not(:first-child, :last-child) {
+  min-inline-size: 9.25rem;
+}
 .gg .ui-error-text {
   display: block;
   margin: 0;
