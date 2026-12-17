@@ -1045,5 +1045,17 @@
   "packages/web/test/dividend-policy-claims.test.tsx": 1710,
   "packages/web/test/dividend-policy-loading.test.tsx": 2861,
   "packages/web/test/dividend-policy-races.test.tsx": 1669,
-  "packages/web/test/dividend-policy-state.test.tsx": 3048
+  "packages/web/test/dividend-policy-state.test.tsx": 3048,
+  "packages/core/test/application/accounting-policy-change.test.ts": 6,
+  "packages/core/test/application/accounting-policy-change-fields.test.ts": 7,
+  "packages/core/test/application/accounting-policy-change-interpret.test.ts": 13,
+  "packages/core/test/application/accounting-policy-change-properties.test.ts": 1208,
+  "packages/infra/test/demo-ai-accounting-policy-change.test.ts": 24,
+  "packages/infra/test/http/ai-interpret-fa-s73-accounting-policy-change.test.ts": 2161,
+  "packages/infra/test/scenarios/textbook/fa36-accounting-policy-change.test.ts": 198,
+  "packages/web/test/accounting-policy-change.test.tsx": 1756,
+  "packages/web/test/accounting-policy-change-claims.test.tsx": 1358,
+  "packages/web/test/accounting-policy-change-loading.test.tsx": 2782,
+  "packages/web/test/accounting-policy-change-races.test.tsx": 2441,
+  "packages/web/test/accounting-policy-change-state.test.tsx": 4468
 }

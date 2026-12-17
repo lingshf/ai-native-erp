@@ -409,6 +409,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-69 (D1271): appended after error-correction.
+  [
+    "/accounting-policy-change",
+    "/accounting-policy-change",
+    "../src/accounting-policy-change/AccountingPolicyChange.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -667,6 +675,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.liabilities",
     "shell.errorCorrection",
     "/error-correction",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.accountingPolicyChange",
+    "/accounting-policy-change",
     false,
   ],
   [

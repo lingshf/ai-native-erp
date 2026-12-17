@@ -55,6 +55,7 @@ import { financialLeverageAnswerCases } from "./demo-answer-cases-financial-leve
 import { subsequentEventsAnswerCases } from "./demo-answer-cases-subsequent-events.ts";
 import { errorCorrectionAnswerCases } from "./demo-answer-cases-error-correction.ts";
 import { dividendPolicyAnswerCases } from "./demo-answer-cases-dividend-policy.ts";
+import { accountingPolicyChangeAnswerCases } from "./demo-answer-cases-accounting-policy-change.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -124,6 +125,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...subsequentEventsAnswerCases,
   ...errorCorrectionAnswerCases,
   ...dividendPolicyAnswerCases,
+  ...accountingPolicyChangeAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

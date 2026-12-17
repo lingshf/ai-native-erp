@@ -77,6 +77,7 @@ import { demoFinancialLeverage } from "./demo-ai-financial-leverage.ts";
 import { demoSubsequentEvents } from "./demo-ai-subsequent-events.ts";
 import { demoErrorCorrection } from "./demo-ai-error-correction.ts";
 import { demoDividendPolicy } from "./demo-ai-dividend-policy.ts";
+import { demoAccountingPolicyChange } from "./demo-ai-accounting-policy-change.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
 import { demoScenarioAnswer } from "./demo-ai-scenario.ts";
@@ -200,6 +201,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "subsequentEvents") return demoSubsequentEvents(context);
   if (context.scope === "errorCorrection") return demoErrorCorrection(context);
   if (context.scope === "dividendPolicy") return demoDividendPolicy(context);
+  if (context.scope === "accountingPolicyChange") return demoAccountingPolicyChange(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

@@ -97,6 +97,7 @@ import type {
   SubsequentEventsContext,
   ErrorCorrectionContext,
   DividendPolicyContext,
+  AccountingPolicyChangeContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -223,7 +224,8 @@ export type AiInterpretContext =
   | FinancialLeverageContext
   | SubsequentEventsContext
   | ErrorCorrectionContext
-  | DividendPolicyContext;
+  | DividendPolicyContext
+  | AccountingPolicyChangeContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

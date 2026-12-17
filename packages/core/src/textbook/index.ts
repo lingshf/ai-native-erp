@@ -498,3 +498,15 @@ export {
 } from "./fa35-error-correction.ts";
 export { fa35Contrasts } from "./fa35-error-correction-contrasts.ts";
 export { fa35Figures } from "./figures-fa35.ts";
+export type * from "./accounting-policy-change-types.ts";
+export {
+  type Fa36Change,
+  type Fa36Figures,
+  fa36Expectation,
+  fa36FieldErrors,
+  fa36Inputs,
+  fa36AccountingPolicyChange,
+  withFa36,
+} from "./fa36-accounting-policy-change.ts";
+export { fa36Contrasts } from "./fa36-accounting-policy-change-contrasts.ts";
+export { fa36Figures } from "./figures-fa36.ts";

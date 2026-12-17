@@ -463,6 +463,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.debtRestructuring",
             "shell.subsequentEvents",
             "shell.errorCorrection",
+            "shell.accountingPolicyChange",
           ],
         ],
         [

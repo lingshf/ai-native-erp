@@ -369,6 +369,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("dividendPolicy"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-69 (D1271): FA-36's six accounting-policy-change inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("accountingPolicyChange"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

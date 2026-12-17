@@ -174,6 +174,9 @@ const domainContracts = [
   "dividend-policy",
   "dividend-policy-claims",
   "dividend-policy-schema",
+  "accounting-policy-change",
+  "accounting-policy-change-claims",
+  "accounting-policy-change-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

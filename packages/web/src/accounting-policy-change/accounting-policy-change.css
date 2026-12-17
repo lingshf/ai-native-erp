@@ -1,0 +1,102 @@
+/* FAMA-69 (D1271): the accounting-policy-change page. Shared looks live in components.css; this lays out
+ * the two groups of inputs and the effect table, and keeps every figure on one line: the table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.apc,
+.apc-inputs,
+.apc-results,
+.apc-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.apc h3,
+.apc h4,
+.apc-note,
+.apc-claim {
+  margin: 0;
+}
+.apc-note {
+  color: var(--color-text-muted);
+}
+.apc-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.apc-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.apc-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.apc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.apc-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.apc-field input,
+.apc-field select {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+.apc-field input {
+  text-align: end;
+}
+/* A figure up to −1,999,999,999.98 (17 characters) stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.apc-table th,
+.apc-table td {
+  white-space: nowrap;
+}
+.apc-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* The sign note spans both columns and wraps between words. */
+.apc-table thead .apc-sign-note {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.apc .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.apc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative amount carries its minus sign, not only the colour. */
+.apc .apc-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.apc-claim,
+.apc-stale {
+  font-weight: 600;
+}
+.apc-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.apc-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

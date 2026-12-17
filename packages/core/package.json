@@ -171,6 +171,9 @@
     "./contracts/dividend-policy": "./src/contracts/dividend-policy.ts",
     "./contracts/dividend-policy-claims": "./src/contracts/dividend-policy-claims.ts",
     "./contracts/dividend-policy-schema": "./src/contracts/dividend-policy-schema.ts",
+    "./contracts/accounting-policy-change": "./src/contracts/accounting-policy-change.ts",
+    "./contracts/accounting-policy-change-claims": "./src/contracts/accounting-policy-change-claims.ts",
+    "./contracts/accounting-policy-change-schema": "./src/contracts/accounting-policy-change-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

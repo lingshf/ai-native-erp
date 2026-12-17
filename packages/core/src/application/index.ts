@@ -145,6 +145,7 @@ export * from "./financial-leverage.ts";
 export * from "./subsequent-events.ts";
 export * from "./error-correction.ts";
 export * from "./dividend-policy.ts";
+export * from "./accounting-policy-change.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";
