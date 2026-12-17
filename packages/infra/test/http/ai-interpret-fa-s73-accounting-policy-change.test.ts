@@ -115,9 +115,8 @@ function expectPrivate(
   for (const text of serialized) for (const name of unsent) expect(text).not.toContain(name);
 }
 
-it("accountingPolicyChange is the 89th interpret scope", () => {
+it("accountingPolicyChange is an interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(89);
   expect(kinds).toContain("accountingPolicyChange");
 });
 

@@ -10,6 +10,7 @@
 // FAMA-61 (D1233): MA-26, the optimal cash balance, by keyboard after MA-25; 390 px in both, 1180 px zh.
 // FAMA-65 (D1258): MA-27, financial leverage, by keyboard after MA-26; 390 px wN zh green, wA zh red, wS en.
 // FAMA-68 (D1265): MA-28, the dividend policies, by keyboard after MA-27; 390 px w3 zh green, w1 zh red, w2 en.
+// FAMA-70 (D1278): MA-29, the funding need forecast, by keyboard after MA-28; 390 px w2 zh green, w1 zh red, w3 en red.
 // It took the MA-13 case past 60 s, so (D1134) it splits again at MA-19 / MA-20.
 import assert from "node:assert/strict";
 import { test } from "vitest";
@@ -188,7 +189,7 @@ walkthroughCase("walkthrough-ma-2", "MA-13 to MA-19", async (page, writes) => {
   await samples.walkMa19(page, writes, list);
 });
 
-walkthroughCase("walkthrough-ma-3", "MA-20 to MA-28", async (page, writes) => {
+walkthroughCase("walkthrough-ma-3", "MA-20 to MA-29", async (page, writes) => {
   const list = companies();
   await samples.walkMa20(page, writes, list);
   await samples.walkMa21(page, writes, list);
@@ -199,6 +200,7 @@ walkthroughCase("walkthrough-ma-3", "MA-20 to MA-28", async (page, writes) => {
   await samples.walkMa26(page, writes, list);
   await samples.walkMa27(page, writes, list);
   await samples.walkMa28(page, writes, list);
+  await samples.walkMa29(page, writes, list);
 });
 
 test("teaching off: the MA-1 answer has no accounting principles (zh, red)", async () => {

@@ -119,6 +119,9 @@ import {
   type AccountingPolicyChangeInput,
   calculateAccountingPolicyChange,
   accountingPolicyChangeContextResult,
+  type FundingNeedForecastInput,
+  calculateFundingNeedForecast,
+  fundingNeedForecastContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -249,6 +252,11 @@ const dividendPolicyClaims = (input: DividendPolicyInput) => {
 /** FA-36's three enum claims, decided inside the calculation (FAMA-69, D1271). */
 const accountingPolicyChangeClaims = (input: AccountingPolicyChangeInput) => {
   const calculated = calculateAccountingPolicyChange(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+/** MA-29's two enum claims, decided inside the calculation (FAMA-70, D1278). */
+const fundingNeedForecastClaims = (input: FundingNeedForecastInput) => {
+  const calculated = calculateFundingNeedForecast(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -441,6 +449,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: accountingPolicyChangeClaims,
   },
+  {
+    ...reshaped(
+      "fundingNeedForecast",
+      "input",
+      calculateFundingNeedForecast,
+      fundingNeedForecastContextResult,
+    ),
+    claim: fundingNeedForecastClaims,
+  },
 ];
 
 /**
@@ -465,7 +482,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68 and FAMA-69 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69 and FAMA-70 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -484,6 +501,7 @@ export const splitSearchScopes = {
     "errorCorrection",
     "dividendPolicy",
     "accountingPolicyChange",
+    "fundingNeedForecast",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

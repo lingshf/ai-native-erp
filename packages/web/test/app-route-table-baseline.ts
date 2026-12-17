@@ -369,6 +369,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-70 (D1278): appended after dividend-policy.
+  [
+    "/management/funding-need-forecast",
+    "/management/funding-need-forecast",
+    "../src/funding-need-forecast/FundingNeedForecast.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-62 (D1240): appended after optimal-cash-balance.
   [
     "/nonmonetary-exchange",
@@ -799,6 +807,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.dividendPolicy",
     "/management/dividend-policy",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.fundingNeedForecast",
+    "/management/funding-need-forecast",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

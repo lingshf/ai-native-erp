@@ -374,6 +374,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("accountingPolicyChange"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-70 (D1278): MA-29's seven funding-need-forecast inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("fundingNeedForecast"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,
