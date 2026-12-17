@@ -5,6 +5,12 @@ import type { InterpretTarget, OnPanel } from "./use-interpret.ts";
 const InterpretPanel = lazy(() => import("./interpret-panel.tsx"));
 const words = { zh: "AI 解读", en: "AI interpret" } as const;
 
+/** Whether focus is inside the panel rendered right after `opener` (its own, once loaded). */
+function focusInPanelAfter(opener: HTMLElement | null) {
+  const panel = document.activeElement?.closest(".ai-interpret");
+  return Boolean(panel) && panel === opener?.nextElementSibling;
+}
+
 /**
  * AI-04 (D836, D852): the "✦ AI interpretation" entry a page puts in its toolbar. The panel and its
  * wording load on first click; the page keys this button by its target so a new target starts fresh.
@@ -14,8 +20,9 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
  * button stays focusable with `aria-disabled` and that title, and clicks do nothing.
  * `onToggle` (D1115) hears each click's new open state at once, before the panel has loaded.
  * A changed `abortKey` (D1124) cancels the open panel's pending request as its Cancel button does.
- * A `blocked` that arrives while the panel is open and not waiting (D1273 ②) closes it, without
- * moving focus; while it waits, the page's "waiting" reason leaves it open.
+ * A `blocked` that arrives while the panel is open and not waiting (D1273 ②) closes it, leaving
+ * focus where it is unless it was inside the panel (e.g. on Cancel), when it returns to ✦ (S73 F1);
+ * while it waits, the page's "waiting" reason leaves it open.
  */
 export function InterpretButton({
   target,
@@ -50,6 +57,7 @@ export function InterpretButton({
   const closesOnBlocked = open && Boolean(blocked) && !panelPending.current;
   useLayoutEffect(() => {
     if (!closesOnBlocked) return;
+    if (focusInPanelAfter(button.current)) button.current?.focus();
     setOpen(false);
     onToggle?.(false);
   });
