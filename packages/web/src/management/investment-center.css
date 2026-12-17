@@ -32,6 +32,8 @@
 }
 .investment-block {
   display: grid;
+  /* S73 ④b: fields side by side where the block is wide, so the results start in a 900 px view. */
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: var(--space-3);

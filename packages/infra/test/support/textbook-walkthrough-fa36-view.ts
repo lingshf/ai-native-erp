@@ -23,7 +23,7 @@ const cases = [
 ] as const;
 
 /** `target`'s box lies wholly inside the viewport, below the sticky app bar (`--appbar-h`). */
-async function expectInViewport(target: Locator, name: string) {
+export async function expectInViewport(target: Locator, name: string) {
   const box = await target.evaluate((element) => {
     const { top, bottom, left, right } = element.getBoundingClientRect();
     const style = getComputedStyle(document.documentElement);

@@ -42,6 +42,13 @@
 .gg-table td {
   white-space: nowrap;
 }
+/* S73 ④b: the long English column headers wrap between words instead of setting the column
+ * widths, so all six columns fit beside the ✦ panel; `main`'s `overflow-wrap: anywhere` would
+ * split a word, hence normal. */
+.gg-table thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
 .gg .ui-error-text {
   display: block;
   margin: 0;
