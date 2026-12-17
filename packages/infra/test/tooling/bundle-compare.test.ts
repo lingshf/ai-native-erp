@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseBudgetInput } from "../../../../scripts/measure/bundle-budgets.mjs";
@@ -12,6 +12,8 @@ import {
   EXIT_CODES,
   firstScreenClosure,
   loadBuild,
+  MOVED_OFF_FLAG,
+  MOVED_OFF_WHITELIST,
   parseBudgetArgs,
   routeAddedBytes,
   routeAddedKeys,
@@ -299,4 +301,89 @@ test("B4: --budget-input and direct budget flags together are a usage error befo
     EXIT_CODES.usage,
   );
   assert.equal(pathChecks, 0);
+});
+
+// D1276 ⑤: head moves `payload` off the first screen (out of _shared) into _shell, which both routes load.
+const MOVED_PAYLOAD = Array.from({ length: 300 }, (_, index) =>
+  ((index * 7919) % 997).toString(36),
+).join("");
+function writeMovedOffDists(t, shellPayload = MOVED_PAYLOAD) {
+  const sharedWith = (payload) =>
+    `import"./deep-${BASE_HASH}.js";export const shared="${payload}";`;
+  const baseDir = writeDist(t, BASE_HASH, { "_shared.js": sharedWith(MOVED_PAYLOAD) });
+  const headDir = writeDist(t, HEAD_HASH, { "_shared.js": sharedWith("") });
+  const manifestPath = join(headDir, ".vite/manifest.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  manifest[`_shell-${HEAD_HASH}.js`] = { file: `assets/shell-${HEAD_HASH}.js`, imports: [] };
+  for (const route of ["src/A.tsx", "src/B.tsx"])
+    manifest[route].imports.push(`_shell-${HEAD_HASH}.js`);
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  writeFileSync(
+    join(headDir, `assets/shell-${HEAD_HASH}.js`),
+    `export const shell="${shellPayload}";`,
+  );
+  return [baseDir, headDir];
+}
+const movedOff = (...flags: string[]) =>
+  parseBudgetArgs(["--first-screen", "+0", MOVED_OFF_FLAG, "_shell.js", ...flags]).budgets;
+
+test("MO1: a moved-off chunk is judged by each route's first screen + route and the all-chunk sum, each ≤ +64 B", (t) => {
+  const { lines, exitCode } = compareDists(...writeMovedOffDists(t), movedOff());
+  assert.equal(exitCode, EXIT_CODES.pass);
+  const kinds = lines
+    .filter((line) => /^\| (route|chunk)/.test(line))
+    .map((line) => line.split(" | ")[0]);
+  assert.deepEqual([...new Set(kinds)], ["| route-total", "| chunk-total", "| chunk"]);
+  assert.ok(lines.some((line) => /^\| chunk \| assets\/index\.css \|/.test(line)));
+  assert.ok(
+    lines.some((line) =>
+      /^_shell\.js: raw \d+ B, masked gzip-9 \d+ B; static closure of 2 \/ 2 lazy routes$/.test(
+        line,
+      ),
+    ),
+  );
+
+  const grown = compareDists(...writeMovedOffDists(t, MOVED_PAYLOAD.repeat(2)), movedOff());
+  assert.equal(grown.exitCode, EXIT_CODES.budgetFail);
+  assert.ok(
+    grown.lines.some((line) =>
+      /^\| chunk-total \| all JS chunks \|.*\| \+64 \| FAIL \|$/.test(line),
+    ),
+  );
+  assert.ok(
+    grown.lines.some((line) => /^\| route-total \| src\/A\.tsx \|.*\| \+64 \| FAIL \|$/.test(line)),
+  );
+});
+
+test("MO2: only the whitelisted chunk may be moved off, and only when head moved it off the first screen", (t) => {
+  assert.deepEqual(MOVED_OFF_WHITELIST, ["_shell.js"]);
+  for (const key of ["_common.js", "src/A.tsx", "_shell", ""]) {
+    assert.equal(
+      exitCodeOf(() => parseBudgetArgs([MOVED_OFF_FLAG, key])),
+      EXIT_CODES.usage,
+      key,
+    );
+    const input = withBudgetInput(`${MOVED_OFF_FLAG} ${key}`);
+    assert.equal(
+      exitCodeOf(() => parseMeasureArgs(input, () => false)),
+      EXIT_CODES.usage,
+      key,
+    );
+  }
+  assert.equal(budgetsOf(withBudgetInput(`${MOVED_OFF_FLAG} _shell.js`)).movedOff, "_shell.js");
+  const [baseDir, headDir] = writeMovedOffDists(t);
+  for (const [from, to] of [
+    [baseDir, baseDir],
+    [headDir, headDir],
+  ]) {
+    assert.equal(
+      exitCodeOf(() => compareDists(from, to, movedOff())),
+      EXIT_CODES.usage,
+    );
+  }
+  const routeBudget = movedOff("--route", "src/A.tsx=+100");
+  assert.equal(
+    exitCodeOf(() => compareDists(baseDir, headDir, routeBudget)),
+    EXIT_CODES.usage,
+  );
 });

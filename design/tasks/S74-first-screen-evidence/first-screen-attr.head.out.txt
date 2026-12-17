@@ -1,0 +1,29 @@
+entry index-n0cNcIxg.js modulepreload 0
+entry raw 404005 chars 388946 entry gzip-9 127673 mapped gzip-9 125876
+| group | raw B | share | removal saves (gzip-9 B, est.) |
+| --- | ---: | ---: | ---: |
+| nm/react-dom | 206860 | 51.2% | 63341 |
+| web/src/ui/*labels.ts | 86099 | 21.3% | 28911 |
+| nm/react-router | 38072 | 9.4% | 13459 |
+| nm/@tanstack/query-core | 25023 | 6.2% | 7075 |
+| web/src/app/lazy-pages.ts | 8702 | 2.2% | 2009 |
+| nm/react | 8163 | 2.0% | 2465 |
+| nm/scheduler | 3498 | 0.9% | 1191 |
+| web/src/app/navigation.ts | 3368 | 0.8% | 616 |
+| web/src/app/Overview.tsx | 3246 | 0.8% | 779 |
+| (unmapped) | 2326 | 0.6% | 920 |
+| web/src/app/routes.ts | 2295 | 0.6% | 545 |
+| web/src/app/AppBar.tsx | 1899 | 0.5% | 403 |
+| web/src/app/Sidebar.tsx | 1743 | 0.4% | 561 |
+| web/src/app/nav-state.ts | 1336 | 0.3% | 509 |
+| web/src/app/WorkspaceBody.tsx | 1177 | 0.3% | 266 |
+| web/src/ai-command/ask-ai-button.tsx | 1035 | 0.3% | 298 |
+| web/src/app/nav-search-box.tsx | 840 | 0.2% | 270 |
+| web/src/App.tsx | 839 | 0.2% | 272 |
+| web/src/ui/preferences.ts | 806 | 0.2% | 260 |
+| web/src/health.ts | 690 | 0.2% | 240 |
+| web/src/app/use-workspace-preferences.ts | 419 | 0.1% | 107 |
+| web/src/app/favorite-button.tsx | 418 | 0.1% | 141 |
+| web/src/ui/components/message-bar.tsx | 336 | 0.1% | 120 |
+| web/src/leave-guard-gate.ts | 288 | 0.1% | 124 |
+| nm/@tanstack/react-query | 282 | 0.1% | 115 |

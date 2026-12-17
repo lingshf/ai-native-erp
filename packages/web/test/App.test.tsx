@@ -1,8 +1,19 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { type LabelKey, label, preferenceStorageKey } from "../src/ui/index.ts";
 import { App } from "../src/App.tsx";
 import { decodeNav, navKey, navLinks, navOwner, visit } from "../src/app/nav-state.ts";
+import type { ShellContract } from "../src/shell-contract.ts";
+
+// D1276: a test may replace the contract download to hold it pending or make it fail.
+const shellContractLoad = vi.hoisted(() => ({
+  override: undefined as (() => Promise<ShellContract>) | undefined,
+}));
+vi.mock("../src/shell-contract.ts", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../src/shell-contract.ts")>();
+  const loadShellContract = () => shellContractLoad.override?.() ?? original.loadShellContract();
+  return { ...original, loadShellContract };
+});
 
 const healthy = {
   service: "ai-native-erp",
@@ -152,6 +163,37 @@ describe("M01 read-only health shell", () => {
       await body.promise;
     });
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("D1276 the shell contract loads on demand", () => {
+  afterEach(() => {
+    shellContractLoad.override = undefined;
+  });
+
+  it("renders the shell and a loading health card while the contract is still downloading, then validates the earlier response", async () => {
+    const contract = pending<ShellContract>();
+    shellContractLoad.override = () => contract.promise;
+    const fetchMock = mockFetch().mockResolvedValue(response(healthy));
+    render(<App />);
+    expect(
+      screen.getByRole("heading", { level: 1, name: label("zh", "shell.title") }),
+    ).toBeTruthy();
+    expect(screen.getByText(label("zh", "shell.healthLoading"))).toBeTruthy();
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(screen.getByText(label("zh", "shell.healthLoading"))).toBeTruthy();
+    await act(async () => contract.resolve(await import("../src/shell-contract-entry.ts")));
+    expect(await screen.findByText(label("zh", "shell.connected"))).toBeTruthy();
+  });
+
+  it("shows a network error when the contract fails to download, and Retry recovers", async () => {
+    shellContractLoad.override = () => Promise.reject(new Error("chunk blocked"));
+    mockFetch().mockResolvedValue(response(healthy));
+    render(<App />);
+    expect(await screen.findByText(label("zh", "shell.networkError"))).toBeTruthy();
+    shellContractLoad.override = undefined;
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "shell.retry") }));
+    expect(await screen.findByText(label("zh", "shell.connected"))).toBeTruthy();
   });
 });
 

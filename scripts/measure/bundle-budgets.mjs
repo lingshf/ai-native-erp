@@ -1,5 +1,6 @@
 // Budget items, limits and budget flags (D454 / D460): what is measured and whether it passes.
 import { usageError } from "./bundle-errors.mjs";
+import { MOVED_OFF_FLAG, movedOffItems, parseMovedOffKey } from "./bundle-moved-off.mjs";
 import {
   bytesOf,
   fileBytes,
@@ -33,7 +34,8 @@ const chunksOutsideFirstScreen = (side) =>
 
 // Budget items: the first screen, every lazy route, every JS chunk outside the first screen, every CSS
 // file. base / head are masked gzip-9 (budgets decide on them); rawBase / rawHead are for reference.
-export function budgetItems(base, head) {
+// D1276 ⑤: with a moved-off chunk, route totals and the all-chunk sum replace the route and JS chunk items.
+export function budgetItems(base, head, movedOff) {
   const sides = [measuredSide(base), measuredSide(head)];
   const [b, h] = sides;
   const row = (kind, key, value) => {
@@ -42,10 +44,15 @@ export function budgetItems(base, head) {
     return { kind, key, base: before.gzip, head: after.gzip, ...raw };
   };
   const keysOf = (pick) => sorted(new Set(sides.flatMap(pick)));
+  const routesAndChunks = movedOff
+    ? movedOffItems(base, head)
+    : [
+        ...keysOf((side) => routeKeys(side.build)).map((key) => row("route", key, routeValue)),
+        ...keysOf(chunksOutsideFirstScreen).map((key) => row("chunk", key, chunkValue)),
+      ];
   return [
     row("first-screen", "first-screen", firstScreenValue),
-    ...keysOf((side) => routeKeys(side.build)).map((key) => row("route", key, routeValue)),
-    ...keysOf(chunksOutsideFirstScreen).map((key) => row("chunk", key, chunkValue)),
+    ...routesAndChunks,
     ...keysOf((side) => [...side.css.keys()]).map((key) => row("chunk", key, cssValue)),
   ];
 }
@@ -68,7 +75,7 @@ export function checkBudgets(items, budgets, d454Pass = false) {
   if (missing) throw usageError(`--${missing.replace(":", " ")}: no such item in either build`);
   return items.map((item) => {
     const delta = item.head - item.base;
-    const limit = budgets[item.kind].get(item.key) ?? DEFAULT_LIMIT;
+    const limit = budgets[item.kind]?.get(item.key) ?? item.limit ?? DEFAULT_LIMIT;
     const withinLimit = delta >= limit.min && delta <= limit.max;
     const d454Exempt = item.kind === "first-screen" && budgets.d454 && d454Pass;
     return { ...item, delta, limit: limit.text, pass: withinLimit || d454Exempt };
@@ -80,6 +87,9 @@ const BUDGET_FLAGS = {
     budgets["first-screen"].set("first-screen", parseLimit(value)),
   "--chunk": (budgets, value) => addKeyedLimit(budgets.chunk, "--chunk", value),
   "--route": (budgets, value) => addKeyedLimit(budgets.route, "--route", value),
+  [MOVED_OFF_FLAG]: (budgets, value) => {
+    budgets.movedOff = parseMovedOffKey(value);
+  },
 };
 function splitKeyedLimit(flag, value) {
   const separator = value?.lastIndexOf("=") ?? -1;
@@ -99,7 +109,7 @@ const BUDGET_INPUT_WHITESPACE = /[ \t\n\r]+/;
 const BUDGET_INPUT_KEY = /^[A-Za-z0-9._/@][A-Za-z0-9._/@-]*$/;
 
 function budgetInputItem(flag, value) {
-  if (flag === "--first-screen") return flag;
+  if (flag === "--first-screen" || flag === MOVED_OFF_FLAG) return flag;
   const { key } = splitKeyedLimit(flag, value);
   if (!BUDGET_INPUT_KEY.test(key)) {
     throw usageError(
@@ -126,7 +136,13 @@ export function parseBudgetInput(text) {
 
 // Takes the budget flags out of argv; every other token is returned in `rest` for the caller.
 export function parseBudgetArgs(argv) {
-  const budgets = { d454: false, "first-screen": new Map(), chunk: new Map(), route: new Map() };
+  const budgets = {
+    d454: false,
+    movedOff: undefined,
+    "first-screen": new Map(),
+    chunk: new Map(),
+    route: new Map(),
+  };
   const rest = [];
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];

@@ -4,6 +4,7 @@ import { budgetItems, checkBudgets, parseBudgetArgs } from "./bundle-budgets.mjs
 import { d454Verdict } from "./bundle-d454.mjs";
 import { EXIT_CODES, usageError } from "./bundle-errors.mjs";
 import { loadBuild } from "./bundle-graph.mjs";
+import { assertMovedOff, movedOffLines } from "./bundle-moved-off.mjs";
 import { formatReport } from "./bundle-report.mjs";
 
 export { budgetItems, checkBudgets, parseBudgetArgs, parseLimit } from "./bundle-budgets.mjs";
@@ -22,15 +23,23 @@ export {
   staticClosure,
   unhashedName,
 } from "./bundle-graph.mjs";
+export {
+  assertMovedOff,
+  MOVED_OFF_FLAG,
+  MOVED_OFF_WHITELIST,
+  parseMovedOffKey,
+} from "./bundle-moved-off.mjs";
 export { assetDigests, formatReport } from "./bundle-report.mjs";
 
 export function compareDists(baseDir, headDir, budgets) {
   const [base, head] = [baseDir, headDir].map(loadBuild);
   const d454 = d454Verdict(base, head);
-  const rows = checkBudgets(budgetItems(base, head), budgets, d454.pass);
+  if (budgets.movedOff) assertMovedOff(base, head, budgets.movedOff);
+  const rows = checkBudgets(budgetItems(base, head, budgets.movedOff), budgets, d454.pass);
   const failures = rows.filter((row) => !row.pass).length;
   const result = failures === 0 ? "RESULT: PASS" : `RESULT: FAIL (${failures})`;
-  const lines = [...formatReport(base, head, rows, d454), "", result];
+  const movedOff = budgets.movedOff ? ["", ...movedOffLines(head, budgets.movedOff)] : [];
+  const lines = [...formatReport(base, head, rows, d454), ...movedOff, "", result];
   return { lines, exitCode: failures === 0 ? EXIT_CODES.pass : EXIT_CODES.budgetFail };
 }
 
