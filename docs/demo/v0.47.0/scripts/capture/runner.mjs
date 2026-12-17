@@ -8,7 +8,7 @@ import { watchDialogs } from "../../../../../scripts/r3/dialogs.mjs";
 
 let browser;
 
-// The run starts at the end of the file (await main()), once every top-level constant of the scene code below has been initialised.
+// The entry calls main() once every module has been evaluated, so no scene constant is read before it is initialised.
 export async function main() {
   await mkdir(out, { recursive: true });
   browser = await chromium.launch({ channel: "chrome", headless: true });

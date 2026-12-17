@@ -97,10 +97,12 @@ export async function accrualPaired({ page, combo, tag }) {
   });
 }
 
-// Scene 91 (FG32-B year end, the supported flow): accrual for 2026-12 (the reversal date 2027-01-01 waits for the period) -> "awaiting reversal" in the detail and the list -> close 2026-12 (not blocked) -> open the next period -> the reversal is generated and the accrual is "Reversed".
-export async function accrualYearEnd({ page, combo, tag }) {
-  const lang = combo.lang;
-  const company = accrualCompany(combo, "yearEnd");
+const accrualList = (page) => page.locator("section[aria-labelledby=accrual-list]");
+
+const accrualDetail = (page) => page.locator("section[aria-labelledby=accrual-detail]");
+
+// 91: the December electricity accrual; its preview says the reversal waits for 2027-01-01.
+async function yearEndPreview({ page, combo, tag }) {
   await page.goto(accrualUrl(combo, "yearEnd", "/new"));
   await page.locator("h2#accrual-new").waitFor();
   await fillAccrual(page, combo, {
@@ -113,7 +115,7 @@ export async function accrualYearEnd({ page, combo, tag }) {
   const waiting = async () => {
     const text = await textOf(block);
     must(
-      text.includes(L66.later(lang, "2027-01-01")),
+      text.includes(L66.later(combo.lang, "2027-01-01")),
       `${tag} scene 91: the preview does not say the reversal waits for 2027-01-01: ${text}`,
     );
     must(text.includes("2026-12-31"), `${tag} scene 91: the preview lacks the accrual date 2026-12-31`);
@@ -126,7 +128,12 @@ export async function accrualYearEnd({ page, combo, tag }) {
     keepScroll: true,
     check: waiting,
   });
-  const id = await confirmAccrual(page, combo, block, `${tag} scene 91`);
+  return confirmAccrual(page, combo, block, `${tag} scene 91`);
+}
+
+// 91b and 91c: the accrual is pending in its detail and counted in the list.
+async function yearEndPending({ page, combo, tag }) {
+  const lang = combo.lang;
   const pendingDetail = async () => {
     const facts = await textOf(accrualFacts(page));
     for (const figure of [L66.pending[lang], "2026-12-31"])
@@ -139,24 +146,22 @@ export async function accrualYearEnd({ page, combo, tag }) {
     check: pendingDetail,
   });
   await page.goto(accrualUrl(combo, "yearEnd"));
+  const oneListed = async () => (await textOf(accrualList(page))).includes(L66.pendingCount(lang, 1));
   const listed = async () => {
-    must(
-      (await textOf(page.locator("section[aria-labelledby=accrual-list]"))).includes(L66.pendingCount(lang, 1)),
-      `${tag} scene 91c: the list does not say ${L66.pendingCount(lang, 1)}`,
-    );
+    must(await oneListed(), `${tag} scene 91c: the list does not say ${L66.pendingCount(lang, 1)}`);
     await mustBeOnScreen(page, page.locator("h2#accrual-list"), `${tag} scene 91c list title`);
   };
-  await until(
-    page,
-    async () =>
-      (await textOf(page.locator("section[aria-labelledby=accrual-list]"))).includes(L66.pendingCount(lang, 1)),
-    `${tag} scene 91c the list shows one pending accrual`,
-  );
+  await until(page, oneListed, `${tag} scene 91c the list shows one pending accrual`);
   await listed();
   await shoot(page, combo, `91c-accrual-list-pending-${tag}`, {
     noBadge: noBadgeBecause("the accrual list"),
     check: listed,
   });
+}
+
+// 91d and 91e's first half: 2026-12 closes (not blocked) and the next period opens.
+async function yearEndCloseAndOpenNext({ page, combo, tag }, company) {
+  const lang = combo.lang;
   await page.goto(`${base}/#/period-close?${new URLSearchParams({ company, month: "2026-12" })}`);
   await page.getByRole("button", { name: L66.closePreview[lang], exact: true }).click();
   const confirmClose = page.getByRole("button", { name: L66.closeConfirm[lang], exact: true });
@@ -193,6 +198,11 @@ export async function accrualYearEnd({ page, combo, tag }) {
     async () => (await hashOf(page)).includes("month=2027-01"),
     `${tag} scene 91e: the page followed [Open next period] to 2027-01`,
   );
+}
+
+// 91e: opening 2027-01 reversed the accrual automatically.
+async function yearEndReversed({ page, combo, tag }, company, id) {
+  const lang = combo.lang;
   const status = () =>
     page.evaluate(
       async (path) => (await (await fetch(path)).json()).status,
@@ -210,7 +220,7 @@ export async function accrualYearEnd({ page, combo, tag }) {
     for (const figure of [L66.reversed[lang], "2026-12-31", "2027-01-01"])
       must(facts.includes(figure), `${tag} scene 91e: the facts lack ${figure}: ${facts}`);
     must(
-      (await textOf(page.locator("section[aria-labelledby=accrual-detail]"))).includes(L66.reversalSource[lang]),
+      (await textOf(accrualDetail(page))).includes(L66.reversalSource[lang]),
       `${tag} scene 91e: no reversal source line`,
     );
     await mustBeOnScreen(page, page.locator("h2#accrual-detail"), `${tag} scene 91e accrual title`);
@@ -227,6 +237,14 @@ export async function accrualYearEnd({ page, combo, tag }) {
   });
 }
 
+// Scene 91 (FG32-B year end, the supported flow): accrual for 2026-12 (the reversal date 2027-01-01 waits for the period) -> "awaiting reversal" in the detail and the list -> close 2026-12 (not blocked) -> open the next period -> the reversal is generated and the accrual is "Reversed".
+export async function accrualYearEnd(args) {
+  const company = accrualCompany(args.combo, "yearEnd");
+  const id = await yearEndPreview(args);
+  await yearEndPending(args);
+  await yearEndCloseAndOpenNext(args, company);
+  await yearEndReversed(args, company, id);
+}
 // Scene 92 (FG32-B §5 case 5c): the April accrual of the close-block company is pending (May frozen); closing 2026-05 lists it with its reversal date and keeps [Confirm close] off.
 export async function accrualCloseBlock({ page, combo, tag }) {
   const lang = combo.lang;

@@ -505,7 +505,7 @@ test("the capture log carries no absolute local path, with or without a failing 
 });
 
 test("every staleAfterEdit scene passes the whole results region", () => {
-  const calls = captureText().split("\n").filter((line) => line.includes("staleAfterEdit(args"));
+  const calls = [...captureText().matchAll(/await staleAfterEdit\(args, \{[^}]*\}\);/gu)].map((match) => match[0]);
   assert.ok(calls.length >= 8, `expected the stale scenes, found ${calls.length}`);
-  for (const call of calls) assert.ok(call.includes("region: "), `a stale scene must pass region (v0.47.0 104b and 105b were cut at the bottom): ${call.trim().slice(0, 120)}`);
+  for (const call of calls) assert.match(call, /\bregion: \w+Results\(args\.page\)/u, `a stale scene must pass region (v0.47.0 104b and 105b were cut at the bottom): ${call.slice(0, 120)}`);
 });

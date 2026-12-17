@@ -27,6 +27,8 @@ const IP_ROUTE = /^#\/investment-property(\?|$)/u;
 
 const AGI_ROUTE = /^#\/asset-group-impairment(\?|$)/u;
 
+const ipResults = (page) => page.locator(".ip-results-body");
+
 const ipTable = (page) => page.locator('table[aria-labelledby="ip-schedule"]');
 
 const agiTable = (page) => page.locator('table[aria-labelledby="agi-allocation"]');
@@ -342,92 +344,164 @@ export function fa26Grant(args) {
   });
 }
 
-// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row label on screen and its amounts bound to their column headers (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes: the effect and the gross-negative note are the two rounding notes, the coverage note is the third and says nothing of rounding. 74a shoots the answer alone (it renders below the 50-row table, so it cannot share a frame with year 26), 74 the year-26 row and amounts, 74b the notes with the answer, 74c (only when the table overflows its wrap) the header row scrolled to the last column with the final header inside the wrapper, 74d (with every 74c) the year-26 row scrolled to the last column, both named ...-${tag}-scrolled, 74d anchored on the year-26 row (the 25 rows above it are taller than the viewport, so the header cannot share the frame): the clipped amount cells are asserted inside the wrapper and viewport with their values (TEMPLATE 28).
-export async function fa26Widest({ page, combo, tag }) {
-  await generate(page, combo);
-  await openSample(page, combo, "FA-26");
-  await recordArrival(page, tag, "FA-26", `catalogue link "${L.open[combo.lang]} FA-26" clicked`, GRANT_ROUTE);
+/** FA-26 widest case: the schedule table, its year-26 row and the notes under it, as locators of one page. */
+const widestCase = (page) => {
+  const schedule = page.locator('table[aria-labelledby="gg-schedule"]');
+  const year26 = schedule.locator("tbody tr").nth(25);
+  return {
+    schedule,
+    rows: schedule.locator("tbody tr"),
+    year26,
+    notes: page.locator(".gg-results-body p.gg-note"),
+    wrap: page.locator(".gg-results-body .grid-wrap"),
+    headers: schedule.locator("thead th"),
+    cell: (at) => year26.locator("th,td").nth(at),
+  };
+};
+
+// Year-26 amounts of the widest case: [column index, header, value, name].
+const WIDEST_COLUMNS = [
+  [1, /^(?:总额法折旧|Gross-method depreciation)$/u, /^19,999,999\.99$/u, "gross depreciation"],
+  [2, /^(?:递延收益摊销|Deferred income released)$/u, /^20,000,000\.00$/u, "release"],
+  [3, /^(?:总额法净影响|Gross-method net effect)$/u, /^[-\u2212]0\.01$/u, "gross-method net effect"],
+  [4, /^(?:净额法折旧|Net-method depreciation)$/u, /^0\.00$/u, "net-method depreciation"],
+];
+
+const fillWidestInputs = async (page, tag) => {
   await page.locator("#gg-cost").fill("999999999.99");
   await page.locator("#gg-grant").fill("999999999.98");
   await page.locator("#gg-life").fill("50");
-  const schedule = page.locator('table[aria-labelledby="gg-schedule"]');
-  const rows = schedule.locator("tbody tr");
+  const { rows } = widestCase(page);
   const deadline = Date.now() + WAIT_MS;
   while ((await rows.count()) !== 50 && Date.now() < deadline) await page.waitForTimeout(100);
   must((await rows.count()) === 50, `${tag} FA-26 widest case renders ${await rows.count()} rows, expected 50`);
-  const year26 = rows.nth(25);
-  const notes = page.locator(".gg-results-body p.gg-note");
-  const wrap = page.locator(".gg-results-body .grid-wrap");
-  const rendered = async () => {
-    must((await rows.count()) === 50, `${tag} FA-26 widest case does not render 50 rows`);
+};
+
+const widestRendered = async ({ rows }, tag) => {
+  must((await rows.count()) === 50, `${tag} FA-26 widest case does not render 50 rows`);
+};
+
+// Only the row label must be on screen here; a clipped amount cell is evidenced by the scrolled shot (74c, TEMPLATE 28).
+const widestRowShown = async ({ page, tag }, widest) => {
+  const { headers, cell, wrap } = widest;
+  await widestRendered(widest, tag);
+  await mustBeOnScreen(page, cell(0), `${tag} FA-26 year-26 label`, wrap);
+  must(/^(?:第 26 年|Year 26)$/u.test((await cell(0).innerText()).trim()), `${tag} FA-26 row 26 is not year 26`);
+  for (const [at, label, value, what] of WIDEST_COLUMNS) {
+    const header = (await headers.nth(at).innerText()).trim();
+    must(label.test(header), `${tag} FA-26 column ${at} is "${header}", expected the ${what} column`);
+    const text = (await cell(at).innerText()).trim();
+    must(value.test(text), `${tag} FA-26 year-26 ${what} is "${text}"`);
+  }
+};
+
+// The effect and the gross-negative note are the two rounding notes; the coverage note says nothing of rounding.
+const widestNotesText = async ({ combo, tag }, { notes }) => {
+  const [effect, negative, coverage] = await notes.allInnerTexts();
+  const zh = combo.lang === "zh";
+  must(
+    zh ? /第 13 年起有 4 年相差/u.test(effect) : /in 4 years from year 13/u.test(effect),
+    `${tag} FA-26 effect note is not the rounding note (year 13, 4 years): ${effect}`,
+  );
+  must(
+    zh ? /总额法第 26 年起有 1 年摊销比折旧多 0\.01 元/u.test(negative) : /in 1 year from year 26/u.test(negative),
+    `${tag} FA-26 gross-negative note is not the year-26 rounding note: ${negative}`,
+  );
+  must(
+    zh
+      ? /净额法按扣除补助后的 [\d,.]+ 计提折旧/u.test(coverage)
+      : /The net method depreciates the [\d,.]+ left after deducting the grant/u.test(coverage),
+    `${tag} FA-26 coverage note is not the partial-coverage note: ${coverage}`,
+  );
+  must(!/舍入|rounded|rounding/u.test(coverage), `${tag} FA-26 coverage note talks of rounding: ${coverage}`);
+};
+
+const widestNotesShown = async (args, widest) => {
+  const { page, tag } = args;
+  await widestRendered(widest, tag);
+  must(
+    (await widest.notes.count()) === 3,
+    `${tag} FA-26 widest case shows ${await widest.notes.count()} notes, expected 3`,
+  );
+  for (const at of [0, 1, 2]) await mustBeOnScreen(page, widest.notes.nth(at), `${tag} FA-26 note ${at + 1}`);
+  await widestNotesText(args, widest);
+};
+
+// The answer renders below the 50-row table, so it cannot share a frame with year 26: 74a asserts the answer, then 74 brings the year-26 row back.
+const widestAnswerShown = async ({ page, tag }, widest) => {
+  await widestRendered(widest, tag);
+  const now = await answerText(page);
+  must(
+    plain("20000000.00").test(now) || plain("19999999.99").test(now),
+    `${tag} FA-26 answer does not quote the widest-case figures: ${now}`,
+  );
+  await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
+};
+
+// Amount cells clipped by the wrap are evidenced in 74c; every other one is asserted inside the viewport for the 74 shot itself.
+const widestClippedColumns = async ({ page, tag }, { cell, wrap }) => {
+  const clipped = [];
+  for (const [at] of WIDEST_COLUMNS) {
+    try {
+      await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
+    } catch {
+      clipped.push(at);
+    }
+  }
+  return clipped;
+};
+
+const scrollWrapToEnd = async (page, wrap) => {
+  await wrap.evaluate((element) => {
+    element.scrollLeft = element.scrollWidth;
+  });
+  await page.waitForTimeout(200);
+};
+
+// TEMPLATE 28: a scrolled supplement with the final header inside the wrap (74c).
+const shootWidestHeaderScrolled = async ({ page, combo, tag }, { schedule, headers, wrap }) => {
+  await revealTop(page, schedule.locator("thead"));
+  await scrollWrapToEnd(page, wrap);
+  const headerAtEnd = async () => {
+    await mustBeOnScreen(page, headers.last(), `${tag} FA-26 last column header (scrolled)`, wrap);
   };
-  const headers = schedule.locator("thead th");
-  const cell = (at) => year26.locator("th,td").nth(at);
-  const columns = [
-    [1, /^(?:总额法折旧|Gross-method depreciation)$/u, /^19,999,999\.99$/u, "gross depreciation"],
-    [2, /^(?:递延收益摊销|Deferred income released)$/u, /^20,000,000\.00$/u, "release"],
-    [3, /^(?:总额法净影响|Gross-method net effect)$/u, /^[-\u2212]0\.01$/u, "gross-method net effect"],
-    [4, /^(?:净额法折旧|Net-method depreciation)$/u, /^0\.00$/u, "net-method depreciation"],
-  ];
-  const rowShown = async () => {
-    await rendered();
-    // Only the row label must be on screen here; a clipped amount cell is evidenced by the scrolled shot (74c, TEMPLATE 28).
-    await mustBeOnScreen(page, cell(0), `${tag} FA-26 year-26 label`, wrap);
-    must(/^(?:第 26 年|Year 26)$/u.test((await cell(0).innerText()).trim()), `${tag} FA-26 row 26 is not year 26`);
-    for (const [at, label, value, what] of columns) {
-      const header = (await headers.nth(at).innerText()).trim();
-      must(label.test(header), `${tag} FA-26 column ${at} is "${header}", expected the ${what} column`);
+  await headerAtEnd();
+  await shoot(page, combo, `74c-fa26-widest-${tag}-scrolled`, { keepScroll: true, check: headerAtEnd });
+};
+
+// The 25 rows above year 26 are taller than the viewport, so the amounts need a frame of their own (74d).
+const shootWidestAmountsScrolled = async ({ page, combo, tag }, { year26, cell, wrap }, clipped) => {
+  await revealTop(page, year26);
+  await scrollWrapToEnd(page, wrap);
+  const targets = clipped.length > 0 ? clipped : [WIDEST_COLUMNS.at(-1)[0]];
+  const amountsAtEnd = async () => {
+    for (const at of targets) {
+      await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at} (scrolled)`, wrap);
+      const [, , value, what] = WIDEST_COLUMNS.find(([column]) => column === at);
       const text = (await cell(at).innerText()).trim();
-      must(value.test(text), `${tag} FA-26 year-26 ${what} is "${text}"`);
+      must(value.test(text), `${tag} FA-26 scrolled year-26 ${what} is "${text}"`);
     }
   };
-  const notesShown = async () => {
-    await rendered();
-    must((await notes.count()) === 3, `${tag} FA-26 widest case shows ${await notes.count()} notes, expected 3`);
-    for (const at of [0, 1, 2]) await mustBeOnScreen(page, notes.nth(at), `${tag} FA-26 note ${at + 1}`);
-    const [effect, negative, coverage] = await notes.allInnerTexts();
-    const language = combo.lang;
-    must(
-      language === "zh" ? /第 13 年起有 4 年相差/u.test(effect) : /in 4 years from year 13/u.test(effect),
-      `${tag} FA-26 effect note is not the rounding note (year 13, 4 years): ${effect}`,
-    );
-    must(
-      language === "zh"
-        ? /总额法第 26 年起有 1 年摊销比折旧多 0\.01 元/u.test(negative)
-        : /in 1 year from year 26/u.test(negative),
-      `${tag} FA-26 gross-negative note is not the year-26 rounding note: ${negative}`,
-    );
-    must(
-      language === "zh"
-        ? /净额法按扣除补助后的 [\d,.]+ 计提折旧/u.test(coverage)
-        : /The net method depreciates the [\d,.]+ left after deducting the grant/u.test(coverage),
-      `${tag} FA-26 coverage note is not the partial-coverage note: ${coverage}`,
-    );
-    must(!/舍入|rounded|rounding/u.test(coverage), `${tag} FA-26 coverage note talks of rounding: ${coverage}`);
-  };
+  await amountsAtEnd();
+  await shoot(page, combo, `74d-fa26-widest-amounts-${tag}-scrolled`, { keepScroll: true, check: amountsAtEnd });
+};
+
+// Scene 74 (FA-26, task book case 10, the widest input): C 999,999,999.99, G 999,999,999.98, n 50. Three separate checks: 50 rendered rows (a count, not on one screen), the year-26 row label on screen and its amounts bound to their column headers (gross depreciation 19,999,999.99, release 20,000,000.00, net effect -0.01, net-method depreciation 0.00), and the three notes. 74a shoots the answer alone, 74 the year-26 row and amounts, 74b the notes with the answer, 74c (only when the table overflows its wrap) the header row scrolled to the last column, 74d (with every 74c) the year-26 row scrolled to the last column, both named ...-${tag}-scrolled (TEMPLATE 28).
+export async function fa26Widest(args) {
+  const { page, combo, tag } = args;
+  await generate(page, combo);
+  await openSample(page, combo, "FA-26");
+  await recordArrival(page, tag, "FA-26", `catalogue link "${L.open[combo.lang]} FA-26" clicked`, GRANT_ROUTE);
+  await fillWidestInputs(page, tag);
+  const widest = widestCase(page);
+  const { rows, year26, notes, wrap } = widest;
+  const rowShown = () => widestRowShown(args, widest);
+  const notesShown = () => widestNotesShown(args, widest);
+  const answerShown = () => widestAnswerShown(args, widest);
   await revealTop(page, year26);
   await rowShown();
   await page.getByRole("button", { name: new RegExp(L.explainGrant[combo.lang], "u") }).click();
   await sendInterpretation(page, combo);
-  const quoted = async (shown) => {
-    await shown();
-    const now = await answerText(page);
-    must(
-      plain("20000000.00").test(now) || plain("19999999.99").test(now),
-      `${tag} FA-26 answer does not quote the widest-case figures: ${now}`,
-    );
-    await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
-  };
-  // The answer renders below the 50-row table, so it cannot share a frame with year 26: 74a asserts the answer, then 74 brings the year-26 row back.
-  const answerShown = async () => {
-    await rendered();
-    const now = await answerText(page);
-    must(
-      plain("20000000.00").test(now) || plain("19999999.99").test(now),
-      `${tag} FA-26 answer does not quote the widest-case figures: ${now}`,
-    );
-    await mustBeOnScreen(page, oldAnswer(page), `${tag} FA-26 answer`);
-  };
   await revealTop(page, oldAnswer(page));
   await answerShown();
   log.push({
@@ -440,64 +514,29 @@ export async function fa26Widest({ page, combo, tag }) {
   await shoot(page, combo, `74a-fa26-widest-answer-${tag}`, { keepScroll: true, check: answerShown });
   await revealTop(page, year26);
   await rowShown();
-  // Amount cells clipped by the wrap are evidenced in 74c; every other one is asserted inside the viewport for the 74 shot itself.
-  const seen = async (at) => {
-    try {
-      await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  const clipped = [];
-  for (const [at] of columns) if (!(await seen(at))) clipped.push(at);
+  const clipped = await widestClippedColumns(args, widest);
   const amountsShown = async () => {
     await rowShown();
-    for (const [at] of columns)
-      if (!clipped.includes(at)) await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
+    for (const [at] of WIDEST_COLUMNS)
+      if (!clipped.includes(at)) await mustBeOnScreen(page, widest.cell(at), `${tag} FA-26 year-26 cell ${at}`, wrap);
   };
   await shoot(page, combo, `74-fa26-widest-${tag}`, { keepScroll: true, check: amountsShown });
+  const notesQuoted = async () => {
+    await notesShown();
+    await answerShown();
+  };
   await revealTop(page, notes.first());
-  await quoted(notesShown);
-  await shoot(page, combo, `74b-fa26-widest-notes-${tag}`, { keepScroll: true, check: () => quoted(notesShown) });
+  await notesQuoted();
+  await shoot(page, combo, `74b-fa26-widest-notes-${tag}`, { keepScroll: true, check: notesQuoted });
   const overflows = await wrap.evaluate((element) => element.scrollWidth > element.clientWidth);
   must(
     overflows || clipped.length === 0,
     `${tag} FA-26 year-26 cells ${clipped} are clipped but the wrap does not overflow`,
   );
-  if (overflows) {
-    // TEMPLATE 28: a scrolled supplement with the final header inside the wrap. The 25 rows above year 26 are taller than the viewport, so the amounts need a frame of their own (74d).
-    await revealTop(page, schedule.locator("thead"));
-    await wrap.evaluate((element) => {
-      element.scrollLeft = element.scrollWidth;
-    });
-    await page.waitForTimeout(200);
-    const headerAtEnd = async () => {
-      await mustBeOnScreen(page, headers.last(), `${tag} FA-26 last column header (scrolled)`, wrap);
-    };
-    await headerAtEnd();
-    await shoot(page, combo, `74c-fa26-widest-${tag}-scrolled`, { keepScroll: true, check: headerAtEnd });
-    {
-      await revealTop(page, year26);
-      await wrap.evaluate((element) => {
-        element.scrollLeft = element.scrollWidth;
-      });
-      await page.waitForTimeout(200);
-      const targets = clipped.length > 0 ? clipped : [columns[columns.length - 1][0]];
-      const amountsAtEnd = async () => {
-        for (const at of targets) {
-          await mustBeOnScreen(page, cell(at), `${tag} FA-26 year-26 cell ${at} (scrolled)`, wrap);
-          const [, , value, what] = columns.find(([column]) => column === at);
-          const text = (await cell(at).innerText()).trim();
-          must(value.test(text), `${tag} FA-26 scrolled year-26 ${what} is "${text}"`);
-        }
-      };
-      await amountsAtEnd();
-      await shoot(page, combo, `74d-fa26-widest-amounts-${tag}-scrolled`, { keepScroll: true, check: amountsAtEnd });
-    }
-  }
+  if (!overflows) return;
+  await shootWidestHeaderScrolled(args, widest);
+  await shootWidestAmountsScrolled(args, widest, clipped);
 }
-
 // Scene 76 (FA-27, FAMA-54): the sample's cost 8,500,000.00 ... cumulative difference 2,700,000.00 (investment-property fixtures). 76b: the first year's fair value is changed to 10500000.00; the page shows the stale hint and keeps the old answer.
 export async function fa27InvestmentProperty(args) {
   const schedule = ipTable(args.page);
@@ -531,7 +570,7 @@ export async function fa27InvestmentProperty(args) {
     field: "#ip-fairValues-0",
     value: "10500000.00",
     part: schedule,
-    region: args.page.locator(".ip-results-body"),
+    region: ipResults(args.page),
     name: "76b-fa27-investment-property-stale",
   });
 }
@@ -550,7 +589,7 @@ export async function fa27YearsExceed({ page, combo, tag }) {
   await issue.first().waitFor();
   await until(
     page,
-    async () => (await page.locator(".ip-results-body").count()) === 0 && (await ipTable(page).count()) === 0,
+    async () => (await ipResults(page).count()) === 0 && (await ipTable(page).count()) === 0,
     `${tag} FA-27 results are hidden`,
   );
   // An open ✦ stays usable so it can be collapsed (FAMA-42); only once collapsed does it show the blocked title.
@@ -563,7 +602,7 @@ export async function fa27YearsExceed({ page, combo, tag }) {
   const shown = async () => {
     await mustBeOnScreen(page, issue, `${tag} FA-27 years error`);
     must(
-      (await page.locator(".ip-results-body").count()) === 0 && (await ipTable(page).count()) === 0,
+      (await ipResults(page).count()) === 0 && (await ipTable(page).count()) === 0,
       `${tag} FA-27 still shows results`,
     );
     must((await opener.getAttribute("aria-disabled")) === "true", `${tag} FA-27 ✦ is not blocked`);

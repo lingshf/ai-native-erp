@@ -548,7 +548,7 @@ export async function ma23CostOfCapital(args) {
     field: "#coc-growth",
     value: "3.00",
     part: results,
-    region: args.page.locator(".coc-results-body"),
+    region: cocResults(args.page),
     name: "79b-ma23-cost-of-capital-stale",
     after: ["9.00", "7.20"],
   });
@@ -558,6 +558,12 @@ export async function ma23CostOfCapital(args) {
 const CP_ROUTE = /^#\/management\/credit-policy(\?|$)/u;
 
 const OCB_ROUTE = /^#\/management\/optimal-cash-balance(\?|$)/u;
+
+const cocResults = (page) => page.locator(".coc-results-body");
+
+const cpResults = (page) => page.locator(".cp-results-body");
+
+const ocbResults = (page) => page.locator(".ocb-results-body");
 
 const cpTable = (page) => page.locator("table.cp-table").first();
 
@@ -595,7 +601,7 @@ export async function ma25CreditPolicy(args) {
     field: "#cp-proposed-collectionDays",
     value: "40",
     part: results,
-    region: args.page.locator(".cp-results-body"),
+    region: cpResults(args.page),
     name: "101b-ma25-credit-policy-stale",
     after: ["240,000.00", "10,410,000.00"],
   });
@@ -625,7 +631,7 @@ export async function ma26OptimalCash(args) {
     field: "#ocb-currentBalance",
     value: "40000.00",
     part: results,
-    region: args.page.locator(".ocb-results-body"),
+    region: ocbResults(args.page),
     name: "102b-ma26-optimal-cash-balance-stale",
     after: ["3,900.00"],
   });

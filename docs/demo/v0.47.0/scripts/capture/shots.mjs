@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
-// Declared here, before the scenes run: top-level const is not hoisted (the v0.34.0 dry-run failed with a TDZ error on answerText).
 export const answerText = (page) =>
   page.locator(".ai-interpret article.ai-result .ai-interpret-answer").first().innerText();
 

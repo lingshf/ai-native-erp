@@ -58,6 +58,10 @@
 - 桩服务器（`stub-server.mjs`）补充 S65 种子的写入路由；`stub-rehearsal.ps1` 的案例 A 校验 17 个账套、14 个银行账户、12 张对账单与 2 次作废都到达桩。
 - ✦ 面板固定且会挡住点击，所以对账单页只在场景末尾打开它；登记 / 导入 / 对话框 / 已作废 / 打开前的截图用 `noBadge`（断言徽标不存在）。
 
+## 捕获脚本结构
+
+`capture-v0.47.0.mjs` 只是入口；场景代码按场景族拆在 `capture/`（`runner.mjs` 驱动，`scenes.mjs` 按运行顺序登记全部场景，顺序即证据的一部分）。自测经 `capture-source.mjs` 读取入口与 `capture/` 的全部文件。拆分是纯搬移（逐声明 AST 比对一致），见 `capture/README.md`。
+
 ## 命令
 
 ```powershell
