@@ -1,5 +1,5 @@
 /* AI-04 解读面板（D836、D852）：随懒加载 chunk 加载；颜色、间距只取主题变量，红 / 绿主题与中英文无需单独规则。
-   右侧可折叠抽屉，位于顶栏之下（不遮挡顶栏的 AI 命令入口），宽 min(100vw, 420px)，390 px 下占满视口宽度；内容超出时面板自身纵向滚动。 */
+   右侧可折叠抽屉，位于顶栏之下（不遮挡顶栏的 AI 命令入口），宽 min(100vw, 420px)，390 px 下占满视口宽度；标题区固定，其余内容在面板内纵向滚动。 */
 .shell-body {
   --ai-interpret-w: 420px;
 }
@@ -10,19 +10,34 @@
     padding-right: var(--ai-interpret-w);
   }
 }
+/* UI-22（D1270）：只有标题区下方的 .ai-interpret-body 滚动，答案到达时的 focus() 与长答案不再把标题滚出视口；
+   内容区上内边距 4 px 容纳焦点框，与标题区下内边距 8 px 合计 12 px，静止版面不变。 */
 .ai-interpret {
   position: fixed;
   inset: var(--appbar-h) 0 0 auto;
   z-index: 20;
+  display: flex;
+  flex-direction: column;
   width: min(100vw, var(--ai-interpret-w));
-  overflow: auto;
-  padding: var(--space-4) var(--space-5);
+  overflow: hidden;
+  padding: 0;
   border-left: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
   box-shadow: var(--shadow-3);
 }
-.ai-interpret > *,
+.ai-interpret > header {
+  flex: none;
+  margin: 0;
+  padding: var(--space-4) var(--space-5) var(--space-2);
+}
+.ai-interpret-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-1) var(--space-5) var(--space-4);
+}
+.ai-interpret-body > *,
 .ai-interpret form > * {
   margin: 0 0 var(--space-3);
 }
