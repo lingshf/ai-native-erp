@@ -234,9 +234,10 @@ it.each(["zh", "en"] as const)(
   },
 );
 
-it("keeps the AI error for a 400 on a scope without inputs (f4)", async () => {
+it("keeps the AI error for a 400 on a trade scope, which has no inputs (f4)", async () => {
   serve(demo, () => json(invalidRequest, 400));
-  await openReady();
+  await open("en", false, { ...cvpTarget, scope: { kind: "tradeOrder", orderId: "PO-1" } });
+  await screen.findAllByText(aiStatusLabels.en.demo);
   press(sendButton("en"), "Enter");
   expect((await screen.findByRole("alert")).textContent).toContain(label("en", "ai.error"));
 });
