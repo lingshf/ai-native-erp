@@ -20,6 +20,7 @@ export const interpretLabelsZh = {
   answer: "解读",
   boundary: "仅为文字说明，不会修改任何数据；AI 可能出错。",
   invalid: "本页数据无法解读：",
+  invalidInputs: "页面上的输入有误或未填完，本次没有发给 AI。请先在页面上改正输入，再生成解读。",
   issues: { scope_too_large: "数据超出解读范围上限", not_found: "找不到这条记录" } as Record<
     string,
     string

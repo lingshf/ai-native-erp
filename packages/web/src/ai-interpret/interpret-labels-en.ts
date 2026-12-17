@@ -21,6 +21,8 @@ export const interpretLabelsEn = {
   answer: "Interpretation",
   boundary: "Text only; it never changes any data. AI can be wrong.",
   invalid: "This page cannot be interpreted:",
+  invalidInputs:
+    "Some inputs on this page are invalid or incomplete, so nothing was sent to the AI. Correct the inputs on the page, then try again.",
   issues: {
     scope_too_large: "the data exceeds the interpretation limit",
     not_found: "the record was not found",
