@@ -29,10 +29,10 @@ function serve(status: unknown, answer: () => Response | Promise<Response>) {
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
-async function open(language: Language, teaching = false) {
+async function open(language: Language, teaching = false, page = target) {
   render(
     <InterpretButton
-      target={target as Parameters<typeof InterpretButton>[0]["target"]}
+      target={page as Parameters<typeof InterpretButton>[0]["target"]}
       teaching={teaching}
       language={language}
     />,
@@ -202,4 +202,41 @@ it("leaves focus outside the panel when the user moved it there while waiting", 
   reply.resolve(json({ status: "answer", text: "ok" }));
   await findAnswer();
   expect(document.activeElement).toBe(outside);
+});
+
+// F1 (D1273 ②): a 400 on page inputs says the inputs are wrong, not that the AI failed.
+const invalidRequest = {
+  ...unavailable,
+  code: "INVALID_REQUEST",
+  messageKey: "api.error.invalidRequest",
+  retryable: false,
+};
+const cvpTarget = {
+  company: "AI",
+  month: "2026-02",
+  scope: { kind: "cvp", inputs: { price: "" } },
+};
+
+it.each(["zh", "en"] as const)(
+  "points a 400 on page inputs at the inputs and keeps the question (f4, %s)",
+  async (language) => {
+    serve(demo, () => json(invalidRequest, 400));
+    await open(language, false, cvpTarget);
+    await screen.findAllByText(aiStatusLabels[language].demo);
+    const question = screen.getByRole("textbox");
+    fireEvent.change(question, { target: { value: "Why?" } });
+    press(sendButton(language), "Enter");
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toBe(interpretLabels[language].invalidInputs);
+    expect(screen.queryByText(label(language, "ai.error"))).toBeNull();
+    expect(question).toHaveProperty("value", "Why?");
+    expect(document.activeElement).toBe(question);
+  },
+);
+
+it("keeps the AI error for a 400 on a scope without inputs (f4)", async () => {
+  serve(demo, () => json(invalidRequest, 400));
+  await openReady();
+  press(sendButton("en"), "Enter");
+  expect((await screen.findByRole("alert")).textContent).toBe(label("en", "ai.error"));
 });

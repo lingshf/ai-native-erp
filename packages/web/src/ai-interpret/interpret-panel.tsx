@@ -91,6 +91,10 @@ export default function InterpretPanel(props: Props) {
             <MessageBar tone="danger" role="alert">
               {scope.stale}
             </MessageBar>
+          ) : invalidPageInputs(target, state.error) ? (
+            <MessageBar tone="danger" role="alert">
+              {text.invalidInputs}
+            </MessageBar>
           ) : (
             <AiErrorBar t={t} error={state.error} />
           ))}
@@ -119,6 +123,19 @@ function staleTradePreview(target: InterpretTarget, error: unknown): boolean {
       (field) =>
         field.path === "fingerprint" && field.messageKey === "api.error.tradeDocument.stale",
     )
+  );
+}
+
+/**
+ * F1 (D1273 ②): the server refused page inputs the page itself let through, so no AI was asked.
+ * Only scopes that carry `inputs` can be refused that way; the trade scopes keep AiErrorBar.
+ */
+function invalidPageInputs(target: InterpretTarget, error: unknown): boolean {
+  return (
+    "inputs" in target.scope &&
+    error instanceof MasterDataFailure &&
+    error.status === 400 &&
+    error.detail?.code === "INVALID_REQUEST"
   );
 }
 

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { Language } from "../ui/index.ts";
 import type { InterpretTarget, OnPanel } from "./use-interpret.ts";
 
@@ -14,6 +14,8 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
  * button stays focusable with `aria-disabled` and that title, and clicks do nothing.
  * `onToggle` (D1115) hears each click's new open state at once, before the panel has loaded.
  * A changed `abortKey` (D1124) cancels the open panel's pending request as its Cancel button does.
+ * A `blocked` that arrives while the panel is open and not waiting (D1273 ②) closes it, without
+ * moving focus; while it waits, the page's "waiting" reason leaves it open.
  */
 export function InterpretButton({
   target,
@@ -38,6 +40,18 @@ export function InterpretButton({
 }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const panelPending = useRef(false);
+  const reportPanel: OnPanel = (state) => {
+    panelPending.current = state.pending;
+    onPanel?.(state);
+  };
+  // Runs only when this button renders: the panel reports `pending` before the page re-renders
+  // the button with a reason computed from it, so a stale "waiting" reason never closes the panel.
+  useLayoutEffect(() => {
+    if (!closesOnBlocked(open, blocked, panelPending.current)) return;
+    setOpen(false);
+    onToggle?.(false);
+  });
   return (
     <>
       <button
@@ -66,11 +80,15 @@ export function InterpretButton({
               setOpen(false);
               button.current?.focus();
             }}
-            onPanel={onPanel}
+            onPanel={reportPanel}
             abortKey={abortKey}
           />
         </Suspense>
       )}
     </>
   );
+}
+
+function closesOnBlocked(open: boolean, blocked: string | undefined, pending: boolean): boolean {
+  return open && Boolean(blocked) && !pending;
 }

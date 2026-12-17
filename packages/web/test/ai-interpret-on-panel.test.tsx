@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { InterpretButton } from "../src/ai-interpret/interpret-button.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import type { InterpretTarget, PanelState } from "../src/ai-interpret/use-interpret.ts";
@@ -260,4 +261,100 @@ it("reports each click's open state at once and nothing while blocked", () => {
   expect(toggles).toEqual([true]);
   fireEvent.click(opener);
   expect(toggles).toEqual([true, false]);
+});
+
+// D1273 ②: a page that, as after ④d2, blocks ✦ with its waiting reason first, then on an empty input.
+function BlockingPage({ toggles }: { toggles: boolean[] }) {
+  const [amount, setAmount] = useState("10");
+  const [pending, setPending] = useState(false);
+  const blocked = pending ? "Waiting for the answer" : amount ? undefined : "Fill in the amount";
+  return (
+    <>
+      <input
+        aria-label="Amount"
+        value={amount}
+        onChange={(event) => setAmount(event.target.value)}
+      />
+      <InterpretButton
+        target={first}
+        teaching={false}
+        language="en"
+        blocked={blocked}
+        onPanel={(state) => setPending(state.pending)}
+        onToggle={(open) => toggles.push(open)}
+      />
+    </>
+  );
+}
+
+function renderBlockingPage() {
+  const toggles: boolean[] = [];
+  render(<BlockingPage toggles={toggles} />);
+  const amount = screen.getByRole("textbox", { name: "Amount" });
+  return {
+    toggles,
+    amount,
+    opener: screen.getByRole("button", { name: /✦ AI interpret$/u }),
+    edit(value: string) {
+      amount.focus();
+      fireEvent.change(amount, { target: { value } });
+    },
+  };
+}
+const interpretCalls = () =>
+  vi.mocked(fetch).mock.calls.filter(([path]) => String(path) === "/api/v1/ai/interpret");
+
+it("closes the open panel without taking focus once an input becomes invalid (f1)", async () => {
+  serveHeld();
+  const page = renderBlockingPage();
+  await openReady();
+  page.edit("");
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(page.toggles).toEqual([true, false]);
+  expect(document.activeElement).toBe(page.amount);
+  expect(page.opener.getAttribute("aria-disabled")).toBe("true");
+  expect(page.opener.getAttribute("title")).toBe("Fill in the amount");
+  fireEvent.click(page.opener);
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(interpretCalls()).toEqual([]);
+});
+
+it("keeps the panel open and the request alive behind the page's waiting reason (f2)", async () => {
+  const reply = serveHeld();
+  const page = renderBlockingPage();
+  await openReady();
+  send();
+  await findCancel();
+  expect(page.opener.getAttribute("title")).toBe("Waiting for the answer");
+  expect(screen.getByRole("complementary")).toBeTruthy();
+  reply(0, answer("ok"));
+  expect((await findAnswer()).textContent).toContain("ok");
+  expect(interpretCalls()[0]?.[1]?.signal?.aborted).toBe(false);
+  expect(page.opener.hasAttribute("aria-disabled")).toBe(false);
+  expect(page.toggles).toEqual([true]);
+});
+
+it("lets a request finish when an input fails while waiting, then closes (f8, f3)", async () => {
+  const reply = serveHeld();
+  const page = renderBlockingPage();
+  await openReady();
+  send();
+  await findCancel();
+  page.edit("");
+  expect(screen.getByRole("complementary")).toBeTruthy();
+  reply(0, answer("stale"));
+  await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull());
+  expect(screen.queryByText("stale")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(interpretCalls()).toHaveLength(1);
+  expect(interpretCalls()[0]?.[1]?.signal?.aborted).toBe(false);
+  expect(page.toggles).toEqual([true, false]);
+  page.edit("12");
+  expect(page.opener.hasAttribute("aria-disabled")).toBe(false);
+  await openReady();
+  send();
+  await findCancel();
+  reply(1, answer("fresh"));
+  expect((await findAnswer()).textContent).toContain("fresh");
+  expect(page.toggles).toEqual([true, false, true]);
 });
