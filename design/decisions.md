@@ -1303,5 +1303,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1271 | 表 | FAMA-69 设计：新增 FA-36 会计政策变更计算器 `/accounting-policy-change`（导航… | [design/tasks/FAMA-69-accounting-policy-change.md:413](tasks/FAMA-69-accounting-policy-change.md) |
 | D1272 | 表 | UI-18 第 7 步（TL 已裁定，照提议通过 | [design/tasks/UI-18-step7-performance-evaluation.md:272](tasks/UI-18-step7-performance-evaluation.md)；[design/tasks/UI-18-step7-performance-evaluation.md:11](tasks/UI-18-step7-performance-evaluation.md) |
 | D1273 | 表 | S73 ④ UI 收尾（TL 已裁定，照提议通过 | [design/tasks/UI-wrapup-S73.md:416](tasks/UI-wrapup-S73.md)；[design/tasks/UI-wrapup-S73.md:222](tasks/UI-wrapup-S73.md) |
-| D1274 | 表 | S74 范围与顺序（提议，待 TL 裁定）：<br>① **范围**：首屏余量回收（首项，目标首屏 ≤ 153,416 … | [design/tasks/S74.md:159](tasks/S74.md) |
-| D1275 | 表 | S73 末新增 Backlog 项的排序（提议，待 TL 裁定）：<br>① **Demo 自测不在 CI**（#111… | [design/tasks/S74.md:160](tasks/S74.md) |
+| D1274 | 表 | S74 范围与顺序（TL 裁定：照提议通过，⑥ 改为位 3 并行）：<br>① **范围**：首屏余量回收（首项，目标首… | [design/tasks/S74.md:160](tasks/S74.md) |
+| D1275 | 表 | S73 末新增 Backlog 项的排序（TL 已裁定，照提议通过）：<br>① **Demo 自测不在 CI**（#1… | [design/tasks/S74.md:161](tasks/S74.md) |
