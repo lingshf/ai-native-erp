@@ -46,7 +46,7 @@ python design/tasks/UI-wrapup-S73-evidence/count-uiwrapup.py <commit>
 | --- | --- | --- |
 | `blocked=` | **58 个文件 / 59 行**（`git --no-pager grep -l -e "blocked=" 6761c79 -- packages/web/src`） | S73 写于 `6c55a3c` 时为 55 个文件；FAMA-69（#1102）+1、UI-18 第 7 步（#1104，投资中心、转移定价）+2 |
 | 手写 `disabled` | 4 行：`bank/BankReconciliation.tsx:92`、`companies/textbook-sample-row.tsx:166`（✦，S74 UI-18 第 8 步）；`dimensions/dimension-table.tsx:44`、`trade-orders/order-view-actions.tsx:49`（不是 ✦） | 本项不动 |
-| 面板打开时 ✦ 保持可用（FAMA-42 / D1120 写法 `\|\| opened)`） | **29 个页面**：28 个 `\|\| opened)`，含 FA-35 `error-correction/ErrorCorrection.tsx`、FA-36 `accounting-policy-change/AccountingPolicyChange.tsx`；另有收入确认 `revenue/RevenueRecognition.tsx:65` 的 `\|\| panel.open)`（作用相同） | F 的影响面 |
+| 面板打开时 ✦ 保持可用（FAMA-42 / D1120 写法 `\|\| opened)`） | **29 个页面**：28 个 `\|\| opened)`，含 FA-35 `error-correction/ErrorCorrection.tsx`、FA-36 `accounting-policy-change/AccountingPolicyChange.tsx`；另有收入确认 `revenue/RevenueRecognition.tsx:66` 的 `\|\| panel.open)`（作用相同） | F 的影响面 |
 | 解读范围 | 契约 `core/src/contracts/ai-interpret.ts` 中 `kind: z.literal(` 89 行；贸易范围 10 个，**都不带 `inputs`** | F1 的判定依据 |
 | 锁定 400 文字的测试 | `web/test/action-interpret.test.tsx:98`、`:149`，`web/test/settlement-interpret.test.tsx:104` | F1 后须不改且通过 |
 | `explainDescribedBy` | 2 处：`web/test/investment-center-support.ts:21`、`web/test/transfer-pricing-support.ts:19` | H |
@@ -146,7 +146,7 @@ S73 Backlog 4 后半要求“抽取 BlockedAwareInterpret”，同时硬约束�
 - 被阻断的 ✦ 分支已经在共用组件里：`ai-interpret/interpret-button.tsx:35`（`blocked?: string`）、`:49–52`（`aria-disabled`、`title`、点击忽略），`close()` 在 `:65–68`；文件 76 行。
 - 各页重复的是**计算阻断理由**的那部分：29 个页面各自写 `blockedReason(...)`，并在面板打开时返回 `undefined`（`|| opened)`，见复算 B 节；例：`AccountingPolicyChange.tsx:61–70`、`ErrorCorrection.tsx:56–65`）。各页的理由取决于本页的输入与文案，属于页面自己的逻辑。
 
-**结论（PO）**：可共用的部分已经共用；剩下的理由计算按页不同，强行合并只会多一层参数。共用组件内部再拆一个 `BlockedAwareInterpret` 只是把 74 行分成两个文件，没有可测的收益。因此 **D 关闭，不做，也不退回 Backlog**。F 中“面板打开后输入失效”的共同行为放进共用组件（④d1），这是 #1091 评审想要的“被阻断分支只写一处”的实际收益。
+**结论（PO）**：可共用的部分已经共用；剩下的理由计算按页不同，强行合并只会多一层参数。共用组件内部再拆一个 `BlockedAwareInterpret` 只是把 76 行分成两个文件，没有可测的收益。因此 **D 关闭，不做，也不退回 Backlog**。F 中“面板打开后输入失效”的共同行为放进共用组件（④d1），这是 #1091 评审想要的“被阻断分支只写一处”的实际收益。
 
 ## E FA-26 英文结果表（④b）
 
@@ -194,8 +194,8 @@ S73 Backlog 4 后半要求“抽取 BlockedAwareInterpret”，同时硬约束�
 3. 面板里的“生成演示解读”是面板自己的发送按钮（`interpret-labels-zh.ts` `demoSend`），与 ✦ 不是同一个按钮；`use-interpret.ts:62–87` 的 `send()` 不做任何校验。
 4. 服务端对不合法输入返回 400 `api.error.invalidRequest`（`infra/src/http/ai-assistant.ts:37–38`），不调用模型。
 5. 面板对 400 走通用分支 `AiErrorBar`（`ai-interpret/interpret-panel.tsx:89–96`），映射到 `ai.error`：“AI 请求失败，输入已保留。请检查本地服务后重试。”（`ui/ai-labels.ts:67`；`ai-panel/ai-status-bars.tsx:14–25`）。**误导点在这里**：本地服务正常，错在页面输入。
-6. 与 UI-18 第 7 步的区别：投资中心等页不用 `|| opened)`，变为阻断时按钮的 `key` 改变，已打开的面板随旧按钮卸载（`management/InvestmentCenter.tsx:55–56`、`:75`）；FA-35 / FA-36 是 28 个 FAMA-42 写法页面中的两个；收入确认（`revenue/RevenueRecognition.tsx:64–65`）用 `|| panel.open)`，作用相同。问题在这 29 页都存在（复算 B 节）。
-7. **`blocked` 非空不等于输入失效**：这 29 页的 `blockedReason` 先返回“等待回答”的文字（`if (panel.pending) return …`，如 `AccountingPolicyChange.tsx:67`、`RevenueRecognition.tsx:64`），`pending` 由面板经 `onPanel` 报给页面。所以用户在面板里点发送后，页面立即给 ✦ 传一个非空 `blocked`（S57 规则 12：等待时 ✦ 不能收起面板）。行级 ✦（`ai-interpret/use-row-panel.ts:29–30` 的 `waiting`、`fx/use-rate-interpret.ts:54–58`）与变动成本法（`management/VariableCosting.tsx:117–118`）也只在自己的面板等待时阻断自己。规则若只看 `blocked`，每次发送都会关闭面板。
+6. 与 UI-18 第 7 步的区别：投资中心等页不用 `|| opened)`，变为阻断时按钮的 `key` 改变，已打开的面板随旧按钮卸载（`management/InvestmentCenter.tsx:55–56`、`:75`）；FA-35 / FA-36 是 28 个 FAMA-42 写法页面中的两个；收入确认（`revenue/RevenueRecognition.tsx:65–66`）用 `|| panel.open)`，作用相同。问题在这 29 页都存在（复算 B 节）。
+7. **`blocked` 非空不等于输入失效**：这 29 页的 `blockedReason` 先返回“等待回答”的文字（`if (panel.pending) return …`，如 `AccountingPolicyChange.tsx:67`、`RevenueRecognition.tsx:65`），`pending` 由面板经 `onPanel` 报给页面。所以用户在面板里点发送后，页面立即给 ✦ 传一个非空 `blocked`（S57 规则 12：等待时 ✦ 不能收起面板）。行级 ✦（`ai-interpret/use-row-panel.ts:29–30` 的 `waiting`、`fx/use-rate-interpret.ts:54–58`）与变动成本法（`management/VariableCosting.tsx:117–118`）也只在自己的面板等待时阻断自己。规则若只看 `blocked`，每次发送都会关闭面板。
 
 **做法：一条共用规则 + 去掉页面里的例外**（PO 决定，按 TL 要求“输入失效不发请求、提示指向输入”；覆盖 D1120 中“面板打开后 ✦ 与发送保持可用、由服务端拒绝”的部分）
 
@@ -218,7 +218,7 @@ D1120 留 `|| opened)` 的原因是：`blocked` 一旦非空，✦ 的点击被�
      - `companies/textbook-samples.tsx`：`blocked` 不传给 `InterpretButton`。
 
      所以第 1 点在 ④d2 之前不会触发，第 2 点立即修正误导文字。开 PR 前在实际 main 上重新核对一遍，名单写进 PR 正文；发现例外就停下报 PO。
-- **④d2（页面，29 个文件）**：28 个页面的 `blockedReason` 去掉 `|| opened`（复算 B 节逐个列出），收入确认去掉 `|| panel.open`（`RevenueRecognition.tsx:65`，它没有 `opened` 状态可删）；`if (panel.pending) return` 这一行保留；`blocked=` 调用处不改；因此变为不可用的 `opened` 状态、`onToggle={setOpened}` 与相关 `useResetOnCompanyChange` 一并删除（只删因此失效的代码，没有失效的保留）。锁定 D1120 行为的测试按新规则改写（见“拆分”④d2 的测试清单）。
+- **④d2（页面，29 个文件）**：28 个页面的 `blockedReason` 去掉 `|| opened`（复算 B 节逐个列出），收入确认去掉 `|| panel.open`（`RevenueRecognition.tsx:66`，它没有 `opened` 状态可删）；`if (panel.pending) return` 这一行保留；`blocked=` 调用处不改；因此变为不可用的 `opened` 状态、`onToggle={setOpened}` 与相关 `useResetOnCompanyChange` 一并删除（只删因此失效的代码，没有失效的保留）。锁定 D1120 行为的测试按新规则改写（见“拆分”④d2 的测试清单）。
 
 改后行为（29 页一致，与投资中心一致）：输入失效 → ✦ 立即变为被阻断、面板关闭、不发请求；页面上的阻断说明（如 `AccountingPolicyChange.tsx:123`）与 ✦ 的 `title` 指向输入；改正后 ✦ 恢复可用，再按 ✦ 重新打开。代价：用户为了改写而清空某个输入时，已有的演示解读会收起，需要重新生成——与 D1272 已接受的投资中心行为相同，且旧解读对应的是旧输入，保留反而误导。
 
@@ -244,7 +244,7 @@ D1120 留 `|| opened)` 的原因是：`blocked` 一旦非空，✦ 的点击被�
 | f2 | **等待回答不关闭面板**：打开面板 → 发送；等待期间页面按 pending 优先传入“等待”文字作 `blocked`：面板不关闭、请求不中止、`onToggle` 未被以 `false` 调用；回答返回后显示在面板里，面板仍打开。29 页中抽 FA-35、FA-36、收入确认在真实 Chrome 各发送一次，结果相同 | 组件测试（模拟 pending 优先的 `blocked`）+ 真实 Chrome |
 | f8 | 等待回答时输入失效：请求只发一次、不中止；回答返回后面板关闭、旧回答不显示，不出现错误条；改正后 ✦ 恢复可用 | 组件测试 |
 | f3 | 改正输入后 ✦ 恢复可用，打开面板、发送，正常出演示解读 | 组件测试 + 真实 Chrome |
-| f4 | F1 兜底：带 `inputs` 的范围遇 400 请求无效时显示新文案（逐字等于文案键），**不出现**“请检查本地服务”/“check the local service”；输入保留；焦点按 FOCUS-03（`interpret-panel.tsx:127–132`）回到发送按钮 | 扩展 `web/test/ai-interpret-panel.test.tsx`：一个带 `inputs` 的范围 + 400，一个贸易范围 + 400 仍是 `ai.error` |
+| f4 | F1 兜底：带 `inputs` 的范围遇 400 请求无效时显示新文案（逐字等于文案键），**不出现**“请检查本地服务”/“check the local service”；输入保留；焦点按现行 FOCUS-03（`interpret-panel.tsx` 的 `useSendFocus`：出错后移到问题输入框）回到**问题输入框**，不是发送按钮（TL 裁定，D1273 ⑧） | 扩展 `web/test/ai-interpret-panel.test.tsx`：一个带 `inputs` 的范围 + 400，一个贸易范围 + 400 仍是 `ai.error` |
 | f5 | 贸易范围 400 及其他状态码（409、500、网络错误）的文字不变：`action-interpret.test.tsx`、`settlement-interpret.test.tsx` 不改且通过 | CI |
 | f6 | ④d2 后 `git grep -n "|| opened" -- packages/web/src` 只剩 `period-close/close-commands.ts:138`（与 ✦ 无关）；`blocked=` 文件数不变 | 复算脚本 |
 | f7 | 键盘：Tab 到 ✦、Enter 打开、Tab 回输入框清空，焦点不被抢走；Tab 回 ✦，Enter 不打开 | 真实 Chrome |
@@ -313,7 +313,7 @@ D1120 留 `|| opened)` 的原因是：`blocked` 一旦非空，✦ 的点击被�
 - **顺序：两条线并行，同时最多 2 个开发**：TL 已按 D1273 ④ 裁定。
   - **线 1**：④d1 → ④d2。④d2 必须在 ④d1 合并后开工：去掉 `|| opened` / `|| panel.open` 后，若按钮还不会“阻断且不在等待即关闭”，✦ 被阻断时就无法用 ✦ 收起面板。
   - **线 2**：④c → ④a → ④b（线内串行，只是一个开发的先后；三者互不依赖，TL 可调换）。
-  - **可并行的依据**：① 文件：线 2 三个子 PR 的文件与 ④d1、④d2 都不相交（见上表与“核对相交”）；② 预算：Bundle measure 按每个 PR 自己的 base 计差，各子 PR 预算的键互不重叠——首屏 +32 只属 ④a，`interpret-panel` 与 `_interpret-button.js` 只属 ④d1，`Companies.css` / `index.css` 只属 ④a，`GovernmentGrant.css` / `InvestmentCenter.css` 只属 ④b，④d2 只会缩小 29 个页面路由，④c 不进 bundle；所以可分别计算。后合并的 PR rebase 后在实际 base 上重跑 Bundle measure 与复算脚本（开工顺序第 4 步）。
+  - **可并行的依据**：① 文件：线 2 三个子 PR 的文件与 ④d1、④d2 都不相交（见上表与“核对相交”）；② 预算：Bundle measure 按每个 PR 自己的 base 计差，各子 PR 预算的键互不重叠——首屏 +32 只属 ④a，`interpret-panel` 与 `_interpret-button.js` 只属 ④d1，`Companies.css` / `index.css` 只属 ④a，`GovernmentGrant.css` / `InvestmentCenter.css` 只属 ④b，④d2 只会缩小 29 个页面路由，④c 不进 bundle；所以可分别计算。D1273 ⑤ 改定后，④d1 的 87 个 ✦ 页面路由键与 ④b 的政府补助、投资中心路由键（及 ④a 的公司页路由键，它也在 87 个之内）重叠，但每个 PR 只对自己的 base 计差：先合并的一方的变化已在后合并一方的 base 里，各自的预算互不叠加，仍可分别计算。后合并的 PR rebase 后在实际 base 上重跑 Bundle measure 与复算脚本（开工顺序第 4 步）。
   - **必须改为串行的情形**：任一子 PR 需要新增测试文件（`scripts/test-shard-weights.json` 是共享文件），或需要改另一线已列出的文件——停下报 TL，改为等对方合并后再开工。
 
 ## 测试
@@ -349,21 +349,21 @@ QA 不读真实旧账簿、4173 账簿或 `.bak`，只用临时账簿。
 | ④a | ≤ +32（优先 ±0） | `assets/index.css` ≤ +32；`assets/Companies.css` ≤ +48；`src/companies/Companies.tsx` 路由与 chunk ±0 | `shell.css` 在首屏 `assets/index.css`（`main.tsx:4`）；公司页懒加载（`app/lazy-pages.ts:65`） |
 | ④b | ±0 | `assets/GovernmentGrant.css` ≤ +48；`assets/InvestmentCenter.css` ≤ +64；两页 tsx 路由与 chunk ±0 | — |
 | ④c | 不测 | — | 只改测试，不进 bundle；PR 正文写明不跑 Bundle measure 的理由 |
-| ④d1 | ±0 | `src/ai-interpret/interpret-panel.tsx` 路由与 chunk ≤ +160；`_interpret-button.js` ≤ +48（TL 已批准） | 中英文案打包在面板 chunk 内；按钮多一个“阻断且不在等待即关闭”的 layout effect 与包一层 `onPanel` |
-| ④d2 | ±0 | 29 个页面路由与 chunk 各 `=+0`（只会缩小） | 每页删除代码；按 README 规则逐页写 `--route k=+0 --chunk k=+0` |
+| ④d1 | +0 | `src/ai-interpret/interpret-panel.tsx` 路由与 chunk ≤ +200；`_interpret-button.js` ≤ +74；共用按钮 chunk 的 87 个 ✦ 页面路由各 ≤ +74（TL 按 #1108 实测改定，D1273 ⑤） | 中英文案打包在面板 chunk 内；按钮多一个“阻断且不在等待即关闭”的 layout effect 与包一层 `onPanel` |
+| ④d2 | +0 | 29 个页面 chunk 各 `=+0`（只会缩小）；路由各 `=+0`（④d2 在 ④d1 合并后开工，base 已含 ④d1 的 +74，TL 所说“+74 减去本页缩小量”即对 base 只缩小；写 `+74` 会让每页再长 74 B 而门禁不报） | 每页删除代码；按 README 规则逐页写 `--route k=+0 --chunk k=+0` |
 
 `budgets` 语法（`scripts/measure/README.md:75–85`）：`+N` 表示最多增加 N、减少不限；`N` 或 `±N` 为绝对界；**没有列出的项一律须 ±0，减少也算失败**；写了不存在的键以退出码 2 失败（`:65–73`）。所以允许缩小的路由要同时写 `--route <key>=+0 --chunk <key>=+0`（例 `:24–27`）。各子 PR 的整串：
 
 ```text
 ④a: --first-screen +32 --chunk assets/index.css=+32 --chunk assets/Companies.css=+48 --route src/companies/Companies.tsx=+0 --chunk src/companies/Companies.tsx=+0
 ④b: --first-screen 0 --chunk assets/GovernmentGrant.css=+48 --chunk assets/InvestmentCenter.css=+64 --route src/government-grant/GovernmentGrant.tsx=+0 --chunk src/government-grant/GovernmentGrant.tsx=+0 --route src/management/InvestmentCenter.tsx=+0 --chunk src/management/InvestmentCenter.tsx=+0
-④d1: --first-screen 0 --route src/ai-interpret/interpret-panel.tsx=+160 --chunk src/ai-interpret/interpret-panel.tsx=+160 --chunk _interpret-button.js=+48
+④d1: --first-screen 0 --route src/ai-interpret/interpret-panel.tsx=+200 --chunk src/ai-interpret/interpret-panel.tsx=+200 --chunk _interpret-button.js=+74 加 87 个 ✦ 页面各 --route src/<页面>.tsx=+74（PR 正文贴整串）
 ④d2: --first-screen 0 加 29 个页面各 --route src/<页面>.tsx=+0 --chunk src/<页面>.tsx=+0（键名以 Bundle measure 预算表为准，PR 正文贴整串）
 ```
 
 - 键名已在 `Bundle measure` run [49979847377](https://github.com/lingshf/ai-native-erp/actions/runs/49979847377)（#1104）的预算表中核对：`assets/index.css`、`assets/Companies.css`、`assets/GovernmentGrant.css`、`assets/InvestmentCenter.css`、`assets/interpret-panel.css`，以及 `src/companies/Companies.tsx`、`src/government-grant/GovernmentGrant.tsx`、`src/management/InvestmentCenter.tsx`、`src/ai-interpret/interpret-panel.tsx` 的 `route` 与 `chunk` 行。
 - CSS 预算按方案的规则数估算（一条规则约 +20–40 B gzip），是上限不是目标；实测超出时停下报 PO 与 TL，不自行放宽。
-- ④d1 的 +160 是中英两条文案加一个判定函数的估计，+48 是按钮里一个 effect 加包一层 `onPanel` 的估计；`_interpret-button.js` 键名开工时按预算表核对。实测超出时停下报 PO 与 TL。
+- ④d1 原估计面板 +160、`_interpret-button.js` +48，且漏列了共用按钮 chunk 的 87 个 ✦ 页面路由；#1108 实测为 +199 与 +74，TL 改定为面板 ≤ +200、按钮 ≤ +74、87 个页面路由各 ≤ +74、首屏 +0（D1273 ⑤）。今后改共用 chunk 的预算须列出所有引用它的路由。实测超出时停下报 PO 与 TL。
 - PR 正文附 run 链接、作业摘要中的 `budgets:` 行与 `RESULT` 行，并写开 PR 时实际 main 的首屏数字。
 
 ## 开工顺序
@@ -409,4 +409,4 @@ QA 不读真实旧账簿、4173 账簿或 `.bak`，只用临时账簿。
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1273 | S73 ④ UI 收尾（TL 已裁定，照提议通过；每个子 PR 开工与开 PR 前按实际 main 重算全站 `blocked=` 文件数与首屏）：<br>① **范围**：A 公司主表末列、B 390 px 顶栏复选框溢出、C UI-21 注释口径与经典滚动条复量、E FA-26 英文结果表头换行、F 输入失效不发解读请求、G 走查视口断言扣除 `--appbar-h`、H 合并 `explainDescribedBy`、I 投资中心 1440 × 900 首行结果进视口；<br>② **F 的做法**：共用 `InterpretButton` 在面板打开、`blocked` 非空且面板不在等待回答时关闭面板（按钮包一层 `onPanel` 记下面板的 `pending`，等待中的“等待”理由不触发，不中止请求）、不移焦点；29 个页面的 `blockedReason` 去掉 `\|\| opened`（28 页）或 `\|\| panel.open`（收入确认），`blocked=` 调用处不改；覆盖 D1120 的 `\|\| opened` 写法，超出 D1268 ②“不改调用方”的范围，改前 / 改后见 F 节表；另加兜底：带 `inputs` 的范围遇 400 请求无效时面板说“输入有误、未发给 AI”，贸易范围文字不变；<br>③ **D 关闭**：被阻断分支已在共用组件，各页理由计算按页不同，不抽取、不退回 Backlog；<br>④ **拆分与顺序**：④d1（共用 ✦ 与面板）、④d2（28 页）、④c（G、H，只改测试）、④a（A、C、B）、④b（E、I）五个文件不相交的子 PR；两条线并行、同时最多 2 个开发：线 1 ④d1 → ④d2，线 2 ④c → ④a → ④b；需新增测试文件或改另一线文件时改为串行<br>⑤ **预算**：首屏合计 ≤ +32 B（`6761c79` 为 153,550 B），④d1 面板路由与 chunk ≤ +160 B、`_interpret-button.js` ≤ +48 B；CSS 预算为上限；<br>⑥ **QA**：④a、④b 与 ④d1 + ④d2（合做一次）需要独立 QA，④c 不需要；<br>⑦ **后续**：#1102 N1、N2、N3、N5、N7 排在 ④ 与 S74 第一项之后；`6761c79` 上 `blocked=` 为 58 个文件 / 59 行 | 范围 | `count-uiwrapup.out.txt`；S73 ④；#1091、#1099、#1102、#1104 评审与 QA；D1076、D1120、D1231、D1253、D1268 |
+| D1273 | S73 ④ UI 收尾（TL 已裁定，照提议通过；每个子 PR 开工与开 PR 前按实际 main 重算全站 `blocked=` 文件数与首屏）：<br>① **范围**：A 公司主表末列、B 390 px 顶栏复选框溢出、C UI-21 注释口径与经典滚动条复量、E FA-26 英文结果表头换行、F 输入失效不发解读请求、G 走查视口断言扣除 `--appbar-h`、H 合并 `explainDescribedBy`、I 投资中心 1440 × 900 首行结果进视口；<br>② **F 的做法**：共用 `InterpretButton` 在面板打开、`blocked` 非空且面板不在等待回答时关闭面板（按钮包一层 `onPanel` 记下面板的 `pending`，等待中的“等待”理由不触发，不中止请求）、不移焦点；29 个页面的 `blockedReason` 去掉 `\|\| opened`（28 页）或 `\|\| panel.open`（收入确认），`blocked=` 调用处不改；覆盖 D1120 的 `\|\| opened` 写法，超出 D1268 ②“不改调用方”的范围，改前 / 改后见 F 节表；另加兜底：带 `inputs` 的范围遇 400 请求无效时面板说“输入有误、未发给 AI”，贸易范围文字不变；<br>③ **D 关闭**：被阻断分支已在共用组件，各页理由计算按页不同，不抽取、不退回 Backlog；<br>④ **拆分与顺序**：④d1（共用 ✦ 与面板）、④d2（29 页）、④c（G、H，只改测试）、④a（A、C、B）、④b（E、I）五个文件不相交的子 PR；两条线并行、同时最多 2 个开发：线 1 ④d1 → ④d2，线 2 ④c → ④a → ④b；需新增测试文件或改另一线文件时改为串行<br>⑤ **预算**：首屏合计 ≤ +32 B（`6761c79` 为 153,550 B），④d1 面板路由与 chunk ≤ +200 B、`_interpret-button.js` ≤ +74 B、87 个 ✦ 页面路由各 ≤ +74 B、首屏 +0（TL 按 #1108 实测改定，原 +160 / +48 偏低且漏列页面路由）；④d2 的 29 个页面路由与 chunk 各 `=+0`（base 已含 ④d1 的 +74，对 base 只缩小）；CSS 预算为上限；<br>⑥ **QA**：④a、④b 与 ④d1 + ④d2（合做一次）需要独立 QA，④c 不需要；<br>⑦ **后续**：#1102 N1、N2、N3、N5、N7 排在 ④ 与 S74 第一项之后；`6761c79` 上 `blocked=` 为 58 个文件 / 59 行；<br>⑧ **f4 焦点**：带 `inputs` 的范围遇 400 后，焦点按现行 FOCUS-03 移到问题输入框，不是发送按钮（TL 裁定） | 范围 | `count-uiwrapup.out.txt`；S73 ④；#1091、#1099、#1102、#1104 评审与 QA；D1076、D1120、D1231、D1253、D1268 |
