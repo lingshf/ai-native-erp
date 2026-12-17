@@ -19,9 +19,12 @@ function validate(contract: ShellContract, response: Response, body: unknown): H
 }
 
 // Never rejects: a failed request or contract download is a network error, as before D1276.
-async function readHealth(signal: AbortSignal): Promise<HealthState> {
+async function readHealth(
+  signal: AbortSignal,
+  loadContract: typeof loadShellContract,
+): Promise<HealthState> {
   // D1276: the contract downloads in parallel with the request; first render never waits for it.
-  const shellContract = loadShellContract().catch(() => undefined);
+  const shellContract = loadContract().catch(() => undefined);
   let response: Response;
   try {
     response = await fetch("/api/v1/health", { signal });
@@ -38,14 +41,15 @@ async function readHealth(signal: AbortSignal): Promise<HealthState> {
   return contract ? validate(contract, response, body) : { kind: "networkError" };
 }
 
-export function useHealth(attempt: number): HealthState {
+// `loadContract` lets a test hold the contract download pending or make it fail.
+export function useHealth(attempt: number, loadContract = loadShellContract): HealthState {
   const [state, setState] = useState<HealthState>({ kind: "loading" });
-  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt explicitly triggers a new request on Retry.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt explicitly triggers a new request on Retry; loadContract is read once per attempt, so an inline loader cannot loop.
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
     setState({ kind: "loading" });
-    void readHealth(controller.signal).then((next) => {
+    void readHealth(controller.signal, loadContract).then((next) => {
       if (active) setState(next);
     });
     return () => {
