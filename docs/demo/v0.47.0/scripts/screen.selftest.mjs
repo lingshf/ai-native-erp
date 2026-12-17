@@ -30,6 +30,12 @@ test("rejects a box cut off by its scroll container, or a container that could n
   assert.equal(placementProblem("cell", box, viewport, { x: 0, y: 0, width: 200, height: 200 }), null);
 });
 
+test("a sub-pixel overshoot is not a cut, a whole pixel is", () => {
+  const frame = { x: 16, y: 0, width: 358, height: 100 };
+  assert.equal(placementProblem("cell", { x: 210.16, y: 10, width: 164, height: 40 }, viewport, frame), null);
+  assert.match(placementProblem("cell", { x: 211, y: 10, width: 164, height: 40 }, viewport, frame), /cut off by its container/u);
+});
+
 test("capture script declares every top-level const/let/var before the scenes start (TDZ guard)", () => {
   const lines = readFileSync(new URL("./capture-v0.47.0.mjs", import.meta.url), "utf8").split("\n");
   const start = lines.findIndex((line) => line.startsWith("await main();"));

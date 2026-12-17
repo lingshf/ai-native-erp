@@ -349,7 +349,7 @@ let browser;
 async function main() {
 browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
-  const scenes = [catalogue, flexibleBudget, capitalBudgeting, fa4Indirect, paymentCandidate, teachingOff, focusAnswer, fa5Ratios, ma7ActivityCosting, fa6BankReconciliation, ma8ProcessCosting, fa7BadDebtAllowance, ma9SpecialOrder, fa8InventoryCosting, ma10MakeOrBuy, ma11KeepOrDrop, ma12ProductMix, fa9WriteDown, fa10Appropriation, ma13InvestmentCenter, orderInterpret, journalInterpret, inventoryInterpret, quoteInterpret, invoiceListInterpret, fa11DeferredTax, ma15JobCosting, ma14TransferPricing, orderListInterpret, quoteListInterpret, invoiceDetailInterpret, fa12EquityMethod, fa13Consolidation, fa14LeaseLiability, costingPreview, costingPostReverse, fa15DebtInvestment, fa16FvociDebt, fa17FairValueInvestment, fa18ExpectedCreditLoss, fa19BondPayable, fa20Depreciation, processCostingPreview, activityCostingPostJournal, jobCostingGlCheck, settlementInterpret, adjustmentInterpret, ledgerInterpret, ma16VariableCosting, fa20UnitsOfProduction, fa21RevenueRecognition, eventInterpret, fxRateInterpret, accountInterpret, ma17SupportAllocation, dimensionInterpret, fa22IntangibleAssets, ma18JointProducts, fa23EarningsPerShare, ma19CashBudget, fa24Provisions, ma20EconomicOrderQuantity, fa25BorrowingCosts, fa9NetOffset, ma19NoBorrowing, ma21HighLow, ma21Tie, tradeTermsInterpret, tradeOtherRowBlocked, fa8AnswerLength, ma22SalesMix, ma22NotPositive, fa26Grant, fa26Widest, fa11Direction, fa27InvestmentProperty, fa27YearsExceed, fa28AssetGroupImpairment, ma23CostOfCapital, cashForecastBase, cashForecastGap, cashForecastExclude, bankImport, bankImportErrors, bankMatching, bankAdjustments, bankCompleteReopen, bankRefusalReverse, bankInterpret, bankVoided, accrualPaired, accrualYearEnd, accrualCloseBlock, scheduleInterpret, accrualJournalInterpret, accrualAskAi, sidebarAskAi, fa30Asset, fa30Equity, fa30CrossField, fa30Interpret, fa20Blocked, fa8Blocked, fa9Blocked, fa15Blocked, fa16Blocked, fa17Blocked, fa18Blocked, fa19Blocked, fa12Blocked, fa13Blocked, ma25CreditPolicy, ma26OptimalCash, fa31NonmonetaryExchange, fa32FxTranslation, fa33HeldForSale, ma27FinancialLeverage, fa14Blocked, fa10Blocked, fa11LossBlocked, fa7Blocked, ui19RoundTrip, ui20GroupedCatalogue, fa34SubsequentEvents, fa35ErrorCorrection, ma28DividendPolicy, ui18Step56Blocked, ui21StarColumn];
+  const scenes = [catalogue, flexibleBudget, capitalBudgeting, fa4Indirect, paymentCandidate, teachingOff, focusAnswer, fa5Ratios, ma7ActivityCosting, fa6BankReconciliation, ma8ProcessCosting, fa7BadDebtAllowance, ma9SpecialOrder, fa8InventoryCosting, ma10MakeOrBuy, ma11KeepOrDrop, ma12ProductMix, fa9WriteDown, fa10Appropriation, ma13InvestmentCenter, orderInterpret, journalInterpret, inventoryInterpret, quoteInterpret, invoiceListInterpret, fa11DeferredTax, ma15JobCosting, ma14TransferPricing, orderListInterpret, quoteListInterpret, invoiceDetailInterpret, fa12EquityMethod, fa13Consolidation, fa14LeaseLiability, costingPreview, costingPostReverse, fa15DebtInvestment, fa16FvociDebt, fa17FairValueInvestment, fa18ExpectedCreditLoss, fa19BondPayable, fa20Depreciation, processCostingPreview, activityCostingPostJournal, jobCostingGlCheck, settlementInterpret, adjustmentInterpret, ledgerInterpret, ma16VariableCosting, fa20UnitsOfProduction, fa21RevenueRecognition, eventInterpret, fxRateInterpret, accountInterpret, ma17SupportAllocation, dimensionInterpret, fa22IntangibleAssets, ma18JointProducts, fa23EarningsPerShare, ma19CashBudget, fa24Provisions, ma20EconomicOrderQuantity, fa25BorrowingCosts, fa9NetOffset, ma19NoBorrowing, ma21HighLow, ma21Tie, tradeTermsInterpret, tradeOtherRowBlocked, fa8AnswerLength, ma22SalesMix, ma22NotPositive, fa26Grant, fa26Widest, fa11Direction, fa27InvestmentProperty, fa27YearsExceed, fa28AssetGroupImpairment, ma23CostOfCapital, cashForecastBase, cashForecastGap, cashForecastExclude, bankImport, bankImportErrors, bankMatching, bankAdjustments, bankCompleteReopen, bankRefusalReverse, bankInterpret, bankVoided, accrualPaired, accrualYearEnd, accrualCloseBlock, scheduleInterpret, accrualJournalInterpret, accrualAskAi, sidebarAskAi, fa30Asset, fa30Equity, fa30CrossField, fa30Interpret, fa20Blocked, fa8Blocked, fa9Blocked, fa15Blocked, fa16Blocked, fa17Blocked, fa18Blocked, fa19Blocked, fa12Blocked, fa13Blocked, ma25CreditPolicy, ma26OptimalCash, fa31NonmonetaryExchange, fa32FxTranslation, fa33HeldForSale, ma27FinancialLeverage, fa14Blocked, fa10Blocked, fa11LossBlocked, fa7Blocked, ui19RoundTrip, ui20GroupedCatalogue, fa34SubsequentEvents, fa34NonAdjusting, sevBlocked, fa35ErrorCorrection, fa35Immaterial, ercBlocked, ma28DividendPolicy, ui18Step56Blocked, ui21StarColumn];
   const only = FAKE ? (process.env.ERP_CAPTURE_SCENES ?? '').split(',').filter(Boolean) : [];
   for (const name of only) must(scenes.some((scene) => scene.name === name), `unknown scene ${name}`);
   for (const combo of COMBOS) {
@@ -1053,9 +1053,10 @@ async function mustBeOnScreen(page, locator, what, within) {
   const uncovered = await target.evaluate((element) => {
     const rect = element.getBoundingClientRect();
     const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-    return top !== null && element.contains(top);
+    if (top !== null && element.contains(top)) return "";
+    return top === null ? "nothing" : `${top.tagName.toLowerCase()} "${(top.textContent ?? "").slice(0, 30)}"`;
   });
-  must(uncovered, `${what} is covered by another element`);
+  must(uncovered === "", `${what} is covered by another element (${uncovered})`);
 }
 
 /**
@@ -1229,10 +1230,12 @@ async function recordArrival(page, tag, id, action, route) {
   must(route.test(hash), `${tag} ${id} arrived at ${hash}, expected ${route}`);
 }
 
-async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also, anchor, route, still = false }) {
+async function calculatorInterpret({ page, combo, tag }, { id, table, figure, explain, name, answerFigure, also, anchor, route, still = false, setup }) {
   await generate(page, combo);
   await openSample(page, combo, id);
   if (route) await recordArrival(page, tag, id, `catalogue link "${L.open[combo.lang]} ${id}" clicked`, route);
+  // `setup` (v0.47.0): a step that changes the sample before the scene reads it, such as choosing the other branch of a yes/no input.
+  if (setup) await setup(page, combo);
   const results = anchor ? anchor(page, combo) : page.getByRole("table", { name: table[combo.lang], exact: true });
   await results.waitFor();
   // `still` (v0.42.0 scenes): the page is positioned once before each shot and the checks only observe.
@@ -3554,14 +3557,14 @@ function fa30Interpret(args) {
 }
 
 /** UI-18 step 1: an input is emptied, the results go, the ✦ opener stays focusable but aria-disabled with the visible reason as its title, and a click opens nothing. */
-async function uiBlocked({ page, combo, tag }, { id, route, field, explain, noteId, name, value = "" }) {
+async function uiBlocked({ page, combo, tag }, { id, route, field, explain, noteId, noteSelector = `#${noteId}`, name, value = "" }) {
   await generate(page, combo);
   await openSample(page, combo, id);
   await recordArrival(page, tag, id, `catalogue link "${L.open[combo.lang]} ${id}" clicked`, route);
   const opener = page.getByRole("button", { name: new RegExp(explain[combo.lang], "u") });
   await opener.first().waitFor();
   await page.locator(field).fill(value);
-  const note = page.locator(`#${noteId}`);
+  const note = page.locator(noteSelector);
   await until(page, async () => (await opener.first().getAttribute("aria-disabled")) === "true" && (await note.count()) === 1, `${tag} ${id} ✦ blocked`);
   const shown = async () => {
     await mustBeOnScreen(page, note, `${tag} ${id} blocked reason`);
@@ -3775,6 +3778,35 @@ async function ma28DividendPolicy(args) {
   await staleAfterEdit(args, { id: "MA-28", field: "#dvp-netIncome", value: "1000000.00", part: results, region: dvpResults(args.page), name: "113b-ma28-dividend-policy-stale", after: ["80,000.00"] });
 }
 
+/** Chooses the other branch of a yes/no input, then waits until the page shows `claim` in its results (the table and the claims follow the choice). */
+const chooseBranch = (select, value, results, claim) => async (page) => {
+  await page.locator(select).selectOption(value);
+  await until(page, async () => claim.test(await results(page).innerText()), `${select} = ${value}: the results do not carry ${claim}`);
+};
+
+// Scene 111c (FA-34): the condition did not exist at the reporting date, a non-adjusting event: every effect is 0.00 and the page only says it is disclosed in the notes. The answer repeats the typed provision and judgment and the same claim.
+async function fa34NonAdjusting(args) {
+  const results = sevResults(args.page).locator("table").first();
+  const claim = /非调整事项|non-adjusting event/u;
+  const claimShown = async (page) => must(claim.test(await sevResults(page).locator(".sev-claim").first().innerText()), `${args.tag} FA-34 non-adjusting: the first claim is not the non-adjusting one`);
+  await calculatorInterpret(args, { id: "FA-34", figure: money("0.00"), explain: L72.explainSev, name: "111c-fa34-non-adjusting", route: SEV_ROUTE, answerFigure: [plain("800000.00"), plain("1000000.00"), claim], anchor: () => results, also: claimShown, still: true, setup: chooseBranch("#sev-conditionExisted", "no", sevResults, claim) });
+}
+
+// Scene 112c (FA-35): an immaterial error is corrected in the current period: the expense 500,000.00, tax 125,000.00 and net profit 375,000.00 stay, the two opening adjustments are 0.00, and the claim says the error is not restated.
+async function fa35Immaterial(args) {
+  const results = ercResults(args.page).locator("table").first();
+  const claim = /不重要|immaterial/u;
+  const claimShown = async (page) => {
+    must(claim.test(await ercResults(page).locator(".erc-claim").first().innerText()), `${args.tag} FA-35 immaterial: the first claim is not the immaterial one`);
+    for (const figure of ["500,000.00", "125,000.00", "375,000.00", "0.00"]) must((await ercResults(page).innerText()).includes(figure), `${args.tag} FA-35 immaterial: the results do not carry ${figure}`);
+  };
+  await calculatorInterpret(args, { id: "FA-35", figure: money("375,000.00"), explain: L72.explainErc, name: "112c-fa35-immaterial", route: ERC_ROUTE, answerFigure: [plain("500000.00"), plain("375000.00"), claim], anchor: () => results, also: claimShown, still: true, setup: chooseBranch("#erc-material", "no", ercResults, claim) });
+}
+
+// Scenes 111d and 112d (UI-18 step 5): FA-34 and FA-35 with one input emptied; their blocked reason is the first note under the results heading.
+const sevBlocked = (args) => uiBlocked(args, { id: "FA-34", route: SEV_ROUTE, field: "#sev-recognisedProvision", explain: L72.explainSev, noteSelector: "section.sev-results > p.sev-note:first-of-type", name: "111d-fa34-blocked" });
+const ercBlocked = (args) => uiBlocked(args, { id: "FA-35", route: ERC_ROUTE, field: "#erc-recordedExpense", explain: L72.explainErc, noteSelector: "section.erc-results > p.erc-note:first-of-type", name: "112d-fa35-blocked" });
+
 // Scene 114 (UI-18 steps 5 and 6): the eight decision and costing pages, each with its first input emptied. The first input of the inputs section is the one emptied, so one table row covers every page.
 const STEP56 = [
   { id: "MA-9", slug: "special-order", route: /^#\/management\/special-order(\?|$)/u, explain: both("让 AI 解读这项决策", "Ask AI to interpret this decision") },
@@ -3811,6 +3843,8 @@ const starFits = (wrap, what) => async () => {
 
 // Scene 115 (UI-21): the ✦ column of the catalogue stays whole with the AI panel open (1440, 115) and closed (115b), and at 1024 closed (115c); 1024 open (115d) is the panel overlay by design (D947); 390 (115e) scrolls with the fade hint.
 async function ui21StarColumn({ page, combo, tag }) {
+  // The file name carries the width the shot has, not the 1440 of the tag.
+  const at = (width) => tag.replace(/\d+$/u, String(width));
   const table = await generate(page, combo);
   const wrap = page.locator(".grid-wrap", { has: table });
   await page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first().click();
@@ -3828,17 +3862,32 @@ async function ui21StarColumn({ page, combo, tag }) {
     await page.setViewportSize({ width: 1024, height: HEIGHT });
     const closed1024 = starFits(wrap.first(), `${tag} 1024 panel closed`);
     await closed1024();
-    await shoot(page, combo, `115c-ui21-star-column-1024-closed-${tag}`, { width: 1024, keepScroll: true, badgeOptional: true, check: closed1024 });
+    await shoot(page, combo, `115c-ui21-star-column-1024-closed-${at(1024)}`, { width: 1024, keepScroll: true, badgeOptional: true, check: closed1024 });
     await page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first().click();
     await page.getByText(L.badge[combo.lang]).first().waitFor();
     must((await page.locator("aside.ai-interpret").count()) === 1, `${tag} the panel did not open at 1024`);
-    await shoot(page, combo, `115d-ui21-star-column-1024-open-${tag}`, { width: 1024, keepScroll: true });
+    await shoot(page, combo, `115d-ui21-star-column-1024-open-${at(1024)}`, { width: 1024, keepScroll: true });
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 390, height: 844 });
-    const narrow = async () => must((await starColumn(wrap.first())).scrollHint, `${tag} 390: the catalogue card has no scroll hint`);
+    // The resize moves the page, so the card is revealed after it: its top comes on screen, then it is scrolled sideways to its end, where the ✦ column is.
+    await revealTop(page, wrap.first());
+    // At 390 px the sidebar is a sticky strip across the top: the card goes below it.
+    await wrap.first().evaluate((element, margin) => {
+      const strip = document.querySelector("aside.sidebar");
+      const covered = strip ? strip.getBoundingClientRect().bottom + margin - element.getBoundingClientRect().top : 0;
+      if (covered > 0) window.scrollBy(0, -covered);
+      element.scrollLeft = element.scrollWidth;
+    }, REVEAL_MARGIN);
+    const starHeader = wrap.first().locator("thead th:last-child");
+    const firstStar = wrap.first().locator("td:last-child > .btn").first();
+    const narrow = async () => {
+      must((await starColumn(wrap.first())).scrollHint, `${tag} 390: the catalogue card has no scroll hint`);
+      await mustBeOnScreen(page, starHeader, `${tag} 390 ✦ column header`, wrap.first());
+      await mustBeOnScreen(page, firstStar, `${tag} 390 first ✦ button`, wrap.first());
+    };
     await narrow();
     log.push({ step: `${tag} ✦ column`, narrow: await starColumn(wrap.first()) });
-    await shoot(page, combo, `115e-ui21-star-column-390-${tag}`, { width: 390, keepScroll: true, badgeOptional: true, check: narrow });
+    await shoot(page, combo, `115e-ui21-star-column-390-${at(390)}`, { width: 390, keepScroll: true, badgeOptional: true, check: narrow });
   } finally {
     await page.setViewportSize({ width: WIDTH, height: HEIGHT });
   }

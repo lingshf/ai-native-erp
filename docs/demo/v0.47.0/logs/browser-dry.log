@@ -1,8 +1,8 @@
-day=2026-12-16 start=2026-12-16 14:20:31 -08:00
-web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-16T22:20:26.6016382Z head-commit=2026-12-16T19:22:11.0000000Z
-demo-account=erp-demo-d00cc013-a6c6-4701-b674-1474380ecdd9 (under TEMP)
-prepared %TEMP%\erp-demo-d00cc013-a6c6-4701-b674-1474380ecdd9\demo.sqlite 2026
-ready port=4410 pid=29012 at=14:20:46
+day=2026-12-17 start=2026-12-16 16:22:06 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-17T00:22:01.9293054Z head-commit=2026-12-16T19:22:11.0000000Z
+demo-account=erp-demo-f6e58b62-45eb-4390-9c2e-ea0fb84b82ef (under TEMP)
+prepared %TEMP%\erp-demo-f6e58b62-45eb-4390-9c2e-ea0fb84b82ef\demo.sqlite 2026
+ready port=4410 pid=32424 at=16:22:20
 ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
 posted PARTY AP-DEMO 11300
 posted PARTY2 AP-DEMO2 11300
@@ -42,12 +42,12 @@ seeded accrual company ACPEN
 seeded accrual company ACYEN
 seeded accrual company ACAEN
 seeded accrual company ACBEN
-capture done shots=352
+capture done shots=360
 capture exit 0
 account receipt: 8 files -> <evidence>\dry\account-receipt.txt
 cleanup ok
 cleanup evidence: helper exit=0
-cleanup evidence: receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=6dcb9455cffe2a1b664a920382a18d43ffbcde7a3e1d527e142cbdafa5714833
-cleanup evidence: account path=%TEMP%\erp-demo-d00cc013-a6c6-4701-b674-1474380ecdd9 exists=False
+cleanup evidence: receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=50227f14c2b5f50ab109fcf6f314e719c80d450b256ede4459eaec7dde7c54e8
+cleanup evidence: account path=%TEMP%\erp-demo-f6e58b62-45eb-4390-9c2e-ea0fb84b82ef exists=False
 cleanup evidence: port=4410 listening=False
-step=browser-dry exit=0 at=2026-12-16T14:45:53.6504782-08:00
+step=browser-dry exit=0 at=2026-12-16T16:48:26.0167545-08:00

@@ -104,13 +104,18 @@ const FA32_ANSWER = "演示解读：资产与负债折算为 14,200,000.00 元�
 const FA33_ANSWER = "演示解读：划分为持有待售时减记 50,000.00，划分后账面价值 500,000.00。转回 25,000.00，期末账面价值 525,000.00。 Demo template: written down by 50,000.00 at classification; carrying amount after classification 500,000.00. 25,000.00 is reversed; closing carrying amount 525,000.00.";
 const FLV_ANSWER = "演示解读：息税前利润 1,600,000.00，经营杠杆系数 1.88；方案甲每股收益 0.8125，方案乙每股收益 0.8250。无差别点息税前利润 1,500,000.00，每股收益 0.7500，预计息税前利润高于它，增加债务更优。 Demo template: EBIT 1,600,000.00, operating leverage 1.88; plan A EPS 0.8125, plan B EPS 0.8250. At the indifference EBIT of 1,500,000.00 the EPS is 0.7500; EBIT is above it, so debt is better.";
 const FA34_ANSWER = "演示解读：已确认的预计负债 800,000.00，判决赔偿额 1,000,000.00。日后调整事项，净利润调减 150,000.00，未分配利润调减 135,000.00。 Demo template: provision 800,000.00, settlement 1,000,000.00. An adjusting event: net profit decreases by 150,000.00 and retained earnings by 135,000.00.";
+const SEV_NO_TEXT = "资产负债表日不存在该状况，属于非调整事项，不调整报告年度报表，只在附注中披露。 Non-adjusting event 0.00 0.00 0.00 0.00 0.00";
+const ERC_NO_TEXT = "该前期差错不重要，不追溯重述，直接计入本期损益。 The error is immaterial 500,000.00 125,000.00 375,000.00 0.00 0.00";
+const FA34_NO_ANSWER = "演示解读：已确认的预计负债 800,000.00，判决赔偿额 1,000,000.00。资产负债表日不存在该状况，属于非调整事项。 Demo template: provision 800,000.00, settlement 1,000,000.00. This is a non-adjusting event.";
+const FA35_NO_ANSWER = "演示解读：原已确认的费用 0.00，应确认的费用 500,000.00。该前期差错不重要，直接计入本期损益，净利润 375,000.00。 Demo template: recorded expense 0.00, correct expense 500,000.00. The prior-period error is immaterial, net profit 375,000.00.";
 const FA35_ANSWER = "演示解读：原已确认的费用 0.00，应确认的费用 500,000.00。净利润调减 375,000.00，年初未分配利润调减 337,500.00。 Demo template: recorded expense 0.00, correct expense 500,000.00. Net profit decreases by 375,000.00, opening undistributed profit by 337,500.00.";
 const MA28_ANSWER = "演示解读：本年净利润 2,000,000.00，下年投资所需资金 1,800,000.00，权益资金比例 60.00%。留存收益：剩余股利政策 1,080,000.00，固定股利支付率政策 1,200,000.00。 Demo template: net income 2,000,000.00, capital needed 1,800,000.00, equity share 60.00%. Retained earnings: 1,080,000.00 residual, 1,200,000.00 fixed payout.";
 const STEP56_ANSWER = "演示解读：这是演示模式的模板。 Demo interpretation: a template.";const SAMPLE_ROUTES = { "FA-34": "#/subsequent-events?company=X", "FA-35": "#/error-correction?company=X", "MA-28": "#/management/dividend-policy?company=X", "MA-7": "#/management/activity-costing?company=X", "MA-8": "#/management/process-costing?company=X", "MA-9": "#/management/special-order?company=X", "MA-10": "#/management/make-or-buy?company=X", "MA-11": "#/management/keep-or-drop?company=X", "MA-12": "#/management/product-mix?company=X", "MA-15": "#/management/job-costing?company=X", "MA-16": "#/management/variable-costing?company=X", "FA-31": "#/nonmonetary-exchange?company=X", "FA-32": "#/fx-statement-translation?company=X", "FA-33": "#/held-for-sale?company=X", "MA-27": "#/management/financial-leverage?company=X", "FA-14": "#/lease-liability?company=X", "FA-10": "#/profit-appropriation?company=X", "FA-7": "#/bad-debt-allowance?company=X", "FA-23": "#/earnings-per-share?company=X", "MA-19": "#/management/cash-budget?company=X", "FA-24": "#/provisions?company=X", "MA-20": "#/management/economic-order-quantity?company=X", "FA-25": "#/borrowing-costs?company=X", "MA-21": "#/management/high-low?company=X", "FA-8": "#/inventory-costing?company=X", "FA-11": "#/deferred-tax?company=X", "MA-22": "#/management/sales-mix?company=X", "FA-26": "#/government-grants?company=X", "FA-27": "#/investment-property?company=X", "FA-28": "#/asset-group-impairment?company=X", "FA-30": "#/debt-restructuring?company=X", "FA-20": "#/fixed-asset-depreciation?company=X", "FA-9": "#/inventory-write-down?company=X", "MA-23": "#/management/cost-of-capital?company=X", "MA-25": "#/management/credit-policy?company=X", "MA-26": "#/management/optimal-cash-balance?company=X", "FA-15": "#/debt-investment?company=X", "FA-16": "#/fvoci-debt?company=X", "FA-17": "#/fair-value-investment?company=X", "FA-18": "#/expected-credit-loss?company=X", "FA-19": "#/bond-payable?company=X", "FA-12": "#/equity-method?company=X", "FA-13": "#/consolidation-elimination?company=X" };
 // UI-18 buttons that a blocked page keeps aria-disabled (step 1: FA-20, FA-8, FA-9; step 2: the seven finance pages).
-const BLOCKED_BUTTON = "解读这项折旧|Explain this depreciation|让 AI 解读计价方法|Ask AI to interpret these methods|让 AI 解读存货跌价准备|Ask AI to interpret this write-down|解读这项债权投资|Explain this debt investment|解读这项其他债权投资|Explain this FVOCI debt investment|解读这两种处理|Explain both treatments|解读这项减值|Explain this impairment|解读这只可转债|Explain this convertible bond|解读这笔投资|Explain this investment|解读这张底稿|Explain this worksheet|解读这项租赁|Explain this lease|让 AI 解读这次利润分配|Ask AI to interpret this appropriation|解读这笔所得税|Explain this income tax|让 AI 解读坏账准备|Ask AI to interpret this allowance|解读财务杠杆与无差别点|Interpret the leverage and EPS indifference point|让 AI 解读这项决策|Ask AI to interpret this decision|让 AI 解读产品组合|Ask AI to interpret this product mix|让 AI 解读这组对照|让 AI 解读这张对照表|Ask AI to interpret this comparison|解读这组订单成本|Explain these job costs|解读两法利润差额|Explain the profit difference";
+const BLOCKED_BUTTON = "解读这项折旧|Explain this depreciation|让 AI 解读计价方法|Ask AI to interpret these methods|让 AI 解读存货跌价准备|Ask AI to interpret this write-down|解读这项债权投资|Explain this debt investment|解读这项其他债权投资|Explain this FVOCI debt investment|解读这两种处理|Explain both treatments|解读这项减值|Explain this impairment|解读这只可转债|Explain this convertible bond|解读这笔投资|Explain this investment|解读这张底稿|Explain this worksheet|解读这项租赁|Explain this lease|让 AI 解读这次利润分配|Ask AI to interpret this appropriation|解读这笔所得税|Explain this income tax|让 AI 解读坏账准备|Ask AI to interpret this allowance|解读财务杠杆与无差别点|Interpret the leverage and EPS indifference point|让 AI 解读这项决策|Ask AI to interpret this decision|让 AI 解读产品组合|Ask AI to interpret this product mix|让 AI 解读这组对照|让 AI 解读这张对照表|Ask AI to interpret this comparison|解读这组订单成本|Explain these job costs|解读两法利润差额|Explain the profit difference|解读日后调整事项|Interpret the event after the reporting period|解读前期差错更正|Interpret the prior-period error correction";
 const BLOCKED_NOTE = "(?:depreciation|inventory-costing|write-down|debt-investment|fvoci-debt|fair-value-investment|expected-credit-loss|bond-payable|equity-method|consolidation|lease-liability|appropriation|deferred-tax|bad-debt|special-order|make-or-buy|keep-or-drop|product-mix|activity-costing|process-costing|job-costing|variable-costing)-blocked";
-const BLOCKED_ROUTES = "fixed-asset-depreciation|inventory-costing|inventory-write-down|debt-investment|fvoci-debt|fair-value-investment|expected-credit-loss|bond-payable|equity-method|consolidation-elimination|lease-liability|profit-appropriation|deferred-tax|bad-debt-allowance|management/(?:financial-leverage|special-order|make-or-buy|keep-or-drop|product-mix|activity-costing|process-costing|job-costing|variable-costing)";
+const BLOCKED_NOTE_LOC = `(?:#${BLOCKED_NOTE}|section\\.(?:sev|erc)-results > p\\.(?:sev|erc)-note:first-of-type)`;
+const BLOCKED_ROUTES = "fixed-asset-depreciation|inventory-costing|inventory-write-down|debt-investment|fvoci-debt|fair-value-investment|expected-credit-loss|bond-payable|equity-method|consolidation-elimination|lease-liability|profit-appropriation|deferred-tax|bad-debt-allowance|subsequent-events|error-correction|management/(?:financial-leverage|special-order|make-or-buy|keep-or-drop|product-mix|activity-costing|process-costing|job-costing|variable-costing)";
 class Loc {
   constructor(page, desc) {
     this.page = page;
@@ -212,7 +217,7 @@ class Loc {
     if (/gg-cost/u.test(this.desc)) this.page.ggWide = value === "999999999.99";
     if (/#ip-life/u.test(this.desc)) this.page.ipInvalid = value === "2";
     if (/#dr-allowance/u.test(this.desc)) this.page.drInvalid = value === "1000000.01";
-    if (/#depreciation-cost|#inventory-costing-openingQuantity|#write-down-1-cost|#debt-investment-faceValue|#fvoci-debt-faceValue|#fair-value-investment-purchasePrice|#expected-credit-loss-faceValue|#bond-payable-faceValue|#equity-method-cost|#consolidation-cost|#lease-liability-payment|#appropriation-netProfit|#bad-debt-existingAllowance|#flv-existingInterest|-inputs"\] input >> nth=0/u.test(this.desc)) this.page.uiBlocked = value === "";
+    if (/#depreciation-cost|#inventory-costing-openingQuantity|#write-down-1-cost|#debt-investment-faceValue|#fvoci-debt-faceValue|#fair-value-investment-purchasePrice|#expected-credit-loss-faceValue|#bond-payable-faceValue|#equity-method-cost|#consolidation-cost|#lease-liability-payment|#appropriation-netProfit|#bad-debt-existingAllowance|#sev-recognisedProvision|#erc-recordedExpense|#flv-existingInterest|-inputs"\] input >> nth=0/u.test(this.desc)) this.page.uiBlocked = value === "";
     if (/#deferred-tax-accountingProfit/u.test(this.desc)) this.page.uiBlocked = value === "-5000000.00";
     (this.page.fills ??= {})[this.desc] = value;
     if (/cash-capitalSpending-1/u.test(this.desc)) this.page.lastGoto = "#/management/cash-budget?company=DEFAULT";
@@ -224,6 +229,8 @@ class Loc {
   }
   async focus() {}
   async selectOption(value) {
+    if (/#sev-conditionExisted/u.test(this.desc)) this.page.sevNo = value === "no";
+    if (/#erc-material/u.test(this.desc)) this.page.ercNo = value === "no";
     (this.page.fills ??= {})[this.desc] = value;
   }
   async check() {
@@ -262,6 +269,8 @@ class Loc {
     if (process.env.ERP_FAKE_FIRSTGLOFF && this.page.answered && /(与总账核对：在产品|General ledger check: work in process)/u.test(this.desc)) return { x: 300, y: -500, width: 1000, height: 400 };
     if (process.env.ERP_FAKE_MA14LASTCLIP && /css\(thead th\)>last/u.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
     if (process.env.ERP_FAKE_MA14CLIP && /css\(thead th\)>nth\(1\)/u.test(this.desc) && /ma14|MA-14|transfer|comparison|比较|对比/iu.test(this.desc)) return { x: 1439, y: 120, width: 200, height: 30 };
+    // A narrow window (scene 115e): the box shrinks to fit inside it.
+    if (this.page.size && this.page.size.width < 1000) return { x: 8, y: 120, width: this.page.size.width - 16, height: 400 };
     return { x: 300, y: 120, width: 1000, height: 400 };
   }
   async isVisible() {
@@ -336,7 +345,7 @@ class Loc {
     if (/dr-results-body/u.test(d) && this.page.drInvalid) return 0;
     if (/aside\.ai-interpret|ai-interpret article\.ai-result/u.test(d) && (this.page.uiBlocked || this.page.drInvalid)) return 0;
     if (/css\(aside\.ai-interpret\)$/u.test(d)) return 1;
-    if (new RegExp(`css\\(#${BLOCKED_NOTE}\\)$`, "u").test(d)) return this.page.uiBlocked ? 1 : 0;
+    if (new RegExp(`css\\(${BLOCKED_NOTE_LOC}\\)$`, "u").test(d)) return this.page.uiBlocked ? 1 : 0;
     if (/css\(\.cf-below-text\)$/u.test(d)) return /company=FC27|cash-forecast/u.test(this.page.hash ?? "") && this.page.fills && Object.entries(this.page.fills).some(([k, v]) => /cf-arDelay/u.test(k) && v === "7") ? 1 : 0;
     const voided = /company=BK(?:ZH|EN)89V\b/u.test(this.page.hash ?? "");
     if (/role\(button,\/?(解读对账单|Interpret the statement)/u.test(d)) return voided ? 0 : COUNTS.other;
@@ -384,7 +393,7 @@ class Loc {
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
     if (/css\(h4\.textbook-section-title\)>nth\(0\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Financial accounting (FA) · 35 samples" : "财务会计（FA） · 35 个样例";
     if (/css\(h4\.textbook-section-title\)>nth\(1\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Management accounting (MA) · 28 samples" : "管理会计（MA） · 28 个样例";
-    if (new RegExp(`css\\(#${BLOCKED_NOTE}\\)$`, "u").test(d)) return "BLOCKED-REASON";
+    if (new RegExp(`css\\(${BLOCKED_NOTE_LOC}\\)$`, "u").test(d)) return "BLOCKED-REASON";
     if (/css\(\.nav-results\)/u.test(d)) return "搜索结果（0） 没有匹配的页面。 Results (0) No matching pages.";
     if (/#\/(deferral-schedules\/|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;
     if (process.env.ERP_FAKE_NOTABLEFIGURE && /eps-table|cash-table|prov-table|eoq-costs-table|bc-totals-table/u.test(d)) return "no figures";
@@ -393,6 +402,8 @@ class Loc {
     if (process.env.ERP_FAKE_NOGLFIGURE && /role\(region,\D{0,6}(与总账核对|General ledger check)/u.test(d)) return "no figures";
     if (/sm-mix-table/u.test(d) && this.page.smNegative) return `组合单位边际贡献 W −10.00 Mix unit contribution W −10.00${process.env.ERP_FAKE_NEWTARGET ? " 保本销售额 0.00" : ""}`;
     if (/sm-products-table/u.test(d) && this.page.smNegative) return "产品 C 单位边际贡献 −36.00 Product C unit contribution −36.00";
+    if (/sev-results-body|sev-claim/u.test(d) && this.page.sevNo) return SEV_NO_TEXT;
+    if (/erc-results-body|erc-claim/u.test(d) && this.page.ercNo) return ERC_NO_TEXT;
     if (/ai-interpret-answer/u.test(d) && !process.env.ERP_FAKE_BADFIGURE) {
       const hash = this.page.hash ?? "";
       if (/#\/debt-restructuring/u.test(hash)) return DR_ANSWER[this.page.prefs?.language === "en" ? "en" : "zh"];
@@ -406,8 +417,8 @@ class Loc {
       if (/#\/fx-statement-translation/u.test(hash)) return FA32_ANSWER;
       if (/#\/held-for-sale/u.test(hash)) return FA33_ANSWER;
       if (/#\/management\/financial-leverage/u.test(hash)) return FLV_ANSWER;
-      if (/#\/subsequent-events/u.test(hash)) return FA34_ANSWER;
-      if (/#\/error-correction/u.test(hash)) return FA35_ANSWER;
+      if (/#\/subsequent-events/u.test(hash)) return this.page.sevNo ? FA34_NO_ANSWER : FA34_ANSWER;
+      if (/#\/error-correction/u.test(hash)) return this.page.ercNo ? FA35_NO_ANSWER : FA35_ANSWER;
       if (/#\/management\/dividend-policy/u.test(hash)) return MA28_ANSWER;
       if (/#\/bank-statements/u.test(hash)) return BANK_ANSWER;
     }
@@ -466,7 +477,8 @@ class Loc {
   }
   async evaluate(fn) {
     const source = String(fn);
-    if (source.includes("elementFromPoint")) return true;
+    // mustBeOnScreen answers "" for an uncovered element; the cell check answers true.
+    if (source.includes("elementFromPoint")) return source.includes("bound.every") ? true : "";
     if (source.includes("scrollIntoView")) {
       // Post-send FA-26 layout (real Chrome, Gate 2): the answer sits below the 50-row table, so year 26 and the answer are never on screen together; the notes frame shows both.
       this.page.ggFocus = /nth\(25\)(?:>first)?$/u.test(this.desc) ? "row" : /ai-interpret-answer/u.test(this.desc) ? "answer" : "other";
@@ -567,7 +579,8 @@ class Page extends Loc {
     if (source.includes("fetch(")) return "reversed";
     if (source.includes("scrollBy")) return undefined;
     if (source.includes("bound.every") && process.env.ERP_FAKE_CELLSOFF) return false;
-    if (source.includes("elementFromPoint") || source.includes("34.94")) return true;
+    if (source.includes("elementFromPoint")) return source.includes("bound.every") ? true : "";
+    if (source.includes("34.94")) return true;
     throw new Error(`fake browser: unsupported page.evaluate ${source.slice(0, 60)}`);
   }
 }
