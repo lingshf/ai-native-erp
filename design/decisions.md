@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 39 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 40 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1301,3 +1301,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1269 | 表 | S72 末新增 Backlog 项的排序（TL 已裁定，照提议通过 | [design/tasks/S73.md:135](tasks/S73.md) |
 | D1270 | 表 | UI-22 设计（TL 已裁定，照提议通过，含懒加载 chunk 预算）：<br>① 根因：面板 `aside` 是唯一… | [design/tasks/UI-22-panel-title-sticky.md:195](tasks/UI-22-panel-title-sticky.md) |
 | D1271 | 表 | FAMA-69 设计：新增 FA-36 会计政策变更计算器 `/accounting-policy-change`（导航… | [design/tasks/FAMA-69-accounting-policy-change.md:413](tasks/FAMA-69-accounting-policy-change.md) |
+| D1272 | 表 | UI-18 第 7 步（TL 已裁定，照提议通过 | [design/tasks/UI-18-step7-performance-evaluation.md:272](tasks/UI-18-step7-performance-evaluation.md)；[design/tasks/UI-18-step7-performance-evaluation.md:11](tasks/UI-18-step7-performance-evaluation.md) |

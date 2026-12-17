@@ -1,0 +1,83 @@
+commit cc2de9d87ba70376808207ed43db6184f8acf67f
+A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
+  /management/segments               management/Segments.tsx                      disabled 0 (-)  blocked= 0 (-)  describedby 0 (-)
+  /management/investment-center      management/InvestmentCenter.tsx              disabled 1 (:80)  blocked= 0 (-)  describedby 1 (:81)
+  /management/transfer-pricing       management/TransferPricing.tsx               disabled 1 (:80)  blocked= 0 (-)  describedby 1 (:81)
+  /management/economic-value-added   economic-value-added/EconomicValueAdded.tsx  disabled 0 (-)  blocked= 1 (:118)  describedby 0 (-)
+B. packages/web/src
+  blocked= 56 lines / 55 files; hand-written disabled 6 lines
+C. tests: lines containing 'disabled'
+  segments*: 1
+    packages/web/test/segments.test.tsx:100:    expect((propose() as HTMLButtonElement).disabled).toBe(true);
+  investment-center*: 6
+    packages/web/test/investment-center-keys.test.tsx:77:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/investment-center-keys.test.tsx:81:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/investment-center.test.tsx:148:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/investment-center.test.tsx:162:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/investment-center.test.tsx:229:      expect(explain(zh).disabled).toBe(true);
+    packages/web/test/investment-center.test.tsx:247:    expect(explain(zh).disabled).toBe(true);
+  transfer-pricing*: 4
+    packages/web/test/transfer-pricing-keys.test.tsx:76:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/transfer-pricing-keys.test.tsx:80:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/transfer-pricing.test.tsx:153:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/transfer-pricing.test.tsx:169:    expect(explain(zh).disabled).toBe(true);
+  economic-value-added*: 6
+    packages/web/test/economic-value-added-races.test.tsx:88:    expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/economic-value-added-races.test.tsx:91:    expect(field("costRate").disabled).toBe(false);
+    packages/web/test/economic-value-added-races.test.tsx:103:    expect(field("construction").disabled).toBe(false);
+    packages/web/test/economic-value-added-support.tsx:82:export const usable = () => explain().getAttribute("aria-disabled") === null;
+    packages/web/test/economic-value-added-support.tsx:85:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+    packages/web/test/economic-value-added.test.tsx:41:  expect(explain().getAttribute("aria-disabled")).toBe("true");
+  TOTAL 17
+D1. this step's four CSS files
+  management/segments.css (28 lines, 5 selectors): 0 duplicate(s)
+  management/investment-center.css (97 lines, 24 selectors): 3 duplicate(s)
+    .investment-decisions  [(top level)]  :8, :13
+    .investment-accept  [(top level)]  :72, :76
+    .investment-reject  [(top level)]  :73, :79
+  management/transfer-pricing.css (116 lines, 28 selectors): 5 duplicate(s)
+    .transfer-range  [(top level)]  :8, :14
+    .transfer-conflict  [(top level)]  :21, :100
+    .transfer-yes  [(top level)]  :85, :90
+    .transfer-no  [(top level)]  :86, :93
+    .transfer-flag  [(top level)]  :87, :96
+  economic-value-added/economic-value-added.css (90 lines, 23 selectors): 2 duplicate(s)
+    .eva-note  [(top level)]  :16, :19
+    .eva .eva-emphasis  [(top level)]  :75, :78
+  TOTAL duplicate selectors: 10 in 4 files
+D2. steps 2 to 6's thirty-four CSS files (regression)
+  financial-instruments/debt-investment.css (88 lines, 24 selectors): 0 duplicate(s)
+  financial-instruments/fvoci-debt.css (100 lines, 26 selectors): 0 duplicate(s)
+  financial-instruments/fair-value-investment.css (112 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/expected-credit-loss.css (109 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/bond-payable.css (102 lines, 26 selectors): 0 duplicate(s)
+  long-term-investment/equity-method.css (110 lines, 30 selectors): 0 duplicate(s)
+  consolidation/consolidation.css (131 lines, 36 selectors): 0 duplicate(s)
+  asset-group-impairment/asset-group-impairment.css (89 lines, 24 selectors): 0 duplicate(s)
+  borrowing-costs/borrowing-costs.css (86 lines, 25 selectors): 0 duplicate(s)
+  government-grant/government-grant.css (73 lines, 19 selectors): 0 duplicate(s)
+  investment-property/investment-property.css (73 lines, 19 selectors): 0 duplicate(s)
+  lease/lease-liability.css (102 lines, 27 selectors): 0 duplicate(s)
+  provisions/provisions.css (91 lines, 27 selectors): 0 duplicate(s)
+  equity/profit-appropriation.css (93 lines, 24 selectors): 0 duplicate(s)
+  earnings/earnings-per-share.css (110 lines, 28 selectors): 0 duplicate(s)
+  share-based-payment/share-based-payment.css (96 lines, 25 selectors): 0 duplicate(s)
+  debt-restructuring/debt-restructuring.css (111 lines, 27 selectors): 0 duplicate(s)
+  revenue/revenue-recognition.css (101 lines, 31 selectors): 0 duplicate(s)
+  income-tax/deferred-tax.css (107 lines, 32 selectors): 0 duplicate(s)
+  receivables/bad-debt-allowance.css (101 lines, 30 selectors): 0 duplicate(s)
+  management/cvp.css (41 lines, 8 selectors): 0 duplicate(s)
+  sales-mix/sales-mix.css (79 lines, 23 selectors): 0 duplicate(s)
+  management/special-order.css (112 lines, 30 selectors): 0 duplicate(s)
+  management/make-or-buy.css (120 lines, 33 selectors): 0 duplicate(s)
+  management/keep-or-drop.css (116 lines, 31 selectors): 0 duplicate(s)
+  management/product-mix.css (101 lines, 29 selectors): 0 duplicate(s)
+  management/activity-costing.css (61 lines, 17 selectors): 0 duplicate(s)
+  management/process-costing.css (102 lines, 24 selectors): 0 duplicate(s)
+  management/job-costing.css (97 lines, 28 selectors): 0 duplicate(s)
+  management/support-allocation.css (110 lines, 28 selectors): 0 duplicate(s)
+  management/joint-products.css (107 lines, 28 selectors): 0 duplicate(s)
+  management/variable-costing.css (103 lines, 29 selectors): 0 duplicate(s)
+  management/variance.css (87 lines, 21 selectors): 0 duplicate(s)
+  high-low/high-low.css (85 lines, 25 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 0 in 34 files
