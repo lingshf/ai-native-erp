@@ -358,3 +358,18 @@ it("lets a request finish when an input fails while waiting, then closes (f8, f3
   expect((await findAnswer()).textContent).toContain("fresh");
   expect(page.toggles).toEqual([true, false, true]);
 });
+
+it("returns focus to ✦ when Cancel ends the wait behind an invalid input (S73 F1)", async () => {
+  serveHeld();
+  const page = renderBlockingPage();
+  await openReady();
+  send();
+  const cancel = await findCancel();
+  page.edit("");
+  cancel.focus();
+  fireEvent.click(cancel);
+  expect(screen.queryByRole("complementary")).toBeNull();
+  expect(document.activeElement).toBe(page.opener);
+  expect(interpretCalls()[0]?.[1]?.signal?.aborted).toBe(true);
+  expect(page.toggles).toEqual([true, false]);
+});

@@ -14,8 +14,9 @@ const words = { zh: "AI 解读", en: "AI interpret" } as const;
  * button stays focusable with `aria-disabled` and that title, and clicks do nothing.
  * `onToggle` (D1115) hears each click's new open state at once, before the panel has loaded.
  * A changed `abortKey` (D1124) cancels the open panel's pending request as its Cancel button does.
- * A `blocked` that arrives while the panel is open and not waiting (D1273 ②) closes it, without
- * moving focus; while it waits, the page's "waiting" reason leaves it open.
+ * A `blocked` that arrives while the panel is open and not waiting (D1273 ②) closes it, leaving
+ * focus where it is unless it was inside the panel (e.g. on Cancel), when it returns to ✦ (S73 F1);
+ * while it waits, the page's "waiting" reason leaves it open.
  */
 export function InterpretButton({
   target,
@@ -50,6 +51,8 @@ export function InterpretButton({
   const closesOnBlocked = open && Boolean(blocked) && !panelPending.current;
   useLayoutEffect(() => {
     if (!closesOnBlocked) return;
+    // S73 F1: focus in the panel (e.g. on Cancel) would fall to `body` when it unmounts.
+    if (document.activeElement?.closest(".ai-interpret")) button.current?.focus();
     setOpen(false);
     onToggle?.(false);
   });
