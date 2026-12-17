@@ -45,7 +45,7 @@
 
 - slot 阶段 gate-snapshot：`snapshots=28 rows=162 errors=0 timedOut=false exit=0`（`logs/gate-snapshot.stdout.log`）。
 - 回执（各 10 行，原始字节 sha256）：dry `50227f14c2b5f50ab109fcf6f314e719c80d450b256ede4459eaec7dde7c54e8`，slot `ac409bf7198a16fec2e5bf54be58e473680e71798245949467d57290996ce30b`；两个账套均 `exists=False`，端口 4410 未监听（`logs/window-cleanup-evidence.txt`）。
-- **截图张数**：真 Chrome 正式阶段 **360 张 PNG 加 1 个 `capture-log.json`**（`shots/`），`capture done shots=360`（`logs/runner-slot.out.log`）；dry 阶段同为 360 张（仅 slot 阶段入库）。假浏览器自测 358 张；差 2 张是 `74c`、`74d` 两张 en-green 滚动截图（沿用 v0.45.0 起的同一差异，根因另立项调查）。
+- **截图张数**：真 Chrome 正式阶段 **360 张 PNG 加 1 个 `capture-log.json`**（`shots/`），`capture done shots=360`（`logs/runner-slot.out.log`）；dry 阶段同为 360 张（仅 slot 阶段入库）。假浏览器自测此前为 358 张，差 2 张是 `74c`、`74d` 两张 en-green 滚动截图；根因已查明：假浏览器没有模拟 en 下 FA-26 表超出外框（见 `scripts/README.md`），v0.47.0 发布后在 S72 ③ 中修正为 360 张。
 - 本版新增场景均有截图：111/111b（FA-34）、111c（非调整事项：条件不存在，影响表全为 0.00，论断与 ✦ 答案）、111d（FA-34 ✦ 阻断态）、112/112b（FA-35）、112c（不重要差错：计入本期损益，表、论断与 ✦ 答案）、112d（FA-35 ✦ 阻断态）、113/113b（MA-28），含旧答案仍在的失效态；114a–h（UI-18 第 5、6 步，8 页 ✦ 阻断）；115/115b–e（UI-21 公司页 ✦ 列：1440 px 面板展开 / 收起，1024 px 收起 / 展开，390 px 滚到目录卡与 ✦ 列后拍摄，文件名后缀为真实宽度 1024 / 390）；`01-catalogue-63-*` 为目录 63 行；110 的分组标题为 35 FA / 28 MA。
 
 ## 5 已知缺口与未提交项
