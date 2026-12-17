@@ -6,7 +6,9 @@ Usage (from the repository root):
 Every file is read with `git grep` / `git show` at <commit>, so the working tree does not matter.
 Sections:
   A. packages/web/src: `blocked=` (lines / files) and hand-written `disabled` lines (UI-18 rule);
-  B. pages that keep the ✦ usable while its panel is open (the FAMA-42 / D1120 rule `|| opened)`);
+  B. pages that keep the ✦ usable while its panel is open (the FAMA-42 / D1120 rule `|| opened)`,
+     and RevenueRecognition's `|| panel.open)`), and pages whose reason is the panel's own pending
+     text first (`if (panel.pending) return`): a non-empty `blocked` does not always mean bad inputs;
   C. interpretation scopes in core/contracts/ai-interpret.ts: all, those with `inputs` on the same
      line, and the trade scopes (none carries inputs: the F1 rule "a scope with inputs: a 400 means
      the page's inputs" leaves trade scopes alone);
@@ -138,6 +140,7 @@ def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     commit = sys.argv[1]
+    sys.stdout.reconfigure(encoding="utf-8")  # the output has ✦ and Chinese; Windows defaults to cp936
     print(f"commit {git('rev-parse', commit)[0]}")
 
     print("A. packages/web/src")
@@ -152,6 +155,10 @@ def main():
     print(f"  {len(opened)} files")
     for hit in opened:
         print("    " + hit.split(":", 1)[1])
+    panel_open = grep(commit, "|| panel.open)", "packages/web/src", files=True)
+    print(f"  '|| panel.open)' {len(panel_open)} files: " + ", ".join(h.split(":", 1)[1] for h in panel_open))
+    pending = grep(commit, "if (panel.pending) return", "packages/web/src", files=True)
+    print(f"  reason is the pending text first ('if (panel.pending) return') {len(pending)} files")
 
     print("C. interpretation scopes (core/contracts/ai-interpret.ts)")
     contract = "packages/core/src/contracts/ai-interpret.ts"

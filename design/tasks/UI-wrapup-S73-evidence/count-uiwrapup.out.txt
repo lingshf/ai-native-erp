@@ -32,6 +32,8 @@ B. ✦ kept usable while its panel is open ('|| opened)')
     packages/web/src/sales-mix/SalesMix.tsx
     packages/web/src/share-based-payment/ShareBasedPayment.tsx
     packages/web/src/subsequent-events/SubsequentEvents.tsx
+  '|| panel.open)' 1 files: packages/web/src/revenue/RevenueRecognition.tsx
+  reason is the pending text first ('if (panel.pending) return') 29 files
 C. interpretation scopes (core/contracts/ai-interpret.ts)
   kind: z.literal( 89 lines; with inputs on the same line 20
   trade scopes 10; of them with inputs 0
