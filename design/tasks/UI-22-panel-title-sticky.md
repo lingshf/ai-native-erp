@@ -38,7 +38,7 @@
 
 ## 方案比较
 
-| | **(a) 面板改纵向 flex：标题区固定，其余内容进入独立滚动区（PO 提议）** | (b) 标题 `position: sticky; top: 0` | (c) 只给答案正文限高并单独滚动 | (d) 答案到达后把面板滚回顶部 |
+| | **(a) 面板改纵向 flex：标题区固定，其余内容进入独立滚动区（TL 已裁定，D1270）** | (b) 标题 `position: sticky; top: 0` | (c) 只给答案正文限高并单独滚动 | (d) 答案到达后把面板滚回顶部 |
 | --- | --- | --- | --- | --- |
 | 标题常驻 | 是：标题区不在任何滚动容器内 | 是，但内容从标题下方滚过，需补背景与层级 | 否：768 px 时 `details` + 表单 + 限高答案仍可能超过 720，`aside` 仍滚 | 否：用户或 `focus()` 再滚动即失效 |
 | 答案末行可见 | 滚动区内可滚到 | 可滚到 | 答案区内可滚到，但出现两层滚动 | 与标题互斥（`run-through.md:58` 正是这个矛盾） |
@@ -147,7 +147,7 @@
 ```
 
 - **键名已在实际报告中核对**：v0.47.0 首屏所用的 `Bundle measure` run [49891717556](https://github.com/lingshf/ai-native-erp/actions/runs/49891717556)（`docs/release/v0.47.0-release-notes.md:28`）的预算表含 `| route | src/ai-interpret/interpret-panel.tsx |`、`| chunk | src/ai-interpret/interpret-panel.tsx |`、`| chunk | assets/interpret-panel.css |`（gzip 494 B）与 `| chunk | _interpret-button.js |` 各行（`gh run view 49891717556 --log` 可查）。写了不存在的键会以退出码 2 失败。
-- S73 只规定本项首屏 ±0（`S73.md:67`）；路由与 CSS 的小幅增加由本书推导，随 D1270 报 TL 批准。任何一项超出预算：停下报 PO 与 TL，不自行放宽。PR 正文附 run 链接、作业摘要中的 `budgets:` 行与 `RESULT` 行。
+- S73 只规定本项首屏 ±0（`S73.md:67`）；路由与 CSS 的小幅增加由本书推导，TL 已随 D1270 批准。任何一项超出预算：停下报 PO 与 TL，不自行放宽。PR 正文附 run 链接、作业摘要中的 `budgets:` 行与 `RESULT` 行。
 
 ## AI 能力在界面上的体现
 
@@ -192,4 +192,4 @@ D990 worst answer 1200 chars, zh: 48 lines x 20 = 960px; en: 21 lines x 20 = 420
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1270 | UI-22 设计（PO 提议；TL 已裁定号段，内容待评审）：<br>① 根因：面板 `aside` 是唯一滚动容器（`ai-interpret.css:13–24`），标题区是它的子元素；答案到达时 `focus()` 与长答案把标题滚出视口；<br>② 采用 (a)：面板改纵向 flex，`header` `flex: none`，其余内容包进 `.ai-interpret-body`（`flex: 1 1 auto; min-height: 0; overflow: auto`），`aside` 改 `overflow: hidden`；内容区上内边距 4 px 容纳焦点框，静止版面不变；不采用 sticky 标题、答案限高、滚回顶部或覆盖顶栏；<br>③ 不改宽度、1180 px 让位与以下覆盖（D947）、390 px 全宽、✦ 按钮、焦点逻辑与 Esc；<br>④ 测试只扩展 `ai-interpret-layout-gui.slow.test.ts`，在 `support/ai-interpret-layout.ts` 追加 `expectPanelChrome` 与 `expectAnswerReachable`，覆盖 **1440 × 768 / 900 / 1000** 与 1024、390 × 844；不新增测试文件，不加 jsdom 用例；<br>⑤ D1253 ①：往返不适用，多尺寸（含 768 px 高）与键盘适用；需要独立 QA；<br>⑥ bundle：首屏 ±0，`src/ai-interpret/interpret-panel.tsx` 路由与 chunk 各 +32，`assets/interpret-panel.css` +128，其余 ±0；<br>⑦ v0.48.0 Demo 须重拍面板截图（交版本管理，本项不改） | 界面 | 本文；`UI-22-evidence/measure-ui22.out.txt`；S73 ①（D1268、D1269）；`run-through.md:58`；D947；D990；run 49891717556 |
+| D1270 | UI-22 设计（TL 已裁定，照提议通过，含懒加载 chunk 预算）：<br>① 根因：面板 `aside` 是唯一滚动容器（`ai-interpret.css:13–24`），标题区是它的子元素；答案到达时 `focus()` 与长答案把标题滚出视口；<br>② 采用 (a)：面板改纵向 flex，`header` `flex: none`，其余内容包进 `.ai-interpret-body`（`flex: 1 1 auto; min-height: 0; overflow: auto`），`aside` 改 `overflow: hidden`；内容区上内边距 4 px 容纳焦点框，静止版面不变；不采用 sticky 标题、答案限高、滚回顶部或覆盖顶栏；<br>③ 不改宽度、1180 px 让位与以下覆盖（D947）、390 px 全宽、✦ 按钮、焦点逻辑与 Esc；<br>④ 测试只扩展 `ai-interpret-layout-gui.slow.test.ts`，在 `support/ai-interpret-layout.ts` 追加 `expectPanelChrome` 与 `expectAnswerReachable`，覆盖 **1440 × 768 / 900 / 1000** 与 1024、390 × 844；不新增测试文件，不加 jsdom 用例；<br>⑤ D1253 ①：往返不适用，多尺寸（含 768 px 高）与键盘适用；需要独立 QA；<br>⑥ bundle：首屏 ±0，`src/ai-interpret/interpret-panel.tsx` 路由与 chunk 各 +32，`assets/interpret-panel.css` +128，其余 ±0；<br>⑦ v0.48.0 Demo 须重拍面板截图（交版本管理，本项不改） | 界面 | 本文；`UI-22-evidence/measure-ui22.out.txt`；S73 ①（D1268、D1269）；`run-through.md:58`；D947；D990；run 49891717556 |
