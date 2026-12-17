@@ -66,6 +66,7 @@ import { subsequentEventsInputSchema } from "./subsequent-events-schema.ts";
 import { errorCorrectionInputSchema } from "./error-correction-schema.ts";
 import { dividendPolicyInputSchema } from "./dividend-policy-schema.ts";
 import { accountingPolicyChangeInputSchema } from "./accounting-policy-change-schema.ts";
+import { fundingNeedForecastInputSchema } from "./funding-need-forecast-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
   dimensionCodeSchema,
@@ -199,6 +200,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-67 (D1263) swaps `errorCorrection`.
 // FAMA-68 (D1265) swaps `dividendPolicy`.
 // FAMA-69 (D1271) swaps `accountingPolicyChange`.
+// FAMA-70 (D1278) swaps `fundingNeedForecast`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -339,6 +341,7 @@ const strictScopes = [
     kind: z.literal("accountingPolicyChange"),
     input: accountingPolicyChangeInputSchema,
   }),
+  z.strictObject({ kind: z.literal("fundingNeedForecast"), input: fundingNeedForecastInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

@@ -177,6 +177,9 @@ const domainContracts = [
   "accounting-policy-change",
   "accounting-policy-change-claims",
   "accounting-policy-change-schema",
+  "funding-need-forecast",
+  "funding-need-forecast-claims",
+  "funding-need-forecast-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

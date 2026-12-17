@@ -411,6 +411,20 @@ export {
 } from "./ma28-dividend-policy.ts";
 export { ma28Contrasts } from "./ma28-dividend-policy-contrasts.ts";
 export { ma28Figures } from "./figures-ma28.ts";
+export type * from "./funding-need-forecast-types.ts";
+export {
+  type Ma29Change,
+  type Ma29Claims,
+  type Ma29Figures,
+  ma29Expectation,
+  ma29FieldErrors,
+  ma29FundingNeedForecast,
+  ma29Inputs,
+  ma29RuleBreaks,
+  withMa29,
+} from "./ma29-funding-need-forecast.ts";
+export { ma29Contrasts } from "./ma29-funding-need-forecast-contrasts.ts";
+export { ma29Figures } from "./figures-ma29.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

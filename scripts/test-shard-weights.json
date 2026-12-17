@@ -1057,5 +1057,18 @@
   "packages/web/test/accounting-policy-change-claims.test.tsx": 1829,
   "packages/web/test/accounting-policy-change-loading.test.tsx": 2958,
   "packages/web/test/accounting-policy-change-races.test.tsx": 2951,
-  "packages/web/test/accounting-policy-change-state.test.tsx": 3085
+  "packages/web/test/accounting-policy-change-state.test.tsx": 3085,
+  "packages/core/test/application/funding-need-forecast.test.ts": 5,
+  "packages/core/test/application/funding-need-forecast-fields.test.ts": 3,
+  "packages/core/test/application/funding-need-forecast-interpret.test.ts": 34,
+  "packages/core/test/application/funding-need-forecast-properties.test.ts": 1263,
+  "packages/infra/test/demo-ai-funding-need-forecast.test.ts": 20,
+  "packages/infra/test/http/ai-interpret-ma-s74-funding-need-forecast.test.ts": 2511,
+  "packages/infra/test/scenarios/textbook/ma29-funding-need-forecast.test.ts": 240,
+  "packages/infra/test/http/textbook-sample-ma29-gui.slow.test.ts": 12000,
+  "packages/web/test/funding-need-forecast.test.tsx": 1711,
+  "packages/web/test/funding-need-forecast-claims.test.tsx": 1710,
+  "packages/web/test/funding-need-forecast-loading.test.tsx": 2861,
+  "packages/web/test/funding-need-forecast-races.test.tsx": 1669,
+  "packages/web/test/funding-need-forecast-state.test.tsx": 3048
 }

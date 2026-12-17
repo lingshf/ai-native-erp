@@ -132,4 +132,5 @@ export type AiInterpretScope =
   | { readonly kind: "subsequentEvents"; readonly input: unknown }
   | { readonly kind: "errorCorrection"; readonly input: unknown }
   | { readonly kind: "dividendPolicy"; readonly input: unknown }
-  | { readonly kind: "accountingPolicyChange"; readonly input: unknown };
+  | { readonly kind: "accountingPolicyChange"; readonly input: unknown }
+  | { readonly kind: "fundingNeedForecast"; readonly input: unknown };
