@@ -1,0 +1,3169 @@
+{
+ "label": "before",
+ "results": {
+  "A classic/zh-red 1440 closed": {
+   "scroll": 1111,
+   "client": 1111,
+   "frameRight": 1393,
+   "lastRights": [
+    1377.6,
+    1361.6,
+    1377.6,
+    1377.6
+   ],
+   "th": [
+    81,
+    620,
+    73,
+    79,
+    112,
+    76,
+    70
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/zh-red 1440 closed": {
+   "width": 1113,
+   "frame": {
+    "scroll": 1113,
+    "client": 1113
+   },
+   "th": [
+    254,
+    390,
+    195,
+    68,
+    206
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A classic/zh-red 1180 closed": {
+   "scroll": 1074,
+   "client": 851,
+   "frameRight": 1133,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "A classic/zh-red 390": {
+   "scroll": 1074,
+   "client": 341,
+   "frameRight": 359,
+   "lastRights": [
+    1079.1,
+    1063.1,
+    1079.1,
+    1079.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 377,
+    "client": 375
+   }
+  },
+  "A classic/zh-red 1440 open": {
+   "scroll": 1074,
+   "client": 691,
+   "frameRight": 973,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/zh-red 1440 open": {
+   "width": 693,
+   "frame": {
+    "scroll": 693,
+    "client": 693
+   },
+   "th": [
+    156,
+    183,
+    122,
+    68,
+    164
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "B classic/zh-red 390 teaching=false": {
+   "scroll": 377,
+   "client": 375,
+   "over": [
+    {
+     "el": "label.checkbox-label",
+     "left": 332.953125,
+     "right": 376.953125,
+     "width": 44
+    }
+   ],
+   "pageOver": [
+    "label.checkbox-label",
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W141.0 minW=0px",
+    "fieldset.appbar-prefs L317.0 W46.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W141.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L317.0 W1.0 minW=0px",
+    "div.appbar-pref L317.0 W0.0 minW=0px",
+    "label L317.0 W1.0 minW=0px",
+    "select#workspace-language L317.0 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W0.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L333.0 W44.0 minW=44px"
+   ]
+  },
+  "B classic/zh-red 768": {
+   "scroll": 753,
+   "client": 753,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W410.0 minW=auto",
+    "fieldset.appbar-prefs L577.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W410.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L577.0 W1.0 minW=0px",
+    "div.appbar-pref L577.0 W64.0 minW=auto",
+    "label L577.0 W1.0 minW=0px",
+    "select#workspace-language L577.0 W64.0 minW=64px",
+    "div.appbar-pref L649.0 W64.0 minW=auto",
+    "label L649.0 W1.0 minW=0px",
+    "select#workspace-theme L649.0 W64.0 minW=64px",
+    "label.checkbox-label L721.0 W16.0 minW=auto"
+   ]
+  },
+  "B classic/zh-red 1180": {
+   "scroll": 1165,
+   "client": 1165,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W51.9 minW=0px",
+    "button.appbar-ai L127.9 W89.4 minW=auto",
+    "button.appbar-ai L233.3 W63.9 minW=auto",
+    "div.appbar-pref.appbar-company L313.1 W463.9 minW=0px",
+    "fieldset.appbar-prefs L793.0 W356.0 minW=0px"
+   ],
+   "prefs": [
+    "label L313.1 W52.0 minW=auto",
+    "select#workspace-company L373.1 W403.9 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L793.0 W1.0 minW=0px",
+    "div.appbar-pref L793.0 W112.0 minW=auto",
+    "label L793.0 W26.0 minW=auto",
+    "select#workspace-language L827.0 W78.0 minW=auto",
+    "div.appbar-pref L921.0 W110.0 minW=auto",
+    "label L921.0 W26.0 minW=auto",
+    "select#workspace-theme L955.0 W76.0 minW=auto",
+    "label.checkbox-label L1047.0 W102.0 minW=auto"
+   ]
+  },
+  "B classic/zh-red 390 teaching=true": {
+   "scroll": 377,
+   "client": 375,
+   "over": [
+    {
+     "el": "label.checkbox-label",
+     "left": 332.953125,
+     "right": 376.953125,
+     "width": 44
+    }
+   ],
+   "pageOver": [
+    "label.checkbox-label",
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W141.0 minW=0px",
+    "fieldset.appbar-prefs L317.0 W46.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W141.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L317.0 W1.0 minW=0px",
+    "div.appbar-pref L317.0 W0.0 minW=0px",
+    "label L317.0 W1.0 minW=0px",
+    "select#workspace-language L317.0 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W0.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L333.0 W44.0 minW=44px"
+   ]
+  },
+  "A classic/en-green 1440 closed": {
+   "scroll": 1152,
+   "client": 1111,
+   "frameRight": 1393,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/en-green 1440 closed": {
+   "width": 1113,
+   "frame": {
+    "scroll": 1113,
+    "client": 1113
+   },
+   "th": [
+    253,
+    386,
+    195,
+    74,
+    206
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A classic/en-green 1180 closed": {
+   "scroll": 1152,
+   "client": 851,
+   "frameRight": 1133,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "A classic/en-green 390": {
+   "scroll": 1152,
+   "client": 341,
+   "frameRight": 359,
+   "lastRights": [
+    1153.6,
+    1157,
+    1153.6,
+    1153.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 375,
+    "client": 375
+   }
+  },
+  "A classic/en-green 1440 open": {
+   "scroll": 1152,
+   "client": 691,
+   "frameRight": 973,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/en-green 1440 open": {
+   "width": 693,
+   "frame": {
+    "scroll": 693,
+    "client": 693
+   },
+   "th": [
+    154,
+    179,
+    122,
+    74,
+    164
+   ],
+   "badgeLines": 3,
+   "starLines": 2
+  },
+  "B classic/en-green 390 teaching=false": {
+   "scroll": 375,
+   "client": 375,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W130.0 minW=0px",
+    "fieldset.appbar-prefs L306.0 W57.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W130.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L306.0 W1.0 minW=0px",
+    "div.appbar-pref L306.0 W0.0 minW=0px",
+    "label L306.0 W1.0 minW=0px",
+    "select#workspace-language L306.0 W14.0 minW=0px",
+    "div.appbar-pref L314.0 W0.0 minW=0px",
+    "label L314.0 W1.0 minW=0px",
+    "select#workspace-theme L314.0 W14.0 minW=0px",
+    "label.checkbox-label L322.0 W44.0 minW=44px"
+   ]
+  },
+  "B classic/en-green 768": {
+   "scroll": 753,
+   "client": 753,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W410.0 minW=auto",
+    "fieldset.appbar-prefs L577.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W410.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L577.0 W1.0 minW=0px",
+    "div.appbar-pref L577.0 W64.0 minW=auto",
+    "label L577.0 W1.0 minW=0px",
+    "select#workspace-language L577.0 W64.0 minW=64px",
+    "div.appbar-pref L649.0 W64.0 minW=auto",
+    "label L649.0 W1.0 minW=0px",
+    "select#workspace-theme L649.0 W64.0 minW=64px",
+    "label.checkbox-label L721.0 W16.0 minW=auto"
+   ]
+  },
+  "B classic/en-green 1180": {
+   "scroll": 1165,
+   "client": 1165,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W28.0 minW=0px",
+    "button.appbar-ai L104.0 W174.9 minW=auto",
+    "button.appbar-ai L294.8 W71.8 minW=auto",
+    "div.appbar-pref.appbar-company L382.6 W196.3 minW=0px",
+    "fieldset.appbar-prefs L594.9 W554.1 minW=0px"
+   ],
+   "prefs": [
+    "label L382.6 W99.3 minW=auto",
+    "select#workspace-company L489.9 W89.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L594.9 W1.0 minW=0px",
+    "div.appbar-pref L594.9 W142.2 minW=auto",
+    "label L594.9 W56.2 minW=auto",
+    "select#workspace-language L659.1 W78.0 minW=auto",
+    "div.appbar-pref L753.1 W196.0 minW=auto",
+    "label L753.1 W39.0 minW=auto",
+    "select#workspace-theme L800.1 W149.0 minW=auto",
+    "label.checkbox-label L965.1 W183.9 minW=auto"
+   ]
+  },
+  "B classic/en-green 390 teaching=true": {
+   "scroll": 375,
+   "client": 375,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W130.0 minW=0px",
+    "fieldset.appbar-prefs L306.0 W57.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W130.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L306.0 W1.0 minW=0px",
+    "div.appbar-pref L306.0 W0.0 minW=0px",
+    "label L306.0 W1.0 minW=0px",
+    "select#workspace-language L306.0 W14.0 minW=0px",
+    "div.appbar-pref L314.0 W0.0 minW=0px",
+    "label L314.0 W1.0 minW=0px",
+    "select#workspace-theme L314.0 W14.0 minW=0px",
+    "label.checkbox-label L322.0 W44.0 minW=44px"
+   ]
+  },
+  "A classic/zh-green 1440 closed": {
+   "scroll": 1111,
+   "client": 1111,
+   "frameRight": 1393,
+   "lastRights": [
+    1377.6,
+    1361.6,
+    1377.6,
+    1377.6
+   ],
+   "th": [
+    81,
+    620,
+    73,
+    79,
+    112,
+    76,
+    70
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/zh-green 1440 closed": {
+   "width": 1113,
+   "frame": {
+    "scroll": 1113,
+    "client": 1113
+   },
+   "th": [
+    254,
+    390,
+    195,
+    68,
+    206
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A classic/zh-green 1180 closed": {
+   "scroll": 1074,
+   "client": 851,
+   "frameRight": 1133,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "A classic/zh-green 390": {
+   "scroll": 1074,
+   "client": 341,
+   "frameRight": 359,
+   "lastRights": [
+    1079.1,
+    1063.1,
+    1079.1,
+    1079.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 377,
+    "client": 375
+   }
+  },
+  "A classic/zh-green 1440 open": {
+   "scroll": 1074,
+   "client": 691,
+   "frameRight": 973,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/zh-green 1440 open": {
+   "width": 693,
+   "frame": {
+    "scroll": 693,
+    "client": 693
+   },
+   "th": [
+    156,
+    183,
+    122,
+    68,
+    164
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "B classic/zh-green 390 teaching=false": {
+   "scroll": 377,
+   "client": 375,
+   "over": [
+    {
+     "el": "label.checkbox-label",
+     "left": 332.953125,
+     "right": 376.953125,
+     "width": 44
+    }
+   ],
+   "pageOver": [
+    "label.checkbox-label",
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W141.0 minW=0px",
+    "fieldset.appbar-prefs L317.0 W46.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W141.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L317.0 W1.0 minW=0px",
+    "div.appbar-pref L317.0 W0.0 minW=0px",
+    "label L317.0 W1.0 minW=0px",
+    "select#workspace-language L317.0 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W0.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L333.0 W44.0 minW=44px"
+   ]
+  },
+  "B classic/zh-green 768": {
+   "scroll": 753,
+   "client": 753,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W410.0 minW=auto",
+    "fieldset.appbar-prefs L577.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W410.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L577.0 W1.0 minW=0px",
+    "div.appbar-pref L577.0 W64.0 minW=auto",
+    "label L577.0 W1.0 minW=0px",
+    "select#workspace-language L577.0 W64.0 minW=64px",
+    "div.appbar-pref L649.0 W64.0 minW=auto",
+    "label L649.0 W1.0 minW=0px",
+    "select#workspace-theme L649.0 W64.0 minW=64px",
+    "label.checkbox-label L721.0 W16.0 minW=auto"
+   ]
+  },
+  "B classic/zh-green 1180": {
+   "scroll": 1165,
+   "client": 1165,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W51.9 minW=0px",
+    "button.appbar-ai L127.9 W89.4 minW=auto",
+    "button.appbar-ai L233.3 W63.9 minW=auto",
+    "div.appbar-pref.appbar-company L313.1 W463.9 minW=0px",
+    "fieldset.appbar-prefs L793.0 W356.0 minW=0px"
+   ],
+   "prefs": [
+    "label L313.1 W52.0 minW=auto",
+    "select#workspace-company L373.1 W403.9 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L793.0 W1.0 minW=0px",
+    "div.appbar-pref L793.0 W112.0 minW=auto",
+    "label L793.0 W26.0 minW=auto",
+    "select#workspace-language L827.0 W78.0 minW=auto",
+    "div.appbar-pref L921.0 W110.0 minW=auto",
+    "label L921.0 W26.0 minW=auto",
+    "select#workspace-theme L955.0 W76.0 minW=auto",
+    "label.checkbox-label L1047.0 W102.0 minW=auto"
+   ]
+  },
+  "B classic/zh-green 390 teaching=true": {
+   "scroll": 377,
+   "client": 375,
+   "over": [
+    {
+     "el": "label.checkbox-label",
+     "left": 332.953125,
+     "right": 376.953125,
+     "width": 44
+    }
+   ],
+   "pageOver": [
+    "label.checkbox-label",
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W141.0 minW=0px",
+    "fieldset.appbar-prefs L317.0 W46.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W141.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L317.0 W1.0 minW=0px",
+    "div.appbar-pref L317.0 W0.0 minW=0px",
+    "label L317.0 W1.0 minW=0px",
+    "select#workspace-language L317.0 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W0.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L333.0 W44.0 minW=44px"
+   ]
+  },
+  "A classic/en-red 1440 closed": {
+   "scroll": 1152,
+   "client": 1111,
+   "frameRight": 1393,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/en-red 1440 closed": {
+   "width": 1113,
+   "frame": {
+    "scroll": 1113,
+    "client": 1113
+   },
+   "th": [
+    253,
+    386,
+    195,
+    74,
+    206
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A classic/en-red 1180 closed": {
+   "scroll": 1152,
+   "client": 851,
+   "frameRight": 1133,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "A classic/en-red 390": {
+   "scroll": 1152,
+   "client": 341,
+   "frameRight": 359,
+   "lastRights": [
+    1153.6,
+    1157,
+    1153.6,
+    1153.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 375,
+    "client": 375
+   }
+  },
+  "A classic/en-red 1440 open": {
+   "scroll": 1152,
+   "client": 691,
+   "frameRight": 973,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "C classic/en-red 1440 open": {
+   "width": 693,
+   "frame": {
+    "scroll": 693,
+    "client": 693
+   },
+   "th": [
+    154,
+    179,
+    122,
+    74,
+    164
+   ],
+   "badgeLines": 3,
+   "starLines": 2
+  },
+  "B classic/en-red 390 teaching=false": {
+   "scroll": 375,
+   "client": 375,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W130.0 minW=0px",
+    "fieldset.appbar-prefs L306.0 W57.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W130.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L306.0 W1.0 minW=0px",
+    "div.appbar-pref L306.0 W0.0 minW=0px",
+    "label L306.0 W1.0 minW=0px",
+    "select#workspace-language L306.0 W14.0 minW=0px",
+    "div.appbar-pref L314.0 W0.0 minW=0px",
+    "label L314.0 W1.0 minW=0px",
+    "select#workspace-theme L314.0 W14.0 minW=0px",
+    "label.checkbox-label L322.0 W44.0 minW=44px"
+   ]
+  },
+  "B classic/en-red 768": {
+   "scroll": 753,
+   "client": 753,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W410.0 minW=auto",
+    "fieldset.appbar-prefs L577.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W410.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L577.0 W1.0 minW=0px",
+    "div.appbar-pref L577.0 W64.0 minW=auto",
+    "label L577.0 W1.0 minW=0px",
+    "select#workspace-language L577.0 W64.0 minW=64px",
+    "div.appbar-pref L649.0 W64.0 minW=auto",
+    "label L649.0 W1.0 minW=0px",
+    "select#workspace-theme L649.0 W64.0 minW=64px",
+    "label.checkbox-label L721.0 W16.0 minW=auto"
+   ]
+  },
+  "B classic/en-red 1180": {
+   "scroll": 1165,
+   "client": 1165,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W28.0 minW=0px",
+    "button.appbar-ai L104.0 W174.9 minW=auto",
+    "button.appbar-ai L294.8 W71.8 minW=auto",
+    "div.appbar-pref.appbar-company L382.6 W196.3 minW=0px",
+    "fieldset.appbar-prefs L594.9 W554.1 minW=0px"
+   ],
+   "prefs": [
+    "label L382.6 W99.3 minW=auto",
+    "select#workspace-company L489.9 W89.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L594.9 W1.0 minW=0px",
+    "div.appbar-pref L594.9 W142.2 minW=auto",
+    "label L594.9 W56.2 minW=auto",
+    "select#workspace-language L659.1 W78.0 minW=auto",
+    "div.appbar-pref L753.1 W196.0 minW=auto",
+    "label L753.1 W39.0 minW=auto",
+    "select#workspace-theme L800.1 W149.0 minW=auto",
+    "label.checkbox-label L965.1 W183.9 minW=auto"
+   ]
+  },
+  "B classic/en-red 390 teaching=true": {
+   "scroll": 375,
+   "client": 375,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W130.0 minW=0px",
+    "fieldset.appbar-prefs L306.0 W57.0 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W130.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L306.0 W1.0 minW=0px",
+    "div.appbar-pref L306.0 W0.0 minW=0px",
+    "label L306.0 W1.0 minW=0px",
+    "select#workspace-language L306.0 W14.0 minW=0px",
+    "div.appbar-pref L314.0 W0.0 minW=0px",
+    "label L314.0 W1.0 minW=0px",
+    "select#workspace-theme L314.0 W14.0 minW=0px",
+    "label.checkbox-label L322.0 W44.0 minW=44px"
+   ]
+  },
+  "A overlay/zh-red 1440 closed": {
+   "scroll": 1126,
+   "client": 1126,
+   "frameRight": 1408,
+   "lastRights": [
+    1391.6,
+    1375.6,
+    1391.6,
+    1391.6
+   ],
+   "th": [
+    82,
+    629,
+    74,
+    80,
+    113,
+    77,
+    71
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/zh-red 1440 closed": {
+   "width": 1128,
+   "frame": {
+    "scroll": 1128,
+    "client": 1128
+   },
+   "th": [
+    258,
+    396,
+    197,
+    68,
+    209
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A overlay/zh-red 1180 closed": {
+   "scroll": 1074,
+   "client": 866,
+   "frameRight": 1148,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1180,
+    "client": 1180
+   }
+  },
+  "A overlay/zh-red 390": {
+   "scroll": 1074,
+   "client": 356,
+   "frameRight": 374,
+   "lastRights": [
+    1079.1,
+    1063.1,
+    1079.1,
+    1079.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 390,
+    "client": 390
+   }
+  },
+  "A overlay/zh-red 1440 open": {
+   "scroll": 1074,
+   "client": 706,
+   "frameRight": 988,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/zh-red 1440 open": {
+   "width": 708,
+   "frame": {
+    "scroll": 708,
+    "client": 708
+   },
+   "th": [
+    160,
+    192,
+    124,
+    68,
+    164
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "B overlay/zh-red 390 teaching=false": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W152.3 minW=0px",
+    "fieldset.appbar-prefs L328.3 W49.8 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W152.3 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L328.3 W1.0 minW=0px",
+    "div.appbar-pref L328.3 W0.0 minW=0px",
+    "label L328.3 W1.0 minW=0px",
+    "select#workspace-language L328.3 W14.0 minW=0px",
+    "div.appbar-pref L336.3 W0.0 minW=0px",
+    "label L336.3 W1.0 minW=0px",
+    "select#workspace-theme L336.3 W14.0 minW=0px",
+    "label.checkbox-label L344.3 W44.0 minW=44px"
+   ]
+  },
+  "B overlay/zh-red 768": {
+   "scroll": 768,
+   "client": 768,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W425.0 minW=auto",
+    "fieldset.appbar-prefs L592.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W425.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L592.0 W1.0 minW=0px",
+    "div.appbar-pref L592.0 W64.0 minW=auto",
+    "label L592.0 W1.0 minW=0px",
+    "select#workspace-language L592.0 W64.0 minW=64px",
+    "div.appbar-pref L664.0 W64.0 minW=auto",
+    "label L664.0 W1.0 minW=0px",
+    "select#workspace-theme L664.0 W64.0 minW=64px",
+    "label.checkbox-label L736.0 W16.0 minW=auto"
+   ]
+  },
+  "B overlay/zh-red 1180": {
+   "scroll": 1180,
+   "client": 1180,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W53.4 minW=0px",
+    "button.appbar-ai L129.4 W89.4 minW=auto",
+    "button.appbar-ai L234.8 W63.9 minW=auto",
+    "div.appbar-pref.appbar-company L314.6 W477.4 minW=0px",
+    "fieldset.appbar-prefs L808.0 W356.0 minW=0px"
+   ],
+   "prefs": [
+    "label L314.6 W52.0 minW=auto",
+    "select#workspace-company L374.6 W417.4 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L808.0 W1.0 minW=0px",
+    "div.appbar-pref L808.0 W112.0 minW=auto",
+    "label L808.0 W26.0 minW=auto",
+    "select#workspace-language L842.0 W78.0 minW=auto",
+    "div.appbar-pref L936.0 W110.0 minW=auto",
+    "label L936.0 W26.0 minW=auto",
+    "select#workspace-theme L970.0 W76.0 minW=auto",
+    "label.checkbox-label L1062.0 W102.0 minW=auto"
+   ]
+  },
+  "B overlay/zh-red 390 teaching=true": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W152.3 minW=0px",
+    "fieldset.appbar-prefs L328.3 W49.8 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W152.3 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L328.3 W1.0 minW=0px",
+    "div.appbar-pref L328.3 W0.0 minW=0px",
+    "label L328.3 W1.0 minW=0px",
+    "select#workspace-language L328.3 W14.0 minW=0px",
+    "div.appbar-pref L336.3 W0.0 minW=0px",
+    "label L336.3 W1.0 minW=0px",
+    "select#workspace-theme L336.3 W14.0 minW=0px",
+    "label.checkbox-label L344.3 W44.0 minW=44px"
+   ]
+  },
+  "A overlay/en-green 1440 closed": {
+   "scroll": 1152,
+   "client": 1126,
+   "frameRight": 1408,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/en-green 1440 closed": {
+   "width": 1128,
+   "frame": {
+    "scroll": 1128,
+    "client": 1128
+   },
+   "th": [
+    256,
+    392,
+    197,
+    74,
+    209
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A overlay/en-green 1180 closed": {
+   "scroll": 1152,
+   "client": 866,
+   "frameRight": 1148,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1180,
+    "client": 1180
+   }
+  },
+  "A overlay/en-green 390": {
+   "scroll": 1152,
+   "client": 356,
+   "frameRight": 374,
+   "lastRights": [
+    1153.6,
+    1157,
+    1153.6,
+    1153.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 390,
+    "client": 390
+   }
+  },
+  "A overlay/en-green 1440 open": {
+   "scroll": 1152,
+   "client": 706,
+   "frameRight": 988,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/en-green 1440 open": {
+   "width": 708,
+   "frame": {
+    "scroll": 708,
+    "client": 708
+   },
+   "th": [
+    158,
+    187,
+    124,
+    74,
+    164
+   ],
+   "badgeLines": 3,
+   "starLines": 2
+  },
+  "B overlay/en-green 390 teaching=false": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W140.5 minW=0px",
+    "fieldset.appbar-prefs L316.5 W61.5 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W140.5 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L316.5 W1.0 minW=0px",
+    "div.appbar-pref L316.5 W0.5 minW=0px",
+    "label L316.5 W1.0 minW=0px",
+    "select#workspace-language L316.5 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W1.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L334.0 W44.0 minW=44px"
+   ]
+  },
+  "B overlay/en-green 768": {
+   "scroll": 768,
+   "client": 768,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W425.0 minW=auto",
+    "fieldset.appbar-prefs L592.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W425.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L592.0 W1.0 minW=0px",
+    "div.appbar-pref L592.0 W64.0 minW=auto",
+    "label L592.0 W1.0 minW=0px",
+    "select#workspace-language L592.0 W64.0 minW=64px",
+    "div.appbar-pref L664.0 W64.0 minW=auto",
+    "label L664.0 W1.0 minW=0px",
+    "select#workspace-theme L664.0 W64.0 minW=64px",
+    "label.checkbox-label L736.0 W16.0 minW=auto"
+   ]
+  },
+  "B overlay/en-green 1180": {
+   "scroll": 1180,
+   "client": 1180,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W29.8 minW=0px",
+    "button.appbar-ai L105.8 W174.9 minW=auto",
+    "button.appbar-ai L296.7 W71.8 minW=auto",
+    "div.appbar-pref.appbar-company L384.5 W209.4 minW=0px",
+    "fieldset.appbar-prefs L609.9 W554.1 minW=0px"
+   ],
+   "prefs": [
+    "label L384.5 W99.3 minW=auto",
+    "select#workspace-company L491.8 W102.1 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L609.9 W1.0 minW=0px",
+    "div.appbar-pref L609.9 W142.2 minW=auto",
+    "label L609.9 W56.2 minW=auto",
+    "select#workspace-language L674.1 W78.0 minW=auto",
+    "div.appbar-pref L768.1 W196.0 minW=auto",
+    "label L768.1 W39.0 minW=auto",
+    "select#workspace-theme L815.1 W149.0 minW=auto",
+    "label.checkbox-label L980.1 W183.9 minW=auto"
+   ]
+  },
+  "B overlay/en-green 390 teaching=true": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W140.5 minW=0px",
+    "fieldset.appbar-prefs L316.5 W61.5 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W140.5 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L316.5 W1.0 minW=0px",
+    "div.appbar-pref L316.5 W0.5 minW=0px",
+    "label L316.5 W1.0 minW=0px",
+    "select#workspace-language L316.5 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W1.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L334.0 W44.0 minW=44px"
+   ]
+  },
+  "A overlay/zh-green 1440 closed": {
+   "scroll": 1126,
+   "client": 1126,
+   "frameRight": 1408,
+   "lastRights": [
+    1391.6,
+    1375.6,
+    1391.6,
+    1391.6
+   ],
+   "th": [
+    82,
+    629,
+    74,
+    80,
+    113,
+    77,
+    71
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/zh-green 1440 closed": {
+   "width": 1128,
+   "frame": {
+    "scroll": 1128,
+    "client": 1128
+   },
+   "th": [
+    258,
+    396,
+    197,
+    68,
+    209
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A overlay/zh-green 1180 closed": {
+   "scroll": 1074,
+   "client": 866,
+   "frameRight": 1148,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1180,
+    "client": 1180
+   }
+  },
+  "A overlay/zh-green 390": {
+   "scroll": 1074,
+   "client": 356,
+   "frameRight": 374,
+   "lastRights": [
+    1079.1,
+    1063.1,
+    1079.1,
+    1079.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 390,
+    "client": 390
+   }
+  },
+  "A overlay/zh-green 1440 open": {
+   "scroll": 1074,
+   "client": 706,
+   "frameRight": 988,
+   "lastRights": [
+    1343.1,
+    1327.1,
+    1343.1,
+    1343.1
+   ],
+   "th": [
+    78,
+    600,
+    70,
+    76,
+    108,
+    74,
+    68
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/zh-green 1440 open": {
+   "width": 708,
+   "frame": {
+    "scroll": 708,
+    "client": 708
+   },
+   "th": [
+    160,
+    192,
+    124,
+    68,
+    164
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "B overlay/zh-green 390 teaching=false": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W152.3 minW=0px",
+    "fieldset.appbar-prefs L328.3 W49.8 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W152.3 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L328.3 W1.0 minW=0px",
+    "div.appbar-pref L328.3 W0.0 minW=0px",
+    "label L328.3 W1.0 minW=0px",
+    "select#workspace-language L328.3 W14.0 minW=0px",
+    "div.appbar-pref L336.3 W0.0 minW=0px",
+    "label L336.3 W1.0 minW=0px",
+    "select#workspace-theme L336.3 W14.0 minW=0px",
+    "label.checkbox-label L344.3 W44.0 minW=44px"
+   ]
+  },
+  "B overlay/zh-green 768": {
+   "scroll": 768,
+   "client": 768,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W425.0 minW=auto",
+    "fieldset.appbar-prefs L592.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W425.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L592.0 W1.0 minW=0px",
+    "div.appbar-pref L592.0 W64.0 minW=auto",
+    "label L592.0 W1.0 minW=0px",
+    "select#workspace-language L592.0 W64.0 minW=64px",
+    "div.appbar-pref L664.0 W64.0 minW=auto",
+    "label L664.0 W1.0 minW=0px",
+    "select#workspace-theme L664.0 W64.0 minW=64px",
+    "label.checkbox-label L736.0 W16.0 minW=auto"
+   ]
+  },
+  "B overlay/zh-green 1180": {
+   "scroll": 1180,
+   "client": 1180,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W53.4 minW=0px",
+    "button.appbar-ai L129.4 W89.4 minW=auto",
+    "button.appbar-ai L234.8 W63.9 minW=auto",
+    "div.appbar-pref.appbar-company L314.6 W477.4 minW=0px",
+    "fieldset.appbar-prefs L808.0 W356.0 minW=0px"
+   ],
+   "prefs": [
+    "label L314.6 W52.0 minW=auto",
+    "select#workspace-company L374.6 W417.4 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L808.0 W1.0 minW=0px",
+    "div.appbar-pref L808.0 W112.0 minW=auto",
+    "label L808.0 W26.0 minW=auto",
+    "select#workspace-language L842.0 W78.0 minW=auto",
+    "div.appbar-pref L936.0 W110.0 minW=auto",
+    "label L936.0 W26.0 minW=auto",
+    "select#workspace-theme L970.0 W76.0 minW=auto",
+    "label.checkbox-label L1062.0 W102.0 minW=auto"
+   ]
+  },
+  "B overlay/zh-green 390 teaching=true": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W152.3 minW=0px",
+    "fieldset.appbar-prefs L328.3 W49.8 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W152.3 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L328.3 W1.0 minW=0px",
+    "div.appbar-pref L328.3 W0.0 minW=0px",
+    "label L328.3 W1.0 minW=0px",
+    "select#workspace-language L328.3 W14.0 minW=0px",
+    "div.appbar-pref L336.3 W0.0 minW=0px",
+    "label L336.3 W1.0 minW=0px",
+    "select#workspace-theme L336.3 W14.0 minW=0px",
+    "label.checkbox-label L344.3 W44.0 minW=44px"
+   ]
+  },
+  "A overlay/en-red 1440 closed": {
+   "scroll": 1152,
+   "client": 1126,
+   "frameRight": 1408,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/en-red 1440 closed": {
+   "width": 1128,
+   "frame": {
+    "scroll": 1128,
+    "client": 1128
+   },
+   "th": [
+    256,
+    392,
+    197,
+    74,
+    209
+   ],
+   "badgeLines": 1,
+   "starLines": 1
+  },
+  "A overlay/en-red 1180 closed": {
+   "scroll": 1152,
+   "client": 866,
+   "frameRight": 1148,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1180,
+    "client": 1180
+   }
+  },
+  "A overlay/en-red 390": {
+   "scroll": 1152,
+   "client": 356,
+   "frameRight": 374,
+   "lastRights": [
+    1153.6,
+    1157,
+    1153.6,
+    1153.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 45,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 45,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 390,
+    "client": 390
+   }
+  },
+  "A overlay/en-red 1440 open": {
+   "scroll": 1152,
+   "client": 706,
+   "frameRight": 988,
+   "lastRights": [
+    1417.6,
+    1421,
+    1417.6,
+    1417.6
+   ],
+   "th": [
+    78,
+    600,
+    76,
+    78,
+    145,
+    97,
+    78
+   ],
+   "names": [
+    {
+     "text": "默认公司 / Default company",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：晨光设计工作室 / Morning Light Design Studio",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青禾文具商行 / Qinghe Stationery",
+     "height": 44,
+     "ws": "nowrap"
+    },
+    {
+     "text": "教学样例公司 / Textbook sample company：青石设计公司 / Bluestone Design Co.",
+     "height": 44,
+     "ws": "nowrap"
+    }
+   ],
+   "page": {
+    "scroll": 1440,
+    "client": 1440
+   }
+  },
+  "C overlay/en-red 1440 open": {
+   "width": 708,
+   "frame": {
+    "scroll": 708,
+    "client": 708
+   },
+   "th": [
+    158,
+    187,
+    124,
+    74,
+    164
+   ],
+   "badgeLines": 3,
+   "starLines": 2
+  },
+  "B overlay/en-red 390 teaching=false": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W140.5 minW=0px",
+    "fieldset.appbar-prefs L316.5 W61.5 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W140.5 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L316.5 W1.0 minW=0px",
+    "div.appbar-pref L316.5 W0.5 minW=0px",
+    "label L316.5 W1.0 minW=0px",
+    "select#workspace-language L316.5 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W1.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L334.0 W44.0 minW=44px"
+   ]
+  },
+  "B overlay/en-red 768": {
+   "scroll": 768,
+   "client": 768,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L16.0 W1.0 minW=0px",
+    "button.appbar-ai L60.0 W29.5 minW=auto",
+    "button.appbar-ai L105.5 W29.4 minW=auto",
+    "div.appbar-pref.appbar-company L151.0 W425.0 minW=auto",
+    "fieldset.appbar-prefs L592.0 W160.0 minW=auto"
+   ],
+   "prefs": [
+    "label L151.0 W1.0 minW=0px",
+    "select#workspace-company L151.0 W425.0 minW=120px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L592.0 W1.0 minW=0px",
+    "div.appbar-pref L592.0 W64.0 minW=auto",
+    "label L592.0 W1.0 minW=0px",
+    "select#workspace-language L592.0 W64.0 minW=64px",
+    "div.appbar-pref L664.0 W64.0 minW=auto",
+    "label L664.0 W1.0 minW=0px",
+    "select#workspace-theme L664.0 W64.0 minW=64px",
+    "label.checkbox-label L736.0 W16.0 minW=auto"
+   ]
+  },
+  "B overlay/en-red 1180": {
+   "scroll": 1180,
+   "client": 1180,
+   "over": [],
+   "pageOver": [
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th",
+    "span.visually-hidden",
+    "tbody",
+    "tr",
+    "td",
+    "td",
+    "span.badge.info"
+   ],
+   "appbar": [
+    "span.brand-mark L16.0 W28.0 minW=auto",
+    "h1 L60.0 W29.8 minW=0px",
+    "button.appbar-ai L105.8 W174.9 minW=auto",
+    "button.appbar-ai L296.7 W71.8 minW=auto",
+    "div.appbar-pref.appbar-company L384.5 W209.4 minW=0px",
+    "fieldset.appbar-prefs L609.9 W554.1 minW=0px"
+   ],
+   "prefs": [
+    "label L384.5 W99.3 minW=auto",
+    "select#workspace-company L491.8 W102.1 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L609.9 W1.0 minW=0px",
+    "div.appbar-pref L609.9 W142.2 minW=auto",
+    "label L609.9 W56.2 minW=auto",
+    "select#workspace-language L674.1 W78.0 minW=auto",
+    "div.appbar-pref L768.1 W196.0 minW=auto",
+    "label L768.1 W39.0 minW=auto",
+    "select#workspace-theme L815.1 W149.0 minW=auto",
+    "label.checkbox-label L980.1 W183.9 minW=auto"
+   ]
+  },
+  "B overlay/en-red 390 teaching=true": {
+   "scroll": 390,
+   "client": 390,
+   "over": [],
+   "pageOver": [
+    "div.nav-group",
+    "div#shell.nav.setup.links",
+    "a",
+    "a",
+    "a",
+    "a",
+    "table.grid",
+    "thead",
+    "tr",
+    "th",
+    "th",
+    "th"
+   ],
+   "appbar": [
+    "span.brand-mark L12.0 W28.0 minW=auto",
+    "h1 L12.0 W1.0 minW=0px",
+    "button.appbar-ai L52.0 W44.0 minW=44px",
+    "button.appbar-ai L108.0 W44.0 minW=44px",
+    "div.appbar-pref.appbar-company L164.0 W140.5 minW=0px",
+    "fieldset.appbar-prefs L316.5 W61.5 minW=0px"
+   ],
+   "prefs": [
+    "label L164.0 W1.0 minW=0px",
+    "select#workspace-company L164.0 W140.5 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "optgroup L0.0 W0.0 minW=0px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "option L0.0 W0.0 minW=24px",
+    "legend L316.5 W1.0 minW=0px",
+    "div.appbar-pref L316.5 W0.5 minW=0px",
+    "label L316.5 W1.0 minW=0px",
+    "select#workspace-language L316.5 W14.0 minW=0px",
+    "div.appbar-pref L325.0 W1.0 minW=0px",
+    "label L325.0 W1.0 minW=0px",
+    "select#workspace-theme L325.0 W14.0 minW=0px",
+    "label.checkbox-label L334.0 W44.0 minW=44px"
+   ]
+  }
+ }
+}
