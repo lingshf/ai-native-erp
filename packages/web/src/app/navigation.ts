@@ -107,6 +107,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/debt-restructuring" },
           { to: "/subsequent-events" },
           { to: "/error-correction" },
+          { to: "/accounting-policy-change" },
         ],
       },
       {

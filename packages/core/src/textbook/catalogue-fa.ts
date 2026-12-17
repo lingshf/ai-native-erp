@@ -37,6 +37,7 @@ import { fa32FxStatementTranslation as fa32 } from "./fa32-fx-statement-translat
 import { fa33HeldForSale as fa33 } from "./fa33-held-for-sale.ts";
 import { fa34SubsequentEvents as fa34 } from "./fa34-subsequent-events.ts";
 import { fa35ErrorCorrection as fa35 } from "./fa35-error-correction.ts";
+import { fa36AccountingPolicyChange as fa36 } from "./fa36-accounting-policy-change.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -64,6 +65,7 @@ import { fa32Figures } from "./figures-fa32.ts";
 import { fa33Figures } from "./figures-fa33.ts";
 import { fa34Figures } from "./figures-fa34.ts";
 import { fa35Figures } from "./figures-fa35.ts";
+import { fa36Figures } from "./figures-fa36.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -243,5 +245,11 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/error-correction",
     figures: fa35Figures(fa35),
+  },
+  {
+    ...about(fa36),
+    ...calculator,
+    route: "/accounting-policy-change",
+    figures: fa36Figures(fa36),
   },
 ];

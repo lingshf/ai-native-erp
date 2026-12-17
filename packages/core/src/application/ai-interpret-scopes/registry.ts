@@ -116,6 +116,7 @@ import { financialLeverageScope } from "./financial-leverage.ts";
 import { subsequentEventsScope } from "./subsequent-events.ts";
 import { errorCorrectionScope } from "./error-correction.ts";
 import { dividendPolicyScope } from "./dividend-policy.ts";
+import { accountingPolicyChangeScope } from "./accounting-policy-change.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
 
@@ -321,4 +322,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   subsequentEvents: subsequentEventsScope,
   errorCorrection: errorCorrectionScope,
   dividendPolicy: dividendPolicyScope,
+  accountingPolicyChange: accountingPolicyChangeScope,
 };

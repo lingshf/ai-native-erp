@@ -86,6 +86,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/held-for-sale", Page.HeldForSale],
   ["/subsequent-events", Page.SubsequentEvents],
   ["/error-correction", Page.ErrorCorrection],
+  ["/accounting-policy-change", Page.AccountingPolicyChange],
   ["/costing-postings/*", Page.CostingPostings],
   ["/bank-statements/*", Page.BankStatements],
   ["/cash-forecast", Page.CashForecast],

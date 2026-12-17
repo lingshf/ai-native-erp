@@ -169,6 +169,9 @@ export const FxStatementTranslation = lazy(
 export const HeldForSale = lazy(() => import("../held-for-sale/HeldForSale.tsx"));
 export const SubsequentEvents = lazy(() => import("../subsequent-events/SubsequentEvents.tsx"));
 export const ErrorCorrection = lazy(() => import("../error-correction/ErrorCorrection.tsx"));
+export const AccountingPolicyChange = lazy(
+  () => import("../accounting-policy-change/AccountingPolicyChange.tsx"),
+);
 export const EconomicOrderQuantity = lazy(() => import("../management/EconomicOrderQuantity.tsx"));
 export const CostingPostings = lazy(() => import("../CostingPostings.tsx"));
 export const BankStatements = lazy(() => import("../BankStatements.tsx"));
