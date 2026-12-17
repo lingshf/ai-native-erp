@@ -1,0 +1,124 @@
+## E
+E zh-red 1440 closed 
+  before cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [150, 218, 220, 220, 195, 108] 
+  after  cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [150, 218, 220, 220, 195, 108]
+E zh-red 1440 open 
+  before cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [93, 136, 137, 137, 121, 67] 
+  after  cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [93, 136, 137, 137, 121, 67]
+E zh-red 1440 open widest 
+  before cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [90, 144, 144, 127, 111, 75] 
+  after  cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [90, 144, 144, 127, 111, 75]
+E zh-red 390 
+  before cols 3/6 cut 36 frame 515/341 main 375/375 page 375/375 thH 40 thCut 0 w [70, 101, 102, 102, 90, 50] 
+  after  cols 3/6 cut 36 frame 492/341 main 375/375 page 375/375 thH 40 thCut 0 w [70, 101, 90, 90, 90, 50]
+E en-green 1440 closed 
+  before cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [85, 242, 228, 219, 227, 111] 
+  after  cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [85, 242, 228, 219, 227, 111]
+E en-green 1440 open 
+  before cols 4/6 cut 24 frame 853/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [65, 186, 175, 168, 174, 85] 
+  after  cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [65, 143, 133, 129, 136, 85]
+E en-green 390 
+  before cols 2/6 cut 48 frame 853/341 main 375/375 page 375/375 thH 40 thCut 0 w [65, 186, 175, 168, 174, 85] 
+  after  cols 3/6 cut 36 frame 530/341 main 375/375 page 375/375 thH 55 thCut 0 w [65, 101, 90, 90, 98, 85]
+E zh-green 1440 closed 
+  before cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [150, 218, 220, 220, 195, 108] 
+  after  cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [150, 218, 220, 220, 195, 108]
+E zh-green 1440 open 
+  before cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [93, 136, 137, 137, 121, 67] 
+  after  cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [93, 136, 137, 137, 121, 67]
+E zh-green 390 
+  before cols 3/6 cut 36 frame 515/341 main 375/375 page 375/375 thH 40 thCut 0 w [70, 101, 102, 102, 90, 50] 
+  after  cols 3/6 cut 36 frame 492/341 main 375/375 page 375/375 thH 40 thCut 0 w [70, 101, 90, 90, 90, 50]
+E en-red 1440 closed 
+  before cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [85, 242, 228, 219, 227, 111] 
+  after  cols 6/6 cut 0 frame 1111/1111 main 1177/1177 page 1425/1425 thH 40 thCut 0 w [85, 242, 228, 219, 227, 111]
+E en-red 1440 open 
+  before cols 4/6 cut 24 frame 853/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [65, 186, 175, 168, 174, 85] 
+  after  cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [65, 143, 133, 129, 136, 85]
+E en-red 1440 open widest 
+  before cols 4/6 cut 104 frame 855/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [67, 186, 175, 168, 174, 85] 
+  after  cols 6/6 cut 0 frame 691/691 main 757/757 page 1425/1425 thH 40 thCut 0 w [67, 148, 143, 115, 133, 85]
+E en-red 390 
+  before cols 2/6 cut 48 frame 853/341 main 375/375 page 375/375 thH 40 thCut 0 w [65, 186, 175, 168, 174, 85] 
+  after  cols 3/6 cut 36 frame 530/341 main 375/375 page 375/375 thH 55 thCut 0 w [65, 101, 90, 90, 98, 85]
+## I
+I zh-red 1440x900 
+  before appbar 48 inner 900 scrollY 473 inputs {'top': -105, 'bottom': 416, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 432, 'bottom': 468, 'height': 36} first {'top': 565, 'bottom': 609, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 521, investment-results 702 
+  after  appbar 48 inner 900 scrollY 0 inputs {'top': 368, 'bottom': 651, 'height': 283} blocks [(119, 'repeat(auto-fill, minmax(154px, 1fr))'), (139, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 667, 'bottom': 703, 'height': 36} first {'top': 800, 'bottom': 844, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 283, investment-results 702
+I zh-red 1440x1000 
+  before appbar 48 inner 1000 scrollY 0 inputs {'top': 368, 'bottom': 889, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 905, 'bottom': 941, 'height': 36} first {'top': 1038, 'bottom': 1082, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 521, investment-results 702 
+  after  appbar 48 inner 1000 scrollY 0 inputs {'top': 368, 'bottom': 651, 'height': 283} blocks [(119, 'repeat(auto-fill, minmax(154px, 1fr))'), (139, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 667, 'bottom': 703, 'height': 36} first {'top': 800, 'bottom': 844, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 283, investment-results 702
+I zh-red 1180x768 
+  before appbar 48 inner 768 scrollY 609 inputs {'top': -171, 'bottom': 350, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 393 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 521, investment-results 722 
+  after  appbar 48 inner 768 scrollY 437 inputs {'top': 1, 'bottom': 350, 'height': 349} blocks [(205, 'repeat(auto-fill, minmax(154px, 1fr))'), (205, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 169 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 349, investment-results 722
+I zh-red 390x844 
+  before appbar 48 inner 844 scrollY 1064 inputs {'top': -406, 'bottom': 384, 'height': 790} blocks [(377, 'none'), (205, 'none')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 46, teaching-tip 108, investment-inputs 790, investment-results 885 
+  after  appbar 48 inner 844 scrollY 1064 inputs {'top': -406, 'bottom': 384, 'height': 790} blocks [(377, 'repeat(auto-fill, minmax(154px, 1fr))'), (205, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 46, teaching-tip 108, investment-inputs 790, investment-results 885
+I en-green 1440x900 
+  before appbar 48 inner 900 scrollY 501 inputs {'top': -105, 'bottom': 416, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 432, 'bottom': 468, 'height': 36} first {'top': 565, 'bottom': 609, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 521, investment-results 742 
+  after  appbar 48 inner 900 scrollY 0 inputs {'top': 396, 'bottom': 699, 'height': 303} blocks [(159, 'repeat(auto-fill, minmax(154px, 1fr))'), (159, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 715, 'bottom': 751, 'height': 36} first {'top': 848, 'bottom': 892, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 303, investment-results 742
+I en-green 1440x1000 
+  before appbar 48 inner 1000 scrollY 0 inputs {'top': 396, 'bottom': 917, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 933, 'bottom': 969, 'height': 36} first {'top': 1066, 'bottom': 1110, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 521, investment-results 742 
+  after  appbar 48 inner 1000 scrollY 0 inputs {'top': 396, 'bottom': 699, 'height': 303} blocks [(159, 'repeat(auto-fill, minmax(154px, 1fr))'), (159, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 715, 'bottom': 751, 'height': 36} first {'top': 848, 'bottom': 892, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 303, investment-results 742
+I en-green 1180x768 
+  before appbar 48 inner 768 scrollY 609 inputs {'top': -171, 'bottom': 350, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 393 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 521, investment-results 742 
+  after  appbar 48 inner 768 scrollY 497 inputs {'top': -59, 'bottom': 350, 'height': 409} blocks [(265, 'repeat(auto-fill, minmax(154px, 1fr))'), (245, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 169 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 409, investment-results 742
+I en-green 390x844 
+  before appbar 48 inner 844 scrollY 1216 inputs {'top': -498, 'bottom': 352, 'height': 850} blocks [(377, 'none'), (225, 'none')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 66, teaching-tip 148, investment-inputs 850, investment-results 1037 
+  after  appbar 48 inner 844 scrollY 1216 inputs {'top': -498, 'bottom': 352, 'height': 850} blocks [(377, 'repeat(auto-fill, minmax(154px, 1fr))'), (225, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 66, teaching-tip 148, investment-inputs 850, investment-results 1037
+I zh-green 1440x900 
+  before appbar 48 inner 900 scrollY 473 inputs {'top': -105, 'bottom': 416, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 432, 'bottom': 468, 'height': 36} first {'top': 565, 'bottom': 609, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 521, investment-results 702 
+  after  appbar 48 inner 900 scrollY 0 inputs {'top': 368, 'bottom': 651, 'height': 283} blocks [(119, 'repeat(auto-fill, minmax(154px, 1fr))'), (139, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 667, 'bottom': 703, 'height': 36} first {'top': 800, 'bottom': 844, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 283, investment-results 702
+I zh-green 1440x1000 
+  before appbar 48 inner 1000 scrollY 0 inputs {'top': 368, 'bottom': 889, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 905, 'bottom': 941, 'height': 36} first {'top': 1038, 'bottom': 1082, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 521, investment-results 702 
+  after  appbar 48 inner 1000 scrollY 0 inputs {'top': 368, 'bottom': 651, 'height': 283} blocks [(119, 'repeat(auto-fill, minmax(154px, 1fr))'), (139, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 667, 'bottom': 703, 'height': 36} first {'top': 800, 'bottom': 844, 'height': 44} page 1425/1425
+     sections: page-header 72, info 46, teaching-tip 68, investment-inputs 283, investment-results 702
+I zh-green 1180x768 
+  before appbar 48 inner 768 scrollY 609 inputs {'top': -171, 'bottom': 350, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 393 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 521, investment-results 722 
+  after  appbar 48 inner 768 scrollY 437 inputs {'top': 1, 'bottom': 350, 'height': 349} blocks [(205, 'repeat(auto-fill, minmax(154px, 1fr))'), (205, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 169 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 349, investment-results 722
+I zh-green 390x844 
+  before appbar 48 inner 844 scrollY 1064 inputs {'top': -406, 'bottom': 384, 'height': 790} blocks [(377, 'none'), (205, 'none')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 46, teaching-tip 108, investment-inputs 790, investment-results 885 
+  after  appbar 48 inner 844 scrollY 1064 inputs {'top': -406, 'bottom': 384, 'height': 790} blocks [(377, 'repeat(auto-fill, minmax(154px, 1fr))'), (205, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 46, teaching-tip 108, investment-inputs 790, investment-results 885
+I en-red 1440x900 
+  before appbar 48 inner 900 scrollY 501 inputs {'top': -105, 'bottom': 416, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 432, 'bottom': 468, 'height': 36} first {'top': 565, 'bottom': 609, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 521, investment-results 742 
+  after  appbar 48 inner 900 scrollY 0 inputs {'top': 396, 'bottom': 699, 'height': 303} blocks [(159, 'repeat(auto-fill, minmax(154px, 1fr))'), (159, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 715, 'bottom': 751, 'height': 36} first {'top': 848, 'bottom': 892, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 303, investment-results 742
+I en-red 1440x1000 
+  before appbar 48 inner 1000 scrollY 0 inputs {'top': 396, 'bottom': 917, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 523 opener {'top': 933, 'bottom': 969, 'height': 36} first {'top': 1066, 'bottom': 1110, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 521, investment-results 742 
+  after  appbar 48 inner 1000 scrollY 0 inputs {'top': 396, 'bottom': 699, 'height': 303} blocks [(159, 'repeat(auto-fill, minmax(154px, 1fr))'), (159, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 164 opener {'top': 715, 'bottom': 751, 'height': 36} first {'top': 848, 'bottom': 892, 'height': 44} page 1425/1425
+     sections: page-header 100, info 46, teaching-tip 68, investment-inputs 303, investment-results 742
+I en-red 1180x768 
+  before appbar 48 inner 768 scrollY 609 inputs {'top': -171, 'bottom': 350, 'height': 521} blocks [(377, 'none'), (205, 'none')] minField 393 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 521, investment-results 742 
+  after  appbar 48 inner 768 scrollY 497 inputs {'top': -59, 'bottom': 350, 'height': 409} blocks [(265, 'repeat(auto-fill, minmax(154px, 1fr))'), (245, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 169 opener {'top': 366, 'bottom': 402, 'height': 36} first {'top': 499, 'bottom': 543, 'height': 44} page 1165/1165
+     sections: page-header 122, info 46, teaching-tip 88, investment-inputs 409, investment-results 742
+I en-red 390x844 
+  before appbar 48 inner 844 scrollY 1216 inputs {'top': -498, 'bottom': 352, 'height': 850} blocks [(377, 'none'), (225, 'none')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 66, teaching-tip 148, investment-inputs 850, investment-results 1037 
+  after  appbar 48 inner 844 scrollY 1216 inputs {'top': -498, 'bottom': 352, 'height': 850} blocks [(377, 'repeat(auto-fill, minmax(154px, 1fr))'), (225, 'repeat(auto-fill, minmax(154px, 1fr))')] minField 317 opener {'top': 400, 'bottom': 444, 'height': 44} first {'top': 541, 'bottom': 585, 'height': 44} page 375/375
+     sections: page-header 178, info 66, teaching-tip 148, investment-inputs 850, investment-results 1037

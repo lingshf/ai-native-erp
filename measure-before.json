@@ -1,0 +1,2225 @@
+{
+ "label": "before",
+ "results": {
+  "E zh-red 1440 closed": {
+   "frame": {
+    "scroll": 1111,
+    "client": 1111
+   },
+   "main": {
+    "scroll": 1177,
+    "client": 1177
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 150,
+     "height": 40,
+     "scroll": 150,
+     "client": 150,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 218,
+     "height": 40,
+     "scroll": 218,
+     "client": 218,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 220,
+     "height": 40,
+     "scroll": 220,
+     "client": 220,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 220,
+     "height": 40,
+     "scroll": 220,
+     "client": 220,
+     "visible": true
+    },
+    {
+     "text": "净额法折旧",
+     "width": 195,
+     "height": 40,
+     "scroll": 195,
+     "client": 195,
+     "visible": true
+    },
+    {
+     "text": "差额",
+     "width": 108,
+     "height": 40,
+     "scroll": 108,
+     "client": 108,
+     "visible": true
+    }
+   ]
+  },
+  "E zh-red 1440 open": {
+   "frame": {
+    "scroll": 691,
+    "client": 691
+   },
+   "main": {
+    "scroll": 757,
+    "client": 757
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 93,
+     "height": 40,
+     "scroll": 93,
+     "client": 93,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 136,
+     "height": 40,
+     "scroll": 136,
+     "client": 136,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 137,
+     "height": 40,
+     "scroll": 137,
+     "client": 137,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 137,
+     "height": 40,
+     "scroll": 137,
+     "client": 137,
+     "visible": true
+    },
+    {
+     "text": "净额法折旧",
+     "width": 121,
+     "height": 40,
+     "scroll": 121,
+     "client": 121,
+     "visible": true
+    },
+    {
+     "text": "差额",
+     "width": 67,
+     "height": 40,
+     "scroll": 67,
+     "client": 67,
+     "visible": true
+    }
+   ]
+  },
+  "E zh-red 1440 open widest": {
+   "frame": {
+    "scroll": 691,
+    "client": 691
+   },
+   "main": {
+    "scroll": 757,
+    "client": 757
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 90,
+     "height": 40,
+     "scroll": 90,
+     "client": 90,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 144,
+     "height": 40,
+     "scroll": 144,
+     "client": 144,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 144,
+     "height": 40,
+     "scroll": 144,
+     "client": 144,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 127,
+     "height": 40,
+     "scroll": 127,
+     "client": 127,
+     "visible": true
+    },
+    {
+     "text": "净额法折旧",
+     "width": 111,
+     "height": 40,
+     "scroll": 111,
+     "client": 111,
+     "visible": true
+    },
+    {
+     "text": "差额",
+     "width": 75,
+     "height": 40,
+     "scroll": 75,
+     "client": 75,
+     "visible": true
+    }
+   ]
+  },
+  "E zh-red 390": {
+   "frame": {
+    "scroll": 515,
+    "client": 341
+   },
+   "main": {
+    "scroll": 375,
+    "client": 375
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   },
+   "columnsVisible": 3,
+   "numCellsCut": 36,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 70,
+     "height": 40,
+     "scroll": 70,
+     "client": 70,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 101,
+     "height": 40,
+     "scroll": 101,
+     "client": 101,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 102,
+     "height": 40,
+     "scroll": 102,
+     "client": 102,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 102,
+     "height": 40,
+     "scroll": 102,
+     "client": 102,
+     "visible": false
+    },
+    {
+     "text": "净额法折旧",
+     "width": 90,
+     "height": 40,
+     "scroll": 90,
+     "client": 90,
+     "visible": false
+    },
+    {
+     "text": "差额",
+     "width": 50,
+     "height": 40,
+     "scroll": 50,
+     "client": 50,
+     "visible": false
+    }
+   ]
+  },
+  "I zh-red 1440x900": {
+   "scrollY": 473,
+   "innerHeight": 900,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -339,
+     "bottom": -267,
+     "height": 72
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -251,
+     "bottom": -205,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -189,
+     "bottom": -121,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -105,
+     "bottom": 416,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 432,
+     "bottom": 1134,
+     "height": 702
+    }
+   ],
+   "inputs": {
+    "top": -105,
+    "bottom": 416,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -13,
+     "bottom": 364,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": -13,
+     "bottom": 192,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 432,
+    "bottom": 468,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 565,
+    "bottom": 609,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I zh-red 1440x1000": {
+   "scrollY": 0,
+   "innerHeight": 1000,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": 134,
+     "bottom": 206,
+     "height": 72
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": 222,
+     "bottom": 268,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": 284,
+     "bottom": 352,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": 368,
+     "bottom": 889,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 905,
+     "bottom": 1607,
+     "height": 702
+    }
+   ],
+   "inputs": {
+    "top": 368,
+    "bottom": 889,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": 460,
+     "bottom": 837,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": 460,
+     "bottom": 665,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 905,
+    "bottom": 941,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 1038,
+    "bottom": 1082,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I zh-red 1180x768": {
+   "scrollY": 609,
+   "innerHeight": 768,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -475,
+     "bottom": -353,
+     "height": 122
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -337,
+     "bottom": -291,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -275,
+     "bottom": -187,
+     "height": 88
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -171,
+     "bottom": 350,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 366,
+     "bottom": 1088,
+     "height": 722
+    }
+   ],
+   "inputs": {
+    "top": -171,
+    "bottom": 350,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -79,
+     "bottom": 298,
+     "height": 377,
+     "columns": "none",
+     "width": 419
+    },
+    {
+     "top": -79,
+     "bottom": 126,
+     "height": 205,
+     "columns": "none",
+     "width": 419
+    }
+   ],
+   "minField": 393,
+   "fields": [
+    393,
+    393,
+    393,
+    393,
+    393,
+    393
+   ],
+   "opener": {
+    "top": 366,
+    "bottom": 402,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 499,
+    "bottom": 543,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "I zh-red 390x844": {
+   "scrollY": 1064,
+   "innerHeight": 844,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -786,
+     "bottom": -608,
+     "height": 178
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -592,
+     "bottom": -546,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -530,
+     "bottom": -422,
+     "height": 108
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -406,
+     "bottom": 384,
+     "height": 790
+    },
+    {
+     "el": "section.investment-results",
+     "top": 400,
+     "bottom": 1285,
+     "height": 885
+    }
+   ],
+   "inputs": {
+    "top": -406,
+    "bottom": 384,
+    "height": 790
+   },
+   "blocks": [
+    {
+     "top": -274,
+     "bottom": 103,
+     "height": 377,
+     "columns": "none",
+     "width": 343
+    },
+    {
+     "top": 119,
+     "bottom": 324,
+     "height": 205,
+     "columns": "none",
+     "width": 343
+    }
+   ],
+   "minField": 317,
+   "fields": [
+    317,
+    317,
+    317,
+    317,
+    317,
+    317
+   ],
+   "opener": {
+    "top": 400,
+    "bottom": 444,
+    "height": 44
+   },
+   "firstRow": {
+    "top": 541,
+    "bottom": 585,
+    "height": 44
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   }
+  },
+  "E en-green 1440 closed": {
+   "frame": {
+    "scroll": 1111,
+    "client": 1111
+   },
+   "main": {
+    "scroll": 1177,
+    "client": 1177
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 242,
+     "height": 40,
+     "scroll": 242,
+     "client": 242,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 228,
+     "height": 40,
+     "scroll": 228,
+     "client": 228,
+     "visible": true
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 219,
+     "height": 40,
+     "scroll": 219,
+     "client": 219,
+     "visible": true
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 227,
+     "height": 40,
+     "scroll": 227,
+     "client": 227,
+     "visible": true
+    },
+    {
+     "text": "Difference",
+     "width": 111,
+     "height": 40,
+     "scroll": 111,
+     "client": 111,
+     "visible": true
+    }
+   ]
+  },
+  "E en-green 1440 open": {
+   "frame": {
+    "scroll": 853,
+    "client": 691
+   },
+   "main": {
+    "scroll": 757,
+    "client": 757
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 4,
+   "numCellsCut": 24,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 65,
+     "height": 40,
+     "scroll": 65,
+     "client": 65,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 186,
+     "height": 40,
+     "scroll": 186,
+     "client": 186,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 175,
+     "height": 40,
+     "scroll": 175,
+     "client": 175,
+     "visible": true
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 168,
+     "height": 40,
+     "scroll": 168,
+     "client": 168,
+     "visible": true
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 174,
+     "height": 40,
+     "scroll": 174,
+     "client": 174,
+     "visible": false
+    },
+    {
+     "text": "Difference",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": false
+    }
+   ]
+  },
+  "E en-green 390": {
+   "frame": {
+    "scroll": 853,
+    "client": 341
+   },
+   "main": {
+    "scroll": 375,
+    "client": 375
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   },
+   "columnsVisible": 2,
+   "numCellsCut": 48,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 65,
+     "height": 40,
+     "scroll": 65,
+     "client": 65,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 186,
+     "height": 40,
+     "scroll": 186,
+     "client": 186,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 175,
+     "height": 40,
+     "scroll": 175,
+     "client": 175,
+     "visible": false
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 168,
+     "height": 40,
+     "scroll": 168,
+     "client": 168,
+     "visible": false
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 174,
+     "height": 40,
+     "scroll": 174,
+     "client": 174,
+     "visible": false
+    },
+    {
+     "text": "Difference",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": false
+    }
+   ]
+  },
+  "I en-green 1440x900": {
+   "scrollY": 501,
+   "innerHeight": 900,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -367,
+     "bottom": -267,
+     "height": 100
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -251,
+     "bottom": -205,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -189,
+     "bottom": -121,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -105,
+     "bottom": 416,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 432,
+     "bottom": 1174,
+     "height": 742
+    }
+   ],
+   "inputs": {
+    "top": -105,
+    "bottom": 416,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -13,
+     "bottom": 364,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": -13,
+     "bottom": 192,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 432,
+    "bottom": 468,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 565,
+    "bottom": 609,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I en-green 1440x1000": {
+   "scrollY": 0,
+   "innerHeight": 1000,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": 134,
+     "bottom": 234,
+     "height": 100
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": 250,
+     "bottom": 296,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": 312,
+     "bottom": 380,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": 396,
+     "bottom": 917,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 933,
+     "bottom": 1675,
+     "height": 742
+    }
+   ],
+   "inputs": {
+    "top": 396,
+    "bottom": 917,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": 488,
+     "bottom": 865,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": 488,
+     "bottom": 693,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 933,
+    "bottom": 969,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 1066,
+    "bottom": 1110,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I en-green 1180x768": {
+   "scrollY": 609,
+   "innerHeight": 768,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -475,
+     "bottom": -353,
+     "height": 122
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -337,
+     "bottom": -291,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -275,
+     "bottom": -187,
+     "height": 88
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -171,
+     "bottom": 350,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 366,
+     "bottom": 1108,
+     "height": 742
+    }
+   ],
+   "inputs": {
+    "top": -171,
+    "bottom": 350,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -79,
+     "bottom": 298,
+     "height": 377,
+     "columns": "none",
+     "width": 419
+    },
+    {
+     "top": -79,
+     "bottom": 126,
+     "height": 205,
+     "columns": "none",
+     "width": 419
+    }
+   ],
+   "minField": 393,
+   "fields": [
+    393,
+    393,
+    393,
+    393,
+    393,
+    393
+   ],
+   "opener": {
+    "top": 366,
+    "bottom": 402,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 499,
+    "bottom": 543,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "I en-green 390x844": {
+   "scrollY": 1216,
+   "innerHeight": 844,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -938,
+     "bottom": -760,
+     "height": 178
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -744,
+     "bottom": -678,
+     "height": 66
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -662,
+     "bottom": -514,
+     "height": 148
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -498,
+     "bottom": 352,
+     "height": 850
+    },
+    {
+     "el": "section.investment-results",
+     "top": 368,
+     "bottom": 1405,
+     "height": 1037
+    }
+   ],
+   "inputs": {
+    "top": -498,
+    "bottom": 352,
+    "height": 850
+   },
+   "blocks": [
+    {
+     "top": -326,
+     "bottom": 51,
+     "height": 377,
+     "columns": "none",
+     "width": 343
+    },
+    {
+     "top": 67,
+     "bottom": 292,
+     "height": 225,
+     "columns": "none",
+     "width": 343
+    }
+   ],
+   "minField": 317,
+   "fields": [
+    317,
+    317,
+    317,
+    317,
+    317,
+    317
+   ],
+   "opener": {
+    "top": 400,
+    "bottom": 444,
+    "height": 44
+   },
+   "firstRow": {
+    "top": 541,
+    "bottom": 585,
+    "height": 44
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   }
+  },
+  "E zh-green 1440 closed": {
+   "frame": {
+    "scroll": 1111,
+    "client": 1111
+   },
+   "main": {
+    "scroll": 1177,
+    "client": 1177
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 150,
+     "height": 40,
+     "scroll": 150,
+     "client": 150,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 218,
+     "height": 40,
+     "scroll": 218,
+     "client": 218,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 220,
+     "height": 40,
+     "scroll": 220,
+     "client": 220,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 220,
+     "height": 40,
+     "scroll": 220,
+     "client": 220,
+     "visible": true
+    },
+    {
+     "text": "净额法折旧",
+     "width": 195,
+     "height": 40,
+     "scroll": 195,
+     "client": 195,
+     "visible": true
+    },
+    {
+     "text": "差额",
+     "width": 108,
+     "height": 40,
+     "scroll": 108,
+     "client": 108,
+     "visible": true
+    }
+   ]
+  },
+  "E zh-green 1440 open": {
+   "frame": {
+    "scroll": 691,
+    "client": 691
+   },
+   "main": {
+    "scroll": 757,
+    "client": 757
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 93,
+     "height": 40,
+     "scroll": 93,
+     "client": 93,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 136,
+     "height": 40,
+     "scroll": 136,
+     "client": 136,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 137,
+     "height": 40,
+     "scroll": 137,
+     "client": 137,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 137,
+     "height": 40,
+     "scroll": 137,
+     "client": 137,
+     "visible": true
+    },
+    {
+     "text": "净额法折旧",
+     "width": 121,
+     "height": 40,
+     "scroll": 121,
+     "client": 121,
+     "visible": true
+    },
+    {
+     "text": "差额",
+     "width": 67,
+     "height": 40,
+     "scroll": 67,
+     "client": 67,
+     "visible": true
+    }
+   ]
+  },
+  "E zh-green 390": {
+   "frame": {
+    "scroll": 515,
+    "client": 341
+   },
+   "main": {
+    "scroll": 375,
+    "client": 375
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   },
+   "columnsVisible": 3,
+   "numCellsCut": 36,
+   "heads": [
+    {
+     "text": "年度",
+     "width": 70,
+     "height": 40,
+     "scroll": 70,
+     "client": 70,
+     "visible": true
+    },
+    {
+     "text": "总额法折旧",
+     "width": 101,
+     "height": 40,
+     "scroll": 101,
+     "client": 101,
+     "visible": true
+    },
+    {
+     "text": "递延收益摊销",
+     "width": 102,
+     "height": 40,
+     "scroll": 102,
+     "client": 102,
+     "visible": true
+    },
+    {
+     "text": "总额法净影响",
+     "width": 102,
+     "height": 40,
+     "scroll": 102,
+     "client": 102,
+     "visible": false
+    },
+    {
+     "text": "净额法折旧",
+     "width": 90,
+     "height": 40,
+     "scroll": 90,
+     "client": 90,
+     "visible": false
+    },
+    {
+     "text": "差额",
+     "width": 50,
+     "height": 40,
+     "scroll": 50,
+     "client": 50,
+     "visible": false
+    }
+   ]
+  },
+  "I zh-green 1440x900": {
+   "scrollY": 473,
+   "innerHeight": 900,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -339,
+     "bottom": -267,
+     "height": 72
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -251,
+     "bottom": -205,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -189,
+     "bottom": -121,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -105,
+     "bottom": 416,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 432,
+     "bottom": 1134,
+     "height": 702
+    }
+   ],
+   "inputs": {
+    "top": -105,
+    "bottom": 416,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -13,
+     "bottom": 364,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": -13,
+     "bottom": 192,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 432,
+    "bottom": 468,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 565,
+    "bottom": 609,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I zh-green 1440x1000": {
+   "scrollY": 0,
+   "innerHeight": 1000,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": 134,
+     "bottom": 206,
+     "height": 72
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": 222,
+     "bottom": 268,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": 284,
+     "bottom": 352,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": 368,
+     "bottom": 889,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 905,
+     "bottom": 1607,
+     "height": 702
+    }
+   ],
+   "inputs": {
+    "top": 368,
+    "bottom": 889,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": 460,
+     "bottom": 837,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": 460,
+     "bottom": 665,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 905,
+    "bottom": 941,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 1038,
+    "bottom": 1082,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I zh-green 1180x768": {
+   "scrollY": 609,
+   "innerHeight": 768,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -475,
+     "bottom": -353,
+     "height": 122
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -337,
+     "bottom": -291,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -275,
+     "bottom": -187,
+     "height": 88
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -171,
+     "bottom": 350,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 366,
+     "bottom": 1088,
+     "height": 722
+    }
+   ],
+   "inputs": {
+    "top": -171,
+    "bottom": 350,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -79,
+     "bottom": 298,
+     "height": 377,
+     "columns": "none",
+     "width": 419
+    },
+    {
+     "top": -79,
+     "bottom": 126,
+     "height": 205,
+     "columns": "none",
+     "width": 419
+    }
+   ],
+   "minField": 393,
+   "fields": [
+    393,
+    393,
+    393,
+    393,
+    393,
+    393
+   ],
+   "opener": {
+    "top": 366,
+    "bottom": 402,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 499,
+    "bottom": 543,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "I zh-green 390x844": {
+   "scrollY": 1064,
+   "innerHeight": 844,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -786,
+     "bottom": -608,
+     "height": 178
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -592,
+     "bottom": -546,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -530,
+     "bottom": -422,
+     "height": 108
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -406,
+     "bottom": 384,
+     "height": 790
+    },
+    {
+     "el": "section.investment-results",
+     "top": 400,
+     "bottom": 1285,
+     "height": 885
+    }
+   ],
+   "inputs": {
+    "top": -406,
+    "bottom": 384,
+    "height": 790
+   },
+   "blocks": [
+    {
+     "top": -274,
+     "bottom": 103,
+     "height": 377,
+     "columns": "none",
+     "width": 343
+    },
+    {
+     "top": 119,
+     "bottom": 324,
+     "height": 205,
+     "columns": "none",
+     "width": 343
+    }
+   ],
+   "minField": 317,
+   "fields": [
+    317,
+    317,
+    317,
+    317,
+    317,
+    317
+   ],
+   "opener": {
+    "top": 400,
+    "bottom": 444,
+    "height": 44
+   },
+   "firstRow": {
+    "top": 541,
+    "bottom": 585,
+    "height": 44
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   }
+  },
+  "E en-red 1440 closed": {
+   "frame": {
+    "scroll": 1111,
+    "client": 1111
+   },
+   "main": {
+    "scroll": 1177,
+    "client": 1177
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 6,
+   "numCellsCut": 0,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 242,
+     "height": 40,
+     "scroll": 242,
+     "client": 242,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 228,
+     "height": 40,
+     "scroll": 228,
+     "client": 228,
+     "visible": true
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 219,
+     "height": 40,
+     "scroll": 219,
+     "client": 219,
+     "visible": true
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 227,
+     "height": 40,
+     "scroll": 227,
+     "client": 227,
+     "visible": true
+    },
+    {
+     "text": "Difference",
+     "width": 111,
+     "height": 40,
+     "scroll": 111,
+     "client": 111,
+     "visible": true
+    }
+   ]
+  },
+  "E en-red 1440 open": {
+   "frame": {
+    "scroll": 853,
+    "client": 691
+   },
+   "main": {
+    "scroll": 757,
+    "client": 757
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 4,
+   "numCellsCut": 24,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 65,
+     "height": 40,
+     "scroll": 65,
+     "client": 65,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 186,
+     "height": 40,
+     "scroll": 186,
+     "client": 186,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 175,
+     "height": 40,
+     "scroll": 175,
+     "client": 175,
+     "visible": true
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 168,
+     "height": 40,
+     "scroll": 168,
+     "client": 168,
+     "visible": true
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 174,
+     "height": 40,
+     "scroll": 174,
+     "client": 174,
+     "visible": false
+    },
+    {
+     "text": "Difference",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": false
+    }
+   ]
+  },
+  "E en-red 1440 open widest": {
+   "frame": {
+    "scroll": 855,
+    "client": 691
+   },
+   "main": {
+    "scroll": 757,
+    "client": 757
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   },
+   "columnsVisible": 4,
+   "numCellsCut": 104,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 67,
+     "height": 40,
+     "scroll": 67,
+     "client": 67,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 186,
+     "height": 40,
+     "scroll": 186,
+     "client": 186,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 175,
+     "height": 40,
+     "scroll": 175,
+     "client": 175,
+     "visible": true
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 168,
+     "height": 40,
+     "scroll": 168,
+     "client": 168,
+     "visible": true
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 174,
+     "height": 40,
+     "scroll": 174,
+     "client": 174,
+     "visible": false
+    },
+    {
+     "text": "Difference",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": false
+    }
+   ]
+  },
+  "E en-red 390": {
+   "frame": {
+    "scroll": 853,
+    "client": 341
+   },
+   "main": {
+    "scroll": 375,
+    "client": 375
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   },
+   "columnsVisible": 2,
+   "numCellsCut": 48,
+   "heads": [
+    {
+     "text": "Year",
+     "width": 65,
+     "height": 40,
+     "scroll": 65,
+     "client": 65,
+     "visible": true
+    },
+    {
+     "text": "Gross-method depreciation",
+     "width": 186,
+     "height": 40,
+     "scroll": 186,
+     "client": 186,
+     "visible": true
+    },
+    {
+     "text": "Deferred income released",
+     "width": 175,
+     "height": 40,
+     "scroll": 175,
+     "client": 175,
+     "visible": false
+    },
+    {
+     "text": "Gross-method net effect",
+     "width": 168,
+     "height": 40,
+     "scroll": 168,
+     "client": 168,
+     "visible": false
+    },
+    {
+     "text": "Net-method depreciation",
+     "width": 174,
+     "height": 40,
+     "scroll": 174,
+     "client": 174,
+     "visible": false
+    },
+    {
+     "text": "Difference",
+     "width": 85,
+     "height": 40,
+     "scroll": 85,
+     "client": 85,
+     "visible": false
+    }
+   ]
+  },
+  "I en-red 1440x900": {
+   "scrollY": 501,
+   "innerHeight": 900,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -367,
+     "bottom": -267,
+     "height": 100
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -251,
+     "bottom": -205,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -189,
+     "bottom": -121,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -105,
+     "bottom": 416,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 432,
+     "bottom": 1174,
+     "height": 742
+    }
+   ],
+   "inputs": {
+    "top": -105,
+    "bottom": 416,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -13,
+     "bottom": 364,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": -13,
+     "bottom": 192,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 432,
+    "bottom": 468,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 565,
+    "bottom": 609,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I en-red 1440x1000": {
+   "scrollY": 0,
+   "innerHeight": 1000,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": 134,
+     "bottom": 234,
+     "height": 100
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": 250,
+     "bottom": 296,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": 312,
+     "bottom": 380,
+     "height": 68
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": 396,
+     "bottom": 917,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 933,
+     "bottom": 1675,
+     "height": 742
+    }
+   ],
+   "inputs": {
+    "top": 396,
+    "bottom": 917,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": 488,
+     "bottom": 865,
+     "height": 377,
+     "columns": "none",
+     "width": 549
+    },
+    {
+     "top": 488,
+     "bottom": 693,
+     "height": 205,
+     "columns": "none",
+     "width": 549
+    }
+   ],
+   "minField": 523,
+   "fields": [
+    523,
+    523,
+    523,
+    523,
+    523,
+    523
+   ],
+   "opener": {
+    "top": 933,
+    "bottom": 969,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 1066,
+    "bottom": 1110,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1425,
+    "client": 1425
+   }
+  },
+  "I en-red 1180x768": {
+   "scrollY": 609,
+   "innerHeight": 768,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -475,
+     "bottom": -353,
+     "height": 122
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -337,
+     "bottom": -291,
+     "height": 46
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -275,
+     "bottom": -187,
+     "height": 88
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -171,
+     "bottom": 350,
+     "height": 521
+    },
+    {
+     "el": "section.investment-results",
+     "top": 366,
+     "bottom": 1108,
+     "height": 742
+    }
+   ],
+   "inputs": {
+    "top": -171,
+    "bottom": 350,
+    "height": 521
+   },
+   "blocks": [
+    {
+     "top": -79,
+     "bottom": 298,
+     "height": 377,
+     "columns": "none",
+     "width": 419
+    },
+    {
+     "top": -79,
+     "bottom": 126,
+     "height": 205,
+     "columns": "none",
+     "width": 419
+    }
+   ],
+   "minField": 393,
+   "fields": [
+    393,
+    393,
+    393,
+    393,
+    393,
+    393
+   ],
+   "opener": {
+    "top": 366,
+    "bottom": 402,
+    "height": 36
+   },
+   "firstRow": {
+    "top": 499,
+    "bottom": 543,
+    "height": 44
+   },
+   "page": {
+    "scroll": 1165,
+    "client": 1165
+   }
+  },
+  "I en-red 390x844": {
+   "scrollY": 1216,
+   "innerHeight": 844,
+   "appBar": 48,
+   "sections": [
+    {
+     "el": "div.page-header",
+     "top": -938,
+     "bottom": -760,
+     "height": 178
+    },
+    {
+     "el": "div.message-bar.info",
+     "top": -744,
+     "bottom": -678,
+     "height": 66
+    },
+    {
+     "el": "aside.teaching-tip",
+     "top": -662,
+     "bottom": -514,
+     "height": 148
+    },
+    {
+     "el": "section.card.investment-inputs",
+     "top": -498,
+     "bottom": 352,
+     "height": 850
+    },
+    {
+     "el": "section.investment-results",
+     "top": 368,
+     "bottom": 1405,
+     "height": 1037
+    }
+   ],
+   "inputs": {
+    "top": -498,
+    "bottom": 352,
+    "height": 850
+   },
+   "blocks": [
+    {
+     "top": -326,
+     "bottom": 51,
+     "height": 377,
+     "columns": "none",
+     "width": 343
+    },
+    {
+     "top": 67,
+     "bottom": 292,
+     "height": 225,
+     "columns": "none",
+     "width": 343
+    }
+   ],
+   "minField": 317,
+   "fields": [
+    317,
+    317,
+    317,
+    317,
+    317,
+    317
+   ],
+   "opener": {
+    "top": 400,
+    "bottom": 444,
+    "height": 44
+   },
+   "firstRow": {
+    "top": 541,
+    "bottom": 585,
+    "height": 44
+   },
+   "page": {
+    "scroll": 375,
+    "client": 375
+   }
+  }
+ }
+}
