@@ -88,6 +88,9 @@ const ROW_OPENER = /role\(button,(✦ (?:解读|Explain) \S+ v\d|(?:解读科目
 const DIMENSION_ANSWER = "演示解读：维度 DEPT 是一个有效的维度定义。 Demo interpretation: DEPT is an active dimension definition.";
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
 const scriptNumbers = [...captureText().matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
+// Real Chrome at 1440 px: the FA-26 schedule overflows its wrap in English (longer headers) and fits in Chinese. ERP_FAKE_GGOVERFLOW forces overflow in both, ERP_FAKE_GGFIT forces a fit.
+const ggWrapOverflows = (page) => Boolean(process.env.ERP_FAKE_GGOVERFLOW) || (!process.env.ERP_FAKE_GGFIT && page.prefs?.language === "en");
+
 const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 5,320.00 26,000.00 23,000.00 10,800.00 100,000.00 30,000.00 20,000.00 50,000.00 42,000.00 40,500.00 102,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00 再订货点（件） 80 Reorder point (units) 80 8 个月 8 months 2241 6610`;
 
 // v0.44.0 (S66): one text that carries every figure the accrual, schedule and period-close scenes read, in both languages (the fake answers from the locator, not from a DOM).
@@ -488,7 +491,7 @@ class Loc {
     if (source.includes("activeElement")) return true;
     if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
     if (source.includes("starColumnFit")) return { right: 900, cardRight: 1000, panelLeft: 1020, scrolls: Boolean(process.env.ERP_FAKE_STARSCROLL), scrollHint: true };
-    if (source.includes("element.scrollWidth > element.clientWidth")) return /gg-results-body/u.test(this.desc) ? Boolean(process.env.ERP_FAKE_GGOVERFLOW) : !process.env.ERP_FAKE_NOWRAPOVERFLOW;
+    if (source.includes("element.scrollWidth > element.clientWidth")) return /gg-results-body/u.test(this.desc) ? ggWrapOverflows(this.page) : !process.env.ERP_FAKE_NOWRAPOVERFLOW;
     if (source.includes("element.scrollLeft =")) {
       if (/gg-results-body/u.test(this.desc)) this.page.gridScrolled = true;
       return undefined;
