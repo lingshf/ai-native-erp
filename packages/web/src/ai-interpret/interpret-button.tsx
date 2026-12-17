@@ -47,9 +47,9 @@ export function InterpretButton({
   };
   // `blocked` was computed from the report the page had when this render began; judge it against
   // that same report, as the panel's own layout effect may report a newer one first.
-  const pendingAtRender = panelPending.current;
+  const closesOnBlocked = open && Boolean(blocked) && !panelPending.current;
   useLayoutEffect(() => {
-    if (!closesOnBlocked(open, blocked, pendingAtRender)) return;
+    if (!closesOnBlocked) return;
     setOpen(false);
     onToggle?.(false);
   });
@@ -88,8 +88,4 @@ export function InterpretButton({
       )}
     </>
   );
-}
-
-function closesOnBlocked(open: boolean, blocked: string | undefined, pending: boolean): boolean {
-  return open && Boolean(blocked) && !pending;
 }
