@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { captureEntry, captureModules } from "./capture-source.mjs";
 import { REVEAL_MARGIN, placementProblem } from "./screen.mjs";
 
 const viewport = { width: 1440, height: 900 };
@@ -36,12 +37,9 @@ test("a sub-pixel overshoot is not a cut, a whole pixel is", () => {
   assert.match(placementProblem("cell", { x: 211, y: 10, width: 164, height: 40 }, viewport, frame), /cut off by its container/u);
 });
 
-test("capture script declares every top-level const/let/var before the scenes start (TDZ guard)", () => {
-  const lines = readFileSync(new URL("./capture-v0.47.0.mjs", import.meta.url), "utf8").split("\n");
-  const start = lines.findIndex((line) => line.startsWith("await main();"));
-  assert.ok(start > 0, "top-level await main(); that runs the scenes not found");
-  const late = lines
-    .map((line, index) => ({ line, index }))
-    .filter(({ line, index }) => index > start && /^(const|let|var) /u.test(line));
-  assert.deepEqual(late.map(({ line, index }) => `${index + 1}: ${line.slice(0, 60)}`), []);
+test("only the entry runs the scenes, after every module of capture/ has been evaluated (TDZ guard)", () => {
+  const lines = readFileSync(captureEntry, "utf8").trimEnd().split("\n");
+  assert.equal(lines.at(-1), "await main();", "the entry must end with the top-level await main();");
+  const running = captureModules().filter((file) => /^await main\(/mu.test(readFileSync(file, "utf8")));
+  assert.deepEqual(running, []);
 });

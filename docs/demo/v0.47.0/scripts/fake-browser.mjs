@@ -4,6 +4,7 @@
 // the real-browser rehearsal's job (gate 2). Anything it does not know throws, so a new call in a scene fails loudly.
 import { EventEmitter } from "node:events";
 import { readFileSync, writeFileSync } from "node:fs";
+import { captureText } from "./capture-source.mjs";
 
 const seeded = JSON.parse(readFileSync(process.env.ERP_CAPTURE_FAKE_SEED, "utf8"));
 const invoiceNo = seeded.invoices[0];
@@ -86,7 +87,7 @@ const ACCOUNT_ANSWER = "科目 1000 属于资产类，正常余额在借方。 A
 const ROW_OPENER = /role\(button,(✦ (?:解读|Explain) \S+ v\d|(?:解读科目|Explain account) \d+|(?:解读|Explain) (?:DEPT|COST|N10W|N30))\)/u;
 const DIMENSION_ANSWER = "演示解读：维度 DEPT 是一个有效的维度定义。 Demo interpretation: DEPT is an active dimension definition.";
 // The numbers scenes 02-20 look for in the page text are taken from the capture script itself, so the fake page always carries them.
-const scriptNumbers = [...readFileSync(new URL("./capture-v0.47.0.mjs", import.meta.url), "utf8").matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
+const scriptNumbers = [...captureText().matchAll(/-?\d+(?:,\d{3})*\\?\.\d+/gu)].map((match) => match[0].replace("\\", ""));
 const FIGURES = `${scriptNumbers.map((n) => `${n} ${n}% \u2212${n}`).join(" ")} 19.54 % 59,000.00 43,680.00 5,320.00 26,000.00 23,000.00 10,800.00 100,000.00 30,000.00 20,000.00 50,000.00 42,000.00 40,500.00 102,000.00 252,500.00 182,500.00 少分配 Under-applied 2,000.00 38.00 50.00 ${seeded.stockAccount} 1,130.00 226.00 再订货点（件） 80 Reorder point (units) 80 8 个月 8 months 2241 6610`;
 
 // v0.44.0 (S66): one text that carries every figure the accrual, schedule and period-close scenes read, in both languages (the fake answers from the locator, not from a DOM).

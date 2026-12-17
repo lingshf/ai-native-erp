@@ -4,9 +4,10 @@
 // The fake answers from the locator chain, so this does not verify a selector against the real page (gate 2 does).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
+import { captureDir, captureEntry, captureModuleText, captureText } from "./capture-source.mjs";
 import { test } from "node:test";
 
 const here = import.meta.dirname;
@@ -288,9 +289,9 @@ test("an unknown scene name is rejected", () => {
 });
 
 test("the scene functions 26-75 are registered in the loop", () => {
-  const source = readFileSync(capture, "utf8");
+  const source = captureModuleText("scenes.mjs");
   for (const name of ["fa11DeferredTax", "ma15JobCosting", "ma14TransferPricing", "orderListInterpret", "quoteListInterpret", "invoiceDetailInterpret", "fa12EquityMethod", "fa13Consolidation", "fa14LeaseLiability", "costingPreview", "costingPostReverse", "fa15DebtInvestment", "fa16FvociDebt", "fa17FairValueInvestment", "fa18ExpectedCreditLoss", "fa19BondPayable", "fa20Depreciation", "processCostingPreview", "activityCostingPostJournal", "jobCostingGlCheck", "settlementInterpret", "adjustmentInterpret", "ledgerInterpret", "ma16VariableCosting", "fa20UnitsOfProduction", "fa21RevenueRecognition", "eventInterpret", "fxRateInterpret", "accountInterpret", "ma17SupportAllocation", "dimensionInterpret", "fa22IntangibleAssets", "ma18JointProducts", "fa23EarningsPerShare", "ma19CashBudget", "fa24Provisions", "ma20EconomicOrderQuantity", "fa25BorrowingCosts", "fa9NetOffset", "ma19NoBorrowing", "ma21HighLow", "ma21Tie", "tradeTermsInterpret", "tradeOtherRowBlocked", "fa8AnswerLength", "ma22SalesMix", "ma22NotPositive", "fa26Grant", "fa26Widest", "fa11Direction"])
-    assert.match(source, new RegExp(`const scenes = \\[[^\\]]*\\b${name}\\b`, "u"), name);
+    assert.match(source, new RegExp(`export const scenes = \\[[^\\]]*\\b${name}\\b`, "u"), name);
   assert.equal(readdirSync(here).includes("fake-browser.mjs"), true);
 });
 
@@ -446,10 +447,14 @@ test("a wide FA-26 table that overflows its wrap gets the extra scene 74c shot (
 
 test("MA-7 waiting on the fx rates label (the old key override) is rejected", () => {
   const patched = join(here, `capture-v0.47.0.override-${process.pid}.mjs`);
-  const source = readFileSync(capture, "utf8");
+  const patchedDir = join(here, `capture.override-${process.pid}`);
+  cpSync(captureDir, patchedDir, { recursive: true });
+  const target = join(patchedDir, "first-calculators.mjs");
+  const source = readFileSync(target, "utf8");
   const wrong = source.replace("L.activityRatesTable[combo.lang] }).waitFor()", "L.fxRatesTable[combo.lang] }).waitFor()");
   assert.notEqual(wrong, source);
-  writeFileSync(patched, wrong);
+  writeFileSync(target, wrong);
+  writeFileSync(patched, readFileSync(captureEntry, "utf8").replace("./capture/runner.mjs", `./${basename(patchedDir)}/runner.mjs`));
   const dir = mkdtempSync(join(tmpdir(), "capture-selftest-"));
   try {
     const seedFile = join(dir, "seed-ids.json");
@@ -463,6 +468,7 @@ test("MA-7 waiting on the fx rates label (the old key override) is rejected", ()
     assert.match(result.stderr, /no table named (Rates|汇率)/u);
   } finally {
     rmSync(patched, { force: true });
+    rmSync(patchedDir, { recursive: true, force: true });
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -499,7 +505,7 @@ test("the capture log carries no absolute local path, with or without a failing 
 });
 
 test("every staleAfterEdit scene passes the whole results region", () => {
-  const calls = readFileSync(capture, "utf8").split("\n").filter((line) => line.includes("staleAfterEdit(args"));
+  const calls = captureText().split("\n").filter((line) => line.includes("staleAfterEdit(args"));
   assert.ok(calls.length >= 8, `expected the stale scenes, found ${calls.length}`);
   for (const call of calls) assert.ok(call.includes("region: "), `a stale scene must pass region (v0.47.0 104b and 105b were cut at the bottom): ${call.trim().slice(0, 120)}`);
 });
