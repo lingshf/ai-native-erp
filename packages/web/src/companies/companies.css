@@ -8,8 +8,9 @@
 .companies .grid tr[aria-current="true"] td {
   font-weight: 600;
 }
-/* S73 ④a: long textbook-company names in the main table wrap between words, so its last column
- * stays inside the frame at 1440 px. 8.5rem keeps a few words a line at 390 px and still fits the
+/* S73 ④a: long textbook-company names in the main table wrap, so its last column stays inside the
+ * frame at 1440 px. overflow-wrap: normal undoes the `anywhere` that main passes down, which would
+ * break English words in the middle. 8.5rem keeps a few words a line at 390 px and still fits the
  * English table beside the open panel at 1440 px (139 px left for the names there). */
 .companies > .grid-wrap td:nth-child(2) {
   min-width: 8.5rem;
