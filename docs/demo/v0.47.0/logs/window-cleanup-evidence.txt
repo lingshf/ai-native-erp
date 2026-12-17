@@ -1,0 +1,7 @@
+dry receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=50227f14c2b5f50ab109fcf6f314e719c80d450b256ede4459eaec7dde7c54e8
+dry account path=%TEMP%\erp-demo-f6e58b62-45eb-4390-9c2e-ea0fb84b82ef exists=False
+dry runner evidence bound=True path=<evidence>\dry\cleanup-evidence.txt
+slot receipt path=<evidence>\slot\account-receipt.txt lines=10 sha256=ac409bf7198a16fec2e5bf54be58e473680e71798245949467d57290996ce30b
+slot account path=%TEMP%\erp-demo-681dff31-bf89-4953-8c5e-85f3f96ad6bf exists=False
+slot runner evidence bound=True path=<evidence>\slot\cleanup-evidence.txt
+port=4410 listening=False
