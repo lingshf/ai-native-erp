@@ -1,6 +1,6 @@
 # UI-18 第 7 步：“业绩评价”子组 ✦ 入口一致化
 
-- 来源：[S73](S73.md) 有序 Backlog ③（D1268 ①）；设计决定 D1272（编号 TL 已确认；内容 PO 提议，待 TL 裁定）。冲突域见 S73：“业绩评价”子组的页面文件、CSS 与测试；不改 `navigation.ts`、教材共享面、面板。
+- 来源：[S73](S73.md) 有序 Backlog ③（D1268 ①）；设计决定 D1272（TL 已裁定，照提议通过）。冲突域见 S73：“业绩评价”子组的页面文件、CSS 与测试；不改 `navigation.ts`、教材共享面、面板。
 - 基线：main `cc2de9d`（`cc2de9d87ba70376808207ed43db6184f8acf67f`，UI-22 #1101 合并后）。`6c55a3c..cc2de9d` 之间 `packages` 与 `scripts` 下只改了 UI-22 的 4 个文件（`ai-interpret/ai-interpret.css`、`ai-interpret/interpret-panel.tsx`、`infra/test/http/ai-interpret-layout-gui.slow.test.ts`、`infra/test/support/ai-interpret-layout.ts`；`git --no-pager diff --stat 6c55a3c cc2de9d -- packages scripts`），所以 S73 引用的 `6c55a3c` 行号在本步仍有效。凡描述现有代码的句子都附 `cc2de9d` 上核对过的 `path:line`（规则 18）。**开工与 rebase 时在实际 base 上重核**；不符时停下报 PO。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/UI-18-step7-performance-evaluation.md` @ `<main 上的提交>`”（规则 22）。
 - 规则 1–39 与 [S65 DoD](S65.md#dod开发任务书共用逐条勾选后才能请求合并) 适用，包括 D1223 追加的 ②③④、D1230、D1231（重复选择器按完整选择器统计，评审复算）与 D1253 ①（适用项见“真实 Chrome 自查”）。
@@ -8,6 +8,7 @@
 - 只改界面结构：不加迁移，不改契约、文案键、解读范围与计算。独立 QA：**不需要**（S73 ③ 的结论，本书“验收”后复核并给出理由）。
 - **结构照 UI-18 第 6 步**（[任务书](UI-18-step6-costing.md)，D1264）。下文只写本步的页面、行号、数字与不同之处；没有写到的做法、措辞与验收口径一律同第 6 步（第 6 步又照第 5 步，[任务书](UI-18-step5-decisions.md)，D1262；第 4 步，[任务书](UI-18-step4-revenue-tax.md)，D1259，#1077）。
 - **开工顺序**：S73 位 1，**① UI-22 合并后开工**（S73 “人员与顺序”：① → ③ → ④）；① 已于 `cc2de9d` 合并（#1101）。④ UI 收尾要等 ①②③ 全部合并，且保留 `blocked=` 调用接口（S73 有序 Backlog ④），所以本步的 2 页必须落到 `blocked=` 上，不另造写法。本步与 ② FAMA-69 文件不相交。
+- **开 PR 前重算**（TL 裁定，D1272）：开发者须在**开 PR 前**按实际 main 基线重跑复算脚本，重算全站 `blocked=` 计数并写进 PR 正文；② FAMA-69 可能先合并，全站计数会多 1 个文件，以实际基线为准，不沿用本书的 `cc2de9d` 数字。
 
 ## 来由
 
@@ -268,4 +269,4 @@ git --no-pager grep -n -E "explain\(zh\)\.disabled" cc2de9d -- "packages/web/tes
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1272 | UI-18 第 7 步（PO 提议，待 TL 裁定；编号 TL 已确认）：① “业绩评价”子组（`navigation.ts:165–172`，4 页）中仍手写阻断 ✦ 的 2 页（投资中心、转移定价）统一为 `InterpretButton blocked=`，不传 `ariaLabel`，阻断态 `key` 含 `"blocked"`，两种理由（“未填完 + 改正输入” / “改正输入”）逐字不变并共用一个阻断态 `key`，理由 `<span>` 的 `id`、`className` 不变；② 合并 `investment-center.css` 3 处、`transfer-pricing.css` 5 处，并**提议**一并合并 `economic-value-added.css` 2 处（S73 字面为“两页 CSS”，冲突域写的是子组 CSS；不批时缩为 2 个文件 8 处，经济增加值转入 S74 第 8 步），计算样式不变；③ 分部报告（无结果时隐藏 ✦）、经济增加值的 tsx 与测试、`segments.css`（无重复）不在本步；④ D1253 ① 往返自查适用、窄屏不适用；⑤ 独立 QA 不需要（复核 S73 ③：UI-22 的面板改动不影响被阻断的 ✦）；首屏 ±0，改动页面的路由、chunk 与 CSS 只许 ±0 或减少，CSS 键名按实际报告（run 49960888583）；⑥ ① UI-22 合并后开工（已合并，`cc2de9d`），全站手写 `disabled` 由 6 行降到 4 行，`blocked=` 接口保持不变供 ④ 抽取 | 界面 | `count-ui18s7.out.txt`；S73 ③；第 6 步 D1264；第 5 步 D1262；第 4 步 #1077；D1226、D1231、D1253、D1268 |
+| D1272 | UI-18 第 7 步（TL 已裁定，照提议通过；开 PR 前按实际 main 重算全站 `blocked=` 计数）：① “业绩评价”子组（`navigation.ts:165–172`，4 页）中仍手写阻断 ✦ 的 2 页（投资中心、转移定价）统一为 `InterpretButton blocked=`，不传 `ariaLabel`，阻断态 `key` 含 `"blocked"`，两种理由（“未填完 + 改正输入” / “改正输入”）逐字不变并共用一个阻断态 `key`，理由 `<span>` 的 `id`、`className` 不变；② 合并 `investment-center.css` 3 处、`transfer-pricing.css` 5 处，并**提议**一并合并 `economic-value-added.css` 2 处（S73 字面为“两页 CSS”，冲突域写的是子组 CSS；不批时缩为 2 个文件 8 处，经济增加值转入 S74 第 8 步），计算样式不变；③ 分部报告（无结果时隐藏 ✦）、经济增加值的 tsx 与测试、`segments.css`（无重复）不在本步；④ D1253 ① 往返自查适用、窄屏不适用；⑤ 独立 QA 不需要（复核 S73 ③：UI-22 的面板改动不影响被阻断的 ✦）；首屏 ±0，改动页面的路由、chunk 与 CSS 只许 ±0 或减少，CSS 键名按实际报告（run 49960888583）；⑥ ① UI-22 合并后开工（已合并，`cc2de9d`），全站手写 `disabled` 由 6 行降到 4 行，`blocked=` 接口保持不变供 ④ 抽取 | 界面 | `count-ui18s7.out.txt`；S73 ③；第 6 步 D1264；第 5 步 D1262；第 4 步 #1077；D1226、D1231、D1253、D1268 |
