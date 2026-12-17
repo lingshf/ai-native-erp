@@ -1,0 +1,16 @@
+window start=2026-12-17T12:53:52.3578895-08:00 zone=Pacific Standard Time port=4410 app=<app> tool=<tool>
+entry-sha256=e00bb005ff55e2c09c5dd0ace925380a36c4d0057607cd4d06a8f8d1ef86cdf3
+node processes before step 1: 9 (node-processes-before.tsv)
+step=build exit=0 at=2026-12-17T12:53:58.7906316-08:00
+snapshot loop pid=80776 started=2026-12-17T12:53:58.9551165-08:00
+step=browser-dry exit=0 at=2026-12-17T13:33:55.3522143-08:00
+step=slot-run exit=0 at=2026-12-17T14:05:07.7342242-08:00
+step=snapshot-outer exit=0 at=2026-12-17T14:05:08.0382743-08:00
+cleanup evidence: dry receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=b0181a3005bdfb9a4765b43bed20d6f5717a98a5718fd0bb0360b25e8961e415
+cleanup evidence: dry account path=%TEMP%\erp-demo-71e67bed-9880-4668-8a09-95cecece2373 exists=False
+cleanup evidence: dry runner evidence bound=True path=<evidence>\dry\cleanup-evidence.txt
+cleanup evidence: slot receipt path=<evidence>\slot\account-receipt.txt lines=10 sha256=f6336b0ea3d12a9bf1b9c007c327676e2349ecda79f348e145ae2ec99de06239
+cleanup evidence: slot account path=%TEMP%\erp-demo-331840f3-8ba8-47f8-9a02-a8a7b62d3ea3 exists=False
+cleanup evidence: slot runner evidence bound=True path=<evidence>\slot\cleanup-evidence.txt
+cleanup evidence: port=4410 listening=False
+window end=2026-12-17T14:05:08.1783159-08:00 failed=none nodeSnapshotBefore=ok
