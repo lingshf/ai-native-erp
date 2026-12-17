@@ -95,6 +95,56 @@ export async function expectOverlay(page: Page, panel: Locator, width: number) {
   assert.equal(panelWidth, width, `${width} px: the panel fills the viewport`);
 }
 
+// ---- UI-22 (D1270): the panel title and Collapse stay put; only the body below them scrolls ----
+
+/**
+ * The title and Collapse lie below the app bar and inside the viewport, neither is cut, and the
+ * panel itself does not scroll (its body does).
+ */
+export async function expectPanelChrome(panel: Locator, name: string) {
+  const { count, misplaced, scrolls } = await panel.evaluate((aside) => {
+    const appBar = Number.parseFloat(getComputedStyle(aside).getPropertyValue("--appbar-h"));
+    const parts = [...aside.querySelectorAll("#ai-interpret-title, :scope > header > button")];
+    return {
+      count: parts.length,
+      misplaced: parts.flatMap((part) => {
+        const { top, bottom, left, right } = part.getBoundingClientRect();
+        const outside = top < appBar || bottom > innerHeight || left < 0 || right > innerWidth;
+        const cut = part.scrollWidth > part.clientWidth + 1;
+        return outside || cut
+          ? [`"${part.textContent}" at ${JSON.stringify({ top, bottom, left, right })}, cut ${cut}`]
+          : [];
+      }),
+      scrolls: aside.scrollHeight > aside.clientHeight + 1,
+    };
+  });
+  assert.equal(count, 2, `${name}: the panel has a title and Collapse`);
+  assert.deepEqual(misplaced, [], `${name}: title or Collapse outside the viewport or cut`);
+  assert.equal(scrolls, false, `${name}: the panel itself scrolls`);
+}
+
+/**
+ * The answer can be scrolled, within the panel body, to show its last line and then its first;
+ * the title and Collapse stay in view either way.
+ */
+export async function expectAnswerReachable(panel: Locator, name: string) {
+  for (const block of ["end", "start"] as const) {
+    const { inView, at } = await panel.evaluate((aside, block) => {
+      const body = aside.querySelector(".ai-interpret-body") as HTMLElement;
+      const answer = body.querySelector(".ai-interpret-answer") as HTMLElement;
+      answer.scrollIntoView({ block });
+      const top = body.getBoundingClientRect().top + body.clientTop;
+      const bottom = Math.min(top + body.clientHeight, innerHeight);
+      const rect = answer.getBoundingClientRect();
+      return block === "end"
+        ? { inView: rect.bottom <= bottom + 0.5, at: `${rect.bottom} > ${bottom}` }
+        : { inView: rect.top >= top - 0.5, at: `${rect.top} < ${top}` };
+    }, block);
+    assert.ok(inView, `${name}: the answer's ${block} is out of view (${at})`);
+    await expectPanelChrome(panel, `${name}, answer scrolled to its ${block}`);
+  }
+}
+
 // ---- LAYOUT-01 (D968): the app bar fits the viewport and keeps the current company readable ----
 
 /** D968 ②: from 761 to 1179 px the current company select keeps at least this width. */

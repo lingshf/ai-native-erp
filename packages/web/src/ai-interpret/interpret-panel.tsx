@@ -67,42 +67,44 @@ export default function InterpretPanel(props: Props) {
           {text.collapse}
         </button>
       </header>
-      {state.off ? (
-        <AiStatusBar>
-          <a href={aiGuideUrl}>{status.off}</a>
-        </AiStatusBar>
-      ) : (
-        <details>
-          <summary>{scope.summary}</summary>
-          <p>{state.demo ? `${scope.detail} ${text.demoScope}` : scope.detail}</p>
-        </details>
-      )}
-      <QuestionForm
-        state={state}
-        text={text}
-        sendLabel={state.demo ? text.demoSend : text.send}
-        focus={focus}
-        cancel={cancel}
-      />
-      {state.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
-      {state.error !== undefined &&
-        (staleTradePreview(target, state.error) && "stale" in scope ? (
-          <MessageBar tone="danger" role="alert">
-            {scope.stale}
-          </MessageBar>
+      <div className="ai-interpret-body">
+        {state.off ? (
+          <AiStatusBar>
+            <a href={aiGuideUrl}>{status.off}</a>
+          </AiStatusBar>
         ) : (
-          <AiErrorBar t={t} error={state.error} />
-        ))}
-      {state.result ? (
-        <InterpretResult
-          result={state.result}
+          <details>
+            <summary>{scope.summary}</summary>
+            <p>{state.demo ? `${scope.detail} ${text.demoScope}` : scope.detail}</p>
+          </details>
+        )}
+        <QuestionForm
+          state={state}
           text={text}
-          badge={state.demo && status.demo}
-          answerRef={focus.answer}
+          sendLabel={state.demo ? text.demoSend : text.send}
+          focus={focus}
+          cancel={cancel}
         />
-      ) : (
-        !state.pending && state.error === undefined && !state.off && <p>{text.empty}</p>
-      )}
+        {state.pending && <AiStatusBar>{t("ai.pending")}</AiStatusBar>}
+        {state.error !== undefined &&
+          (staleTradePreview(target, state.error) && "stale" in scope ? (
+            <MessageBar tone="danger" role="alert">
+              {scope.stale}
+            </MessageBar>
+          ) : (
+            <AiErrorBar t={t} error={state.error} />
+          ))}
+        {state.result ? (
+          <InterpretResult
+            result={state.result}
+            text={text}
+            badge={state.demo && status.demo}
+            answerRef={focus.answer}
+          />
+        ) : (
+          !state.pending && state.error === undefined && !state.off && <p>{text.empty}</p>
+        )}
+      </div>
     </aside>
   );
 }
