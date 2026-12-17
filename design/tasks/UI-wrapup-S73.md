@@ -298,7 +298,7 @@ D1120 留 `|| opened)` 的原因是：`blocked` 一旦非空，✦ 的点击被�
 
 - 核对相交：I 只改 `investment-center.css`，H 只改投资中心的**测试支撑**文件，两者不相交；E 改 `government-grant.css`，④d2 改 `GovernmentGrant.tsx`，不是同一文件；④d2 的 28 页不含投资中心与转移定价。④d2 若发现必须改 ④a–④c 的文件，停下报 TL。`AppBar.tsx`、`Companies.tsx` 只在量测否定 CSS 方案时才进入 ④a，进入前报 TL。
 - 不新增测试文件；若必须新增，`scripts/test-shard-weights.json` 加键（该文件即成为共享冲突文件，须与其他子 PR 错开合并）。
-- **顺序：两条线并行，同时最多 2 个开发**（D1273 ④，TL 已裁定）：
+- **顺序：两条线并行，同时最多 2 个开发**：TL 已按 D1273 ④ 裁定。
   - **线 1**：④d1 → ④d2。④d2 必须在 ④d1 合并后开工：去掉 `|| opened` 后，若按钮还不会“变为阻断即关闭”，✦ 被阻断时就无法用 ✦ 收起面板。
   - **线 2**：④c → ④a → ④b（线内串行，只是一个开发的先后；三者互不依赖，TL 可调换）。
   - **可并行的依据**：① 文件：线 2 三个子 PR 的文件与 ④d1、④d2 都不相交（见上表与“核对相交”）；② 预算：Bundle measure 按每个 PR 自己的 base 计差，各子 PR 预算的键互不重叠——首屏 +32 只属 ④a，`interpret-panel` 与 `_interpret-button.js` 只属 ④d1，`Companies.css` / `index.css` 只属 ④a，`GovernmentGrant.css` / `InvestmentCenter.css` 只属 ④b，④d2 只会缩小 28 个页面路由，④c 不进 bundle；所以可分别计算。后合并的 PR rebase 后在实际 base 上重跑 Bundle measure 与复算脚本（开工顺序第 4 步）。
