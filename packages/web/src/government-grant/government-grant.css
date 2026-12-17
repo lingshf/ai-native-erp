@@ -42,16 +42,13 @@
 .gg-table td {
   white-space: nowrap;
 }
-/* S73 ④b: the long English column headers wrap between words instead of setting the column
- * widths, so all six columns fit beside the ✦ panel; `main`'s `overflow-wrap: anywhere` would
- * split a word, hence normal. */
-.gg-table thead th {
+/* S73 ④b: the four long middle headers wrap between words instead of setting the column widths,
+ * so all six columns fit beside the ✦ panel; `main`'s `overflow-wrap: anywhere` would split a
+ * word, hence normal. A hyphen is a break opportunity CSS cannot turn off, so they keep enough
+ * width for "Gross-method"; the short first and last headers ("年度", "差额") stay on one line. */
+.gg-table thead th:not(:first-child, :last-child) {
   white-space: normal;
   overflow-wrap: normal;
-}
-/* A hyphen is a break opportunity CSS cannot turn off, so the middle headers are kept wide enough
- * for "Gross-method" and "Net-method" with the cell padding; six columns still fit beside ✦. */
-.gg-table thead th:not(:first-child, :last-child) {
   min-inline-size: 9.25rem;
 }
 .gg .ui-error-text {

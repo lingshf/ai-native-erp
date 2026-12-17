@@ -6,8 +6,8 @@
 // 14-character amounts), in Chinese (red) and in English (green), the rounding differences are in
 // the accent colour, the table scrolls inside its frame, nothing overflows and no amount or
 // header word is broken across lines. S73 ④b (E): in English with the sample at 1440 px, the six
-// columns show unscrolled with the panel closed and open, and every header shows whole. Nothing is
-// written.
+// columns show unscrolled with the panel closed and open, and every header shows whole; at 390 px
+// each Chinese header takes one line. Nothing is written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import {
@@ -88,6 +88,21 @@ async function expectHeadersWhole(page: Page, name: string) {
   assert.deepEqual((await brokenWords(page, ".gg-table")).broken, [], `${name}: words broken`);
 }
 
+/** S73 ④b follow-up: each Chinese header takes one line, "差额" in the narrow last column too. */
+async function expectHeadersOneLine(page: Page, name: string) {
+  const wrapped = await table(page)
+    .locator("thead th")
+    .evaluateAll((headers) =>
+      headers.flatMap((th) => {
+        const range = document.createRange();
+        range.selectNodeContents(th);
+        const tops = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top)));
+        return tops.size > 1 ? [th.textContent] : [];
+      }),
+    );
+  assert.deepEqual(wrapped, [], `${name}: headers on more than one line`);
+}
+
 /**
  * S73 ④b (e1–e3): in English with the textbook sample at 1440 px the six columns show unscrolled,
  * with the panel closed and beside the open panel, as the long headers wrap between words.
@@ -119,6 +134,7 @@ async function expectNarrow(page: Page, language: "zh" | "en") {
     assert.ok(await inAccent(difference), `FA-26 ${language}: a difference in the accent colour`);
     await expectTableContained(page, table(page), `FA-26 ${language}`);
     await expectHeadersWhole(page, `FA-26 ${language} at 390 px`);
+    if (language === "zh") await expectHeadersOneLine(page, "FA-26 zh at 390 px");
     await expectNoOverflow(page, `FA-26 ${language} at 390 px`);
   } finally {
     if (viewport) await page.setViewportSize(viewport);
