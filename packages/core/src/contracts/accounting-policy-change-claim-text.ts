@@ -91,8 +91,7 @@ const en: Language = {
 const words = { zh, en } as const;
 
 /** The teaching paragraph's three sentences, the same on every surface. */
-export const accountingPolicyChangeTeaching = (language: ClaimLanguage) =>
-  words[language].teaching;
+export const accountingPolicyChangeTeaching = (language: ClaimLanguage) => words[language].teaching;
 
 /** The figures the sentences read; A2 is the input echoed to two places. */
 export interface AccountingPolicyChangeQuoted {

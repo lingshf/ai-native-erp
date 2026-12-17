@@ -36,14 +36,21 @@ const read = (input: unknown, language?: Language) =>
 /** Each value's phrase, per claim. */
 const markers = {
   zh: {
-    method: { retrospective_application: "采用追溯调整法", prospective_application: "采用未来适用法" },
+    method: {
+      retrospective_application: "采用追溯调整法",
+      prospective_application: "采用未来适用法",
+    },
     cumulative: {
       increase: "本年年初留存收益调增",
       decrease: "本年年初留存收益调减",
       none: "累积影响数为 0.00",
       not_determined: "以前各年的差异不追溯",
     },
-    current: { increase: "本年税前利润增加", decrease: "本年税前利润减少", none: "本年净利润不受影响" },
+    current: {
+      increase: "本年税前利润增加",
+      decrease: "本年税前利润减少",
+      none: "本年净利润不受影响",
+    },
   },
   en: {
     method: {

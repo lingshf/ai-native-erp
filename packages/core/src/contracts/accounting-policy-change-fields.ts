@@ -56,7 +56,10 @@ function practicabilityIssue(text: string): AccountingPolicyChangeFieldCode | un
   return known ? undefined : "invalid";
 }
 
-function numberIssue(field: NumberField, text: string): AccountingPolicyChangeFieldCode | undefined {
+function numberIssue(
+  field: NumberField,
+  text: string,
+): AccountingPolicyChangeFieldCode | undefined {
   if (text === "") return "required";
   if (text.length > ACCOUNTING_POLICY_CHANGE_MAX_TEXT || !NUMBER.test(text)) return "invalid";
   const units = hundredths(text);

@@ -22,7 +22,10 @@ const MAX_RATE = "100.00";
 
 /** The two input groups in Tab order (D1271 page); the practicability comes first. */
 const groups = [
-  ["apc.group.change", ["practicable", "earlierDifference", "priorDifference", "currentDifference"]],
+  [
+    "apc.group.change",
+    ["practicable", "earlierDifference", "priorDifference", "currentDifference"],
+  ],
   ["apc.group.rates", ["taxRate", "reserveRate"]],
 ] as const satisfies readonly (readonly [
   AccountingPolicyChangeKey,
