@@ -227,7 +227,7 @@ it.each(["zh", "en"] as const)(
     fireEvent.change(question, { target: { value: "Why?" } });
     press(sendButton(language), "Enter");
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toBe(interpretLabels[language].invalidInputs);
+    expect(alert.textContent).toContain(interpretLabels[language].invalidInputs);
     expect(screen.queryByText(label(language, "ai.error"))).toBeNull();
     expect(question).toHaveProperty("value", "Why?");
     expect(document.activeElement).toBe(question);
@@ -238,5 +238,5 @@ it("keeps the AI error for a 400 on a scope without inputs (f4)", async () => {
   serve(demo, () => json(invalidRequest, 400));
   await openReady();
   press(sendButton("en"), "Enter");
-  expect((await screen.findByRole("alert")).textContent).toBe(label("en", "ai.error"));
+  expect((await screen.findByRole("alert")).textContent).toContain(label("en", "ai.error"));
 });

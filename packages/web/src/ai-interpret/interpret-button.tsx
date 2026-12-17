@@ -45,10 +45,11 @@ export function InterpretButton({
     panelPending.current = state.pending;
     onPanel?.(state);
   };
-  // Runs only when this button renders: the panel reports `pending` before the page re-renders
-  // the button with a reason computed from it, so a stale "waiting" reason never closes the panel.
+  // `blocked` was computed from the report the page had when this render began; judge it against
+  // that same report, as the panel's own layout effect may report a newer one first.
+  const pendingAtRender = panelPending.current;
   useLayoutEffect(() => {
-    if (!closesOnBlocked(open, blocked, panelPending.current)) return;
+    if (!closesOnBlocked(open, blocked, pendingAtRender)) return;
     setOpen(false);
     onToggle?.(false);
   });
