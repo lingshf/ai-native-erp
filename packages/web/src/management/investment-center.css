@@ -2,11 +2,16 @@
  * two input groups (stacked below 600 px), the four-column table, which scrolls in its own
  * .grid-wrap.scroll-hint and keeps the item column in view on narrow screens, and the decisions. */
 .investment,
-.investment-inputs,
 .investment-results,
 .investment-stack {
   display: grid;
   gap: var(--space-4);
+  align-items: start;
+}
+/* Tighter inputs (gap and block padding) keep the first result row in view at 1440 px. */
+.investment-inputs {
+  display: grid;
+  gap: var(--space-3);
   align-items: start;
 }
 .investment-decisions {
@@ -24,17 +29,21 @@
   margin: 0;
   color: var(--color-text-muted);
 }
+/* S73 ④b: the centre block (four fields) gets twice the project block's (two) width so each lays
+ * its fields in one row at 1440 px and the first result row is in a 900 px view after Tab to ✦. */
 .investment-blocks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
 .investment-block {
   display: grid;
+  /* As many 11rem field columns as the block fits; one on a 390 px phone. */
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   gap: var(--space-3);
   margin: 0;
-  padding: var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   min-inline-size: 0;

@@ -5,7 +5,9 @@
 // clear of the panel (rule 28) and Esc returns focus to ✦. At 390 px with case 10 (50 years,
 // 14-character amounts), in Chinese (red) and in English (green), the rounding differences are in
 // the accent colour, the table scrolls inside its frame, nothing overflows and no amount or
-// header word is broken across lines. Nothing is written.
+// header word is broken across lines. S73 ④b (E): in English with the sample at 1440 px, the six
+// columns show unscrolled with the panel closed and open, and every header shows whole. Nothing is
+// written.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import {
@@ -15,11 +17,17 @@ import {
 } from "@erp/core/textbook";
 import { governmentGrantEn as en } from "../../../web/src/government-grant/government-grant-labels-en.ts";
 import { governmentGrantZh as zh } from "../../../web/src/government-grant/government-grant-labels.ts";
-import { expectFrameClear, expectNoOverflow, expectTableContained } from "./ai-interpret-layout.ts";
-import { type Theme, visible } from "./business-events-gui.ts";
-import { interpretStatements, openFromList, tabTo } from "./textbook-walkthrough-keys.ts";
+import { interpretLabels } from "../../../web/src/ai-interpret/interpret-labels.ts";
+import {
+  expectFrameClear,
+  expectInView,
+  expectNoOverflow,
+  expectTableContained,
+} from "./ai-interpret-layout.ts";
+import { button, type Theme, visible } from "./business-events-gui.ts";
+import { activate, interpretStatements, openFromList, tabTo } from "./textbook-walkthrough-keys.ts";
 import { brokenWords } from "./textbook-walkthrough-layout.ts";
-import { expectTheme, money, type WriteGuard } from "./textbook-walkthrough.ts";
+import { expectTheme, interpretPanel, money, type WriteGuard } from "./textbook-walkthrough.ts";
 
 type Text = typeof zh | typeof en;
 const { firstYear } = fa26GovernmentGrant.expected;
@@ -69,6 +77,33 @@ const keepsTableClear = (page: Page) => async (panel: Locator) => {
   await expectNoOverflow(page, "FA-26");
 };
 
+/** Each header shows whole and no header or amount word is broken across lines. */
+async function expectHeadersWhole(page: Page, name: string) {
+  const cut = await table(page)
+    .locator("thead th")
+    .evaluateAll((headers) =>
+      headers.flatMap((th) => (th.scrollWidth > th.clientWidth + 1 ? [th.textContent] : [])),
+    );
+  assert.deepEqual(cut, [], `${name}: headers cut`);
+  assert.deepEqual((await brokenWords(page, ".gg-table")).broken, [], `${name}: words broken`);
+}
+
+/**
+ * S73 ④b (e1–e3): in English with the textbook sample at 1440 px the six columns show unscrolled,
+ * with the panel closed and beside the open panel, as the long headers wrap between words.
+ */
+async function expectEnglishWide(page: Page) {
+  await expectTableContained(page, table(page), "FA-26 en 1440 closed");
+  const opener = button(page, en["gg.explain"]);
+  await activate(page, opener);
+  const panel = interpretPanel(page, "en");
+  await expectInView(page.locator(".gg .grid-wrap"), panel, "FA-26 en 1440 open");
+  await expectHeadersWhole(page, "FA-26 en 1440 open");
+  await tabTo(page, button(panel, interpretLabels.en.collapse));
+  await page.keyboard.press("Escape");
+  await panel.waitFor({ state: "detached" });
+}
+
 async function fill(page: Page, input: GovernmentGrantSampleInputs) {
   for (const field of FIELDS) await page.locator(`#gg-${field}`).fill(input[field]);
 }
@@ -83,9 +118,7 @@ async function expectNarrow(page: Page, language: "zh" | "en") {
     const difference = table(page).locator("td.gg-emphasis").first();
     assert.ok(await inAccent(difference), `FA-26 ${language}: a difference in the accent colour`);
     await expectTableContained(page, table(page), `FA-26 ${language}`);
-    const layout = await brokenWords(page, ".gg-table");
-    assert.equal(layout.tables, 1, `FA-26 ${language}: the year table`);
-    assert.deepEqual(layout.broken, [], `FA-26 ${language}: words kept on one line`);
+    await expectHeadersWhole(page, `FA-26 ${language} at 390 px`);
     await expectNoOverflow(page, `FA-26 ${language} at 390 px`);
   } finally {
     if (viewport) await page.setViewportSize(viewport);
@@ -117,6 +150,7 @@ export async function walkFa26(
   await expectNarrow(page, "zh");
   await dress(page, "en", "green");
   try {
+    await expectEnglishWide(page);
     await expectNarrow(page, "en");
   } finally {
     await dress(page, "zh", "red");
