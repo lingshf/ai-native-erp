@@ -6,11 +6,11 @@
 
 ## [Unreleased]
 
-`6c89ae0` 之后尚无新的产品合并（`08bf25a` 只改文档与 Demo 脚本）。
+`6c89ae0` 之后尚无新的产品合并（`08bf25a`、`1a77265`、`54d51a0` 只改文档与 Demo 脚本）。
 
-## [0.47.0] - 候选（未定日期）
+## [0.47.0] - 2026-12-16
 
-> **状态：候选（未打 tag、未发 Release）。** 发布日待证据 PR 合并后的日期 PR 填写。**Demo 尚未运行**（门 1、门 2 待跑，证据 PR 另开）。应用树 `6c89ae07c3f9a60d4c5aea3d3df2ee50861529b0`（FAMA-68 [#1092](https://github.com/lingshf/ai-native-erp/pull/1092)，Sprint S72 产品终点；main Full 49883491709 绿）。之后 main 只多了文档与 Demo 脚本提交 `08bf25a`（#1093；`git diff --name-only 6c89ae0 08bf25a -- packages` 为空）。tag 目标是证据 PR 的合并提交，须保持 `packages/` 树等于 `6c89ae0`（D1022 ③），并须用户授权。v0.40.0 至 v0.46.0 也尚未打 tag 或发布；v0.46.0 的拟定 tag 目标是 `dcab8415a151e757da9e34af6900f7eb0a34cf69`。
+> **状态：待发布（未打 tag、未发 Release）。** 发布日 2026-12-16。**Demo 已运行**（2026-12-16 门 2 第 6 次运行通过，dry 与 slot 各 360 张截图，评审补拍后重跑，见 [Demo 证据](docs/demo/v0.47.0/run-through.md)；目检由评审负责）。应用树 `6c89ae07c3f9a60d4c5aea3d3df2ee50861529b0`（FAMA-68 [#1092](https://github.com/lingshf/ai-native-erp/pull/1092)，Sprint S72 产品终点；main Full 49883491709 绿）。之后 main 只多了文档与 Demo 脚本提交 `08bf25a`（#1093；`git diff --name-only 6c89ae0 08bf25a -- packages` 为空）。tag 目标是证据 PR [#1095](https://github.com/lingshf/ai-native-erp/pull/1095) 的合并提交 `54d51a065eea4638ed3e73cf37e7da829570aad9`；其 `packages/` 树与 `6c89ae0` 相同（`git diff --name-only 6c89ae0 54d51a0 -- packages` 为空，D1022 ③），须用户授权。v0.40.0 至 v0.46.0 也尚未打 tag 或发布；v0.46.0 的拟定 tag 目标是 `dcab8415a151e757da9e34af6900f7eb0a34cf69`。
 >
 > **版本号**：minor（0.46.0 → 0.47.0）：0.x 阶段，有新的用户可见功能（FA-34、FA-35、MA-28 三个计算器，UI-18 第 5、6 步，UI-21 公司页 ✦ 列修复），**没有数据库迁移**。
 >
@@ -52,7 +52,7 @@
 
 - FA-34、FA-35、MA-28 都只计算，不读账簿、不生成凭证；FA-34 只处理未决诉讼，FA-35 只处理一项费用差错，详见[总账与结账](docs/user/ledger.md)与[管理会计](docs/user/management-accounting.md)。
 - UI-18 做到第 6 步；其余页面的 ✦ 入口不在本版范围。
-- Demo 未运行，无 QA 目检；74c/74d 根因与脚本拆分是后续项。
+- Demo 已运行（见上）；112 en-green 的 AI 面板标题行被顶栏遮住，是面板比 900 px 视口高所致的版面限制，已接受。74c/74d 根因与脚本拆分是后续项。
 - 上面的数字（除整版本首屏）来自 PR 正文，不是我方测量。
 
 ### 破坏性变化 / 升级影响

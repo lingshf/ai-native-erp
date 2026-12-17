@@ -7,6 +7,8 @@
 - 门 1：capture selftest 84/84 及各 selftest、桩演练通过。门 2：第 6 次运行 360/360，`failed=none`；迭代经过见 run-through 第 3 节。
 - 演示 AI 为脚本化输出；目检由评审负责。112 en-green 的面板标题行在顶栏之下是已接受的版面限制（见 run-through 第 5 节）。
 
+- 流程图见 [subsequent-events](../../flows/subsequent-events-flow.md)、[error-correction](../../flows/error-correction-flow.md)、[dividend-policy](../../flows/dividend-policy-flow.md)。
+
 ## 场景（编号自 111）
 
 | 场景 | 内容 |
@@ -16,4 +18,3 @@
 | 113 | MA-28 股利政策：样例、两种政策对比、外部筹资、失效态（113b） |
 | 114 | UI-18 第 5、6 步：决策与成本核算 8 页的 ✦ 阻断态（Tab 聚焦、说明可见） |
 | 115 | UI-21：公司页 1440 px 面板展开 / 收起，1024 px 收起与展开，390 px 滚到目录卡与 ✦ 列；目录 63 行 |
-- 流程图见 [subsequent-events](../../flows/subsequent-events-flow.md)、[error-correction](../../flows/error-correction-flow.md)、[dividend-policy](../../flows/dividend-policy-flow.md)。
