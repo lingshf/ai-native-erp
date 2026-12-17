@@ -1,9 +1,8 @@
-// FAMA-63 (D1251): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
-// sent, and every entry the task lists that makes an answer stale — each of the nine fields,
-// loading FA-32 — while nothing else does (the business key: the company and each field's
-// validity and normalised value). Also a′'s two cases and async row i: closing an open panel after
-// A is cleared (`required`), once by click and once by Esc. Switching company is in -races (row
-// g) and -loading; the other async events are there too.
+// FAMA-63 (D1251): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is sent, and
+// every entry the task lists that makes an answer stale — each of the nine fields, loading FA-32 —
+// while nothing else does (the business key: the company and each field's validity and normalised
+// value). Also a′'s two cases and async row i: A cleared (`required`) closing an open panel (D1273
+// ②). Switching company is in -races (row g) and -loading; the other async events are there too.
 import type { FxStatementTranslationField } from "@erp/core/contracts/fx-statement-translation";
 import { fa32Contrasts, fa32Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
@@ -108,41 +107,26 @@ describe("FAMA-63 ✦ state table", () => {
     expect(statement()).toHaveLength(7);
   });
 
-  it("a′: rC 7.1 → 7.10000 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: rC 7.1 → 7.10000 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered(() => type(input("closingRate"), "7.1"));
     fivePlaceRate();
-    expect(stale()).toBe(zh["fst.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("closingRate")).toBe(zh["fst.issue.invalidRate"]);
     expect(statement()).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["fst.fixFields"]);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after A is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearAssets();
-      expect(statement()).toEqual([]);
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["fst.incomplete"]);
-      mendAssets();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: A cleared closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("totalAssets").focus();
+    clearAssets();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("totalAssets"));
+    expectReblocked(zh["fst.incomplete"]);
+    mendAssets();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

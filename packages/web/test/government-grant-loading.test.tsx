@@ -8,9 +8,7 @@ import {
   open,
   overGrant,
   panel,
-  panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   shorten,
@@ -63,15 +61,16 @@ describe("FAMA-52 ✦ while the panel module first loads (row h)", () => {
     expect(sentBodies(fetcher)[0]?.scope).toMatchObject({ input: { life: "7" } });
   });
 
-  it("①b: grant_exceeds: the panel comes blank, no result shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: grant_exceeds: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     overGrant();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(yearCount()).toBe(0);
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

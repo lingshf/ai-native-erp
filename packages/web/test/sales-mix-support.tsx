@@ -27,11 +27,9 @@ export {
   collapse,
   type Fetcher,
   held,
-  holdReply,
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -80,15 +78,17 @@ export async function openAndSend(fetcher: Fetcher) {
   fireEvent.click(explain());
   await send(fetcher);
 }
-/** MA-22 (after `before`) sent with answer A held, `change` made while pending, then A released. */
-export async function answeredAfter(change: () => void, replies: Reply[] = [], before = () => {}) {
+/**
+ * MA-22 (after `before`) sent with answer A held, `change` made while pending, then A released.
+ * A valid `change` shows A as stale; an invalid one closes the panel (D1273 ②), so A never shows.
+ */
+export async function answeredAfter(change: () => void, before = () => {}) {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-22", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-22", [a.reply]);
   before();
   await openAndSend(fetcher);
   change();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
   return fetcher;
 }
 export const stale = () => document.querySelector(".sm-stale")?.textContent ?? "";

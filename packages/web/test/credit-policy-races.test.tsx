@@ -16,7 +16,6 @@ import {
   field,
   figures,
   held,
-  holdReply,
   mendShare,
   open,
   openAndSend,
@@ -24,7 +23,6 @@ import {
   panelAlert,
   type Reply,
   raiseCost,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -56,15 +54,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-25 sent with answer A held, p → 50 made while pending, then A released. */
-async function invalidWhilePending(replies: Reply[] = []) {
+/**
+ * MA-25 sent with answer A held, p → 50 made while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-25", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-25", [a.reply]);
   await openAndSend(fetcher);
   shareWithoutDiscount();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["cp.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(figures()).toEqual([]);
   return fetcher;
 }
@@ -96,27 +98,23 @@ describe("FAMA-60 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: p → 50 made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending();
+  it("a′: p → 50 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expect(field("current.discountShare").disabled).toBe(false);
-    mendShare();
-    expect(stale()).toBe("");
-    shareWithoutDiscount();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendShare();
+    expect(usable()).toBe(true);
   });
 
   // Team Leader ruling (#940): stale iff a field's validity or its normalised value changes.
-  it("a′: S 24000000 → 24000000.000 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: S 24000000 → 24000000.000 is the same number but invalid: the panel closes, result hidden", async () => {
     await answeredWithSales("24000000");
     type(field("current.sales"), "24000000.000");
-    expect(stale()).toBe(zh["cp.stale"]);
-    expect(figures()).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    fireEvent.click(explain());
     expect(panel()).toBeNull();
+    expect(stale()).toBe("");
+    expect(figures()).toEqual([]);
+    expect(answer("演示解读")).toBeNull();
     expectReblocked();
   });
 
@@ -130,20 +128,6 @@ describe("FAMA-60 ✦ async events", () => {
       expect(answer("演示解读")).toBeTruthy();
     },
   );
-
-  it("a′: resending with p wrong is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending([refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
-      input: { current: { discountShare: "50" } },
-    });
-  });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
     const a = held("回答 A");

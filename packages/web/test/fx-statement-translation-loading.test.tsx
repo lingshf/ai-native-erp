@@ -12,9 +12,7 @@ import {
   lowerClosingRate,
   open,
   panel,
-  panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   statement,
@@ -66,15 +64,16 @@ describe("FAMA-63 ✦ while the panel module first loads (row h)", () => {
     expect(sentBodies(fetcher)[0]?.scope).toMatchObject({ input: { closingRate: "6.9" } });
   });
 
-  it("①b: rC 7.10000: the panel comes blank, no result shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: rC 7.10000: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     fivePlaceRate();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(statement()).toEqual([]);
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

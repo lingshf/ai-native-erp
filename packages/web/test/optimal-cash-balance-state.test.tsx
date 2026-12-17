@@ -1,7 +1,7 @@
 // FAMA-61 (D1233): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
 // sent, and when the answer is marked stale by the business key (the company and each field's
-// validity and normalised value), and async row i: closing an open panel after C0 is cleared
-// (`required`), once by click and once by Esc. The other async events are in -races and -loading.
+// validity and normalised value), and async row i: clearing C0 (`required`) closes an open panel.
+// The other async events are in -races and -loading.
 import { ma26Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -68,14 +68,13 @@ describe("FAMA-61 ✦ state table", () => {
       expect(sent).not.toContain(text);
   });
 
-  it("K → 0 blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("K → 0 hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     zeroRate();
     expect(issueOf("opportunityRate")).toBe(rangeIssue("0.01", "100.00"));
     expect(figures()).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["ocb.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -105,30 +104,16 @@ describe("FAMA-61 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after C0 is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearBalance();
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["ocb.incomplete"]);
-      mendBalance();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing C0 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    field("currentBalance").focus();
+    clearBalance();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("currentBalance"));
+    expectReblocked(zh["ocb.incomplete"]);
+    mendBalance();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

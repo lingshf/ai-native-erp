@@ -55,13 +55,12 @@ describe("FAMA-50 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("a field error blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("a field error hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     breakMonth();
     expect(totalCapitalised()).toBeUndefined();
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["bc.stale"]);
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -98,21 +97,22 @@ describe("FAMA-50 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("an invalid input marks the answer stale; mending it clears the notice", async () => {
+  it("an invalid input closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     breakMonth();
     expect(issueOf("expenditures.2.month")).toBe("须为 1 到 12 的整数。");
-    expect(stale()).toBe(zh["bc.stale"]);
-    mendMonth();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendMonth();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("ending in August puts row 3 outside the period: stale, blocked once closed", async () => {
+  it("ending in August puts row 3 outside the period: the panel closes, ✦ is blocked", async () => {
     await answered();
     type(field("end"), "8");
     expect(issueOf("expenditures.2.month")).toBe(zh["bc.issue.outside"]);
-    expect(stale()).toBe(zh["bc.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
     expect(explain().title).toBe(zh["bc.fixFields"]);
     type(field("end"), "12");
     expect(explain().getAttribute("aria-disabled")).toBeNull();

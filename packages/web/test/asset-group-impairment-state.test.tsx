@@ -1,7 +1,7 @@
 // FAMA-55 (D1192): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
 // sent, and when the answer is marked stale by the business key (the company and each field's
-// validity and normalised value), and async row i: closing an open panel after CA_2 is cleared
-// (`required`). The other async events are in -races and -loading.
+// validity and normalised value), and async row i: clearing CA_2 (`required`) closes an open
+// panel by itself (D1273 ②). The other async events are in -races and -loading.
 import { fa28Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -60,14 +60,13 @@ describe("FAMA-55 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("a cleared CA_2 blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("a cleared CA_2 hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     clearCarrying();
     expect(issueOf("assets.1.carrying")).toBe(zh["agi.issue.required"]);
     expect(rowCount()).toBe(0);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["agi.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -99,15 +98,15 @@ describe("FAMA-55 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("an invalid net fair value marks the answer stale; mending it clears the notice", async () => {
+  it("an invalid net fair value closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     type(netFairValue(1), "1.234");
     expect(issueOf("assets.0.netFairValue")).toBe(zh["agi.issue.amount"]);
-    expect(stale()).toBe(zh["agi.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     expect(explain().title).toBe(zh["agi.fixFields"]);
     type(netFairValue(1), "");
-    expect(stale()).toBe("");
     expect(usable()).toBe(true);
   });
 
@@ -122,29 +121,16 @@ describe("FAMA-55 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after CA_2 is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearCarrying();
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked();
-      mendCarrying();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing CA_2 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    carrying(2).focus();
+    clearCarrying();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(carrying(2));
+    expectReblocked();
+    mendCarrying();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

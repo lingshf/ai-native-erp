@@ -14,7 +14,6 @@ import {
   expectReblocked,
   explain,
   held,
-  holdReply,
   input,
   mendExercise,
   moreLeave,
@@ -24,7 +23,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -55,15 +53,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** FA-29 sent with answer A held, `change` made while pending, then A released. */
-async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
+/**
+ * FA-29 sent with answer A held, `change` made while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending(change: () => void) {
   const a = held("回答 A");
-  const fetcher = await open("?sample=FA-29", [a.reply, ...replies]);
+  const fetcher = await open("?sample=FA-29", [a.reply]);
   await openAndSend(fetcher);
   change();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["sbp.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(years()).toEqual([]);
   return fetcher;
 }
@@ -85,35 +87,20 @@ describe("FAMA-58 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: M 127 made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending(overExercise);
+  it("a′: M 127 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending(overExercise);
     expect(input("exercisedPersons").disabled).toBe(false);
-    mendExercise();
-    expect(stale()).toBe("");
-    overExercise();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendExercise();
+    expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["M 127", overExercise, { exercisedPersons: "127" }],
-    ["n 6", tooManyYears, { vestingYears: "6" }],
-  ] as const)(
-    "a′: resending with %s is refused with an error bar; the old answer hides at once",
-    async (_name, change, sent) => {
-      const refused = holdReply(refusal);
-      const fetcher = await invalidWhilePending(change, [refused.reply]);
-      await send(fetcher);
-      expect(answer("回答 A")).toBeNull();
-      expect(stale()).toBe("");
-      await settle(refused.release);
-      expect((await panelAlert()).textContent).toBeTruthy();
-      expect(answer("回答 A")).toBeNull();
-      expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({ input: sent });
-    },
-  );
+  it("a′: n 6 made while pending closes the panel once A lands; the rows are gone", async () => {
+    const fetcher = await invalidWhilePending(tooManyYears);
+    expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+  });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
     const a = held("回答 A");

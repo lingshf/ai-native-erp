@@ -9,7 +9,6 @@ import { response } from "./trade-orders-fixtures.ts";
 import {
   answer,
   answeredAfter,
-  badPrice,
   breakEvenRevenue,
   cancel,
   collapse,
@@ -17,7 +16,6 @@ import {
   field,
   figure,
   held,
-  holdReply,
   mendMix,
   moveMix,
   open,
@@ -25,7 +23,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -57,10 +54,12 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** As `answeredAfter` with an invalid `change`: the answer is stale and the result hidden. */
-async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
-  const fetcher = await answeredAfter(change, replies);
-  expect(stale()).toBe(zh["sm.stale"]);
+/** As `answeredAfter` with an invalid `change`: the panel closes once A lands, the result hidden. */
+async function invalidWhilePending(change: () => void, before = () => {}) {
+  const fetcher = await answeredAfter(change, before);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(breakEvenRevenue()).toBeUndefined();
   return fetcher;
 }
@@ -91,40 +90,30 @@ describe("FAMA-53 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: a mix of 0 made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending(zeroMix);
+  it("a′: a mix of 0 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending(zeroMix);
     expect(field("products.0.mix").disabled).toBe(false);
-    mendMix();
-    expect(stale()).toBe("");
-    zeroMix();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendMix();
+    expect(usable()).toBe(true);
   });
 
   // TL ruling on #938: stale iff some field's validity or normalised value (cents) changes.
-  it.each([
-    ["147000.00", "0147000.00", zh["sm.stale"]],
-    ["0", "-0.00", ""],
-  ])("a′: fixed costs %s → %s while pending, same value: notice %j", async (from, to, notice) => {
-    const fixedCosts = (value: string) => () => type(field("fixedCosts"), value);
-    await answeredAfter(fixedCosts(to), [], fixedCosts(from));
-    expect([stale(), breakEvenRevenue() === undefined]).toEqual([notice, notice !== ""]);
+  it("a′: fixed costs 0 → -0.00 while pending, same value: A shows with no notice", async () => {
+    await answeredAfter(
+      () => type(field("fixedCosts"), "-0.00"),
+      () => type(field("fixedCosts"), "0"),
+    );
+    expect(await screen.findByText("回答 A")).toBeTruthy();
+    expect(stale()).toBe("");
+    expect(breakEvenRevenue()).toBeDefined();
   });
 
-  it("a′: resending a bad price is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending(badPrice, [refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
-      input: { products: [{}, { price: "1.234" }, {}] },
-    });
+  it("a′: fixed costs 147000.00 → 0147000.00 while pending is refused: the panel closes once A lands", async () => {
+    const fetcher = await invalidWhilePending(() => type(field("fixedCosts"), "0147000.00"));
+    expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
@@ -216,24 +205,14 @@ describe("FAMA-53 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "a ✦ click",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])("i: closing the panel with %s after a mix of 0 blocks ✦ until mended", async (_how, close) => {
+  it("i: a mix of 0 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
     const fetcher = await open("?sample=MA-22");
     await openAndSend(fetcher);
     await screen.findByText("演示解读");
+    field("products.0.mix").focus();
     zeroMix();
-    close();
     expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(explain());
+    expect(document.activeElement).toBe(field("products.0.mix"));
     expectReblocked();
     mendMix();
     expect(usable()).toBe(true);

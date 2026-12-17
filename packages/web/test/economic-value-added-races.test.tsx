@@ -1,7 +1,7 @@
 // FAMA-57 (D1213 AC 7): the async events × states table (S59 shared table rows a, a′, b, b2 and
 // c–g). Each answer is held back and released by the test, so every ordering is exercised on
 // purpose. The valid change is W → 15.00 (value now destroyed); the invalid ones
-// C → 100,000,000.00 (`capital_not_positive`) and T → 50.01 (`out_of_range`). Row h is in
+// C → 100,000,000.00 (`capital_not_positive`) and T 25.00 → 25.000 (three decimals). Row h is in
 // -loading; row i (NI cleared, `required`) in -state.
 import type { EconomicValueAddedField } from "@erp/core/contracts/economic-value-added";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
@@ -10,7 +10,6 @@ import { economicValueAddedZh as zh } from "../src/economic-value-added/economic
 import { response } from "./trade-orders-fixtures.ts";
 import {
   answer,
-  taxTooHigh,
   cancel,
   collapse,
   figures,
@@ -19,7 +18,6 @@ import {
   field,
   figureOf,
   held,
-  holdReply,
   raiseRate,
   capitalNotPositive,
   mendConstruction,
@@ -28,7 +26,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -58,15 +55,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-24 sent with answer A held, `change` made while pending, then A released. */
-async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
+/**
+ * MA-24 sent with answer A held, `change` made while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending(change: () => void) {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-24", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-24", [a.reply]);
   await openAndSend(fetcher);
   change();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["eva.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(figures()).toEqual([]);
   return fetcher;
 }
@@ -98,26 +99,22 @@ describe("FAMA-57 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: C 100,000,000.00 made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending(capitalNotPositive);
+  it("a′: C 100,000,000.00 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending(capitalNotPositive);
     expect(field("construction").disabled).toBe(false);
-    mendConstruction();
-    expect(stale()).toBe("");
-    capitalNotPositive();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendConstruction();
+    expect(usable()).toBe(true);
   });
 
   // Team Leader ruling (#940): stale iff a field's validity or its normalised value changes.
-  it("a′: T 25.00 → 25.000 is the same number but invalid: stale, result hidden, ✦ still collapses", async () => {
+  it("a′: T 25.00 → 25.000 is the same number but invalid: stale, result hidden, the panel closes (D1273 ②)", async () => {
     await answeredWith("taxRate", "25.00");
     type(field("taxRate"), "25.000");
-    expect(stale()).toBe(zh["eva.stale"]);
+    expect(stale()).toBe("");
     expect(figures()).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -134,24 +131,6 @@ describe("FAMA-57 ✦ async events", () => {
       expect(stale()).toBe("");
       expect(figures()).toHaveLength(6);
       expect(answer("演示解读")).toBeTruthy();
-    },
-  );
-
-  it.each([
-    ["C", capitalNotPositive, { construction: "100000000.00" }],
-    ["T", taxTooHigh, { taxRate: "50.01" }],
-  ] as const)(
-    "a′: resending with %s wrong is refused with an error bar; the old answer hides at once",
-    async (_name, change, sent) => {
-      const refused = holdReply(refusal);
-      const fetcher = await invalidWhilePending(change, [refused.reply]);
-      await send(fetcher);
-      expect(answer("回答 A")).toBeNull();
-      expect(stale()).toBe("");
-      await settle(refused.release);
-      expect((await panelAlert()).textContent).toBeTruthy();
-      expect(answer("回答 A")).toBeNull();
-      expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({ input: sent });
     },
   );
 

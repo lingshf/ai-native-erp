@@ -13,7 +13,6 @@ import {
   explain,
   field,
   held,
-  holdReply,
   mendGrant,
   open,
   openAndSend,
@@ -21,7 +20,6 @@ import {
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -29,7 +27,6 @@ import {
   signals,
   stale,
   switchCompany,
-  type,
   usable,
   yearCount,
   yearOf,
@@ -54,15 +51,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** FA-26 sent with answer A held, `change` made while pending, then A released. */
-async function invalidWhilePending(change: () => void, replies: Reply[] = []) {
+/**
+ * FA-26 sent with answer A held, `change` made while pending, then A released: the panel closes
+ * (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending(change: () => void) {
   const a = held("回答 A");
-  const fetcher = await open("?sample=FA-26", [a.reply, ...replies]);
+  const fetcher = await open("?sample=FA-26", [a.reply]);
   await openAndSend(fetcher);
   change();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["gg.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(yearCount()).toBe(0);
   return fetcher;
 }
@@ -93,38 +94,14 @@ describe("FAMA-52 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: grant_exceeds made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending(overGrant);
+  it("a′: grant_exceeds made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending(overGrant);
     expect(field("grant").disabled).toBe(false);
-    mendGrant();
-    expect(stale()).toBe("");
-    overGrant();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendGrant();
+    expect(usable()).toBe(true);
   });
-
-  // "10.00" and "01200000.00" read as the answered value but are refused: still stale (QA #940).
-  it.each([
-    ["cost", "1.234"],
-    ["life", "10.00"],
-    ["cost", "01200000.00"],
-  ] as const)(
-    "a′: resending %s %s is refused with an error bar; the old answer hides at once",
-    async (name, text) => {
-      const refused = holdReply(refusal);
-      const fetcher = await invalidWhilePending(() => type(field(name), text), [refused.reply]);
-      await send(fetcher);
-      expect(answer("回答 A")).toBeNull();
-      expect(stale()).toBe("");
-      await settle(refused.release);
-      expect((await panelAlert()).textContent).toBeTruthy();
-      expect(answer("回答 A")).toBeNull();
-      const resent = sentBodies(fetcher).at(-1)?.scope as { input: Record<string, string> };
-      expect(resent.input[name]).toBe(text);
-    },
-  );
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
     const a = held("回答 A");
@@ -215,31 +192,18 @@ describe("FAMA-52 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after grant_exceeds blocks ✦ again until it is mended",
-    async (_how, close) => {
-      const fetcher = await open("?sample=FA-26");
-      await openAndSend(fetcher);
-      await screen.findByText("演示解读");
-      overGrant();
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked();
-      mendGrant();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: grant_exceeds closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    const fetcher = await open("?sample=FA-26");
+    await openAndSend(fetcher);
+    await screen.findByText("演示解读");
+    field("grant").focus();
+    overGrant();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("grant"));
+    expectReblocked();
+    mendGrant();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

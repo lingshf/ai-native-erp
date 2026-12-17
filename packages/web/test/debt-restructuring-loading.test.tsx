@@ -10,9 +10,7 @@ import {
   open,
   overAllow,
   panel,
-  panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   switchCompany,
@@ -65,15 +63,16 @@ describe("FAMA-59 ✦ while the panel module first loads (row h)", () => {
     });
   });
 
-  it("①b: A 1,000,000.01: the panel comes blank, no result shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: A 1,000,000.01: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     overAllow();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(figures("creditor")).toEqual([]);
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {

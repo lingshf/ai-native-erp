@@ -58,17 +58,13 @@ function targetKey(target: InterpretTarget | null) {
 }
 
 /**
- * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and a read in flight block
- * only a closed ✦, so an open one can still be collapsed (row i); a pending answer blocks it.
+ * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and a read in flight or
+ * failed block ✦, and the button closes an open panel (D1273 ②). Only field problems close it: an
+ * open panel survives a read, and a pending answer comes first, so a waiting panel stays open.
  */
-function blockedReason(
-  state: CashForecastState,
-  panel: PanelState,
-  opened: boolean,
-  t: CashForecastText,
-) {
+function blockedReason(state: CashForecastState, panel: PanelState, t: CashForecastText) {
   if (panel.pending) return t("cf.pending");
-  if (state.current || opened) return undefined;
+  if (state.current || (panel.open && state.issues.length === 0)) return undefined;
   if (state.issues.length > 0) return t("cf.fixFields");
   return t(state.calculating ? "cf.calculating" : "cf.noResult");
 }
@@ -88,25 +84,19 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: CashForeca
 
 /**
  * The form, the read's time and snapshot, then the result with one ✦ keyed by the company. A
- * changed assumption or snapshot keeps the panel and marks its answer stale; Esc and the panel's
- * own collapse reach the page through `onPanel` only, so `opened` follows its closing report.
+ * changed assumption or snapshot keeps the panel and marks its answer stale.
  */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useCashForecast(company);
   const scale = useCompanyScale(company);
   const [panel, setPanel] = useState(closed);
-  const [opened, setOpened] = useState(false);
   const { current } = state;
   const answered = targetKey(panel.answered);
   const stale =
     answered !== undefined && answered !== targetKey(current ? targetOf(company, current) : null);
   const money = moneyIn(language, scale);
-  const blocked = blockedReason(state, panel, opened, t);
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
+  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <CashForecastFormCard state={state} t={t} />
@@ -121,8 +111,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("cf.explain")}
             ariaLabel={t("cf.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>

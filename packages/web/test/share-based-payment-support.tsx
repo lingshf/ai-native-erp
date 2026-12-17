@@ -30,11 +30,9 @@ export {
   collapse,
   type Fetcher,
   held,
-  holdReply,
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -117,12 +115,16 @@ export const yearKeys = () =>
     element.id.replace(/^sbp-/u, "").replace("-", "."),
   );
 
-/** Case a's leavers (L₂ 70, P₂ 90, L₃ 95, M 55): the valid change; year 2 now reverses. */
+/**
+ * Case a's leavers (L₂ 70, P₂ 90, L₃ 95, M 55): the valid change; year 2 now reverses. Typed so
+ * that every step is legal (M first, L₂ last): a passing field issue would close an open panel
+ * (D1273 ②).
+ */
 export function moreLeave() {
-  type(input("left.1"), "70");
+  type(input("exercisedPersons"), "55");
   type(input("expected.1"), "90");
   type(input("left.2"), "95");
-  type(input("exercisedPersons"), "55");
+  type(input("left.1"), "70");
 }
 /** M 127: `exercised_over_vested`. */
 export const overExercise = () => type(input("exercisedPersons"), "127");

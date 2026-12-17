@@ -75,13 +75,12 @@ describe("FAMA-53 ✦ state table", () => {
     });
   });
 
-  it("a mix of 0 blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("a mix of 0 hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     zeroMix();
     expect(breakEvenRevenue()).toBeUndefined();
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["sm.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -110,8 +109,6 @@ describe("FAMA-53 ✦ state table", () => {
     type(field("products.0.price"), "100");
     type(field("products.1.variableCost"), "50.0");
     type(field("fixedCosts"), "147000");
-    type(field("products.2.mix"), "05");
-    expect(issueOf("products.2.mix")).toBe(zh["sm.issue.whole"]);
     restoreMix();
     expect(stale()).toBe("");
     moveMix();
@@ -121,23 +118,26 @@ describe("FAMA-53 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("a price of three places marks the answer stale; mending it clears the notice", async () => {
+  it("a price of three places closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     badPrice();
     expect(issueOf("products.1.price")).toBe(zh["sm.issue.amount"]);
-    expect(stale()).toBe(zh["sm.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     expect(explain().title).toBe(zh["sm.fixFields"]);
     type(field("products.1.price"), "80.00");
     expect(usable()).toBe(true);
   });
 
-  it("a mix of 0 marks the answer stale; mending it clears the notice", async () => {
+  it("a mix of 0 closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     zeroMix();
-    expect(stale()).toBe(zh["sm.stale"]);
-    mendMix();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendMix();
+    expect(usable()).toBe(true);
   });
 
   it("removing a product is a change; loading MA-22 restores it; collapsing drops the notice", async () => {

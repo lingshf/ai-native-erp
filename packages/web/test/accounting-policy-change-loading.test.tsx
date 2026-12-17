@@ -14,10 +14,8 @@ import {
   lowerCumulative,
   open,
   panel,
-  panelAlert,
   press,
   type Reply,
-  refusal,
   send,
   sentBodies,
   switchCompany,
@@ -84,15 +82,16 @@ describe("FAMA-69 ✦ while the panel module first loads (row h)", () => {
     });
   });
 
-  it("①b: A0 700000.001: the panel comes blank, no result shows, a send is refused", async () => {
-    const { fetcher, release } = await openHeld([async () => refusal()]);
+  it("①b: A0 700000.001: it closes and blocks ✦; no panel appears (D1273 ②)", async () => {
+    const { fetcher, release } = await openHeld();
     threePlaceEarlier();
+    expect(explain().getAttribute("aria-expanded")).toBe("false");
+    expect(explain().getAttribute("aria-disabled")).toBe("true");
     await release();
-    await blankPanel();
+    await loadingDone();
+    expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);
     expect(effect()).toEqual([]);
-    await send(fetcher);
-    expect((await panelAlert()).textContent).toBeTruthy();
   });
 
   it("②: pressing ✦ again before the module arrives collapses it; no panel appears", async () => {
@@ -118,7 +117,7 @@ describe("FAMA-69 ✦ while the panel module first loads (row h)", () => {
 
   it("round trip: still expanded, A0 cleared, A → B → A before the module arrives: ✦ blocked", async () => {
     const { fetcher, release } = await openHeld();
-    // Not collapsed first: collapsing resets `opened`, which an old implementation passes too.
+    // Not collapsed first: the cleared field itself must close the panel (D1273 ②).
     expect(expanded()).toBe("true");
     clearEarlier();
     expect(effect()).toEqual([]);

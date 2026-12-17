@@ -55,13 +55,12 @@ describe("FAMA-51 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("a tie blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("a tie hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     breakTie();
     expect(fixedCost()).toBeUndefined();
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["hl.stale"]);
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -89,8 +88,6 @@ describe("FAMA-51 ✦ state table", () => {
     await answered();
     type(field("rows.0.activity"), "04000");
     type(field("rows.0.cost"), "15000");
-    type(field("forecast"), "6500.0");
-    expect(issueOf("forecast")).toBe(zh["hl.issue.whole"]);
     type(field("forecast"), "06500");
     expect(stale()).toBe("");
     moveForecast();
@@ -100,23 +97,26 @@ describe("FAMA-51 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("an invalid cost marks the answer stale; mending it clears the notice", async () => {
+  it("an invalid cost closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     type(field("rows.1.cost"), "1.234");
     expect(issueOf("rows.1.cost")).toBe(zh["hl.issue.amount"]);
-    expect(stale()).toBe(zh["hl.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     expect(explain().title).toBe(zh["hl.fixFields"]);
     type(field("rows.1.cost"), "17800.00");
     expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("a tie marks the answer stale; ending it clears the notice", async () => {
+  it("a tie closes the panel and hides the answer; ending it unblocks ✦", async () => {
     await answered();
     breakTie();
-    expect(stale()).toBe(zh["hl.stale"]);
-    mendTie();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendTie();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("removing a period is a change; loading MA-21 restores it; collapsing drops the notice", async () => {

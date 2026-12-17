@@ -1,8 +1,7 @@
 // FAMA-58 (D1217): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
 // sent, and when the answer is marked stale by the business key (the company and each shown
-// field's validity and normalised value, n adding or removing rows), and async row i: closing an
-// open panel after FV is cleared (`required`), once by click and once by Esc. The other async
-// events are in -races and -loading.
+// field's validity and normalised value, n adding or removing rows), and async row i: clearing FV
+// (`required`) closes an open panel. The other async events are in -races and -loading.
 import { fa29Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -58,14 +57,13 @@ describe("FAMA-58 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("M 127 blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("M 127 hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     overExercise();
     expect(issueOf("exercisedPersons")).toBe(zh["sbp.issue.exercisedOverVested"]);
     expect(years()).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["sbp.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -101,25 +99,27 @@ describe("FAMA-58 ✦ state table", () => {
     expect(years()).toHaveLength(4);
   });
 
-  it("a′: FV 12.00 → 12.000 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: FV 12.00 → 12.000 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered();
     type(input("fairValue"), "12.000");
-    expect(stale()).toBe(zh["sbp.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("fairValue")).toBe(zh["sbp.issue.invalidAmount"]);
     expect(years()).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["sbp.fixFields"]);
   });
 
-  it("n 3 → 2 → 3 marks the answer stale while the rows differ; back to the sample it is not", async () => {
+  it("n 3 → 2 marks the answer stale; back to 3 the blank rows close the panel until filled", async () => {
     await answered();
     type(input("vestingYears"), "2");
     expect(stale()).toBe(zh["sbp.stale"]);
     type(input("vestingYears"), "3");
-    expect(stale()).toBe(zh["sbp.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
+    expectReblocked(zh["sbp.incomplete"]);
     type(input("expected.1"), "22");
     type(input("left.2"), "24");
-    expect(stale()).toBe("");
+    expect(usable()).toBe(true);
   });
 
   it("loading FA-29 restores the answered input; collapsing drops the notice", async () => {
@@ -133,30 +133,16 @@ describe("FAMA-58 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after FV is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearFairValue();
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["sbp.incomplete"]);
-      mendFairValue();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing FV closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("fairValue").focus();
+    clearFairValue();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("fairValue"));
+    expectReblocked(zh["sbp.incomplete"]);
+    mendFairValue();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

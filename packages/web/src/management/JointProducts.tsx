@@ -51,17 +51,13 @@ const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
- * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block only a closed ✦, so
- * an open one can still be collapsed; a pending answer blocks it either way (S57 rule 12).
+ * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
+ * closes an open panel (D1273 ②); a pending answer comes first, so a waiting panel stays open (S57
+ * rule 12).
  */
-function blockedReason(
-  state: JointProductsState,
-  panel: PanelState,
-  opened: boolean,
-  t: JointText,
-) {
+function blockedReason(state: JointProductsState, panel: PanelState, t: JointText) {
   if (panel.pending) return t("joint.pending");
-  if (state.result || opened) return undefined;
+  if (state.result) return undefined;
   return t(state.issues.size > 0 ? "joint.fixFields" : "joint.incomplete");
 }
 
@@ -78,21 +74,15 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: JointText 
 /**
  * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside "Three
  * methods compared": a changed input keeps the panel and marks its answer stale; another company
- * starts with no panel. Esc and the panel's own collapse reach the page through `onPanel` only,
- * so `opened` follows its closing report (S59 rule 20, row i).
+ * starts with no panel.
  */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useJointProducts(sampleNames[language]);
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
-  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
-  const blocked = blockedReason(state, panel, opened, t);
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
+  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <JointProductsInputsCard state={state} language={language} t={t} />
@@ -110,8 +100,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("joint.explain")}
             ariaLabel={t("joint.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>

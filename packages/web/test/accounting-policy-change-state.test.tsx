@@ -2,8 +2,7 @@
 // sent, and every entry the task lists that makes an answer stale — each of the six fields,
 // loading FA-36 — while nothing else does (the business key: the company and each field's validity
 // and normalised value). Also a′'s cases, the two legal edits (cases a and c), async row i:
-// closing an open panel after A0 is cleared (`required`), once by click and once by Esc, and the
-// loaded path of A → B → A. Switching company is also in -races (row g) and -loading.
+// clearing A0 (`required`) closes an open panel by itself (D1273 ②), and the loaded path of A → B → A. Switching company is also in -races (row g) and -loading.
 import type { AccountingPolicyChangeField } from "@erp/core/contracts/accounting-policy-change";
 import { fa36Contrasts, fa36Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
@@ -124,13 +123,13 @@ describe("FAMA-69 ✦ state table", () => {
     expect(effect()).toHaveLength(9);
   });
 
-  it("a′: A0 700000 → 700000.001 is the same number but invalid: stale, result hidden", async () => {
+  it("a′: A0 700000 → 700000.001 is the same number but invalid: the panel closes, result hidden", async () => {
     await answered(() => type(input("earlierDifference"), "700000"));
     threePlaceEarlier();
-    expect(stale()).toBe(zh["apc.stale"]);
+    expect(panel()).toBeNull();
+    expect(stale()).toBe("");
     expect(issueOf("earlierDifference")).toBe(zh["apc.issue.invalid"]);
     expect(effect()).toEqual([]);
-    collapse();
     expect(explain().title).toBe(zh["apc.fixFields"]);
   });
 
@@ -153,33 +152,19 @@ describe("FAMA-69 ✦ state table", () => {
     );
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after A0 is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearEarlier();
-      expect(effect()).toEqual([]);
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["apc.incomplete"]);
-      mendEarlier();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing A0 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    input("earlierDifference").focus();
+    clearEarlier();
+    expect(effect()).toEqual([]);
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(input("earlierDifference"));
+    expectReblocked(zh["apc.incomplete"]);
+    mendEarlier();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 
   it("loaded path: after an answer, A0 cleared → company B → A leaves ✦ blocked; nothing sent", async () => {
     const fetcher = await answered();

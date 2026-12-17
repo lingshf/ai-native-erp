@@ -1,7 +1,7 @@
 // FAMA-54 (D1183): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
 // sent, and when the answer is marked stale by the business key (the company and each field's
-// validity and normalised value), and async row i: closing an open panel after
-// `years_exceed_life`. The other async events are in -races and -loading.
+// validity and normalised value), and async row i: `years_exceed_life` closing an
+// open panel. The other async events are in -races and -loading.
 import { fa27Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -59,14 +59,13 @@ describe("FAMA-54 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("years_exceed_life blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("years_exceed_life hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     shortLife();
     expect(issueOf("years")).toBe(zh["ip.issue.exceedsLife"]);
     expect(yearCount()).toBe(0);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["ip.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-disabled")).toBe("true");
@@ -98,24 +97,26 @@ describe("FAMA-54 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("an invalid fair value marks the answer stale; mending it clears the notice", async () => {
+  it("an invalid fair value closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     type(fairValue(1), "1.234");
     expect(issueOf("fairValues.0")).toBe(zh["ip.issue.amount"]);
-    expect(stale()).toBe(zh["ip.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     expect(explain().title).toBe(zh["ip.fixFields"]);
     type(fairValue(1), "10600000.00");
-    expect(stale()).toBe("");
     expect(usable()).toBe(true);
   });
 
-  it("years_exceed_life marks the answer stale; mending it clears the notice", async () => {
+  it("years_exceed_life closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     shortLife();
-    expect(stale()).toBe(zh["ip.stale"]);
-    mendLife();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
     expect(stale()).toBe("");
+    mendLife();
+    expect(usable()).toBe(true);
   });
 
   it("loading FA-27 restores the answered input; collapsing drops the notice", async () => {
@@ -129,29 +130,16 @@ describe("FAMA-54 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after years_exceed_life blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      shortLife();
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked();
-      mendLife();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: years_exceed_life closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    field("life").focus();
+    shortLife();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("life"));
+    expectReblocked();
+    mendLife();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

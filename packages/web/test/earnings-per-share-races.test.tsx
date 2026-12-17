@@ -14,14 +14,12 @@ import {
   explain,
   field,
   held,
-  holdReply,
   mendShares,
   open,
   openAndSend,
   panel,
   panelAlert,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -50,15 +48,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** FA-23 sent with answer A held, C1's shares set to 0 while pending, then A released. */
-async function invalidWhilePending(replies: Reply[] = []) {
+/**
+ * FA-23 sent with answer A held, C1's shares set to 0 while pending, then A released: the panel
+ * closes (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=FA-23", [a.reply, ...replies]);
+  const fetcher = await open("?sample=FA-23", [a.reply]);
   await openAndSend(fetcher);
   breakShares();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["eps.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(diluted()).toBeUndefined();
   return fetcher;
 }
@@ -88,30 +90,13 @@ describe("FAMA-46 ✦ async events", () => {
     expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("a′: an invalid change while pending leaves only field errors; mending it clears the notice", async () => {
-    await invalidWhilePending();
+  it("a′: an invalid change while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expect(field("convertibles", 0, "shares").disabled).toBe(false);
-    mendShares();
-    expect(stale()).toBe("");
-    breakShares();
-    expect(explain().getAttribute("aria-disabled")).toBeNull();
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
     expectReblocked();
-  });
-
-  it("a′: resending the invalid input is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending([refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
-      input: { convertibles: [{ shares: "0" }] },
-    });
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendShares();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {
@@ -205,23 +190,18 @@ describe("FAMA-46 ✦ async events", () => {
     expect(explain().getAttribute("aria-disabled")).toBeNull();
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    ["the collapse button", collapse],
-  ])(
-    "i: closing the panel with %s on an invalid input blocks ✦ again until it is mended",
-    async (_how, close) => {
-      const fetcher = await open("?sample=FA-23");
-      await openAndSend(fetcher);
-      await screen.findByText("演示解读");
-      breakShares();
-      close();
-      expect(panel()).toBeNull();
-      expectReblocked();
-      mendShares();
-      expect(explain().getAttribute("aria-disabled")).toBeNull();
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: C1's shares → 0 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    const fetcher = await open("?sample=FA-23");
+    await openAndSend(fetcher);
+    await screen.findByText("演示解读");
+    field("convertibles", 0, "shares").focus();
+    breakShares();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("convertibles", 0, "shares"));
+    expectReblocked();
+    mendShares();
+    expect(explain().getAttribute("aria-disabled")).toBeNull();
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

@@ -1,7 +1,7 @@
 // FAMA-56 (D1195): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦, what is
 // sent, and when the answer is marked stale by the business key (the company and each field's
-// validity and normalised value), and async row i: closing an open panel after P0 is cleared
-// (`required`), once by click and once by Esc. The other async events are in -races and -loading.
+// validity and normalised value), and async row i: clearing P0 (`required`) closes an open panel
+// by itself (D1273 ②). The other async events are in -races and -loading.
 import { ma23Inputs } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -56,14 +56,13 @@ describe("FAMA-56 ✦ state table", () => {
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
-  it("Rm below Rf blocks a closed ✦ and hides the result; an open panel still collapses", async () => {
+  it("Rm below Rf hides the result, closes the open panel and blocks ✦ (D1273 ②)", async () => {
     await answered();
     marketBelowRiskFree();
     expect(issueOf("marketReturn")).toBe(zh["coc.issue.belowRiskFree"]);
     expect(estimates()).toEqual([]);
-    expect(answer("演示解读")).toBeTruthy();
-    expect(stale()).toBe(zh["coc.stale"]);
-    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     fireEvent.click(explain());
     expect(panel()).toBeNull();
     expectReblocked();
@@ -92,14 +91,14 @@ describe("FAMA-56 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it("an out-of-range β marks the answer stale; mending it clears the notice", async () => {
+  it("an out-of-range β closes the panel and hides the answer; mending it unblocks ✦", async () => {
     await answered();
     type(field("beta"), "5.01");
-    expect(stale()).toBe(zh["coc.stale"]);
-    collapse();
+    expect(panel()).toBeNull();
+    expect(answer("演示解读")).toBeNull();
+    expect(stale()).toBe("");
     expect(explain().title).toBe(zh["coc.fixFields"]);
     type(field("beta"), "1.2");
-    expect(stale()).toBe("");
     expect(usable()).toBe(true);
   });
 
@@ -114,30 +113,16 @@ describe("FAMA-56 ✦ state table", () => {
     expect(stale()).toBe("");
   });
 
-  it.each([
-    ["Esc", () => fireEvent.keyDown(panel() as HTMLElement, { key: "Escape" })],
-    // A real click focuses the button first; jsdom's click does not.
-    [
-      "✦",
-      () => {
-        explain().focus();
-        fireEvent.click(explain());
-      },
-    ],
-  ])(
-    "i: closing the panel with %s after P0 is cleared blocks ✦ again until it is mended",
-    async (_how, close) => {
-      await answered();
-      clearPrice();
-      expect(usable()).toBe(true);
-      close();
-      expect(panel()).toBeNull();
-      expect(document.activeElement).toBe(explain());
-      expectReblocked(zh["coc.incomplete"]);
-      mendPrice();
-      expect(usable()).toBe(true);
-      fireEvent.click(explain());
-      expect(panel()).toBeTruthy();
-    },
-  );
+  it("i: clearing P0 closes the open panel, keeps focus and blocks ✦ until mended", async () => {
+    await answered();
+    field("price").focus();
+    clearPrice();
+    expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(field("price"));
+    expectReblocked(zh["coc.incomplete"]);
+    mendPrice();
+    expect(usable()).toBe(true);
+    fireEvent.click(explain());
+    expect(panel()).toBeTruthy();
+  });
 });

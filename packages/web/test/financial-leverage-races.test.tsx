@@ -13,7 +13,6 @@ import {
   explain,
   facts,
   held,
-  holdReply,
   input,
   mendCost,
   open,
@@ -23,7 +22,6 @@ import {
   plans,
   raiseFixedCost,
   type Reply,
-  refusal,
   send,
   sentBodies,
   settle,
@@ -54,15 +52,19 @@ async function staleAnswer(replies: Reply[]) {
   return fetcher;
 }
 
-/** MA-27 sent with answer A held, F 1400000.001 typed while pending, then A released. */
-async function invalidWhilePending(replies: Reply[] = []) {
+/**
+ * MA-27 sent with answer A held, F 1400000.001 typed while pending, then A released: the panel
+ * closes (D1273 ②), so A never shows.
+ */
+async function invalidWhilePending() {
   const a = held("回答 A");
-  const fetcher = await open("?sample=MA-27", [a.reply, ...replies]);
+  const fetcher = await open("?sample=MA-27", [a.reply]);
   await openAndSend(fetcher);
   threePlaceCost();
   await settle(a.release);
-  expect(await screen.findByText("回答 A")).toBeTruthy();
-  expect(stale()).toBe(zh["flv.stale"]);
+  expect(panel()).toBeNull();
+  expect(answer("回答 A")).toBeNull();
+  expect(stale()).toBe("");
   expect(plans()).toEqual([]);
   return fetcher;
 }
@@ -84,29 +86,12 @@ describe("FAMA-65 ✦ async events", () => {
     expect(usable()).toBe(true);
   });
 
-  it("a′: 1400000.001 made while pending hides the result; mending it clears the notice", async () => {
-    await invalidWhilePending();
-    mendCost();
-    expect(stale()).toBe("");
-    threePlaceCost();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeNull();
+  it("a′: 1400000.001 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
+    const fetcher = await invalidWhilePending();
     expectReblocked(zh["flv.fixFields"]);
-  });
-
-  it("a′: resending with 1400000.001 is refused with an error bar; the old answer hides at once", async () => {
-    const refused = holdReply(refusal);
-    const fetcher = await invalidWhilePending([refused.reply]);
-    await send(fetcher);
-    expect(answer("回答 A")).toBeNull();
-    expect(stale()).toBe("");
-    await settle(refused.release);
-    expect((await panelAlert()).textContent).toBeTruthy();
-    expect(answer("回答 A")).toBeNull();
-    expect(sentBodies(fetcher).at(-1)?.scope).toMatchObject({
-      input: { fixedOperatingCost: "1400000.001" },
-    });
+    expect(sentBodies(fetcher)).toHaveLength(1);
+    mendCost();
+    expect(usable()).toBe(true);
   });
 
   it("b: a cancelled answer arriving late is ignored; the resend's answer is taken", async () => {

@@ -53,17 +53,12 @@ const closed: PanelState = { open: false, pending: false, answered: null, error:
 
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and the broken whole-set
- * rule block only a closed ✦, so an open one can still be collapsed (row i); a pending answer
- * blocks it either way.
+ * rule block ✦, and the button closes an open panel (D1273 ②); a pending answer comes first, so a
+ * waiting panel stays open.
  */
-function blockedReason(
-  state: FinancialLeverageState,
-  panel: PanelState,
-  opened: boolean,
-  t: FinancialLeverageText,
-) {
+function blockedReason(state: FinancialLeverageState, panel: PanelState, t: FinancialLeverageText) {
   if (panel.pending) return t("flv.pending");
-  if (state.result || opened) return undefined;
+  if (state.result) return undefined;
   if (state.rules) return t("flv.outOfScope");
   return t(state.issues.size > 0 ? "flv.fixFields" : "flv.incomplete");
 }
@@ -81,21 +76,15 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: FinancialL
 /**
  * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside the
  * results' title: a changed input keeps the panel and marks its answer stale; another company
- * starts with no panel (UI-19's shared reset). Esc and the panel's own collapse reach the page
- * through `onPanel` only, so `opened` follows its closing report (S59 rule 20, row i).
+ * starts with no panel (UI-19's shared reset).
  */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useFinancialLeverage();
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
-  const [opened, setOpened] = useResetOnCompanyChange(company, false);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.form);
-  const blocked = blockedReason(state, panel, opened, t);
-  const reportPanel = (next: PanelState) => {
-    setPanel(next);
-    if (!next.open) setOpened(false);
-  };
+  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <FinancialLeverageInputsCard state={state} language={language} t={t} />
@@ -113,8 +102,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             language={language}
             label={t("flv.explain")}
             ariaLabel={t("flv.explain")}
-            onPanel={reportPanel}
-            onToggle={setOpened}
+            onPanel={setPanel}
             blocked={blocked}
           />
         </div>
