@@ -29,7 +29,7 @@ function serve(status: unknown, answer: () => Response | Promise<Response>) {
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
 }
-async function open(language: Language, teaching = false, page = target) {
+async function open(language: Language, teaching = false, page: object = target) {
   render(
     <InterpretButton
       target={page as Parameters<typeof InterpretButton>[0]["target"]}
