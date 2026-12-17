@@ -8,13 +8,13 @@ import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { transferPricingEn as en } from "../src/management/transfer-pricing-labels-en.ts";
 import { transferPricingZh as zh } from "../src/management/transfer-pricing-labels.ts";
 import { ma14Inputs } from "../src/management/use-transfer-pricing.ts";
+import { explainDescribedBy } from "./asset-interpret-blocked-support.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
   at,
   conflicts,
   explain,
-  explainDescribedBy,
   field,
   figures,
   noResult,
@@ -152,7 +152,9 @@ describe("transfer-pricing page: inputs and errors (FAMA-27)", () => {
     expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(alert.id);
     expect(noResult(zh)).toBeNull();
     expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
-    expect(explainDescribedBy(zh, zh["transfer.explainBlocked"])).toBe(explain(zh));
+    expect(explainDescribedBy(zh["transfer.explain"], zh["transfer.explainBlocked"])).toBe(
+      explain(zh),
+    );
     expect(document.getElementById("transfer-blocked")?.textContent).toBe(
       zh["transfer.explainBlocked"],
     );

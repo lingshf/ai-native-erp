@@ -21,13 +21,16 @@ export interface BlockedExplain {
 const panel = (language: Language) =>
   screen.queryByRole("complementary", { name: interpretLabels[language].title });
 
+/** The ✦ labelled `label`, found by its accessible description too; throws unless that is `reason`. */
+export const explainDescribedBy = (label: string, reason: string) =>
+  screen.getByRole("button", { name: `✦ ${label}`, description: reason });
+
 /** Tabs to the blocked ✦ and checks its description is the reason the page shows. */
 export function expectBlockedAndDescribed(page: BlockedExplain) {
-  const name = `✦ ${page.label}`;
-  const button = tabTo(name);
+  const button = tabTo(`✦ ${page.label}`);
   expect(button.getAttribute("aria-disabled")).toBe("true");
   expect(document.getElementById(page.reasonId)?.textContent).toBe(page.reason);
-  expect(screen.getByRole("button", { name, description: page.reason })).toBe(button);
+  expect(explainDescribedBy(page.label, page.reason)).toBe(button);
   return button;
 }
 
