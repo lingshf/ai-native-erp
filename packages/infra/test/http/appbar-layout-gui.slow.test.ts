@@ -7,7 +7,8 @@
 // fixture (en, 761 px) reproduces the Linux overflow that base fails with.
 // UI-16 (D996) adds 1440 px to FA-5: at every width the "✦ Ask AI" button keeps one line at the
 // baseline height (from 1024 px with its text shown); a long company name at 1024 px gives way
-// with an ellipsis while the select keeps its name and a title with the full company.
+// with an ellipsis while the select keeps its name and a title with the full company. S73 ④a (b3):
+// at 390 px the page does not overflow sideways (overlay scrollbars here; classic ones in the PR).
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -21,6 +22,7 @@ import {
   appbarWidths,
   expectAppbarFits,
   expectLabelsShown,
+  expectNoOverflow,
   expectTableContained,
 } from "../support/ai-interpret-layout.ts";
 import * as fit from "../support/appbar-fit.ts";
@@ -238,7 +240,10 @@ test.each([
       await page.screenshot({ path });
       const name = `long company, ${language} ${width} px`;
       const full = `${LONG.code} · ${LONG.name}`;
-      if (width <= 760) return fit.expectNarrowCompanyUnchanged(page, full, name);
+      if (width <= 760) {
+        await expectNoOverflow(page, name);
+        return fit.expectNarrowCompanyUnchanged(page, full, name);
+      }
       await expectAppbarFits(page, name);
       await expectNamedInOrder(page, t, language, "closed", name);
       await fit.expectAskAiFits(page, t("ai.ask"), width, name);

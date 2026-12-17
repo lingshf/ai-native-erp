@@ -7,7 +7,9 @@
 // PRAGMA data_version, D859; the generation is the positive control). Posting fails for TB08
 // after it was created (D856 ⑪): the page names TB08, which stays in the list. UI-21 (D1267):
 // beside the open panel at 1440 px the ✦ column shows without a sideways scroll, in zh-red and
-// en-green; at 390 px the table scrolls inside its frame, with the fade hint.
+// en-green; at 390 px the table scrolls inside its frame, with the fade hint. S73 ④a (a1): with the
+// textbook companies listed, the main company table's last column shows unscrolled at 1440 px with
+// the panel closed, in zh-red and en-green (overlay scrollbars here; classic ones measured in the PR).
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -119,6 +121,22 @@ async function expectFitsClosed(page: Page, table: Locator, name: string) {
   await expectNoSideScroll(table, `${name} 1024 closed`);
   await page.setViewportSize({ width: 1440, height: 1000 });
 }
+
+/** S73 ④a a1: with the textbook companies listed, the main table's last column shows unscrolled. */
+async function expectCompanyListFits(page: Page, labels: CompanyLabels, name: string) {
+  const table = page.getByRole("table", { name: labels["co.list"] });
+  await expectNoSideScroll(table, `${name} company list`);
+  const frame = await frameOf(table).evaluate((node) => node.getBoundingClientRect().right);
+  const lastColumn = await table
+    .locator("tbody td:last-child > *")
+    .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right));
+  assert.ok(lastColumn.length > 0, `${name}: the company list's last column`);
+  for (const right of lastColumn)
+    assert.ok(
+      right <= frame,
+      `${name}: the last column ends at ${right}, past the frame (${frame})`,
+    );
+}
 const generatedText = (list: string) => companyZh["tb.generated"].replace("{list}", list);
 const generatedList = (first: number) => {
   const code = (n: number) => `TB${String(n).padStart(2, "0")}`;
@@ -225,6 +243,7 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
       await expectStarColumnInView(samples(page), panel, "zh-red 1440 open");
       await button(panel, text.collapse).click();
       await expectFitsClosed(page, samples(page), "zh-red");
+      await expectCompanyListFits(page, companyZh, "zh-red 1440 closed");
 
       await page.goto(`${address}/#/companies?company=TB04`);
       await sampleRow(page, "MA-1").getByRole("link", { name: "打开 MA-1" }).click();
@@ -270,6 +289,7 @@ test("UI-21: in en-green the ✦ column fits beside the open panel; at 390 px th
       await expectStarColumnInView(table, panel, "en-green 1440 open");
       await button(panel, en.collapse).click();
       await expectFitsClosed(page, table, "en-green");
+      await expectCompanyListFits(page, companyEn, "en-green 1440 closed");
       await page.setViewportSize({ width: 390, height: 844 });
       await expectNoOverflow(page, "en-green 390");
       assert.match((await frameOf(table).getAttribute("class")) ?? "", /\bscroll-hint\b/u);
