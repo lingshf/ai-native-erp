@@ -12,12 +12,11 @@
   align-items: start;
 }
 .apc h3,
-.apc h4,
-.apc-note,
-.apc-claim {
+.apc h4 {
   margin: 0;
 }
 .apc-note {
+  margin: 0;
   color: var(--color-text-muted);
 }
 .apc-assumptions {
@@ -43,12 +42,13 @@
   gap: var(--space-1);
   align-content: start;
 }
-.apc-field input,
 .apc-field select {
   inline-size: 100%;
   min-inline-size: 0;
 }
 .apc-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
   text-align: end;
 }
 /* A figure up to −1,999,999,999.98 (17 characters) stays on one line (rule 28); a row's label wraps instead, between
@@ -87,8 +87,10 @@
   color: var(--color-primary);
   font-weight: 600;
 }
+/* .apc-stale is a div, whose margin is already 0. */
 .apc-claim,
 .apc-stale {
+  margin: 0;
   font-weight: 600;
 }
 .apc-stale:empty {
