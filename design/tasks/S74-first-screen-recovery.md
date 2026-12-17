@@ -37,22 +37,22 @@
 
 - 本地构建的入口文件名与 CI 相同（`index-DmSFYbYQ.js`），可作同一构建。“去掉能省”是估算，以 `bundle-measure` 实测为准。
 
-`ed74951` 的前几项（入口原始 485,461 B，不含 source map 注释）：
+`ed74951` 的前几项（“原始 B”为 UTF-8 字节，`Buffer.byteLength`）。入口原始 500,520 B（485,461 个 UTF-16 字符，差额是中文文案的多字节）；比 CI 的 500,477 B 多 43 B，正是本地 `--sourcemap` 构建追加的 `sourceMappingURL` 注释：
 
 | 组 | 原始 B | 占比 | 去掉能省（gzip-9，估） | 为什么在首屏 |
 | --- | ---: | ---: | ---: | --- |
-| react-dom | 206,987 | 42.6% | 63,325 | 框架，必需 |
-| **zod** | 94,763 | 19.5% | **26,736** | **只因 `health.ts:2` 静态导入 `@erp/core/contracts/shell`**（首屏源模块中唯一的 contracts 文件） |
-| `ui/*labels.ts`（11 个文件） | 71,063 | 14.6% | 29,481 | `ui/labels.ts:1–11` 把各业务域文案并进同一 `zh`/`en` 字典 |
-| react-router | 38,084 | 7.8% | 13,427 | 路由，必需 |
-| @tanstack/query-core | 25,039 | 5.2% | 6,992 | 首屏数据读取 |
-| `app/lazy-pages.ts` | 8,707 | 1.8% | 2,109 | 86 处 `lazy(` 懒加载入口 |
-| 其余（`Overview.tsx`、`navigation.ts`、`routes.ts` 等） | 各 < 3,400 | 各 < 0.7% | 各 < 900 | 外壳 |
+| react-dom | 206,987 | 41.4% | 63,325 | 框架，必需 |
+| **zod** | 94,763 | 18.9% | **26,736** | **只因 `health.ts:2` 静态导入 `@erp/core/contracts/shell`**（首屏源模块中唯一的 contracts 文件） |
+| `ui/*labels.ts`（11 个文件） | 86,099 | 17.2% | 29,481 | `ui/labels.ts:1–11` 把各业务域文案并进同一 `zh`/`en` 字典 |
+| react-router | 38,084 | 7.6% | 13,427 | 路由，必需 |
+| @tanstack/query-core | 25,039 | 5.0% | 6,992 | 首屏数据读取 |
+| `app/lazy-pages.ts` | 8,707 | 1.7% | 2,109 | 86 处 `lazy(` 懒加载入口 |
+| 其余（`react`、`Overview.tsx`、`navigation.ts`、`routes.ts` 等） | 各 < 8,200 | 各 < 1.7% | 各 < 2,400 | 框架与外壳 |
 
 结论：
 - **zod 是唯一一项“大、可单独移出、无用户可见代价”的候选**。首屏只用它校验 `/api/v1/health` 的应答（`health.ts:37`、`:43`）。
 - 文案字典（≈ 29 KB）更大，但拆分要改所有页面取文案的方式，跨上百个文件，不在本 Sprint。记入 S74 Backlog 18（P2），注明本表数字。
-- 其余各项都 < 2.2 KB，单项凑够 266 B 也要改外壳，代价不比移出 zod 小。
+- 其余各项“去掉能省”都 < 2.4 KB，单项凑够 266 B 也要改外壳，代价不比移出 zod 小。
 
 ## 乙段：把健康检查的契约改为按需加载（候选 A，PO 推荐）
 
@@ -94,7 +94,7 @@
   - **(d) 文档**：`scripts/measure/README.md` 与 D1231 的预算说明同步写入新口径（定义、白名单、(a) 的两条上限），随 ① 同一 PR。
   - **(e) 不是空白支票**：合并后首屏余量变大（约 29 KB），但此后任何首屏增长仍按各任务原有的逐项预算判定（如 ④ ≤ +32 B、⑥ ≤ +100 B），不得以余量充裕为由放宽。
 
-### 候选 B（仅当 A 被否决时）
+### 候选 B（仅当候选 A 的 (b) 做不到时）
 
 在首屏内削减、不移出模块，例如 `lazy-pages.ts` 32 处 `.then((module) => ({ default: module.X }))` 改为共用小函数。先在本地构建上实测，回收 ≥ 266 B 才实施；不足时停下报 PO。
 
@@ -149,4 +149,4 @@
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1276 | S74 ① 首屏余量回收：<br>① **目标**：净回收 ≥ 266 B（Sprint 末 ≤ 153,416 B）；达不到停下报 PO；<br>② **口径更正**：首屏只计入口 JS 闭包，CSS 按 `--chunk assets/index.css` 单列，改 CSS 不能回收首屏；S74 ④ 若只改 CSS，其 ≤ +32 B 记在 `assets/index.css`；<br>③ **构成**（`ed74951`，source map 归因）：react-dom 42.6%、zod 19.5%（只因 `health.ts:2`）、文案字典 14.6%；<br>④ **候选 A（PO 推荐）**：健康检查的契约改为与请求并行的动态导入，首屏原型实测约 −27.9 KB，总字节不变，无用户可见代价；契约仍是唯一校验来源；加载失败为 `networkError`；<br>⑤ **TL 裁定（口径）**：102 / 116 个懒加载入口的“路由新增”因此 +约 27 KB；采纳候选 A，`bundle-measure` 加 `--moved-off-first-screen <chunkKey>`，条件：(a) 只移一个共用 chunk、不拆不复制，每个路由“首屏 + 路由”≤ +64 B，全部 chunk 总和 ≤ +64 B；(b) 首次渲染不等 zod，须有测试或瀑布证据，做不到改走候选 B；(c) 只接受白名单（仅契约 chunk 一项）的键，其他键报错，扩充须新裁定；(d) 同步 `scripts/measure/README.md` 与 D1231 说明；(e) 余量变大后首屏增长仍按各任务逐项预算；<br>⑥ 候选 B（A 的 (b) 做不到时）：在首屏内削减，实测 ≥ 266 B 才实施；<br>⑦ 文案字典拆分不在本 Sprint，转 Backlog 18（P2）；<br>⑧ 独立 QA 需要（q1–q4） | 性能 | 本文；`S74-first-screen-evidence/`；S74 ①；D1076 ④；D1205；D432；D812；D817 |
+| D1276 | S74 ① 首屏余量回收：<br>① **目标**：净回收 ≥ 266 B（Sprint 末 ≤ 153,416 B）；达不到停下报 PO；<br>② **口径更正**：首屏只计入口 JS 闭包，CSS 按 `--chunk assets/index.css` 单列，改 CSS 不能回收首屏；S74 ④ 若只改 CSS，其 ≤ +32 B 记在 `assets/index.css`；<br>③ **构成**（`ed74951`，source map 归因）：react-dom 41.4%、zod 18.9%（只因 `health.ts:2`）、文案字典 17.2%（按 UTF-8 字节）；<br>④ **候选 A（PO 推荐）**：健康检查的契约改为与请求并行的动态导入，首屏原型实测约 −27.9 KB，总字节不变，无用户可见代价；契约仍是唯一校验来源；加载失败为 `networkError`；<br>⑤ **TL 裁定（口径）**：102 / 116 个懒加载入口的“路由新增”因此 +约 27 KB；采纳候选 A，`bundle-measure` 加 `--moved-off-first-screen <chunkKey>`，条件：(a) 只移一个共用 chunk、不拆不复制，每个路由“首屏 + 路由”≤ +64 B，全部 chunk 总和 ≤ +64 B；(b) 首次渲染不等 zod，须有测试或瀑布证据，做不到改走候选 B；(c) 只接受白名单（仅契约 chunk 一项）的键，其他键报错，扩充须新裁定；(d) 同步 `scripts/measure/README.md` 与 D1231 说明；(e) 余量变大后首屏增长仍按各任务逐项预算；<br>⑥ 候选 B（A 的 (b) 做不到时）：在首屏内削减，实测 ≥ 266 B 才实施；<br>⑦ 文案字典拆分不在本 Sprint，转 Backlog 18（P2）；<br>⑧ 独立 QA 需要（q1–q4） | 性能 | 本文；`S74-first-screen-evidence/`；S74 ①；D1076 ④；D1205；D432；D812；D817 |

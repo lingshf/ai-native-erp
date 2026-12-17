@@ -1,6 +1,6 @@
 commit ed7495136946026d166f4909361d529a79a301bd
 A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
-  /bank/reconciliation               bank/BankReconciliation.tsx                  disabled 1 (:92)  blocked= 0 (-)  describedby 1 (:93)
+  /bank-reconciliation               bank/BankReconciliation.tsx                  disabled 1 (:92)  blocked= 0 (-)  describedby 1 (:93)
   /companies                         companies/textbook-sample-row.tsx            disabled 2 (:92,:166)  blocked= 0 (-)  describedby 0 (-)
 B. packages/web/src
   blocked= 59 lines / 58 files; hand-written disabled 5 lines

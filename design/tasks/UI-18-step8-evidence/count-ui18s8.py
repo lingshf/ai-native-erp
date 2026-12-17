@@ -25,7 +25,7 @@ import sys
 
 SRC = "packages/web/src/"
 PAGES = [
-    ("/bank/reconciliation", "bank/BankReconciliation.tsx", "bank/bank-reconciliation.css",
+    ("/bank-reconciliation", "bank/BankReconciliation.tsx", "bank/bank-reconciliation.css",
      "bank-reconciliation"),
     ("/companies", "companies/textbook-sample-row.tsx", "companies/companies.css", "textbook-sample"),
 ]

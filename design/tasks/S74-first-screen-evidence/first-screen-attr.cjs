@@ -2,7 +2,7 @@
 // Usage (from the repo root, after `npm install`):
 //   cd packages/web; npx vite build --sourcemap --outDir <dir> --emptyOutDir; cd ../..
 //   node design/tasks/S74-first-screen-evidence/first-screen-attr.cjs <dir>
-// Raw bytes come from the source map; "removal saves" is gzip-9 of the mapped text with and without
+// Raw bytes are UTF-8 bytes (Buffer.byteLength) of the text the source map assigns to each group; "removal saves" is gzip-9 of the mapped text with and without
 // the group (an estimate: the budget figure is bundle-measure's masked gzip-9 of the whole closure).
 const fs = require("node:fs");
 const path = require("node:path");
@@ -38,10 +38,11 @@ const gz = (s) => zlib.gzipSync(s, { level: 9 }).length;
 const joined = Object.fromEntries(Object.entries(texts).map(([k, v]) => [k, v.join("")]));
 const all = Object.values(joined).join("");
 const full = gz(all);
-console.log("entry raw", code.length, "entry gzip-9", gz(code), "mapped gzip-9", full);
+const bytes = (s) => Buffer.byteLength(s, "utf8");
+console.log("entry raw", bytes(code), "chars", code.length, "entry gzip-9", gz(code), "mapped gzip-9", full);
 console.log("| group | raw B | share | removal saves (gzip-9 B, est.) |");
 console.log("| --- | ---: | ---: | ---: |");
-for (const [k, s] of Object.entries(joined).sort((a, b) => b[1].length - a[1].length).slice(0, 25)) {
+for (const [k, s] of Object.entries(joined).sort((a, b) => bytes(b[1]) - bytes(a[1])).slice(0, 25)) {
   const rest = Object.entries(joined).filter(([kk]) => kk !== k).map(([, v]) => v).join("");
-  console.log(`| ${k} | ${s.length} | ${((100 * s.length) / code.length).toFixed(1)}% | ${full - gz(rest)} |`);
+  console.log(`| ${k} | ${bytes(s)} | ${((100 * bytes(s)) / bytes(code)).toFixed(1)}% | ${full - gz(rest)} |`);
 }

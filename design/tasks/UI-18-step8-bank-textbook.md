@@ -238,7 +238,8 @@ git --no-pager grep -n -E "explain\(zh\)\.disabled" ed74951 -- "packages/web/tes
 | --- | --- |
 | r6 `tb.noHost` | `textbook-sample-link.test.tsx:83` |
 | r1 加载中 | `:91` |
-| r2 / r3 | `:139` 的循环 |
+| r2 `tb.unlistedCompany` | `textbook-sample-host.test.tsx:76–94`（未列入公司的前置，断言在 `:80`、`:87`） |
+| r3 `tb.missingCompany` | `textbook-sample-link.test.tsx:139` 的循环（`:120–152`） |
 | r4 读取失败 | `:183` |
 | r5 `tb.notSample` | `textbook-sample-host.test.tsx:66` |
 

@@ -1,7 +1,7 @@
 # FAMA-70 资金需要量预测：销售百分比法（MA-29）
 
-- 来源：[S74](S74.md) 有序 Backlog ⑥（`S74.md:47`，D1274 裁定范围、顺序与“位 3 与 ① 并行”，`S74.md:34`、`:53`、`:62`、`:160`）；设计决定 **D1278**（TL 批准位 3 与编号；本书设计由 PO 决定）。
-- **排期**：开发位 3，与 ① 首屏余量回收（D1276）、② UI-18 第 8 步（D1277）**同时开工、并行**，**不等 ①**（`S74.md:62`、`:105`）。
+- 来源：[S74](S74.md) 有序 Backlog ⑥（`S74.md:47`，D1274 裁定范围、顺序与“位 3 与 ① 并行”，`S74.md:34`、`:53`、`:62`、`:162`）；设计决定 **D1278**（TL 批准位 3 与编号；本书设计由 PO 决定）。
+- **排期**：开发位 3，与 ① 首屏余量回收（D1276）、② UI-18 第 8 步（D1277）**同时开工、并行**，**不等 ①**（`S74.md:62`、`:107`）。
 - 基线：main `ed74951`。凡描述现有代码的句子都附该基线上核对过的 `path:line`（规则 18）。①、② 可能先合并并改动共享面行号，**开工与 rebase 时须在实际 base 上重核全部行号**；不符时停下报 PO。
 - **开工条件（硬门槛）**：本书 PR 已合并；开工时 main 上实际的 bundle 报告中，首屏距上限 154,700 B 的余量 **≥ 1,124 B**（D1076 ④ 的 1,024 B，`design/tasks/NAV-01s-first-screen-slimming.md:13`，+ 本项 100 B）。现值：首屏 153,550 B（Bundle measure run 50007424336，main `88f717f`，`S74.md:20`），余量 1,150 B，满足。**开工时实测不满足则停下报 TL，改为等 ① 合并**（`S74.md:47`、`:75`）。
 - 只计算，不过账，不加迁移（D685；迁移仍为 039，`packages/infra/migrations/sqlite/039-accruals.sql`）。独立 QA：**需要**（新页面、新样例、新解读范围；`S74.md:47`）。
@@ -19,7 +19,7 @@
 - **难点**：销售百分比法是 CPA《财务成本管理》“财务报表分析和财务预测”章（财务预测一节）的核心计算。学生常错在四处：一是把金融资产也按销售百分比外推（只有经营资产、经营负债随销售变动）；二是忘了扣“可动用的金融资产”；三是留存收益增加用基期销售收入而不是预计销售收入计算；四是外部融资额为负时仍说“需要融资”，或把它读成“融资总需求为负”。
 - **现状缺口**（`ed74951` 上实跑）：
   - P1：`git grep -n -I -e "销售百分比" -e "资金需要量" -e "fundingNeed" -e "funding-need" -e "外部融资" -e "externalFinancing" -e "融资总需求" ed74951 -- packages scripts docs/user` 为 0 行；`git grep -n -I -i -w -e "MA-29" -e "ma29" -e "FAMA-70" ed74951 -- packages scripts docs/user` 为 0 行。没有已有实现，新标识符、路由与样例号未被占用（`S74.md:34` 引 `6c55a3c` 上同样为 0）。
-  - P2：现有 ✦ 范围 89 个（`git --no-pager grep -c "kind: z.literal(" ed74951 -- packages/core/src/contracts/ai-interpret.ts`），导航 85 个入口（`git --no-pager grep -c "{ to: " ed74951 -- packages/web/src/app/navigation.ts`），样例 64 个（`packages/infra/test/http/demo-textbook.test.ts:180`），与 `S74.md:19` 一致。
+  - P2：现有 ✦ 范围 89 个（`git --no-pager grep -c "kind: z.literal(" ed74951 -- packages/core/src/contracts/ai-interpret.ts`），导航 85 个入口（`git --no-pager grep -c "{ to: " ed74951 -- packages/web/src/app/navigation.ts`），样例 64 个（`packages/infra/test/http/demo-textbook.test.ts:180`），与 `S74.md:18` 一致。
 - **先例**：
   - MA-28 股利政策（FAMA-68，`/management/dividend-policy`，`packages/web/src/app/navigation.ts:151`）：留存收益 = 净利润 − 股利，本页的“留存收益增加 = S1 × P × (1 − d)”是同一关系的预测版；本页不共用其代码（输入与论断不同），只照其字段规则与页面结构。
   - MA-27 财务杠杆（FAMA-65，`navigation.ts:150`）：整组规则的先例——`FinancialLeverageRuleCode`（`packages/core/src/contracts/financial-leverage-calc.ts:13`）、规则函数（`:48–52`）、页面阻断原因 `flv.outOfScope`（`packages/web/src/financial-leverage/FinancialLeverage.tsx:59–64`）、解读拒绝（`packages/core/src/application/ai-interpret-scopes/financial-leverage.ts:60`）。
@@ -171,7 +171,7 @@ M = 999,999,999.99。半分三例照“防止打回”（`S73.md:81`）：d1 半
   - 原理段：“管理会计原理：” + 教学段 3 句 + “本页只计算，不记账。” / “Management accounting principles: ” + 3 句 + “ Nothing is posted.”（照 `demo-ai-dividend-policy.ts:53–56`）。
 - **D990**：
   - 登记照 FA-36 `accountingPolicyChange`，在 `packages/infra/test/support/demo-answer-search-scopes.ts` 的导入（`:116–121`）、论断函数（`:244–253`）、条目（`:431–443`，数组在 `:444` 结束）各自末项之后追加；拆分 `slow` 清单（`:471–487`，MA-28 在 `:485`、FA-36 在 `:486`，说明 `:466–470`）按规则 37 实测决定是否加入。长度守护进入 `packages/infra/test/support/demo-answer-cases.ts`（导入 `:57–58`、展开 `:127–128`，数组在 `:138` 结束），新文件 `demo-answer-cases-funding-need-forecast.ts`（照 `demo-answer-cases-dividend-policy.ts`，含本页 `NEVER` 清单）。搜索起点：样例、a、b、c、c2、c3、e、e2、f、h、d1–d5、w1–w3；断言覆盖 8 个分支。
-  - **结构上界**：8 个分支 × 中英 × 教学开关，每个占位取最宽合法值（输入金额与 ΔS、F、RE 无符号 14 字符；带号 N、ΔA、ΔL 15 字符；|E| 16 字符 `2,999,999,999.96`；比例 `100.00`）：中文 366 / 中文 + 原理 508 / 英文 718 / **英文 + 原理 1,133**，最宽分支均为 `increase × surplus`；上限 1200，余量 67。结构上界测试照 `packages/infra/test/demo-ai-dividend-policy.test.ts:90–98`、`:150–160`，并照 FA-36（`packages/infra/test/demo-ai-accounting-policy-change.test.ts:199`）把四个上界写成精确断言。合法实测最大长度在 PR 中与结构上界分列。实现改动措辞使上界超过 1200 时，先删变动句、再缩短教学段，并报 PO；不得截断回答。
+  - **结构上界**：8 个分支 × 中英 × 教学开关，每个占位取最宽合法值（输入金额与 ΔS、F、RE 无符号 14 字符；带号 N、ΔA、ΔL 15 字符；|E| 16 字符 `2,999,999,999.96`；比例 `100.00`）：中文 366 / 中文 + 原理 508 / 英文 718 / **英文 + 原理 1,133**，最宽为 `surplus` 分支（`increase × surplus` 与 `decrease × surplus` 并列；脚本输出只列前者）；上限 1200，余量 67。结构上界测试照 `packages/infra/test/demo-ai-dividend-policy.test.ts:90–99`、`:150–160`，并照 FA-36（`packages/infra/test/demo-ai-accounting-policy-change.test.ts:199`）把四个上界写成精确断言。合法实测最大长度在 PR 中与结构上界分列。实现改动措辞使上界超过 1200 时，先删变动句、再缩短教学段，并报 PO；不得截断回答。
 - **登记**（都在 `accountingPolicyChange` 的对应行之后追加；开工时在实际 base 上重验）：
 
   | 文件 | `ed74951` 末项（MA-28 `dividendPolicy`、FA-36 `accountingPolicyChange`）所在行 |
@@ -228,7 +228,7 @@ M = 999,999,999.99。半分三例照“防止打回”（`S73.md:81`）：d1 半
   3. ✦ 可见、可聚焦、`aria-disabled` 不为 `true`；Enter 打开面板：回答**以本语言**引用 800,000.00、360,000.00、340,000.00，含 Claim 渲染清单中 `increase` 与 `need` 两句原文；Esc 关闭，焦点回 ✦。
   4. **可见的阻断**：S1 改为 20,000,000.01（n4）：✦ 仍在页面、仍在 Tab 序列中，`aria-disabled="true"`，`title` 与可访问描述等于“不在本页范围”的本语言文案（共享 `blocked=` 给出）；点击与 Enter 都不发 `/ai/interpret` 请求。再清空 S0：原因变为本语言的“输入不完整”文案。
   5. 每步 `expectInView`（`packages/infra/test/support/ai-interpret-layout.ts:58`）与 `expectNoOverflow`（`:77`）。
-- **GUI 走查慢测**（`packages/infra/test/http/textbook-walkthrough-ma-gui.slow.test.ts`）：新增 `infra/test/support/textbook-walkthrough-ma29.ts`（照 `textbook-walkthrough-ma28.ts`），在 `packages/infra/test/support/textbook-walkthrough-samples.ts` 的 `walkMa28` 导出（`:58`）之后导出 `walkMa29`；在用例 `walkthrough-ma-3` 中 `walkMa28` 调用（`:201`）之后调用，标题（`:191`）“MA-20 to MA-28” 改为 “MA-20 to MA-29”；文件头 FAMA-68 说明行（`:12`）之后加一行 FAMA-70 说明。单个用例超过 60 s 时按 D1134 拆分（`:6–7`、`:13` 的约定）。步骤（只用键盘）：打开 MA-29 → 核对 6 个结果 → ✦ 回答 → P 改为 10（a，资金剩余 20,000.00）→ S1 改为 9,000,000（c）→ 清空 S0。390 px 矩阵：w2 中文 / 绿、w1 中文 / 红、w3 英文 / 红。金额比较按 D1228 调用 `money()`。
+- **GUI 走查慢测**（`packages/infra/test/http/textbook-walkthrough-ma-gui.slow.test.ts`）：新增 `infra/test/support/textbook-walkthrough-ma29.ts`（照 `textbook-walkthrough-ma28.ts`），在 `packages/infra/test/support/textbook-walkthrough-samples.ts` 的 `walkMa28` 导出（`:58`）之后导出 `walkMa29`；在用例 `walkthrough-ma-3` 中 `walkMa28` 调用（`:201`）之后调用，标题（`:191`）“MA-20 to MA-28” 改为 “MA-20 to MA-29”；文件头 FAMA-68 说明行（`:12`）之后、`:13` 的拆分说明之前加一行 FAMA-70 说明。单个用例超过 60 s 时按 D1134 拆分（`:6–7`、`:13` 的约定）。步骤（只用键盘）：打开 MA-29 → 核对 6 个结果 → ✦ 回答 → P 改为 10（a，资金剩余 20,000.00）→ S1 改为 9,000,000（c）→ 清空 S0。390 px 矩阵：w2 中文 / 绿、w1 中文 / 红、w3 英文 / 红。金额比较按 D1228 调用 `money()`。
 - **HTTP 端到端**（`infra/test/http/ai-interpret-ma-s74-funding-need-forecast.test.ts`，照 `ai-interpret-ma-s72-dividend-policy.test.ts`）：样例、a、b、c、c2、c3、e、e2、f、h 得到完整回答且只含对应取值的说法；n1–n3′ → 400、n4 → 200 与 `invalid`，模型调用 0 次；隐私断言同文件。
 - **场景测试**：`infra/test/scenarios/textbook/ma29-funding-need-forecast.test.ts`，照 `ma28-dividend-policy.test.ts`。
 
@@ -361,7 +361,7 @@ PR 正文附 `git grep -n -e "calculateFundingNeedForecast(" -e "fundingNeedFore
 PO 用 Python 整数（金额为分、比例为万分之一）独立复算，只用标准库：
 
 - 脚本与输出：`FAMA-70-evidence/recompute-fama70.py` 与 `recompute-fama70.out.txt`，**与本书同一 PR 入库**；格式、复跑方法照 FAMA-69“复算”（Windows 先设 `PYTHONIOENCODING=utf-8`；`git diff --no-index --ignore-cr-at-eol` 无差异；随机段种子 `random.Random(70)`）。
-- 本稿的数字已用同一算法实跑（Python 3）：样例、对照用例 a–w3 的 6 项结果与论断即上文各表；随机段 200,000 组：各行都在界内、E ∈ [−2,999,999,999.96, M]、8 个可达格全部出现、`unchanged × need` 0 次；D990 结构上界中 366 / 中 + 原理 508 / 英 718 / 英 + 原理 1,133（最宽分支 `increase × surplus`）。
+- 本稿的数字已用同一算法实跑（Python 3）：样例、对照用例 a–w3 的 6 项结果与论断即上文各表；随机段 200,000 组：各行都在界内、E ∈ [−2,999,999,999.96, M]、8 个可达格全部出现、`unchanged × need` 0 次；D990 结构上界中 366 / 中 + 原理 508 / 英 718 / 英 + 原理 1,133（最宽为 `surplus` 分支，增减并列）。
 - 随机段只证明可达格与不可达格，不作测试依据；开发者的单测须独立实现，不复制脚本。D990 段的模板即“Claim 渲染清单”“中英教学段”与“演示回答”三处原文；实现措辞若改动，须同步改脚本并重跑。
 
 ## 不在范围
