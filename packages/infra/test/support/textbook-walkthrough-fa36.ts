@@ -2,7 +2,9 @@
 // red), by keyboard alone: "打开 FA-36" in the companies list fills the sample and leaves no
 // `sample` in the address; the effect table shows its nine figures, 900,000.00 and 150,000.00
 // among them. ✦ opened by Enter quotes 900,000.00 and 150,000.00 and says 追溯调整法; Esc returns
-// focus to ✦. Case a shows C −600,000.00 and says opening retained earnings fall; case c
+// focus to ✦. At 1440 × 900 and 1440 × 1000 the sample and w2 keep the panel title, ✦ and the
+// first row in view with ✦ open (textbook-walkthrough-fa36-view.ts). Case a shows C −600,000.00
+// and says opening retained earnings fall; case c
 // (practicability “不能”) shows the first five rows as 不计算 and R and U as 0.00, applied
 // prospectively; clearing A0 (n1) leaves no result and blocks ✦. At 390 px, w1 in Chinese (red),
 // w2 in English (green), w4 in Chinese (green) and c in English (red) show their figures whole,
@@ -36,6 +38,7 @@ import {
   openFromList,
   tabTo,
 } from "./textbook-walkthrough-keys.ts";
+import { expectFa36InView } from "./textbook-walkthrough-fa36-view.ts";
 import { brokenWords } from "./textbook-walkthrough-layout.ts";
 import { expectTheme, interpretPanel, money, type WriteGuard } from "./textbook-walkthrough.ts";
 
@@ -203,6 +206,7 @@ export async function walkFa36(
     [money(cumulativeEffect ?? ""), money(currentNetProfitEffect), "追溯调整法"],
     zh["apc.explain"],
   );
+  await expectFa36InView(page, guard, (inputs) => fill(page, inputs));
   await expectDecreaseProspectiveThenEmpty(page);
   await expectNarrow(page, guard);
 }
