@@ -22,14 +22,16 @@ const cases = [
   { name: "w2", inputs: fa36Contrasts.w2.inputs },
 ] as const;
 
-/** `target`'s box lies wholly inside the viewport. */
+/** `target`'s box lies wholly inside the viewport, below the sticky app bar (`--appbar-h`). */
 async function expectInViewport(target: Locator, name: string) {
   const box = await target.evaluate((element) => {
     const { top, bottom, left, right } = element.getBoundingClientRect();
-    return { top, bottom, left, right, width: innerWidth, height: innerHeight };
+    const style = getComputedStyle(document.documentElement);
+    const appBar = Number.parseFloat(style.getPropertyValue("--appbar-h"));
+    return { top, bottom, left, right, appBar, width: innerWidth, height: innerHeight };
   });
   const inside =
-    box.top >= 0 && box.left >= 0 && box.bottom <= box.height && box.right <= box.width;
+    box.top >= box.appBar && box.left >= 0 && box.bottom <= box.height && box.right <= box.width;
   assert.ok(inside, `${name}: outside the viewport ${JSON.stringify(box)}`);
 }
 

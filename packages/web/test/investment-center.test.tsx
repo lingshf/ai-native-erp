@@ -16,6 +16,7 @@ import {
   investmentCenterBreaksEven,
   investmentCenterRoundsToZero,
 } from "../../core/test/support/audit-08-inputs.ts";
+import { explainDescribedBy } from "./asset-interpret-blocked-support.ts";
 import { prefer } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import {
@@ -23,7 +24,6 @@ import {
   decisions,
   expectedTable,
   explain,
-  explainDescribedBy,
   field,
   figures,
   fill,
@@ -228,7 +228,9 @@ describe("investment-centre page: inputs and errors (FAMA-26)", () => {
       expect(input.getAttribute("aria-describedby")?.split(" ")).toContain(alert.id);
       expect(noResult(zh)).toBeNull();
       expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
-      expect(explainDescribedBy(zh, zh["center.explainBlocked"])).toBe(explain(zh));
+      expect(explainDescribedBy(zh["center.explain"], zh["center.explainBlocked"])).toBe(
+        explain(zh),
+      );
       // The centre is complete, so the note does not ask for it.
       expect(document.getElementById("investment-blocked")?.textContent).toBe(
         zh["center.explainBlocked"],
