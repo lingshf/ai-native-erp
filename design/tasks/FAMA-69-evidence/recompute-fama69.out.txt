@@ -1,0 +1,93 @@
+sample: in practicable yes A0 700,000.00 A1 500,000.00 A2 200,000.00 r 25.00% k 10.00%
+    T0 175,000.00 N0 525,000.00 T1 125,000.00 N1 375,000.00 C 900,000.00 R 90,000.00 U 810,000.00 T2 50,000.00 N2 150,000.00 ('retrospective_application', 'increase', 'increase')
+a A0 -900,000 A1 100,000: in practicable yes A0 -900,000.00 A1 100,000.00 A2 200,000.00 r 25.00% k 10.00%
+    T0 -225,000.00 N0 -675,000.00 T1 25,000.00 N1 75,000.00 C -600,000.00 R -60,000.00 U -540,000.00 T2 50,000.00 N2 150,000.00 ('retrospective_application', 'decrease', 'increase')
+b A1 -700,000 (C = 0): in practicable yes A0 700,000.00 A1 -700,000.00 A2 200,000.00 r 25.00% k 10.00%
+    T0 175,000.00 N0 525,000.00 T1 -175,000.00 N1 -525,000.00 C 0.00 R 0.00 U 0.00 T2 50,000.00 N2 150,000.00 ('retrospective_application', 'none', 'increase')
+b2 all differences 0: in practicable yes A0 0.00 A1 0.00 A2 0.00 r 25.00% k 10.00%
+    T0 0.00 N0 0.00 T1 0.00 N1 0.00 C 0.00 R 0.00 U 0.00 T2 0.00 N2 0.00 ('retrospective_application', 'none', 'none')
+c impracticable: in practicable no A0 700,000.00 A1 500,000.00 A2 200,000.00 r 25.00% k 10.00%
+    T0 n/a N0 n/a T1 n/a N1 n/a C n/a R 0.00 U 0.00 T2 50,000.00 N2 150,000.00 ('prospective_application', 'not_determined', 'increase')
+c2 impracticable A2 -200,000: in practicable no A0 700,000.00 A1 500,000.00 A2 -200,000.00 r 25.00% k 10.00%
+    T0 n/a N0 n/a T1 n/a N1 n/a C n/a R 0.00 U 0.00 T2 -50,000.00 N2 -150,000.00 ('prospective_application', 'not_determined', 'decrease')
+c3 impracticable A2 0: in practicable no A0 700,000.00 A1 500,000.00 A2 0.00 r 25.00% k 10.00%
+    T0 n/a N0 n/a T1 n/a N1 n/a C n/a R 0.00 U 0.00 T2 0.00 N2 0.00 ('prospective_application', 'not_determined', 'none')
+e r 0 k 0: in practicable yes A0 700,000.00 A1 500,000.00 A2 200,000.00 r 0.00% k 0.00%
+    T0 0.00 N0 700,000.00 T1 0.00 N1 500,000.00 C 1,200,000.00 R 0.00 U 1,200,000.00 T2 0.00 N2 200,000.00 ('retrospective_application', 'increase', 'increase')
+f r 100: in practicable yes A0 700,000.00 A1 500,000.00 A2 200,000.00 r 100.00% k 10.00%
+    T0 700,000.00 N0 0.00 T1 500,000.00 N1 0.00 C 0.00 R 0.00 U 0.00 T2 200,000.00 N2 0.00 ('retrospective_application', 'none', 'none')
+g A2 -200,000: in practicable yes A0 700,000.00 A1 500,000.00 A2 -200,000.00 r 25.00% k 10.00%
+    T0 175,000.00 N0 525,000.00 T1 125,000.00 N1 375,000.00 C 900,000.00 R 90,000.00 U 810,000.00 T2 -50,000.00 N2 -150,000.00 ('retrospective_application', 'increase', 'decrease')
+d1 half up A0 0.02 r 25: in practicable yes A0 0.02 A1 0.00 A2 0.00 r 25.00% k 10.00%
+    T0 0.01 N0 0.01 T1 0.00 N1 0.00 C 0.01 R 0.00 U 0.01 T2 0.00 N2 0.00 ('retrospective_application', 'increase', 'none')
+d2 negative half A0 -0.02 r 25: in practicable yes A0 -0.02 A1 0.00 A2 0.00 r 25.00% k 10.00%
+    T0 -0.01 N0 -0.01 T1 0.00 N1 0.00 C -0.01 R 0.00 U -0.01 T2 0.00 N2 0.00 ('retrospective_application', 'decrease', 'none')
+d3 below half A0 0.01 r 33.33: in practicable yes A0 0.01 A1 0.00 A2 0.00 r 33.33% k 10.00%
+    T0 0.00 N0 0.01 T1 0.00 N1 0.00 C 0.01 R 0.00 U 0.01 T2 0.00 N2 0.00 ('retrospective_application', 'increase', 'none')
+d4 R half up A0 0.01 r 0 k 50: in practicable yes A0 0.01 A1 0.00 A2 0.00 r 0.00% k 50.00%
+    T0 0.00 N0 0.01 T1 0.00 N1 0.00 C 0.01 R 0.01 U 0.00 T2 0.00 N2 0.00 ('retrospective_application', 'increase', 'none')
+d5 R negative half A0 -0.01 r 0 k 50: in practicable yes A0 -0.01 A1 0.00 A2 0.00 r 0.00% k 50.00%
+    T0 0.00 N0 -0.01 T1 0.00 N1 0.00 C -0.01 R -0.01 U 0.00 T2 0.00 N2 0.00 ('retrospective_application', 'decrease', 'none')
+d6 T2 half up A2 0.02 r 25: in practicable yes A0 0.00 A1 0.00 A2 0.02 r 25.00% k 10.00%
+    T0 0.00 N0 0.00 T1 0.00 N1 0.00 C 0.00 R 0.00 U 0.00 T2 0.01 N2 0.01 ('retrospective_application', 'none', 'increase')
+w1 A0 A1 A2 M r 0 k 0: in practicable yes A0 999,999,999.99 A1 999,999,999.99 A2 999,999,999.99 r 0.00% k 0.00%
+    T0 0.00 N0 999,999,999.99 T1 0.00 N1 999,999,999.99 C 1,999,999,999.98 R 0.00 U 1,999,999,999.98 T2 0.00 N2 999,999,999.99 ('retrospective_application', 'increase', 'increase')
+w2 A0 A1 A2 -M r 0 k 100: in practicable yes A0 -999,999,999.99 A1 -999,999,999.99 A2 -999,999,999.99 r 0.00% k 100.00%
+    T0 0.00 N0 -999,999,999.99 T1 0.00 N1 -999,999,999.99 C -1,999,999,999.98 R -1,999,999,999.98 U 0.00 T2 0.00 N2 -999,999,999.99 ('retrospective_application', 'decrease', 'decrease')
+w3 A0 A1 A2 -M r 100: in practicable yes A0 -999,999,999.99 A1 -999,999,999.99 A2 -999,999,999.99 r 100.00% k 10.00%
+    T0 -999,999,999.99 N0 0.00 T1 -999,999,999.99 N1 0.00 C 0.00 R 0.00 U 0.00 T2 -999,999,999.99 N2 0.00 ('retrospective_application', 'none', 'none')
+w4 A0 A1 -M A2 0 r 0 k 0: in practicable yes A0 -999,999,999.99 A1 -999,999,999.99 A2 0.00 r 0.00% k 0.00%
+    T0 0.00 N0 -999,999,999.99 T1 0.00 N1 -999,999,999.99 C -1,999,999,999.98 R 0.00 U -1,999,999,999.98 T2 0.00 N2 0.00 ('retrospective_application', 'decrease', 'none')
+cap M 999,999,999.99 -> 14 chars; signed -M -999,999,999.99 -> 15 chars
+cap 2M 1,999,999,999.98 -> 16 chars; signed -2M -1,999,999,999.98 -> 17 chars
+reached: w1 C = 2M True ; w1 U = 2M True ; w1 N2 = M True ; w2 C = -2M True ; w2 R = -2M True ; w3 T0 = T1 = T2 = -M True ; w4 U = -2M True
+witness method x cumulative ('retrospective_application', 'increase') sample, e, g, d1, d3, d4, w1
+witness method x cumulative ('retrospective_application', 'decrease') a, d2, d5, w2, w4
+witness method x cumulative ('retrospective_application', 'none') b, b2, f, d6, w3
+witness method x cumulative ('retrospective_application', 'not_determined') NONE
+witness method x cumulative ('prospective_application', 'increase') NONE
+witness method x cumulative ('prospective_application', 'decrease') NONE
+witness method x cumulative ('prospective_application', 'none') NONE
+witness method x cumulative ('prospective_application', 'not_determined') c, c2, c3
+witness method x current ('retrospective_application', 'increase') sample, a, b, e, d6, w1
+witness method x current ('retrospective_application', 'decrease') g, w2
+witness method x current ('retrospective_application', 'none') b2, f, d1, d2, d3, d4, d5, w3, w4
+witness method x current ('prospective_application', 'increase') c
+witness method x current ('prospective_application', 'decrease') c2
+witness method x current ('prospective_application', 'none') c3
+random seed 69 ('retrospective_application', 'increase') 4827
+random seed 69 ('retrospective_application', 'decrease') 4716
+random seed 69 ('retrospective_application', 'none') 2529
+random seed 69 ('retrospective_application', 'not_determined') 0
+random seed 69 ('prospective_application', 'increase') 0
+random seed 69 ('prospective_application', 'decrease') 0
+random seed 69 ('prospective_application', 'none') 0
+random seed 69 ('prospective_application', 'not_determined') 7928
+random seed 69 current ('retrospective_application', 'increase') 4822
+random seed 69 current ('retrospective_application', 'decrease') 4796
+random seed 69 current ('retrospective_application', 'none') 2454
+random seed 69 current ('prospective_application', 'increase') 3200
+random seed 69 current ('prospective_application', 'decrease') 3169
+random seed 69 current ('prospective_application', 'none') 1559
+every random amount within its cap (C, R, U 2M; others M): True
+4 reachable method x cumulative cells seen: True
+4 unreachable method x cumulative cells seen: False
+6 method x current cells seen: True
+D990 branches (reachable method x cumulative x current): 12
+D990 bound zh: 393 (branch ('retrospective_application', 'decrease', 'increase'))
+D990 bound zh+principles: 511 (branch ('retrospective_application', 'decrease', 'increase'))
+D990 bound en: 777 (branch ('retrospective_application', 'decrease', 'increase'))
+D990 bound en+principles: 1101 (branch ('retrospective_application', 'decrease', 'increase'))
+D990 limit 1200; worst 1101 ; margin 99 ; within: True
+grep 6c55a3c P1a (zh cumulative effect) | policyChange | accountingPolicy -- packages: 0
+grep 6c55a3c P1b -i accounting-policy | policy-change | FA-36 | (zh retrospective application | prospective application) -- packages scripts docs: 0
+grep 6c55a3c P1c -i -w fa36 -- packages scripts docs: 0
+grep 6c55a3c P1d -F "/accounting -- packages: 0
+grep 6c55a3c P2a (zh accounting policy change) -- packages docs/user: 6
+grep 6c55a3c P2b (zh retrospective adjustment) -- packages docs/user: 4
+grep 6c55a3c P3 toHaveLength(63) | (zh 63 samples / rows / catalogue) -- packages docs/user scripts: 4
+grep 6c55a3c P4 error-correction -- textbook, demo-textbook.ts, web/src/app: 17
+grep 6c55a3c P5 FA-35 -- packages/infra/test: 33
+grep 6c55a3c scopes kind: z.literal( -- ai-interpret.ts: 88
+grep 6c55a3c nav { to:  -- navigation.ts: 84
+grep 6c55a3c blocked= -- packages/web/src (lines): 56

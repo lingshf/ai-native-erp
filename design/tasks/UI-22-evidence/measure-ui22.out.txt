@@ -1,0 +1,19 @@
+FACTS (git show 6c55a3c)
+  .ai-interpret { position: fixed; inset: var(--appbar-h) 0 0 auto; overflow: auto; width: min(100vw, var(--ai-interpret-w)); padding: var(--space-4) var(--space-5) }
+  --appbar-h 48px  --control-h 36px (<=760px or coarse: 44px)  --leading-md 20px  --text-md 14px
+  panel width 420px, content yields from 1180px
+  <aside> direct children (in order): <header {state.off <QuestionForm {state.pending {state.error {state.result
+  answer receives focus when a request ends: True
+  ai-interpret.css imported by interpret-panel.tsx: True
+
+INFERENCES
+  header block (desktop): padding-top 16 + row 36 (btn-sm min-height) + margin 12 = 64px
+  header block (<=760px): padding-top 16 + row 44 (btn-sm min-height) + margin 12 = 72px
+  answer text width: 420 - 1 - 2x20 - 2x12 - 2 = 353px
+  D990 worst answer 1200 chars, zh: 48 lines x 20 = 960px of answer text alone
+  D990 worst answer 1200 chars, en: 21 lines x 20 = 420px of answer text alone
+  panel = viewport - appbar; region below a fixed header = panel - header block - padding-bottom
+  768px: panel 720px, scrolling region 640px
+  844px: panel 796px, scrolling region 708px  (390x844: narrow control-h)
+  900px: panel 852px, scrolling region 772px
+  1000px: panel 952px, scrolling region 872px
