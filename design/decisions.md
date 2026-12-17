@@ -30,8 +30,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 
 | 编号 | 类型 | 摘要（仅表行） | 位置 |
 | --- | --- | --- | --- |
-| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) |
-| D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:203](roadmap.md)；[design/roadmap.md:223](roadmap.md) |
+| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) 等 4 处 |
+| D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:203](roadmap.md)；[design/roadmap.md:223](roadmap.md) 等 4 处 |
 | D3 | 表 | 4173 原账套不动 | [design/reviews/M0.md:37](reviews/M0.md)；[design/roadmap.md:204](roadmap.md)；[design/roadmap.md:224](roadmap.md) 等 4 处 |
 | D4 | 表 | 存储与迁移版本 | [design/reviews/M0.md:38](reviews/M0.md) |
 | D5 | 表 | 维度组合统一采用 subset 口径：组合未列的维度不限制，必填、禁止仍独立校验 | [design/reviews/M0-decisions.md:11](reviews/M0-decisions.md)；[design/reviews/M0.md:39](reviews/M0.md) |
@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 40 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 42 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1303,5 +1303,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1271 | 表 | FAMA-69 设计：新增 FA-36 会计政策变更计算器 `/accounting-policy-change`（导航… | [design/tasks/FAMA-69-accounting-policy-change.md:413](tasks/FAMA-69-accounting-policy-change.md) |
 | D1272 | 表 | UI-18 第 7 步（TL 已裁定，照提议通过 | [design/tasks/UI-18-step7-performance-evaluation.md:272](tasks/UI-18-step7-performance-evaluation.md)；[design/tasks/UI-18-step7-performance-evaluation.md:11](tasks/UI-18-step7-performance-evaluation.md) |
 | D1273 | 表 | S73 ④ UI 收尾（TL 已裁定，照提议通过 | [design/tasks/UI-wrapup-S73.md:416](tasks/UI-wrapup-S73.md)；[design/tasks/UI-wrapup-S73.md:222](tasks/UI-wrapup-S73.md) |
-| D1274 | 表 | S74 范围与顺序（TL 裁定：照提议通过，⑥ 改为位 3 并行）：<br>① **范围**：首屏余量回收（首项，目标首… | [design/tasks/S74.md:160](tasks/S74.md) |
-| D1275 | 表 | S73 末新增 Backlog 项的排序（TL 已裁定，照提议通过）：<br>① **Demo 自测不在 CI**（#1… | [design/tasks/S74.md:161](tasks/S74.md) |
+| D1274 | 表 | S74 范围与顺序（TL 裁定：照提议通过，⑥ 改为位 3 并行）：<br>① **范围**：首屏余量回收（首项，目标首… | [design/tasks/S74.md:162](tasks/S74.md) |
+| D1275 | 表 | S73 末新增 Backlog 项的排序（TL 已裁定，照提议通过）：<br>① **Demo 自测不在 CI**（#1… | [design/tasks/S74.md:163](tasks/S74.md) |
+| D1276 | 表 | S74 ① 首屏余量回收：<br>① **目标**：净回收 ≥ 266 B（Sprint 末 ≤ 153,416 B） | [design/tasks/S74-first-screen-recovery.md:149](tasks/S74-first-screen-recovery.md) |
+| D1277 | 表 | UI-18 第 8 步（S74 ②）：<br>① 银行对账与公司页教学表格的被阻断 ✦ 统一为 `InterpretBu`… | [design/tasks/UI-18-step8-bank-textbook.md:368](tasks/UI-18-step8-bank-textbook.md) |
+| D1278 | 表 | FAMA-70 设计：新增 MA-29 资金需要量预测（销售百分比法）计算器 `/management/funding-`… | [design/tasks/FAMA-70-funding-need-forecast.md:379](tasks/FAMA-70-funding-need-forecast.md) |

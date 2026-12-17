@@ -1,0 +1,59 @@
+== MA-29 sample and contrast cases (dS / dA / dL / N / RE / E ; sales ; financing) ==
+MA-29  2,000,000.00 / 1,200,000.00 / 400,000.00 / 800,000.00 / 360,000.00 / 340,000.00 ; increase ; need  OK
+a      2,000,000.00 / 1,200,000.00 / 400,000.00 / 800,000.00 / 720,000.00 / -20,000.00 ; increase ; surplus  OK
+b      2,000,000.00 / 1,200,000.00 / 400,000.00 / 800,000.00 / 360,000.00 / 0.00 ; increase ; none  OK
+f      2,000,000.00 / 1,200,000.00 / 400,000.00 / 800,000.00 / 0.00 / 700,000.00 ; increase ; need  OK
+h      10,000,000.00 / 6,000,000.00 / 2,000,000.00 / 4,000,000.00 / 600,000.00 / 3,300,000.00 ; increase ; need  OK
+c      -1,000,000.00 / -600,000.00 / -200,000.00 / -400,000.00 / 270,000.00 / -770,000.00 ; decrease ; surplus  OK
+c2     -1,000,000.00 / -200,000.00 / -600,000.00 / 400,000.00 / 0.00 / 400,000.00 ; decrease ; need  OK
+c3     -1,000,000.00 / -600,000.00 / -600,000.00 / 0.00 / 0.00 / 0.00 ; decrease ; none  OK
+e      0.00 / 0.00 / 0.00 / 0.00 / 300,000.00 / -400,000.00 ; unchanged ; surplus  OK
+e2     0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 ; unchanged ; none  OK
+d1     0.01 / 0.01 / 0.00 / 0.01 / 0.00 / 0.01 ; increase ; need  OK
+d2     -0.01 / -0.01 / 0.00 / -0.01 / 0.00 / -0.01 ; decrease ; surplus  OK
+d3     0.01 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 ; increase ; none  OK
+d4     0.00 / 0.00 / 0.00 / 0.00 / 0.01 / -0.01 ; unchanged ; surplus  OK
+d5     -0.01 / 0.00 / -0.01 / 0.01 / 0.00 / 0.01 ; decrease ; need  OK
+w1     0.01 / 999,999,999.99 / 0.00 / 999,999,999.99 / 0.00 / 999,999,999.99 ; increase ; need  OK
+w2     499,999,999.99 / 0.00 / 999,999,999.99 / -999,999,999.99 / 999,999,999.98 / -2,999,999,999.96 ; increase ; surplus  OK
+w3     -999,999,999.98 / 0.00 / -999,999,999.98 / 999,999,999.98 / 0.00 / 999,999,999.98 ; decrease ; need  OK
+w2 E width: 17 characters
+
+== n-cases (field rules, whole-set rule, strict keys) ==
+n1 S0 blank                      baseSales:required  OK
+n2 S0 = 0                        baseSales:out_of_range  OK
+n2 F = 1000000000                financialAssets:out_of_range  OK
+n2 P = 100.01                    netProfitMargin:out_of_range  OK
+n2 F = -0.01                     financialAssets:out_of_range  OK
+n2 F = -0 reads as 0             valid  OK
+n3 A0 = 6000000.001              operatingAssets:invalid  OK
+n3 21 characters                 operatingAssets:invalid  OK
+n4 S1 = 20000000.01              growth_too_large  OK
+h  S1 = 20000000 (exactly 2x)    valid  OK
+n3' extra key                    400  OK
+n3' missing key                  400  OK
+n3' with result                  400  OK
+
+== random: random.Random(70), 200,000 valid sets ==
+rows out of bounds: 0
+E observed range: [-2,796,712,324.25, 999,999,999.98] within [-2,999,999,999.96, 999,999,999.99]
+cell increase  x need   : 15023
+cell increase  x surplus: 61974
+cell increase  x none   : 2932
+cell decrease  x need   : 16812
+cell decrease  x surplus: 72333
+cell decrease  x none   : 3423
+cell unchanged x need   : 0
+cell unchanged x surplus: 26508
+cell unchanged x none   : 995
+reachable cells witnessed: 8 / 8; unchanged x need: 0
+
+== D990 structural upper bound (8 branches x widest placeholders) ==
+zh             366 (widest increase x surplus; limit 1200, margin 834)  OK
+zh+principles  508 (widest increase x surplus; limit 1200, margin 692)  OK
+en             718 (widest increase x surplus; limit 1200, margin 482)  OK
+en+principles  1133 (widest increase x surplus; limit 1200, margin 67)  OK
+sample zh+principles length: 462
+sample en+principles length: 1071
+
+ALL MATCH

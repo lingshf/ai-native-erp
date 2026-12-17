@@ -1,0 +1,81 @@
+commit ed7495136946026d166f4909361d529a79a301bd
+A. page files: hand-written disabled / blocked= / aria-describedby=*-blocked
+  /bank/reconciliation               bank/BankReconciliation.tsx                  disabled 1 (:92)  blocked= 0 (-)  describedby 1 (:93)
+  /companies                         companies/textbook-sample-row.tsx            disabled 2 (:92,:166)  blocked= 0 (-)  describedby 0 (-)
+B. packages/web/src
+  blocked= 59 lines / 58 files; hand-written disabled 5 lines
+    packages/web/src/bank/BankReconciliation.tsx:92:        disabled
+    packages/web/src/companies/textbook-sample-row.tsx:92:            <button type="button" className="btn btn-secondary" disabled>
+    packages/web/src/companies/textbook-sample-row.tsx:166:      disabled
+    packages/web/src/dimensions/dimension-table.tsx:44:            disabled
+    packages/web/src/trade-orders/order-view-actions.tsx:49:          disabled
+C. tests: lines containing 'disabled'
+  bank-reconciliation*: 10
+    packages/web/test/bank-reconciliation-keys.test.tsx:74:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/bank-reconciliation-keys.test.tsx:105:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/bank-reconciliation-keys.test.tsx:109:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/bank-reconciliation-prefill.test.tsx:67:      if (!button || button.disabled) return;
+    packages/web/test/bank-reconciliation-support.ts:20:  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea, [tabindex="0"]';
+    packages/web/test/bank-reconciliation.test.tsx:117:    expect(explain(zh).disabled).toBe(false);
+    packages/web/test/bank-reconciliation.test.tsx:132:    expect(explain(zh).disabled).toBe(true);
+    packages/web/test/bank-reconciliation.test.tsx:148:    expect(add.disabled).toBe(true);
+    packages/web/test/bank-reconciliation.test.tsx:152:    expect(add.disabled).toBe(false);
+    packages/web/test/bank-reconciliation.test.tsx:165:    expect(explain(zh).disabled).toBe(true);
+  textbook-sample*: 6
+    packages/web/test/textbook-sample-host.test.tsx:66:    expect([calculator.disabled, describedBy(calculator)]).toEqual([true, sentence]);
+    packages/web/test/textbook-sample-link.test.tsx:2:// known; while a list loads it is a disabled button, and an unknown `?company=` or a failed read is
+    packages/web/test/textbook-sample-link.test.tsx:58:/** Clicks, then presses Enter on, a disabled "Open"; neither leaves the companies page. */
+    packages/web/test/textbook-sample-link.test.tsx:61:  expect(button.disabled).toBe(true);
+    packages/web/test/textbook-sample-link.test.tsx:79:  it("keeps Open a disabled button until its company is known; after loading it links with company=", async () => {
+    packages/web/test/textbook-sample-link.test.tsx:139:      expect([button.disabled, describedBy(button)]).toEqual([true, sentence]);
+  companies*: 0
+  TOTAL 16
+D1. this step's two CSS files
+  bank/bank-reconciliation.css (101 lines, 27 selectors): 2 duplicate(s)
+    .bank-reconciliation-items  [(top level)]  :7, :12
+    .bank-reconciliation-verdict  [(top level)]  :19, :84
+  companies/companies.css (103 lines, 19 selectors): 3 duplicate(s)
+    .companies .textbook-table th[scope="row"]  [(top level)]  :36, :41
+    .companies .textbook-table .badge  [(top level)]  :62, :67
+    .companies .textbook-table td:last-child > .btn  [(top level)]  :63, :71
+  TOTAL duplicate selectors: 5 in 2 files
+D2. steps 2 to 7's thirty-eight CSS files (regression)
+  financial-instruments/debt-investment.css (88 lines, 24 selectors): 0 duplicate(s)
+  financial-instruments/fvoci-debt.css (100 lines, 26 selectors): 0 duplicate(s)
+  financial-instruments/fair-value-investment.css (112 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/expected-credit-loss.css (109 lines, 31 selectors): 0 duplicate(s)
+  financial-instruments/bond-payable.css (102 lines, 26 selectors): 0 duplicate(s)
+  long-term-investment/equity-method.css (110 lines, 30 selectors): 0 duplicate(s)
+  consolidation/consolidation.css (131 lines, 36 selectors): 0 duplicate(s)
+  asset-group-impairment/asset-group-impairment.css (89 lines, 24 selectors): 0 duplicate(s)
+  borrowing-costs/borrowing-costs.css (86 lines, 25 selectors): 0 duplicate(s)
+  government-grant/government-grant.css (82 lines, 20 selectors): 0 duplicate(s)
+  investment-property/investment-property.css (73 lines, 19 selectors): 0 duplicate(s)
+  lease/lease-liability.css (102 lines, 27 selectors): 0 duplicate(s)
+  provisions/provisions.css (91 lines, 27 selectors): 0 duplicate(s)
+  equity/profit-appropriation.css (93 lines, 24 selectors): 0 duplicate(s)
+  earnings/earnings-per-share.css (110 lines, 28 selectors): 0 duplicate(s)
+  share-based-payment/share-based-payment.css (96 lines, 25 selectors): 0 duplicate(s)
+  debt-restructuring/debt-restructuring.css (111 lines, 27 selectors): 0 duplicate(s)
+  revenue/revenue-recognition.css (101 lines, 31 selectors): 0 duplicate(s)
+  income-tax/deferred-tax.css (107 lines, 32 selectors): 0 duplicate(s)
+  receivables/bad-debt-allowance.css (101 lines, 30 selectors): 0 duplicate(s)
+  management/cvp.css (41 lines, 8 selectors): 0 duplicate(s)
+  sales-mix/sales-mix.css (79 lines, 23 selectors): 0 duplicate(s)
+  management/special-order.css (112 lines, 30 selectors): 0 duplicate(s)
+  management/make-or-buy.css (120 lines, 33 selectors): 0 duplicate(s)
+  management/keep-or-drop.css (116 lines, 31 selectors): 0 duplicate(s)
+  management/product-mix.css (101 lines, 29 selectors): 0 duplicate(s)
+  management/activity-costing.css (61 lines, 17 selectors): 0 duplicate(s)
+  management/process-costing.css (102 lines, 24 selectors): 0 duplicate(s)
+  management/job-costing.css (97 lines, 28 selectors): 0 duplicate(s)
+  management/support-allocation.css (110 lines, 28 selectors): 0 duplicate(s)
+  management/joint-products.css (107 lines, 28 selectors): 0 duplicate(s)
+  management/variable-costing.css (103 lines, 29 selectors): 0 duplicate(s)
+  management/variance.css (87 lines, 21 selectors): 0 duplicate(s)
+  high-low/high-low.css (85 lines, 25 selectors): 0 duplicate(s)
+  management/segments.css (28 lines, 5 selectors): 0 duplicate(s)
+  management/investment-center.css (105 lines, 24 selectors): 0 duplicate(s)
+  management/transfer-pricing.css (114 lines, 28 selectors): 0 duplicate(s)
+  economic-value-added/economic-value-added.css (90 lines, 23 selectors): 0 duplicate(s)
+  TOTAL duplicate selectors: 0 in 38 files

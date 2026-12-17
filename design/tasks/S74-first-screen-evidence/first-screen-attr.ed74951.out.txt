@@ -1,0 +1,29 @@
+entry index-DmSFYbYQ.js modulepreload 0
+entry raw 485461 entry gzip-9 154932 mapped gzip-9 153020
+| group | raw B | share | removal saves (gzip-9 B, est.) |
+| --- | ---: | ---: | ---: |
+| nm/react-dom | 206987 | 42.6% | 63325 |
+| nm/zod | 94763 | 19.5% | 26736 |
+| web/src/ui/*labels.ts | 71063 | 14.6% | 29481 |
+| nm/react-router | 38084 | 7.8% | 13427 |
+| nm/@tanstack/query-core | 25039 | 5.2% | 6992 |
+| web/src/app/lazy-pages.ts | 8707 | 1.8% | 2109 |
+| nm/react | 8163 | 1.7% | 2398 |
+| nm/scheduler | 3498 | 0.7% | 1162 |
+| web/src/app/navigation.ts | 3368 | 0.7% | 626 |
+| web/src/app/Overview.tsx | 3248 | 0.7% | 813 |
+| (unmapped) | 2523 | 0.5% | 1009 |
+| web/src/app/routes.ts | 2297 | 0.5% | 558 |
+| web/src/app/AppBar.tsx | 1899 | 0.4% | 407 |
+| web/src/app/Sidebar.tsx | 1743 | 0.4% | 572 |
+| web/src/app/nav-state.ts | 1344 | 0.3% | 497 |
+| web/src/app/WorkspaceBody.tsx | 1176 | 0.2% | 284 |
+| web/src/ai-command/ask-ai-button.tsx | 1029 | 0.2% | 260 |
+| web/src/App.tsx | 840 | 0.2% | 278 |
+| web/src/app/nav-search-box.tsx | 828 | 0.2% | 299 |
+| web/src/ui/preferences.ts | 806 | 0.2% | 247 |
+| web/src/health.ts | 560 | 0.1% | 174 |
+| core/src/contracts/shell.ts | 546 | 0.1% | 328 |
+| web/src/app/use-workspace-preferences.ts | 419 | 0.1% | 115 |
+| web/src/app/favorite-button.tsx | 414 | 0.1% | 142 |
+| web/src/ui/components/message-bar.tsx | 333 | 0.1% | 167 |
