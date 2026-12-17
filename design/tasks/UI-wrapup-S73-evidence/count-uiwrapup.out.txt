@@ -1,0 +1,58 @@
+commit 6761c79db3db727d16e030d6596fd667c4c46dbe
+A. packages/web/src
+  blocked= 59 lines / 58 files
+  hand-written disabled 4 lines: packages/web/src/bank/BankReconciliation.tsx:92, packages/web/src/companies/textbook-sample-row.tsx:166, packages/web/src/dimensions/dimension-table.tsx:44, packages/web/src/trade-orders/order-view-actions.tsx:49
+B. ✦ kept usable while its panel is open ('|| opened)')
+  28 files
+    packages/web/src/accounting-policy-change/AccountingPolicyChange.tsx
+    packages/web/src/asset-group-impairment/AssetGroupImpairment.tsx
+    packages/web/src/borrowing-costs/BorrowingCosts.tsx
+    packages/web/src/cash-forecast/CashForecast.tsx
+    packages/web/src/cost-of-capital/CostOfCapital.tsx
+    packages/web/src/credit-policy/CreditPolicy.tsx
+    packages/web/src/debt-restructuring/DebtRestructuring.tsx
+    packages/web/src/dividend-policy/DividendPolicy.tsx
+    packages/web/src/earnings/EarningsPerShare.tsx
+    packages/web/src/economic-value-added/EconomicValueAdded.tsx
+    packages/web/src/error-correction/ErrorCorrection.tsx
+    packages/web/src/financial-leverage/FinancialLeverage.tsx
+    packages/web/src/fx-statement-translation/FxStatementTranslation.tsx
+    packages/web/src/government-grant/GovernmentGrant.tsx
+    packages/web/src/held-for-sale/HeldForSale.tsx
+    packages/web/src/high-low/HighLow.tsx
+    packages/web/src/intangible/IntangibleAssets.tsx
+    packages/web/src/investment-property/InvestmentProperty.tsx
+    packages/web/src/management/CashBudget.tsx
+    packages/web/src/management/EconomicOrderQuantity.tsx
+    packages/web/src/management/JointProducts.tsx
+    packages/web/src/management/SupportAllocation.tsx
+    packages/web/src/nonmonetary-exchange/NonmonetaryExchange.tsx
+    packages/web/src/optimal-cash-balance/OptimalCashBalance.tsx
+    packages/web/src/provisions/Provisions.tsx
+    packages/web/src/sales-mix/SalesMix.tsx
+    packages/web/src/share-based-payment/ShareBasedPayment.tsx
+    packages/web/src/subsequent-events/SubsequentEvents.tsx
+C. interpretation scopes (core/contracts/ai-interpret.ts)
+  kind: z.literal( 89 lines; with inputs on the same line 20
+  trade scopes 10; of them with inputs 0
+D. web tests locking AiErrorBar's words for a 400
+    packages/web/test/action-interpret.test.tsx:98:  ["a 400", invalid],
+    packages/web/test/action-interpret.test.tsx:149:  ["a 400", invalid, false],
+    packages/web/test/settlement-interpret.test.tsx:104:  ["a 400", () => failure(400, "INVALID_REQUEST", [], "api.error.invalidRequest")],
+E. test helpers
+    packages/web/test/investment-center-support.ts:21:export const explainDescribedBy = (t: Text, reason: string) =>
+    packages/web/test/transfer-pricing-support.ts:19:export const explainDescribedBy = (t: Text, reason: string) =>
+    packages/infra/test/support/textbook-walkthrough-fa36-view.ts:32:    box.top >= 0 && box.left >= 0 && box.bottom <= box.height && box.right <= box.width;
+F. duplicate selectors (D1231) in the CSS files ④ may touch (no file may grow)
+  companies/companies.css (93 lines, 18 selectors): 3 duplicate(s), 6761c79 3
+    .companies .textbook-table th[scope="row"]  [(top level)]
+    .companies .textbook-table .badge  [(top level)]
+    .companies .textbook-table td:last-child > .btn  [(top level)]
+  theme/shell.css (442 lines, 83 selectors): 4 duplicate(s), 6761c79 4
+    .appbar-company select  [(top level)]
+    .appbar-ai  [(top level)]
+    .appbar-prefs  [@media (min-width: 761px) and (max-width: 1179px)]
+    .nav-group > button  [(top level)]
+  government-grant/government-grant.css (73 lines, 19 selectors): 0 duplicate(s), 6761c79 0
+  management/investment-center.css (96 lines, 24 selectors): 0 duplicate(s), 6761c79 0
+  TOTAL duplicate selectors: 7 in 4 files; files above 6761c79: 0
