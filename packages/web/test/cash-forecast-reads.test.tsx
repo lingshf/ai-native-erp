@@ -1,12 +1,14 @@
 // FG27-A (D1185): the cash forecast's own rows g′ (a new read in flight) and h′ (reads completing in
-// reverse order), and S59 row h (✦ while the panel module first loads). Reads and the panel module
-// are held back and released by the test.
+// reverse order), and S59 row h (✦ while the panel module first loads); f9 (D1273 ⑨): an open
+// panel outlives a read in flight or failed. Reads and the panel module are held back and released
+// by the test.
 import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { cashForecastZh as zh } from "../src/cash-forecast/cash-forecast-labels.ts";
 import {
+  answer,
   balances,
+  collapse,
   explain,
   forecastFor,
   open,
@@ -21,8 +23,10 @@ import {
   usable,
   weeksTable,
 } from "./cash-forecast-support.tsx";
+import { response } from "./trade-orders-fixtures.ts";
 import {
   breakWeeks,
+  demo,
   expectReblocked,
   gapBalance,
   openAndSend,
@@ -71,6 +75,45 @@ describe("FG27-A reads in flight (g′, h′)", () => {
   });
 });
 
+describe("FG27-A an open panel outlives reads (f9, D1273 ⑨)", () => {
+  /** Use case 1 answered in an open panel, then AR delay 7 read with books held. */
+  async function answeredThenHeldRead() {
+    const opened = await ready([demo]);
+    await openAndSend(opened.fetcher);
+    await screen.findByText("演示解读");
+    opened.books.holding = true;
+    toSeven();
+    expect(readNotice()).toBe(zh["cf.calculating"]);
+    return opened;
+  }
+  const expectPanelKept = () => {
+    expect(panel()).toBeTruthy();
+    expect(usable()).toBe(true);
+    expect(answer("演示解读")).toBeTruthy();
+  };
+  const readFailure = () => document.querySelector(".cf-results [role='alert']");
+
+  it("①: a read in flight leaves the panel open with ✦ usable, and after it lands", async () => {
+    const { books } = await answeredThenHeldRead();
+    expectPanelKept();
+    await settle(() => books.held[0]?.release());
+    expect(balances()[0]).toBe(gapBalance);
+    expectPanelKept();
+  });
+
+  it("②: a failed read keeps the panel and ✦ usable; collapsed, ✦ says cf.noResult", async () => {
+    const { books, fetcher } = await answeredThenHeldRead();
+    await settle(() => books.held[0]?.release(response({}, 500)));
+    await vi.waitFor(() => expect(readFailure()).toBeTruthy());
+    expect(readNotice()).toBe("");
+    expect(weeksTable()).toBeNull();
+    expectPanelKept();
+    collapse();
+    expectReblocked(zh["cf.noResult"]);
+    expect(sentBodies(fetcher)).toHaveLength(1);
+  });
+});
+
 /**
  * The page in an App whose panel module loads only when `release` is called (D971 pattern):
  * vi.doMock drops an earlier load and vi.resetModules() re-evaluates the lazy page.
@@ -92,7 +135,6 @@ async function openHeldPanel(replies: Reply[] = []) {
   expect(panel()).toBeNull();
   return { ...opened, release: () => act(async () => release()) };
 }
-const _blankPanel = () => screen.findByRole("complementary", { name: interpretLabels.zh.title });
 const loadingDone = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe("FG27-A ✦ while the panel module first loads (row h)", () => {

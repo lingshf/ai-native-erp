@@ -126,12 +126,16 @@ describe("FAMA-41 ✦ state table", () => {
     const fetcher = await open("?sample=FA-21");
     await openAndSend(fetcher);
     await screen.findByText("演示解读");
-    type(field(zh, "transactionPrice"), "12x");
+    const price = field(zh, "transactionPrice");
+    price.focus();
+    type(price, "12x");
     expect(resultTable()).toBeNull();
-    fireEvent.click(explain());
     expect(panel()).toBeNull();
+    expect(document.activeElement).toBe(price);
     expect(explain().getAttribute("aria-disabled")).toBe("true");
     expect(explain().title).toBe(zh["revenue.fixFields"]);
+    fireEvent.click(explain());
+    expect(panel()).toBeNull();
   });
 
   it("sends the page's current input without names, and ✦ is usable once calculated", async () => {
