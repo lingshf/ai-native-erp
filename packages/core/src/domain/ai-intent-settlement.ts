@@ -3,7 +3,7 @@
 // the open items deterministically and rejects (never truncates) what it cannot place.
 import type { AiIntentIssue } from "./ai-intent.ts";
 import type { IntentSide } from "./ai-intent-context.ts";
-import { code, currencyCode, Fields, type Json } from "./ai-intent-fields.ts";
+import { code, currencyCode, type Fields, type Json } from "./ai-intent-fields.ts";
 import { formatMinor, type OpenItem } from "./trade-documents.ts";
 
 export interface AiIntentSettlement {

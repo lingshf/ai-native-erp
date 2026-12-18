@@ -150,6 +150,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/financial-leverage" },
           { to: "/management/dividend-policy" },
           { to: "/management/funding-need-forecast" },
+          { to: "/management/bond-valuation" },
         ],
       },
       {

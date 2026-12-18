@@ -99,3 +99,4 @@ export type { ErrorCorrectionContext } from "./error-correction.ts";
 export type { DividendPolicyContext } from "./dividend-policy.ts";
 export type { AccountingPolicyChangeContext } from "./accounting-policy-change.ts";
 export type { FundingNeedForecastContext } from "./funding-need-forecast.ts";
+export type { BondValuationContext } from "./bond-valuation.ts";

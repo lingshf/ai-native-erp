@@ -110,7 +110,6 @@ function expectPrivate(
 
 it("fundingNeedForecast is the 90th interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(90);
   expect(kinds[89]).toBe("fundingNeedForecast");
 });
 

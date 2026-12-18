@@ -22,6 +22,7 @@ import { ma26Figures } from "./figures-ma26.ts";
 import { ma27Figures } from "./figures-ma27.ts";
 import { ma28Figures } from "./figures-ma28.ts";
 import { ma29Figures } from "./figures-ma29.ts";
+import { ma30Figures } from "./figures-ma30.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -62,6 +63,7 @@ import { ma26OptimalCashBalance as ma26 } from "./ma26-optimal-cash-balance.ts";
 import { ma27FinancialLeverage as ma27 } from "./ma27-financial-leverage.ts";
 import { ma28DividendPolicy as ma28 } from "./ma28-dividend-policy.ts";
 import { ma29FundingNeedForecast as ma29 } from "./ma29-funding-need-forecast.ts";
+import { ma30BondValuation as ma30 } from "./ma30-bond-valuation.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -199,5 +201,11 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/funding-need-forecast",
     figures: ma29Figures(ma29),
+  },
+  {
+    ...about(ma30),
+    ...calculator,
+    route: "/management/bond-valuation",
+    figures: ma30Figures(ma30),
   },
 ];
