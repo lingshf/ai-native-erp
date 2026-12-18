@@ -419,6 +419,7 @@ describe("CI selection and reporting", () => {
     expect(run).toHaveLength(1);
     expect(lines[0]).toMatch(/^demo selftests: v\d+\.\d+\.\d+ \(\d+ files\)$/);
     expect(lines.slice(1)).toEqual(run[0]);
+    expect(run[0].some((file) => file.endsWith("/capture.selftest.mjs"))).toBe(false);
 
     const emptyRoot = mkdtempSync(join(tmpdir(), "demo-empty-"));
     try {

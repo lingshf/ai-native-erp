@@ -364,6 +364,10 @@ export function verifyProblems(state: VerifyState, count = VERIFY_SHARD_COUNT) {
 }
 
 const DEMO_VERSION_DIR = /^v(\d+)\.(\d+)\.(\d+)$/;
+// Serial, so one slow file cannot starve the others; spec names the running subtest on a hang.
+const DEMO_SELFTEST_FLAGS = ["--test", "--test-concurrency=1", "--test-reporter=spec"];
+// Walks every scene with the fake browser (over 25 min); the release candidate runs it locally.
+const DEMO_SELFTEST_LOCAL_ONLY = new Set(["capture.selftest.mjs"]);
 
 /**
  * The newest `vX.Y.Z` Demo directory (by version number, not by name) that has self-tests.
@@ -394,7 +398,7 @@ export function runDemoSelftests(
     const dir = join(root, scripts);
     selftestsByDir[entry.name] = existsSync(dir)
       ? readdirSync(dir)
-          .filter((name) => name.endsWith(".selftest.mjs"))
+          .filter((name) => name.endsWith(".selftest.mjs") && !DEMO_SELFTEST_LOCAL_ONLY.has(name))
           .map((name) => `${scripts}/${name}`.replaceAll("\\", "/"))
       : [];
   }
@@ -571,7 +575,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     process.exitCode = runDemoSelftests(
       process.cwd(),
       (files) =>
-        spawnSync(process.execPath, ["--test", ...files], { stdio: "inherit" }).status ?? 1,
+        spawnSync(process.execPath, [...DEMO_SELFTEST_FLAGS, ...files], { stdio: "inherit" })
+          .status ?? 1,
     );
   } else if (command === "verify") {
     const dir = "artifacts/ci/verify";
