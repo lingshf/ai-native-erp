@@ -1,6 +1,7 @@
 // FAMA-72 (D1290) AC 1: over 20,000 seeded random inputs (seed 72) the page's result equals an
 // independent oracle written from the task book's formulas, rounding half a cent up from the
-// exact fractions. On every result: D = V − P, D0 ≤ D1 ≤ 1.5 × D0 and D0 ≤ V ≤ 15,000 × D0.
+// exact fractions. On every result: D = V − P, D0 ≤ D1 ≤ 1.5 × D0 + ½ cent (D1 is
+// rounded half up, e.g. 0.27 at 50% is 0.41) and D0 ≤ V ≤ 15,000 × D0.
 // Grouped, D1 is at most 12 characters and V and D at most 17. All six branches occur, because a
 // quarter of the inputs set g = 0 and another quarter set P = V. The rounding is the shared
 // `roundedUnits`, called exactly twice in the calculation; case t1 shows V is not recomputed from
@@ -94,14 +95,14 @@ describe("MA-31 properties over 20,000 seeded inputs", () => {
     }
   });
 
-  it("each result: D = V − P, D0 ≤ D1 ≤ 1.5 × D0, D0 ≤ V ≤ 15,000 × D0", () => {
+  it("each result: D = V − P, D0 ≤ D1 ≤ 1.5 × D0 + ½ cent, D0 ≤ V ≤ 15,000 × D0", () => {
     for (const input of inputs) {
       const figures = figuresOf(input);
       const { dividend, price } = unitsOf(input);
       const [next, value] = [cents(figures.nextDividend), cents(figures.shareValue)];
       const facts = [
         cents(figures.valueLessPrice) === value - price,
-        dividend <= next && 2n * next <= 3n * dividend,
+        dividend <= next && 2n * next <= 3n * dividend + 1n,
         dividend <= value && value <= 15_000n * dividend,
       ];
       expect(facts, where(input)).toEqual([true, true, true]);
