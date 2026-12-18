@@ -1,23 +1,38 @@
 // S74 ④（D1279）窄屏顶栏量测：用真实 tokens / base / components / shell.css 与 AppBar 的 DOM 结构（app/AppBar.tsx、
-// companies/company-switcher.tsx）拼一个静态页，在 Chromium 里量 base 与候选 C（任务书“推荐写法”）。
+// companies/company-switcher.tsx）拼一个静态页，在 Chromium 里量：
+// - base / C-639：改动前的 CSS（git 取 BASE，默认 a3213c7）及其上的 D1279 候选，复现任务书 :37–:70 的 639 / 640 证据；
+// - C：同一 base 上的 D1281 候选（679 / 680）；
+// - head：工作区当前的 CSS（验收 v6）。
+// 每组另有 -wide（宽文字夹具）。
 // 用法（仓库根目录）：node design/tasks/S74-narrow-appbar-evidence/measure-appbar.cjs
-// 可用 CHROME=<chrome.exe 路径> 指定浏览器；不启动应用服务器、不读任何账套。
+// 可用 CHROME=<chrome.exe 路径> 指定浏览器、BASE=<commit> 指定改动前版本；不启动应用服务器、不读任何账套。
 const { chromium } = require(`${process.cwd()}/node_modules/playwright`);
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const theme = path.join(process.cwd(), "packages/web/src/theme");
-const css = ["tokens.css", "base.css", "components.css", "shell.css"]
-  .map((file) => fs.readFileSync(path.join(theme, file), "utf8"))
-  .join("\n");
-const C =
+const files = ["tokens.css", "base.css", "components.css", "shell.css"].map((file) => `packages/web/src/theme/${file}`);
+const BASE = process.env.BASE ?? "a3213c7";
+const baseCss = files.map((file) => execFileSync("git", ["show", `${BASE}:${file}`], { encoding: "utf8" })).join("\n");
+const headCss = files.map((file) => fs.readFileSync(path.join(process.cwd(), file), "utf8")).join("\n");
+const candidate = (twoRowsUpTo) =>
   "@media (max-width: 760px) { .appbar-prefs { flex-shrink: 0; } .appbar-prefs select { min-width: max-content; } .appbar-company select { text-overflow: ellipsis; } }" +
-  "@media (max-width: 679px) { :root { --appbar-h: 96px; } .appbar { flex-wrap: wrap; align-content: center; row-gap: var(--space-2); } .appbar-company { flex: 1 1 0; } .appbar-prefs { flex-basis: 100%; justify-content: flex-end; } }";
+  `@media (max-width: ${twoRowsUpTo}px) { :root { --appbar-h: 96px; } .appbar { flex-wrap: wrap; align-content: center; row-gap: var(--space-2); } .appbar-company { flex: 1 1 0; } .appbar-prefs { flex-basis: 100%; justify-content: flex-end; } }`;
 // 宽字体夹具同 appbar-layout-gui.slow.test.ts 的 WIDE_TEXT_SPACING。
 const WIDE = ".appbar, .appbar * { letter-spacing: 1.2px !important; }";
-const variants = { base: "", "base-wide": WIDE, C, "C-wide": WIDE + C };
-// D1281：两行断点由 639 / 640 上移到 679 / 680（CI Linux 字体下宽文字英文 640 px 公司只有 114 px）。
-const widths = [390, 640, 679, 680, 760];
+// D1279 证据的宽度；D1281 把两行断点由 639 / 640 上移到 679 / 680（CI Linux 字体下宽文字英文 640 px 公司只有 114 px）。
+const d1279Widths = [390, 639, 640, 700, 760];
+const d1281Widths = [390, 640, 679, 680, 760];
+const groups = [
+  ["base", baseCss, "", d1279Widths],
+  ["C-639", baseCss, candidate(639), d1279Widths],
+  ["C", baseCss, candidate(679), d1281Widths],
+  ["head", headCss, "", d1281Widths],
+];
+const variants = groups.flatMap(([name, css, extra, widths]) => [
+  { name, css, extra, widths },
+  { name: `${name}-wide`, css, extra: WIDE + extra, widths },
+]);
 
 // 文字同 ui/labels.ts:122–127、:272–277 与 app-company-switch.tsx:8；长公司名同 appbar-layout-gui.slow.test.ts 的 LONG。
 const L = {
@@ -26,7 +41,7 @@ const L = {
 };
 const LONG = "LONG · Hangzhou Riverside Precision Instruments and Teaching Supplies Co., Ltd.";
 const option = (text, on) => `<option${on ? " selected" : ""}>${text}</option>`;
-const html = (lang, color, extra) => {
+const html = (lang, color, { css, extra }) => {
   const l = L[lang];
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${css}\n${extra}</style></head><body>
 <header class="appbar"><span class="brand-mark"><span></span><span></span><span></span></span><h1>${l.title}</h1>
@@ -69,11 +84,11 @@ const facts = () => {
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
   const page = await browser.newPage();
   console.log("variant width lang theme | page/viewport bar/--appbar-h company(overflow) | language w/natural theme w/natural | verdict");
-  for (const [name, extra] of Object.entries(variants))
-    for (const width of widths)
+  for (const variant of variants)
+    for (const width of variant.widths)
       for (const [lang, color] of [["zh", "red"], ["zh", "green"], ["en", "red"], ["en", "green"]]) {
         await page.setViewportSize({ width, height: 600 });
-        await page.setContent(html(lang, color, extra));
+        await page.setContent(html(lang, color, variant));
         const f = await page.evaluate(facts);
         const ok =
           f.page <= f.viewport &&
@@ -83,7 +98,7 @@ const facts = () => {
           f.language.width >= f.language.natural - 0.5 &&
           f.theme.width >= f.theme.natural - 0.5;
         console.log(
-          `${name} ${width} ${lang} ${color} | ${f.page}/${f.viewport} ${f.barHeight}/${f.appbarH} ${f.company}(${f.companyOverflow}) | ${f.language.width}/${f.language.natural} ${f.theme.width}/${f.theme.natural} | ${ok ? "PASS" : "FAIL"}`,
+          `${variant.name} ${width} ${lang} ${color} | ${f.page}/${f.viewport} ${f.barHeight}/${f.appbarH} ${f.company}(${f.companyOverflow}) | ${f.language.width}/${f.language.natural} ${f.theme.width}/${f.theme.natural} | ${ok ? "PASS" : "FAIL"}`,
         );
       }
   await browser.close();

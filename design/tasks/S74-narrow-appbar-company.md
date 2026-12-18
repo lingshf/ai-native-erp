@@ -51,7 +51,7 @@ S73 ④a 在 390 px 下只保证了偏好组放得下 44 px 复选框（`theme/s
 
 > **D1281**：CI（Linux 字体）上宽文字英文 640 px 公司只有 114 px（< 120，Full run 50197016358），本机 Windows 为 139 px。两行断点上移到 679 / 680，一行时公司约随视口每 1 px 增 1 px，680 px 约 154 px，余量约 34 px。下文 639 / 640 的量测数字是 D1279 时的证据；规范性要求一律按 679 / 680。
 
-脚本中的候选 C（`measure-appbar.cjs:13`–`:15`）：
+脚本中的候选 C（`measure-appbar.cjs:18`–`:20` 的 `candidate(679)`；`candidate(639)` 即 D1279 的 `C-639` 组）：
 
 ```css
 @media (max-width: 760px) {

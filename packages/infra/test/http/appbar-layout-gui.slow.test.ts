@@ -247,13 +247,14 @@ const longCases = [
 ];
 
 test.each(longCases)(
-  "long company name ($language, $width px, wide text $wide): ✦ keeps one line, the company gives way",
+  "long company name ($language, $width px, wide text $wide): the bar fits, the company gives way",
   async (kase) => {
     const { language, theme, width, wide } = kase;
     assert.equal((await createLong()).status, 201, "the long-named company");
     const label = `${language}-${width}${wide ? "-wide" : ""}`;
     await runCase(options(`appbar-long-${label}`, language, theme), async (page, t) => {
       await openLong(page, kase);
+      console.info(`appbar-layout long ${label}: ${JSON.stringify(await appbarWidths(page))}`);
       const path = join(artifacts, `appbar-layout-long-${label}.png`);
       await page.screenshot({ path });
       const name = `long company, ${label} px`;
