@@ -1,5 +1,12 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
 import { basename, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -300,7 +307,7 @@ export interface VerifyState {
   /** The plan job's `all` output: "true", "false", or "" when the plan did not finish. */
   all: string;
   /** `needs.<job>.result`: success, failure, cancelled or skipped ("" if missing). */
-  results: { plan: string; checks: string; shards: string };
+  results: { plan: string; checks: string; shards: string; demoSelftest: string };
   /** Unsharded `project path` selection, from the checks job when all=true. */
   expected?: string[];
   /** File list per shard, index 0 = shard 1; undefined when its list is missing. */
@@ -335,13 +342,16 @@ function shardListProblems(state: VerifyState, count: number) {
 
 /**
  * Why the aggregate `verify` check must fail; empty means it passes. All prerequisite checks
- * must succeed. With all=false the shard matrix is skipped by design; with all=true every
- * shard must succeed and their file lists must equal the unsharded selection.
+ * must succeed, including `demo-selftest`, which has no `needs` and so always runs (a skipped
+ * result is a cancellation or a configuration error). With all=false the shard matrix is
+ * skipped by design; with all=true every shard must succeed and their file lists must equal
+ * the unsharded selection.
  */
 export function verifyProblems(state: VerifyState, count = VERIFY_SHARD_COUNT) {
   const jobs = [
     ...jobProblem("plan", state.results.plan, "success"),
     ...jobProblem("checks", state.results.checks, "success"),
+    ...jobProblem("demo-selftest", state.results.demoSelftest, "success"),
   ];
   if (state.all === "false")
     return [...jobs, ...jobProblem("shards", state.results.shards, "skipped")];
@@ -351,6 +361,51 @@ export function verifyProblems(state: VerifyState, count = VERIFY_SHARD_COUNT) {
     ...jobProblem("shards", state.results.shards, "success"),
     ...shardListProblems(state, count),
   ];
+}
+
+const DEMO_VERSION_DIR = /^v(\d+)\.(\d+)\.(\d+)$/;
+
+/**
+ * The newest `vX.Y.Z` Demo directory (by version number, not by name) that has self-tests.
+ * Older directories are historical evidence and are not run.
+ */
+export function selectDemoSelftests(selftestsByDir: Record<string, string[]>) {
+  const candidates = Object.entries(selftestsByDir).flatMap(([version, files]) => {
+    const match = DEMO_VERSION_DIR.exec(version);
+    return match && files.length
+      ? [{ version, parts: match.slice(1).map(Number), files: [...files].sort() }]
+      : [];
+  });
+  candidates.sort((a, b) => b.parts.reduce((diff, part, i) => diff || part - a.parts[i], 0));
+  return candidates[0];
+}
+
+/** Runs the current version's Demo self-tests once; returns the exit code to pass on. */
+export function runDemoSelftests(
+  root: string,
+  runTests: (files: string[]) => number,
+  log: (line: string) => void = console.log,
+) {
+  const demoDir = join(root, "docs", "demo");
+  const selftestsByDir: Record<string, string[]> = {};
+  for (const entry of readdirSync(demoDir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const scripts = join("docs", "demo", entry.name, "scripts");
+    const dir = join(root, scripts);
+    selftestsByDir[entry.name] = existsSync(dir)
+      ? readdirSync(dir)
+          .filter((name) => name.endsWith(".selftest.mjs"))
+          .map((name) => `${scripts}/${name}`.replaceAll("\\", "/"))
+      : [];
+  }
+  const selected = selectDemoSelftests(selftestsByDir);
+  if (!selected) {
+    log("No docs/demo/vX.Y.Z/scripts directory has a *.selftest.mjs file.");
+    return 1;
+  }
+  log(`demo selftests: ${selected.version} (${selected.files.length} files)`);
+  for (const file of selected.files) log(file);
+  return runTests(selected.files);
 }
 
 function cell(value: string) {
@@ -512,6 +567,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     } else {
       console.log(`Shard weights match all ${files.length} collected test files.`);
     }
+  } else if (command === "demo-selftests") {
+    process.exitCode = runDemoSelftests(
+      process.cwd(),
+      (files) =>
+        spawnSync(process.execPath, ["--test", ...files], { stdio: "inherit" }).status ?? 1,
+    );
   } else if (command === "verify") {
     const dir = "artifacts/ci/verify";
     const read = (name: string) => {
@@ -524,6 +585,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         plan: process.env.PLAN_RESULT ?? "",
         checks: process.env.CHECKS_RESULT ?? "",
         shards: process.env.SHARDS_RESULT ?? "",
+        demoSelftest: process.env.DEMO_SELFTEST_RESULT ?? "",
       },
       expected: read("verify-files-all"),
       shardLists: Array.from({ length: VERIFY_SHARD_COUNT }, (_, index) =>

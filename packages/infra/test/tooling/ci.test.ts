@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -8,6 +9,8 @@ import {
   fileWeights,
   guiStartupSummary,
   listedFiles,
+  runDemoSelftests,
+  selectDemoSelftests,
   selectPrTests,
   selectShardFiles,
   shardCoverageProblems,
@@ -328,7 +331,7 @@ describe("CI selection and reporting", () => {
     const expected = ["core a", "infra b", "web c"];
     const passing: VerifyState = {
       all: "true",
-      results: { plan: "success", checks: "success", shards: "success" },
+      results: { plan: "success", checks: "success", shards: "success", demoSelftest: "success" },
       expected,
       shardLists: [["core a"], ["infra b", "web c"]],
     };
@@ -369,5 +372,68 @@ describe("CI selection and reporting", () => {
     expect(problems(incremental, { shards: "success" })).toEqual([
       "shards job: success (expected skipped)",
     ]);
+    // demo-selftest has no `needs`, so skipped means cancelled or misconfigured: also a failure.
+    for (const demoSelftest of ["failure", "cancelled", "skipped", ""]) {
+      const message = `demo-selftest job: ${demoSelftest || "missing"} (expected success)`;
+      expect(problems({}, { demoSelftest }), demoSelftest).toEqual([message]);
+      expect(problems(incremental, { shards: "skipped", demoSelftest }), demoSelftest).toEqual([
+        message,
+      ]);
+    }
+  });
+
+  it("picks the newest Demo version that has self-tests, by number", () => {
+    const tests = (...names: string[]) => names.map((name) => `${name}.selftest.mjs`);
+    expect(
+      selectDemoSelftests({
+        "v0.9.0": tests("a"),
+        "v0.48.0": tests("b", "a"),
+        "v0.10.0": tests("c"),
+      }),
+    ).toEqual({ version: "v0.48.0", parts: [0, 48, 0], files: tests("a", "b") });
+    expect(
+      selectDemoSelftests({
+        "v0.49.0": [],
+        "v0.48.0": tests("a"),
+        "v1.0": tests("x"),
+        "TEMPLATE.md": tests("y"),
+      })?.version,
+    ).toBe("v0.48.0");
+    expect(
+      selectDemoSelftests({ "v1.0": tests("x"), "TEMPLATE.md": [], "v0.1.0": [] }),
+    ).toBeUndefined();
+  });
+
+  it("runs the current Demo self-tests once and passes the exit code on", () => {
+    const lines: string[] = [];
+    const run: string[][] = [];
+    const code = runDemoSelftests(
+      root,
+      (files) => {
+        run.push(files);
+        return 3;
+      },
+      (line) => lines.push(line),
+    );
+    expect(code).toBe(3);
+    expect(run).toHaveLength(1);
+    expect(lines[0]).toMatch(/^demo selftests: v\d+\.\d+\.\d+ \(\d+ files\)$/);
+    expect(lines.slice(1)).toEqual(run[0]);
+
+    const emptyRoot = mkdtempSync(join(tmpdir(), "demo-empty-"));
+    try {
+      mkdirSync(join(emptyRoot, "docs", "demo", "v0.1.0", "scripts"), { recursive: true });
+      lines.length = 0;
+      expect(
+        runDemoSelftests(
+          emptyRoot,
+          () => 0,
+          (line) => lines.push(line),
+        ),
+      ).toBe(1);
+      expect(lines).toEqual(["No docs/demo/vX.Y.Z/scripts directory has a *.selftest.mjs file."]);
+    } finally {
+      rmSync(emptyRoot, { recursive: true, force: true });
+    }
   });
 });
