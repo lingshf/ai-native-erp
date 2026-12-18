@@ -141,4 +141,4 @@ scroll-padding-top: var(--appbar-h);
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1284 | S75 ① 滚动定位不再停在顶栏下（Backlog 22）：<br>① 在 `theme/base.css` 既有 `html` 规则中加 `scroll-padding-top: var(--appbar-h)`，随 ≤ 679 px 的 96 px 自动变化；不新增选择器、不加 JS、不用 `scroll-margin`；<br>② 只作用于文档根滚动；侧栏、✦ 面板、表格容器的内部滚动不在范围；<br>③ 验收：390、760、1280 px 下聚焦、Shift+Tab 与 `scrollIntoView` 的目标顶边 ≥ `--appbar-h`，新 GUI 测试在 base 上失败、head 上通过；首次加载与静止版面不变；<br>④ 预算：首屏 JS ±0（基线 126,264 B）；`assets/index.css` ≤ +32 B（估算 +12 B），超出即停；<br>⑤ 独立 QA 需要（q1–q4）；D1253 ① 窄屏适用、往返不适用 | 界面 | 本书；[S74 Backlog 22](S74.md#s73-末新增的-backlog-项d1275)；D1279、D1281；D1231；D1276 ② |
+| D1284 | S75 ① 滚动定位不再停在顶栏下（Backlog 22）：<br>① 在 `theme/base.css` 既有 `html` 规则中加 `scroll-padding-top: var(--appbar-h)`，随 ≤ 679 px 的 96 px 自动变化；不新增选择器、不加 JS、不用 `scroll-margin`；<br>② 只作用于文档根滚动；侧栏、✦ 面板、表格容器的内部滚动不在范围；<br>③ 验收：390、760、1280 px 下聚焦、Shift+Tab 与 `scrollIntoView` 的目标顶边 ≥ `--appbar-h`，新 GUI 测试在 base 上失败、head 上通过；首次加载与静止版面不变；<br>④ 预算：首屏 JS ±0（基线 126,264 B）；`assets/index.css` ≤ +32 B（估算 +12 B），超出即停；<br>⑤ 独立 QA 需要（q1–q4）；D1253 ① 窄屏适用、往返不适用；<br>⑥ TL 已裁定通过 | 界面 | 本书；[S74 Backlog 22](S74.md#s73-末新增的-backlog-项d1275)；D1279、D1281；D1231；D1276 ② |

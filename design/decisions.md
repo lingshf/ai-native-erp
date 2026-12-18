@@ -1312,6 +1312,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1280 | 表 | S74 ③ FA-36 与外币折算输入小项（S73 Backlog 11–13）：<br>① 下限为负的金额字段用 `i`… | [design/tasks/S74-input-items.md:182](tasks/S74-input-items.md)；[design/tasks/S74-input-items.md:141](tasks/S74-input-items.md) |
 | D1281 | 表 | S74 ④ 两行顶栏断点上移：取代 D1279 ② ③ 的断点，≤ 679 px 顶栏两行，680–760 px 一行（… | [design/tasks/S74-narrow-appbar-company.md:200](tasks/S74-narrow-appbar-company.md) |
 | D1282 | 表 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本… | [design/tasks/S74-demo-selftest-ci.md:114](tasks/S74-demo-selftest-ci.md) |
-| D1283 | 表 | S75 范围与顺序（提议，待 TL 裁定）：<br>① **范围**：滚动定位（Backlog 22，P2）、MA 债券… | [design/tasks/S75.md:102](tasks/S75.md) |
+| D1283 | 表 | S75 范围与顺序（TL 已裁定，照提议通过 | [design/tasks/S75.md:102](tasks/S75.md) |
 | D1284 | 表 | S75 ① 滚动定位不再停在顶栏下（Backlog 22）：<br>① 在 `theme/base.css` 既有 `h`… | [design/tasks/S75-scroll-padding.md:144](tasks/S75-scroll-padding.md) |
 | D1285 | 表 | FAMA-71 MA-30 债券价值评估（S75 ②）：<br>① **范围**：每年付息、到期还本的固定利率债券，整数… | [design/tasks/FAMA-71-bond-valuation.md:378](tasks/FAMA-71-bond-valuation.md) |
