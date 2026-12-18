@@ -1,0 +1,60 @@
+== MA-31 sample and contrast cases (D1 / V / V-P ; growth ; decision) ==
+MA-31       2.10 / 42.00 / 2.00 ; constant ; worth  OK
+a g=0       2.00 / 20.00 / -20.00 ; zero ; notWorth  OK
+b P=V       2.10 / 42.00 / 0.00 ; constant ; equal  OK
+c g=0 P=V   2.00 / 20.00 / 0.00 ; zero ; equal  OK
+d g=0 P<V   2.00 / 20.00 / 5.00 ; zero ; worth  OK
+e rs=12     2.10 / 30.00 / -10.00 ; constant ; notWorth  OK
+f rs-g=1bp  2.20 / 21,998.00 / 21,958.00 ; constant ; worth  OK
+t1          0.02 / 150.00 / 149.99 ; constant ; worth  OK
+t2          0.01 / 0.03 / 0.00 ; zero ; equal  OK
+w1          1,499,999.99 / 14,999,999,850.00 / 14,999,999,849.99 ; constant ; worth  OK
+w2          0.01 / 0.01 / -999,999,999.98 ; zero ; notWorth  OK
+w1 V width: 17 characters (V_MAX 14,999,999,850.00)
+t1 V from the rounded D1 would be 200.00 (this page: exact D1)
+
+== n-cases (field rules, whole-set rule, strict keys) ==
+n1 D0 blank                dividend:required  OK
+n2 D0 = 0                  dividend:out_of_range  OK
+n2 D0 = 1000000            dividend:out_of_range  OK
+n2 g = -0.01               growthRate:out_of_range  OK
+n2 g = 50.01               growthRate:out_of_range  OK
+n2' g = -0 reads as 0      valid  OK
+n2 rs = 0                  requiredReturn:out_of_range  OK
+n2 rs = 100.01             requiredReturn:out_of_range  OK
+n2 P = 0                   price:out_of_range  OK
+n3 D0 = 2.001              dividend:invalid  OK
+n3 g = 5%                  growthRate:invalid  OK
+n3 21 characters           price:invalid  OK
+trim before length         valid  OK
+n4 rs = g                  rule:growth_not_below_return  OK
+n4 rs < g                  rule:growth_not_below_return  OK
+n4' rs < g, P blank        price:required  OK
+n4'' rs = 50.01, g = 50    valid  OK
+n3' extra key              400  OK
+n3' missing key            400  OK
+n3' with result            400  OK
+
+== random: random.Random(72), 100,000 valid sets ==
+rows out of bounds: 0
+V below D0: 0
+cell zero     x worth   : 10868
+cell zero     x notWorth: 14997
+cell zero     x equal   : 4201
+cell constant x worth   : 26001
+cell constant x notWorth: 34352
+cell constant x equal   : 9581
+cells witnessed: 6 / 6
+V from the rounded D1 would differ: 45245 sets
+
+== D990 structural upper bound (6 branches x widest placeholders) ==
+zh             257 (widest constant x notWorth; limit 1200, margin 943)  OK
+zh+principles  394 (widest constant x notWorth; limit 1200, margin 806)  OK
+en             578 (widest constant x notWorth; limit 1200, margin 622)  OK
+en+principles  1019 (widest constant x notWorth; limit 1200, margin 181)  OK
+sample zh+principles length: 332
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。最近一期每股股利 2.00，股利增长率 5.00%，必要报酬率 10.00%，市场价格 40.00。股利每年按 5.00% 固定增长，按固定增长模型，股票价值 42.00 等于下一年股利除以必要报酬率 10.00% 与增长率之差。股票价值比市场价格 40.00 高 2.00，按本页口径值得购买。预计下一年每股股利 2.10。 | 管理会计原理：股票价值等于未来各年股利按必要报酬率折成的现值之和。股利每年按固定比率增长且增长率低于必要报酬率时，股票价值等于下一年股利除以两者之差；增长率为零时，等于每年股利除以必要报酬率。股票价值高于市场价格时值得购买，低于市场价格时不值得购买。本页只计算，不记账。
+sample en+principles length: 954
+Demo interpretation: a template with these numbers filled in, not a real analysis. Latest dividend per share 2.00, dividend growth rate 5.00%, required return 10.00%, market price 40.00. Dividends grow at 5.00% a year, so under the constant-growth model the share's value of 42.00 is next year's dividend divided by the required return of 10.00% less the growth rate. The value is 2.00 above the market price of 40.00, so on this page's basis the share is worth buying. Expected dividend per share next year 2.10. | Management accounting principles: A share's value is the present value, at the required return, of all its future dividends. When dividends grow at a constant rate below the required return, the value is next year's dividend divided by the difference; with zero growth it is the yearly dividend divided by the required return. The share is worth buying when its value is above the market price, and not when it is below. Nothing is posted.
+
+ALL MATCH
