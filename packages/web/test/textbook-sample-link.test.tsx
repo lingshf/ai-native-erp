@@ -8,6 +8,7 @@ import { conflict, json, serve } from "./companies-stub.ts";
 import { companyEn, companyZh } from "../src/ui/company-labels.ts";
 import { masterZh } from "../src/ui/master-labels.ts";
 import { preferenceStorageKey } from "../src/ui/preferences.ts";
+import { expectRowExplainBlocked } from "./textbook-explain-support.ts";
 
 const COMPANIES = "/api/v1/companies";
 const CATALOGUE = "/api/v1/demo/textbook";
@@ -81,14 +82,17 @@ describe("textbook sample links (TBLINK-01)", () => {
     render(<App />);
     const noHost = await screen.findByRole("button", { name: open("FA-1") });
     expect(describedBy(noHost)).toBe(companyZh["tb.noHost"]);
+    expectRowExplainBlocked("FA-1", companyZh, companyZh["tb.noHost"]);
     stub.hold(COMPANIES, CATALOGUE);
     fireEvent.click(screen.getByRole("button", { name: companyZh["tb.generate"] }));
     expect((await screen.findByRole("status")).textContent).toContain(
       companyZh["tb.loadingCompany"],
     );
     expect(openLinks()).toEqual([]);
-    for (const id of ["FA-1", "MA-1"])
+    for (const id of ["FA-1", "MA-1"]) {
       expect(describedBy(tryOpen(id))).toBe(companyZh["tb.loadingCompany"]);
+      expectRowExplainBlocked(id, companyZh, companyZh["tb.loadingCompany"]);
+    }
     stub.release();
     const link = await screen.findByRole("link", { name: open("FA-1") });
     expect(href(link)).toBe("#/journals?company=TB01");
@@ -137,6 +141,7 @@ describe("textbook sample links (TBLINK-01)", () => {
       const name = `${t["co.open"]} FA-1`;
       const button = (await screen.findByRole("button", { name })) as HTMLButtonElement;
       expect([button.disabled, describedBy(button)]).toEqual([true, sentence]);
+      expectRowExplainBlocked("FA-1", t, sentence);
       expect(screen.queryAllByRole("link", { name: new RegExp(`^${t["co.open"]} `, "u") })).toEqual(
         [],
       );
@@ -181,6 +186,7 @@ describe("textbook sample links (TBLINK-01)", () => {
       expect(alert.closest("[role=alert]")).toBeTruthy();
       expect(openLinks()).toEqual([]);
       expect(describedBy(tryOpen("FA-1"))).toBe(masterZh["master.error"]);
+      expectRowExplainBlocked("FA-1", companyZh, masterZh["master.error"]);
       expect(document.body.textContent).not.toMatch(/\b(?:tb|co|master)\.[a-z]/u);
       stub.release();
       const reads = vi.mocked(fetch).mock.calls.length;

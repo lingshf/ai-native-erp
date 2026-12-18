@@ -12,6 +12,7 @@ import {
 } from "../src/bank/bank-reconciliation-labels.ts";
 import { fa6Inputs } from "../src/bank/use-bank-reconciliation.ts";
 import { decimalText } from "../src/management/page-text.ts";
+import { explainDescribedBy } from "./asset-interpret-blocked-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
 import { at, explain, input, prefer, type Text } from "./bank-reconciliation-support.ts";
 
@@ -114,7 +115,7 @@ describe("bank reconciliation page (FAMA-16)", () => {
     expect(screen.getByRole("status").textContent).toBe(
       "仍有差额 −50.00，请检查记账错误或遗漏的未达账项",
     );
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
   });
 
   it("puts a broken amount's error beside its row, hides the statement and blocks ✦", async () => {
@@ -129,8 +130,13 @@ describe("bank reconciliation page (FAMA-16)", () => {
     expect(amount.getAttribute("aria-describedby")).toBe(alert.id);
     expect(amount.closest("tr")?.contains(alert)).toBe(true);
     expect(screen.queryByRole("table", { name: zh["bankReconciliation.bookSide"] })).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
-    expect(explain(zh).getAttribute("aria-describedby")).toBe("bank-reconciliation-blocked");
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
+    expect(
+      explainDescribedBy(
+        zh["bankReconciliation.explain"],
+        `${zh["bankReconciliation.incomplete"]} ${zh["bankReconciliation.explainBlocked"]}`,
+      ),
+    ).toBe(explain(zh));
     expect(screen.getByText(new RegExp(zh["bankReconciliation.explainBlocked"], "u"))).toBeTruthy();
   });
 
@@ -162,7 +168,7 @@ describe("bank reconciliation page (FAMA-16)", () => {
     expect(screen.queryByRole("table", { name: zh["bankReconciliation.bookSide"] })).toBeNull();
     expect(screen.getAllByText(zh["bankReconciliation.none"])).toHaveLength(4);
     expect(document.querySelectorAll("[aria-invalid]")).toHaveLength(0);
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await side(zh, "bookSide"))).toEqual(expectedSide(zh, "zh", "book"));
   });

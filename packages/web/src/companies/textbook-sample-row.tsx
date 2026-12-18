@@ -21,21 +21,25 @@ function sampleLink({ route, kind, id, view, month }: TextbookSampleDto, company
   return `${route}?${query.join("&")}`;
 }
 
+/** The notice saying why no sample may link yet: its element id and its sentence. */
+type RowNotice = { id: string; sentence: string };
+
 /**
  * FAMA-09 (D880): one sample of the catalogue — its chapters, the company holding it (the
  * highest-numbered host; all of them on demand), the page it opens and "✦ Explain this example".
  * `hosts` are the codes hosting a ledger sample, highest first; `active` is the sandbox a
  * calculator's explanation and link use; `legacy` flags MA-4 in a pre-FAMA-09 company (D886).
- * TBLINK-01 (D960): while `blocked` names the notice saying why no company is known yet, or the row
- * has no company, "Open" is a disabled button described by that notice or the row's hint; `away`
- * is an existing `?company=` that is not a sample company, which a calculator's hint names.
+ * TBLINK-01 (D960): while `notice` says why no company is known yet, or the row has no company,
+ * "Open" is a disabled button described by the notice or the row's hint, and the ✦ is blocked
+ * (D1110, D1277) with that same sentence as its reason; `away` is an existing `?company=` that is
+ * not a sample company, which a calculator's hint names.
  */
 export function TextbookSampleRow({
   sample,
   hosts,
   active,
   legacy,
-  blocked,
+  notice,
   away,
   t,
   teaching,
@@ -45,12 +49,13 @@ export function TextbookSampleRow({
   hosts: readonly string[];
   active: string | undefined;
   legacy: boolean | undefined;
-  blocked: string | undefined;
+  notice: RowNotice | undefined;
   away: string | undefined;
 }) {
   const calculator = sample.kind === "calculator";
-  const company = blocked ? undefined : calculator ? active : hosts[0];
+  const company = notice ? undefined : calculator ? active : hosts[0];
   const hint = `tb-hint-${sample.id}`;
+  const hintText = calculator && away ? t("tb.notSample", { code: away }) : t("tb.noHost");
   return (
     <tr>
       <SampleName sample={sample} t={t} />
@@ -72,32 +77,25 @@ export function TextbookSampleRow({
         {legacy && sample.id === "MA-4" && <span className="ui-hint">{t("tb.noBudget")}</span>}
       </td>
       <td>
-        <OpenSample sample={sample} company={company} describedBy={blocked ?? hint} t={t} />
+        <OpenSample sample={sample} company={company} describedBy={notice?.id ?? hint} t={t} />
       </td>
       <td>
-        {company ? (
-          <InterpretButton
-            key={`${company}:${sample.id}`}
-            target={{
-              company,
-              month: sample.month,
-              scope: { kind: "scenario", sample: sample.id },
-            }}
-            teaching={teaching}
-            language={language}
-            label={t("tb.explain")}
-          />
-        ) : (
-          <>
-            <button type="button" className="btn btn-secondary" disabled>
-              ✦ {t("tb.explain")}
-            </button>
-            {!blocked && (
-              <span id={hint} className="ui-hint">
-                {calculator && away ? t("tb.notSample", { code: away }) : t("tb.noHost")}
-              </span>
-            )}
-          </>
+        <InterpretButton
+          key={company ? `${company}:${sample.id}` : `blocked:${sample.id}`}
+          target={{
+            company: company ?? "",
+            month: sample.month,
+            scope: { kind: "scenario", sample: sample.id },
+          }}
+          teaching={teaching}
+          language={language}
+          label={t("tb.explain")}
+          blocked={company ? undefined : (notice?.sentence ?? hintText)}
+        />
+        {!company && !notice && (
+          <span id={hint} className="ui-hint">
+            {hintText}
+          </span>
         )}
       </td>
     </tr>

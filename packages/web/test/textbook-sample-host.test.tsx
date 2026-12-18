@@ -4,9 +4,11 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
+import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { json, serve } from "./companies-stub.ts";
 import { companyZh } from "../src/ui/company-labels.ts";
 import { masterZh } from "../src/ui/master-labels.ts";
+import { expectRowExplainBlocked, sampleRow } from "./textbook-explain-support.ts";
 
 const COMPANIES = "/api/v1/companies";
 const open = (id: string) => `${companyZh["co.open"]} ${id}`;
@@ -64,6 +66,7 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     const calculator = screen.getByRole("button", { name: open("MA-1") }) as HTMLButtonElement;
     const sentence = companyZh["tb.notSample"].replace("{code}", "DEFAULT");
     expect([calculator.disabled, describedBy(calculator)]).toEqual([true, sentence]);
+    expectRowExplainBlocked("MA-1", companyZh, sentence);
     expect(openLinks()).toEqual([ledger]);
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.change(document.getElementById("workspace-company") as HTMLSelectElement, {
@@ -71,6 +74,25 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     });
     const link = await screen.findByRole("link", { name: open("MA-1") });
     expect(link.getAttribute("href")).toBe("#/management/cvp?company=TB02&sample=MA-1");
+  });
+
+  it("closes a calculator's open ✦ panel once the selected company is not a sample (UI-18, D1277)", async () => {
+    serve();
+    await fetch("/api/v1/demo/textbook", { method: "POST", body: "{}" });
+    window.history.replaceState(null, "", "/#/companies?company=TB02");
+    render(<App />);
+    await screen.findByRole("link", { name: open("MA-1") });
+    const explain = `✦ ${companyZh["tb.explain"]}`;
+    fireEvent.click(within(sampleRow("MA-1")).getByRole("button", { name: explain }));
+    const panel = { name: interpretLabels.zh.title };
+    expect(await screen.findByRole("complementary", panel)).toBeTruthy();
+    fireEvent.change(document.getElementById("workspace-company") as HTMLSelectElement, {
+      target: { value: "DEFAULT" },
+    });
+    const sentence = companyZh["tb.notSample"].replace("{code}", "DEFAULT");
+    expect(await screen.findByText(sentence)).toBeTruthy();
+    expect(screen.queryByRole("complementary", panel)).toBeNull();
+    expectRowExplainBlocked("MA-1", companyZh, sentence);
   });
 
   it("says a ?company= on a page not loaded yet is not loaded yet, and links once its page loads", async () => {
@@ -85,6 +107,7 @@ describe("the company a textbook link opens (TBLINK-01 review)", () => {
     expect(screen.queryByText(companyZh["tb.missingCompany"].replace("{code}", "TB02"))).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(describedBy(screen.getByRole("button", { name: open("MA-1") }))).toBe(sentence);
+    expectRowExplainBlocked("MA-1", companyZh, sentence);
     expect(openLinks()).toEqual([]);
     expect(companyReads()).toHaveLength(1);
     fireEvent.click(within(notice).getByRole("button", { name: masterZh["master.loadMore"] }));

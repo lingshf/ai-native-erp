@@ -57,7 +57,17 @@ const sentInputs = (inputs: BankReconciliationInputs) => ({
   outstandingPayments: copied(inputs.outstandingPayments),
 });
 
-/** The ✦ button beside the statement's heading; while an input is broken it is disabled and says why. */
+/** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
+function blockedReason(state: BankReconciliationState, t: BankReconciliationText) {
+  return state.result
+    ? undefined
+    : `${t("bankReconciliation.incomplete")} ${t("bankReconciliation.explainBlocked")}`;
+}
+
+/**
+ * The ✦ button beside the statement's heading; until there is a result it is blocked (D1110) and
+ * says why. The blocked button has its own key, so an open panel closes when an input breaks.
+ */
 function ExplainButton({
   company,
   state,
@@ -70,10 +80,11 @@ function ExplainButton({
   t: BankReconciliationText;
 }) {
   const { language, teaching } = preferences;
-  if (state.result)
-    return (
+  const blocked = blockedReason(state, t);
+  return (
+    <>
       <InterpretButton
-        key={`${company} ${JSON.stringify(state.inputs)}`}
+        key={`${company} ${blocked ? "blocked" : JSON.stringify(state.inputs)}`}
         target={{
           company,
           month: thisMonth(),
@@ -82,21 +93,13 @@ function ExplainButton({
         teaching={teaching}
         language={language}
         label={t("bankReconciliation.explain")}
+        blocked={blocked}
       />
-    );
-  return (
-    <>
-      <button
-        type="button"
-        className="btn btn-secondary"
-        disabled
-        aria-describedby="bank-reconciliation-blocked"
-      >
-        ✦ {t("bankReconciliation.explain")}
-      </button>
-      <span id="bank-reconciliation-blocked" className="bank-reconciliation-note">
-        {t("bankReconciliation.incomplete")} {t("bankReconciliation.explainBlocked")}
-      </span>
+      {blocked && (
+        <span id="bank-reconciliation-blocked" className="bank-reconciliation-note">
+          {blocked}
+        </span>
+      )}
     </>
   );
 }
