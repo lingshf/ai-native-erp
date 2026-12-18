@@ -1,0 +1,62 @@
+== MA-30 sample and contrast cases (I / PVI / PVM / V / V-P ; pricing ; decision) ==
+MA-30   80.00 / 303.26 / 620.92 / 924.18 / 4.18 ; discount ; worth  OK
+a par   80.00 / 319.42 / 680.58 / 1,000.00 / 80.00 ; par ; worth  OK
+b prem  80.00 / 336.99 / 747.26 / 1,084.25 / -15.75 ; premium ; notWorth  OK
+c eq    80.00 / 303.26 / 620.92 / 924.18 / 0.00 ; discount ; equal  OK
+d r=0   80.00 / 400.00 / 1,000.00 / 1,400.00 / 480.00 ; premium ; worth  OK
+e c=0   0.00 / 0.00 / 620.92 / 620.92 / -299.08 ; discount ; notWorth  OK
+f n=1   80.00 / 72.73 / 909.09 / 981.82 / 61.82 ; discount ; worth  OK
+g n=30  80.00 / 754.15 / 57.31 / 811.46 / -108.54 ; discount ; notWorth  OK
+h par=  80.00 / 319.42 / 680.58 / 1,000.00 / 0.00 ; par ; equal  OK
+t1      0.01 / 0.01 / 0.01 / 0.02 / 0.01 ; premium ; worth  OK
+t2      0.00 / 0.00 / 0.01 / 0.01 / 0.00 ; par ; equal  OK
+t3      0.01 / 0.01 / 0.00 / 0.01 / 0.00 ; par ; equal  OK
+w1      999,999,999.99 / 29,999,999,999.70 / 999,999,999.99 / 30,999,999,999.69 / 30,999,999,999.68 ; premium ; worth  OK
+w2      0.00 / 0.00 / 0.00 / 0.00 / -999,999,999.99 ; discount ; notWorth  OK
+w1 V width: 17 characters
+table-factor V for MA-30: 924.16 (this page: exact factors)
+
+== n-cases (field rules, strict keys) ==
+n1 M blank                   faceValue:required  OK
+n2 M = 0                     faceValue:out_of_range  OK
+n2 M = 1000000000            faceValue:out_of_range  OK
+n2 c = 100.01                couponRate:out_of_range  OK
+n2 r = -0.01                 discountRate:out_of_range  OK
+n2 r = -0 reads as 0         valid  OK
+n2 n = 0                     years:out_of_range  OK
+n2 n = 31                    years:out_of_range  OK
+n3 n = 5.5                   years:invalid  OK
+n3 n = 5.0                   years:invalid  OK
+n2 P = 0                     price:out_of_range  OK
+n3 P = 920.001               price:invalid  OK
+n3 21 characters             price:invalid  OK
+P above face is valid        valid  OK
+n3' extra key                400  OK
+n3' missing key              400  OK
+n3' with result              400  OK
+
+== random: random.Random(71), 100,000 valid sets ==
+rows out of bounds: 0
+cell premium  x worth   : 22076
+cell premium  x notWorth: 14546
+cell premium  x equal   : 4638
+cell par      x worth   : 6556
+cell par      x notWorth: 7992
+cell par      x equal   : 2792
+cell discount x worth   : 14714
+cell discount x notWorth: 20705
+cell discount x equal   : 5981
+cells witnessed: 9 / 9
+pricing differs from the coupon-vs-discount-rate rule: 1860 sets (all par ties; reversed: 0), largest face value 41.63
+
+== D990 structural upper bound (9 branches x widest placeholders) ==
+zh             278 (widest premium x notWorth; limit 1200, margin 922)  OK
+zh+principles  409 (widest premium x notWorth; limit 1200, margin 791)  OK
+en             573 (widest discount x notWorth; limit 1200, margin 627)  OK
+en+principles  986 (widest discount x notWorth; limit 1200, margin 214)  OK
+sample zh+principles length: 324
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。面值 1,000.00，票面利率 8.00%，每年付息一次，期限 5 年，折现率 10.00%，市场价格 920.00。债券价值 924.18 低于面值 1,000.00，按折价估值。债券价值比市场价格 920.00 高 4.18，按本页口径值得购买。每年利息 80.00，利息现值 303.26，本金现值 620.92。 | 管理会计原理：债券价值等于未来各年利息和到期本金按折现率折成的现值之和。票面利率高于折现率时，债券价值高于面值（溢价）；两者相等时等于面值（平价）；票面利率较低时低于面值（折价）。债券价值高于市场价格时值得购买，低于市场价格时不值得购买。本页只计算，不记账。
+sample en+principles length: 898
+Demo interpretation: a template with these numbers filled in, not a real analysis. Face value 1,000.00, coupon rate 8.00% paid once a year, term 5 years, discount rate 10.00%, market price 920.00. The bond's value of 924.18 is below its face value of 1,000.00, so it is valued at a discount. The value is 4.18 above the market price of 920.00, so on this page's basis the bond is worth buying. Annual interest 80.00; present value of interest 303.26; present value of principal 620.92. | Management accounting principles: A bond's value is the present value, at the discount rate, of its yearly interest and of the principal repaid at maturity. A coupon rate above the discount rate puts the value above face value (a premium); equal rates give par; a lower coupon rate gives a discount. The bond is worth buying when its value is above the market price, and not when it is below. Nothing is posted.
+
+ALL MATCH
