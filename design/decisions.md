@@ -1312,11 +1312,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1280 | 表 | S74 ③ FA-36 与外币折算输入小项（S73 Backlog 11–13）：<br>① 下限为负的金额字段用 `i`… | [design/tasks/S74-input-items.md:182](tasks/S74-input-items.md)；[design/tasks/S74-input-items.md:141](tasks/S74-input-items.md) |
 | D1281 | 表 | S74 ④ 两行顶栏断点上移：取代 D1279 ② ③ 的断点，≤ 679 px 顶栏两行，680–760 px 一行（… | [design/tasks/S74-narrow-appbar-company.md:200](tasks/S74-narrow-appbar-company.md) |
 | D1282 | 表 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本… | [design/tasks/S74-demo-selftest-ci.md:117](tasks/S74-demo-selftest-ci.md) |
-| D1283 | 表 | S75 范围与顺序（TL 已裁定，照提议通过 | [design/tasks/S75.md:168](tasks/S75.md) |
+| D1283 | 表 | S75 范围与顺序（TL 已裁定，照提议通过 | [design/tasks/S75.md:161](tasks/S75.md) |
 | D1284 | 表 | S75 ① 滚动定位不再停在顶栏下（Backlog 22）：<br>① 在 `theme/base.css` 既有 `h`… | [design/tasks/S75-scroll-padding.md:147](tasks/S75-scroll-padding.md) |
 | D1285 | 表 | FAMA-71 MA-30 债券价值评估（S75 ②）：<br>① **范围**：每年付息、到期还本的固定利率债券，整数… | [design/tasks/FAMA-71-bond-valuation.md:378](tasks/FAMA-71-bond-valuation.md) |
-| D1286 | 表 | S75 期间新增 Backlog 23（窄屏粘顶导航带遮挡滚入目标，TL 裁定 D1284 ⑦ 时提出）：<br>① P… | [design/tasks/S75.md:167](tasks/S75.md) |
-| D1287 | 表 | 新页面路由预算的通则（S74 回顾行动项 4，TL 裁定）：<br>① 自 #1120 / D1276 起每个懒加载路由… | [design/tasks/S75.md:166](tasks/S75.md) |
-| D1288 | 表 | S75 ④ FAMA-70 两处教学措辞（Backlog 19、20）：<br>① **新论断** `offsets`（… | [design/tasks/S75-fama70-wording.md:202](tasks/S75-fama70-wording.md)；[design/tasks/S75.md:165](tasks/S75.md) |
-| D1289 | 表 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 … | [design/tasks/S75-signed-inputmode.md:139](tasks/S75-signed-inputmode.md)；[design/tasks/S75.md:164](tasks/S75.md) |
-| D1290 | 表 | FAMA-72 MA-31 股票价值评估（S75 ③）：<br>① **范围**：股利零增长或固定增长、永续持有的普通股 | [design/tasks/FAMA-72-stock-valuation.md:381](tasks/FAMA-72-stock-valuation.md)；[design/tasks/S75.md:163](tasks/S75.md) |
+| D1286 | 表 | S75 期间新增 Backlog 23（窄屏粘顶导航带遮挡滚入目标，TL 裁定 D1284 ⑦ 时提出）：<br>① P… | [design/tasks/S75.md:160](tasks/S75.md) |
+| D1287 | 表 | 新页面路由预算的通则（S74 回顾行动项 4，TL 裁定）：<br>① 自 #1120 / D1276 起每个懒加载路由… | [design/tasks/S75.md:159](tasks/S75.md) |
+| D1288 | 表 | S75 ④ FAMA-70 两处教学措辞（Backlog 19、20）：<br>① **新论断** `offsets`（… | [design/tasks/S75-fama70-wording.md:202](tasks/S75-fama70-wording.md)；[design/tasks/S75.md:158](tasks/S75.md) |
+| D1289 | 表 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 … | [design/tasks/S75-signed-inputmode.md:139](tasks/S75-signed-inputmode.md)；[design/tasks/S75.md:157](tasks/S75.md) |
+| D1290 | 表 | FAMA-72 MA-31 股票价值评估（S75 ③）：<br>① **范围**：股利零增长或固定增长、永续持有的普通股 | [design/tasks/FAMA-72-stock-valuation.md:381](tasks/FAMA-72-stock-valuation.md)；[design/tasks/S75.md:156](tasks/S75.md) |
