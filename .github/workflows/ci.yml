@@ -150,8 +150,22 @@ jobs:
           TEST_OUTCOME: ${{ steps.tests.outcome }}
         run: node scripts/ci.ts summary
 
+  demo-selftest:
+    # No `needs`: it always runs, and `verify` treats anything but success as a failure.
+    # Windows because window-commands.ps1 reads Win32_Process; no npm ci, browser or app.
+    name: demo selftest
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.x"
+      - name: Current Demo version self-tests
+        run: node scripts/ci.ts demo-selftests
+
   verify:
-    needs: [plan, checks, shards]
+    needs: [plan, checks, shards, demo-selftest]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -173,4 +187,5 @@ jobs:
           PLAN_RESULT: ${{ needs.plan.result }}
           CHECKS_RESULT: ${{ needs.checks.result }}
           SHARDS_RESULT: ${{ needs.shards.result }}
+          DEMO_SELFTEST_RESULT: ${{ needs.demo-selftest.result }}
         run: node scripts/ci.ts verify

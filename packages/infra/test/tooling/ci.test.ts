@@ -1,13 +1,17 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   balanceShards,
   collectTestSpecs,
+  DEMO_SELFTEST_EXCLUDED,
   fileWeights,
   guiStartupSummary,
   listedFiles,
+  runDemoSelftests,
+  selectDemoSelftests,
   selectPrTests,
   selectShardFiles,
   shardCoverageProblems,
@@ -328,7 +332,7 @@ describe("CI selection and reporting", () => {
     const expected = ["core a", "infra b", "web c"];
     const passing: VerifyState = {
       all: "true",
-      results: { plan: "success", checks: "success", shards: "success" },
+      results: { plan: "success", checks: "success", shards: "success", demoSelftest: "success" },
       expected,
       shardLists: [["core a"], ["infra b", "web c"]],
     };
@@ -369,5 +373,112 @@ describe("CI selection and reporting", () => {
     expect(problems(incremental, { shards: "success" })).toEqual([
       "shards job: success (expected skipped)",
     ]);
+    // demo-selftest has no `needs`, so skipped means cancelled or misconfigured: also a failure.
+    for (const demoSelftest of ["failure", "cancelled", "skipped", ""]) {
+      const message = `demo-selftest job: ${demoSelftest || "missing"} (expected success)`;
+      expect(problems({}, { demoSelftest }), demoSelftest).toEqual([message]);
+      expect(problems(incremental, { shards: "skipped", demoSelftest }), demoSelftest).toEqual([
+        message,
+      ]);
+    }
+  });
+
+  it("picks the newest Demo version that has self-tests, by number", () => {
+    const tests = (...names: string[]) => names.map((name) => `${name}.selftest.mjs`);
+    expect(
+      selectDemoSelftests({
+        "v0.9.0": tests("a"),
+        "v0.48.0": tests("b", "a"),
+        "v0.10.0": tests("c"),
+      }),
+    ).toEqual({ version: "v0.48.0", parts: [0, 48, 0], files: tests("a", "b") });
+    expect(
+      selectDemoSelftests({
+        "v0.49.0": [],
+        "v0.48.0": tests("a"),
+        "v1.0": tests("x"),
+        "TEMPLATE.md": tests("y"),
+      })?.version,
+    ).toBe("v0.48.0");
+    expect(
+      selectDemoSelftests({ "v1.0": tests("x"), "TEMPLATE.md": [], "v0.1.0": [] }),
+    ).toBeUndefined();
+  });
+
+  it("runs the current Demo self-tests once and passes the exit code on", () => {
+    const lines: string[] = [];
+    const run: string[][] = [];
+    const code = runDemoSelftests(
+      root,
+      (files) => {
+        run.push(files);
+        return 3;
+      },
+      (line) => lines.push(line),
+    );
+    expect(code).toBe(3);
+    expect(run).toHaveLength(1);
+    expect(lines[0]).toMatch(/^demo selftests: v\d+\.\d+\.\d+ \(\d+ files\)$/);
+    expect(lines.slice(1, -1)).toEqual(run[0]);
+    expect(lines.at(-1)).toMatch(/^excluded: capture\.selftest\.mjs \(/);
+
+    withDemoRoot({ "v0.1.0": [] }, (emptyRoot) => {
+      lines.length = 0;
+      expect(
+        runDemoSelftests(
+          emptyRoot,
+          () => 0,
+          (line) => lines.push(line),
+        ),
+      ).toBe(1);
+      expect(lines).toEqual(["No docs/demo/vX.Y.Z/scripts directory has a *.selftest.mjs file."]);
+    });
+  });
+
+  it("leaves capture.selftest.mjs out of the run (D1282 ⑧)", () => {
+    expect(DEMO_SELFTEST_EXCLUDED).toEqual(["capture.selftest.mjs"]);
+    const names = ["capture", "screen", "shoot-guard", "window-commands"];
+    withDemoRoot({ "v0.48.0": names.map((name) => `${name}.selftest.mjs`) }, (demoRoot) => {
+      const run: string[][] = [];
+      const lines: string[] = [];
+      const code = runDemoSelftests(demoRoot, recordRun(run), (line) => lines.push(line));
+      const base = "docs/demo/v0.48.0/scripts";
+      expect(code).toBe(0);
+      expect(run).toEqual([
+        [
+          `${base}/screen.selftest.mjs`,
+          `${base}/shoot-guard.selftest.mjs`,
+          `${base}/window-commands.selftest.mjs`,
+        ],
+      ]);
+      expect(lines[0]).toBe("demo selftests: v0.48.0 (3 files)");
+    });
+    withDemoRoot({ "v0.48.0": ["capture.selftest.mjs"] }, (demoRoot) => {
+      const run: string[][] = [];
+      const code = runDemoSelftests(demoRoot, recordRun(run), () => {});
+      expect(code).toBe(1);
+      expect(run).toEqual([]);
+    });
   });
 });
+
+function recordRun(run: string[][]) {
+  return (files: string[]) => {
+    run.push(files);
+    return 0;
+  };
+}
+
+function withDemoRoot(demos: Record<string, string[]>, body: (demoRoot: string) => void) {
+  const demoRoot = mkdtempSync(join(tmpdir(), "demo-root-"));
+  try {
+    for (const [version, files] of Object.entries(demos)) {
+      const scripts = join(demoRoot, "docs", "demo", version, "scripts");
+      mkdirSync(scripts, { recursive: true });
+      for (const file of files) writeFileSync(join(scripts, file), "");
+    }
+    body(demoRoot);
+  } finally {
+    rmSync(demoRoot, { recursive: true, force: true });
+  }
+}
