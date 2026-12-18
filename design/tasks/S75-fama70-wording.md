@@ -79,13 +79,13 @@ S74 记录 Backlog 19 时的猜测是“释放的经营资产少于留存收益�
 
 | sales \ financing × offsets | need·present | need·absent | surplus·present | surplus·absent | none·present | none·absent |
 | --- | --- | --- | --- | --- | --- | --- |
-| increase | MA-29 | d1 | 复算随机 | **a2（新）** | b | d3 |
+| increase | MA-29 | d1 | a、w2 | **a2（新）** | b | d3 |
 | decrease | **c4（新）** | c2、d5、w3 | c | d2 | 复算随机 | c3 |
 | unchanged | 不可达 | 不可达 | e | 不可达 | 不可达 | e2 |
 
 不可达的理由：ΔS = 0 时 N = 0，所以 E = −F − RE ≤ 0。need 两格不可达；surplus·absent 要求 E < 0 而 F = RE = 0，不可达；none·present 要求 F + RE > 0 而 E = 0，不可达。复算 §3 的 200,000 组输入见到全部 14 个可达格，不可达格 0 次。
 
-表中 increase·surplus·present 与 decrease·none·present 两格目前没有固定用例，只由复算随机覆盖。本项不为它们加固定用例（防止对照表膨胀），由下面的 claims 性质测试覆盖。
+表中 increase·surplus·present 由 FAMA-70 任务书的 a 与 w2 覆盖（[FAMA-70](FAMA-70-funding-need-forecast.md) `:95`、`:112`，均为增加、资金剩余且 F + RE > 0；#1136 评审 N3 更正，原写“复算随机”）。decrease·none·present 目前没有固定用例，只由复算随机覆盖；本项不为它加固定用例（防止对照表膨胀），由下面的 claims 性质测试覆盖。
 
 ### 新增用例
 
