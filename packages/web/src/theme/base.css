@@ -11,6 +11,8 @@ html {
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  /* D1284：滚入视口的目标停在粘顶顶栏下方（Backlog 22） */
+  scroll-padding-top: var(--appbar-h);
 }
 body {
   margin: 0;
