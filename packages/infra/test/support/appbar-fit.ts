@@ -1,7 +1,9 @@
 // UI-16 (D996): the app bar's "✦ Ask AI" button keeps one line, and a long brand title or company
-// name gives way with an ellipsis instead. Shared by appbar-layout-gui.slow.test.ts.
+// name gives way with an ellipsis instead. D1279 adds the narrow bar: whole preference values, an
+// ellipsized company and two rows up to 639 px. Shared by appbar-layout-gui.slow.test.ts.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
+import { expectAppbarFits, expectNoOverflow } from "./ai-interpret-layout.ts";
 
 /** D968: from 1024 px the bar shows the button's text; narrower, only "✦". */
 export const FULL_FROM = 1024;
@@ -97,14 +99,95 @@ export async function expectNamesEllipsized(page: Page, full: string, name: stri
   assert.equal(fit.titleOverflow, "ellipsis", `${facts}: the title is cut without an ellipsis`);
 }
 
-/** D996: at ≤ 760 px the company select keeps its pre-UI-16 cut (clipped, no ellipsis) and its title. */
-export async function expectNarrowCompanyUnchanged(page: Page, full: string, name: string) {
-  const select = page.locator("#workspace-company");
-  const fit = await select.evaluate((el) => ({
-    overflow: getComputedStyle(el).textOverflow,
-    title: (el as HTMLSelectElement).title,
-  }));
+/** D1279 ②: up to this width the app bar has two rows. */
+export const TWO_ROWS_UP_TO = 639;
+
+/**
+ * D1279 ① / ④ (superseding D996's "≤ 760 px unchanged"): at every width the company select cuts
+ * its text with an ellipsis, and its title and selected option keep the full company.
+ */
+export async function expectCompanyEllipsized(page: Page, full: string, name: string) {
+  const fit = await page.locator("#workspace-company").evaluate((element) => {
+    const select = element as HTMLSelectElement;
+    return {
+      overflow: getComputedStyle(select).textOverflow,
+      title: select.title,
+      selected: select.selectedOptions[0]?.textContent ?? "",
+    };
+  });
   const facts = `${name}: ${JSON.stringify(fit)}`;
-  assert.equal(fit.overflow, "clip", `${facts}: the narrow company select's text changed`);
+  assert.equal(fit.overflow, "ellipsis", `${facts}: the company is cut without an ellipsis`);
   assert.equal(fit.title, full, `${facts}: the company select's title`);
+  assert.equal(fit.selected, full, `${facts}: the selected company`);
+}
+
+/**
+ * D1279 ① (max-content clone criterion, D1279 ⑤): the language and theme selects are at least as
+ * wide as a clone of each without width constraints, less 1 px, so their current values show in
+ * full. A native select reports no scroll width, hence the clone.
+ */
+export async function expectPrefsUnclipped(page: Page, name: string) {
+  const widths = await page.evaluate(() =>
+    ["workspace-language", "workspace-theme"].map((id) => {
+      const select = document.getElementById(id) as HTMLSelectElement;
+      const clone = select.cloneNode(true) as HTMLSelectElement;
+      clone.removeAttribute("id");
+      clone.style.cssText =
+        "position: absolute; visibility: hidden; width: max-content; min-width: 0; max-width: none";
+      select.parentElement?.append(clone);
+      const natural = clone.getBoundingClientRect().width;
+      clone.remove();
+      return { id, width: select.getBoundingClientRect().width, natural };
+    }),
+  );
+  const cut = widths.filter(({ width, natural }) => width < natural - 1);
+  assert.deepEqual(cut, [], `${name}: preference selects narrower than their values`);
+}
+
+/**
+ * D1279 ②: the page does not overflow, the bar is `--appbar-h` = 96 px tall, and the preference
+ * group sits on the second row (top at or below ✦'s bottom; ✦ is on every page) flush right.
+ */
+export async function expectTwoRowAppbar(page: Page, name: string) {
+  await expectNoOverflow(page, name);
+  const bar = await page.locator(".appbar").evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const ask = [...element.querySelectorAll(".appbar-ai")].at(-1) as HTMLElement;
+    const prefs = (element.querySelector(".appbar-prefs") as HTMLElement).getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return {
+      height: box.height,
+      expected: Number.parseFloat(style.getPropertyValue("--appbar-h")),
+      askBottom: ask.getBoundingClientRect().bottom,
+      prefsTop: prefs.top,
+      prefsRight: prefs.right,
+      contentRight: box.right - Number.parseFloat(style.paddingRight),
+    };
+  });
+  const facts = `${name}: ${JSON.stringify(bar)}`;
+  assert.equal(bar.expected, 96, `${facts}: --appbar-h`);
+  assert.ok(Math.abs(bar.height - bar.expected) < 0.5, `${facts}: the app bar's height`);
+  assert.ok(bar.prefsTop >= bar.askBottom, `${facts}: the preferences are not on the second row`);
+  assert.ok(
+    Math.abs(bar.prefsRight - bar.contentRight) <= 1,
+    `${facts}: preferences not flush right`,
+  );
+}
+
+/**
+ * D1279 at ≤ 760 px with a long company selected: two rows up to TWO_ROWS_UP_TO, else one row
+ * 48 px tall with the company at least COMPANY_MIN (`expectAppbarFits`); either way the company
+ * is ellipsized and the preference values are whole.
+ */
+export async function expectNarrowAppbar(page: Page, width: number, full: string, name: string) {
+  if (width <= TWO_ROWS_UP_TO) await expectTwoRowAppbar(page, name);
+  else {
+    await expectAppbarFits(page, name);
+    const height = await page
+      .locator(".appbar")
+      .evaluate((element) => getComputedStyle(element).getPropertyValue("--appbar-h").trim());
+    assert.equal(height, "48px", `${name}: the one-row --appbar-h`);
+  }
+  await expectCompanyEllipsized(page, full, name);
+  await expectPrefsUnclipped(page, name);
 }

@@ -9,6 +9,8 @@
 // baseline height (from 1024 px with its text shown); a long company name at 1024 px gives way
 // with an ellipsis while the select keeps its name and a title with the full company. S73 ④a (b3):
 // at 390 px the page does not overflow sideways (overlay scrollbars here; classic ones in the PR).
+// D1279: up to 760 px the preference values stay whole and the company is ellipsized; up to 639 px
+// the bar has two rows (96 px), on every page, with the ✦ panel and sticky sidebar below it.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -22,7 +24,7 @@ import {
   appbarWidths,
   expectAppbarFits,
   expectLabelsShown,
-  expectNoOverflow,
+  expectPanelChrome,
   expectTableContained,
 } from "../support/ai-interpret-layout.ts";
 import * as fit from "../support/appbar-fit.ts";
@@ -57,6 +59,7 @@ let address = "";
  * at 761 px and squeezes the company below 120 px.
  */
 const WIDE_TEXT_SPACING = "1.2px";
+const wideText = `.appbar, .appbar * { letter-spacing: ${WIDE_TEXT_SPACING} !important; }`;
 
 const options = (name: string, language: Language, theme: Theme) =>
   ({ launching: harness.launching, phase, log, name, language, theme }) as const;
@@ -199,9 +202,7 @@ test("wide-text fixture (en, 761 px): the app bar still fits and keeps the compa
   await runCase(options("appbar-wide-text", "en", "green"), async (page) => {
     await page.setViewportSize({ width: 761, height: 900 });
     await openSample(page, kase);
-    await page.addStyleTag({
-      content: `.appbar, .appbar * { letter-spacing: ${WIDE_TEXT_SPACING} !important; }`,
-    });
+    await page.addStyleTag({ content: wideText });
     console.info(`appbar-layout wide text: ${JSON.stringify(await appbarWidths(page))}`);
     const path = join(artifacts, "appbar-layout-wide-text-en-761.png");
     await page.locator(".appbar").screenshot({ path });
@@ -222,28 +223,42 @@ const createLong = () =>
     body: JSON.stringify({ ...LONG, currency: "CNY", scale: 2, year: 2026, closeMode: "annual" }),
   }));
 
-test.each([
-  { language: "zh", theme: "red", width: 1024 },
-  { language: "en", theme: "green", width: 1024 },
-  { language: "zh", theme: "red", width: 390 },
-] as const)(
-  "long company name ($language, $width px): ✦ keeps one line, the names give way from 761 px",
-  async ({ language, theme, width }) => {
+type LongCase = { language: Language; theme: Theme; width: number; wide: boolean };
+
+/** Opens the companies page at `width` with LONG selected; `wide` adds the wide-text fixture. */
+async function openLong(page: Page, { width, wide }: LongCase) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(`${address}/#/companies?company=${LONG.code}`);
+  await page
+    .locator(`#workspace-company option[value="${LONG.code}"]`)
+    .waitFor({ state: "attached" });
+  if (wide) await page.addStyleTag({ content: wideText });
+}
+
+/** zh pairs with the red theme and en with green, as in the task book's test table. */
+const long = (language: Language, width: number, wide = false): LongCase => {
+  return { language, theme: language === "zh" ? "red" : "green", width, wide };
+};
+const longCases = [
+  ...[1024, 390].flatMap((width) => [long("zh", width), long("en", width)]),
+  ...[639, 640].map((width) => long("en", width)),
+  long("zh", 760),
+  ...[640, 390].map((width) => long("en", width, true)),
+];
+
+test.each(longCases)(
+  "long company name ($language, $width px, wide text $wide): ✦ keeps one line, the company gives way",
+  async (kase) => {
+    const { language, theme, width, wide } = kase;
     assert.equal((await createLong()).status, 201, "the long-named company");
-    await runCase(options(`appbar-long-${language}-${width}`, language, theme), async (page, t) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(`${address}/#/companies?company=${LONG.code}`);
-      await page
-        .locator(`#workspace-company option[value="${LONG.code}"]`)
-        .waitFor({ state: "attached" });
-      const path = join(artifacts, `appbar-layout-long-${language}-${width}.png`);
+    const label = `${language}-${width}${wide ? "-wide" : ""}`;
+    await runCase(options(`appbar-long-${label}`, language, theme), async (page, t) => {
+      await openLong(page, kase);
+      const path = join(artifacts, `appbar-layout-long-${label}.png`);
       await page.screenshot({ path });
-      const name = `long company, ${language} ${width} px`;
+      const name = `long company, ${label} px`;
       const full = `${LONG.code} · ${LONG.name}`;
-      if (width <= 760) {
-        await expectNoOverflow(page, name);
-        return fit.expectNarrowCompanyUnchanged(page, full, name);
-      }
+      if (width <= 760) return fit.expectNarrowAppbar(page, width, full, name);
       await expectAppbarFits(page, name);
       await expectNamedInOrder(page, t, language, "closed", name);
       await fit.expectAskAiFits(page, t("ai.ask"), width, name);
@@ -252,3 +267,33 @@ test.each([
   },
   90_000,
 );
+
+test("390 px (zh): the ✦ panel and the sticky sidebar start below the two-row app bar", async () => {
+  const kase: Case = { sample: "FA-5", language: "zh", theme: "red", widths: [390] };
+  await runCase(options("appbar-two-rows-panel", "zh", "red"), async (page, t) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await openSample(page, kase);
+    await fit.expectTwoRowAppbar(page, "FA-5 zh 390 px");
+    await expectNamedInOrder(page, t, "zh", "closed", "FA-5 zh 390 px");
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const top = (element: Element) => element.getBoundingClientRect().top;
+    const sidebar = await page.locator(".sidebar").evaluate(top);
+    assert.ok(Math.abs(sidebar - 96) < 0.5, `the scrolled sidebar (top ${sidebar}) sticks at 96`);
+    await openPanel(page, kase);
+    const panel = interpretPanel(page, "zh");
+    await expectPanelChrome(panel, "FA-5 zh 390 px, panel open");
+    const edge = await panel.evaluate(top);
+    assert.ok(Math.abs(edge - 96) < 0.5, `the panel (top ${edge}) starts below the 96 px app bar`);
+  });
+}, 90_000);
+
+test("390 px (en) overview, no company switch: the app bar still has two rows", async () => {
+  await runCase(options("appbar-two-rows-overview", "en", "green"), async (page) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await page.goto(`${address}/#/`);
+    await visible(page.locator(".overview-page:not(.overview-pending)"));
+    assert.equal(await page.locator("#workspace-company").count(), 0, "no company switch");
+    await fit.expectTwoRowAppbar(page, "overview en 390 px");
+    await fit.expectPrefsUnclipped(page, "overview en 390 px");
+  });
+}, 90_000);
