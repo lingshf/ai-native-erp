@@ -425,6 +425,19 @@ export {
 } from "./ma29-funding-need-forecast.ts";
 export { ma29Contrasts } from "./ma29-funding-need-forecast-contrasts.ts";
 export { ma29Figures } from "./figures-ma29.ts";
+export type * from "./bond-valuation-types.ts";
+export {
+  type Ma30Change,
+  type Ma30Claims,
+  type Ma30Figures,
+  ma30BondValuation,
+  ma30Expectation,
+  ma30FieldErrors,
+  ma30Inputs,
+  withMa30,
+} from "./ma30-bond-valuation.ts";
+export { ma30Contrasts } from "./ma30-bond-valuation-contrasts.ts";
+export { ma30Figures } from "./figures-ma30.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

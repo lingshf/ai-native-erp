@@ -177,6 +177,9 @@
     "./contracts/funding-need-forecast": "./src/contracts/funding-need-forecast.ts",
     "./contracts/funding-need-forecast-claims": "./src/contracts/funding-need-forecast-claims.ts",
     "./contracts/funding-need-forecast-schema": "./src/contracts/funding-need-forecast-schema.ts",
+    "./contracts/bond-valuation": "./src/contracts/bond-valuation.ts",
+    "./contracts/bond-valuation-claims": "./src/contracts/bond-valuation-claims.ts",
+    "./contracts/bond-valuation-schema": "./src/contracts/bond-valuation-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

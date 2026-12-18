@@ -1,0 +1,99 @@
+/* FAMA-71 (D1285): the bond-valuation page. Shared looks live in components.css; this lays out the
+ * group of inputs and the valuation table, and keeps every figure on one line: the table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.bv,
+.bv-inputs,
+.bv-results,
+.bv-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.bv h3,
+.bv h4,
+.bv-note,
+.bv-claim {
+  margin: 0;
+}
+.bv-note {
+  color: var(--color-text-muted);
+}
+.bv-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.bv-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.bv-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.bv-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.bv-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.bv-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 30,999,999,999.69 stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.bv-table th,
+.bv-table td {
+  white-space: nowrap;
+}
+.bv-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* The sign note spans both columns and wraps between words. */
+.bv-table thead .bv-sign-note {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.bv .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.bv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative amount carries its minus sign: the colour is never the only signal. */
+.bv .bv-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.bv-claim,
+.bv-stale {
+  font-weight: 600;
+}
+.bv-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.bv-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

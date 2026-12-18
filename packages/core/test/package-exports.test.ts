@@ -180,6 +180,9 @@ const domainContracts = [
   "funding-need-forecast",
   "funding-need-forecast-claims",
   "funding-need-forecast-schema",
+  "bond-valuation",
+  "bond-valuation-claims",
+  "bond-valuation-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

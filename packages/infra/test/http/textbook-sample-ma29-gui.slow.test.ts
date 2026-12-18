@@ -9,11 +9,12 @@
 // the AI; clearing S0 turns the reason into the incomplete one. Nothing is written (D859).
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { Locator, Page, Request } from "playwright";
+import type { Locator, Page } from "playwright";
 import { ma29FundingNeedForecast } from "@erp/core/textbook";
 import { companyEn, companyZh } from "../../../web/src/ui/company-labels.ts";
 import type { Language } from "../../../web/src/ui/index.ts";
 import { expectInView, expectNoOverflow } from "../support/ai-interpret-layout.ts";
+import { accessibleDescription, interpretRequests } from "../support/interpret-blocked-gui.ts";
 import { runCase, type Theme, visible } from "../support/business-events-gui.ts";
 import {
   claimSentences,
@@ -39,7 +40,6 @@ const companies = () => `${suite.address}/#/companies?company=${suite.hosts["MA-
 const sample = ma29FundingNeedForecast;
 const CHAPTER = "财务报表分析和财务预测";
 const ROUTE = "#/management/funding-need-forecast";
-const INTERPRET = "/api/v1/ai/interpret";
 const OPENER = ".fnf-head .ai-interpret-open";
 const OUT_OF_SCOPE_SALES = "20000000.01";
 
@@ -63,47 +63,17 @@ async function openFromCatalogue(page: Page, language: Language) {
   await expectMa29Inputs(page, sample.inputs, "MA-29 opened");
 }
 
-/** ✦'s accessible description as Chrome computes it (here, from its title). */
-async function accessibleDescription(page: Page) {
-  const cdp = await page.context().newCDPSession(page);
-  try {
-    const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
-    const { nodeId } = await cdp.send("DOM.querySelector", {
-      nodeId: root.nodeId,
-      selector: OPENER,
-    });
-    const { nodes } = await cdp.send("Accessibility.getPartialAXTree", {
-      nodeId,
-      fetchRelatives: false,
-    });
-    return nodes[0]?.description?.value;
-  } finally {
-    await cdp.detach();
-  }
-}
-
-/** The /ai/interpret requests sent while `work` runs. */
-async function interpretRequests(page: Page, work: () => Promise<void>) {
-  const sent: string[] = [];
-  const watch = (request: Request) => {
-    if (new URL(request.url()).pathname.endsWith(INTERPRET)) sent.push(request.url());
-  };
-  page.on("request", watch);
-  try {
-    await work();
-  } finally {
-    page.off("request", watch);
-  }
-  return sent;
-}
-
 /** ✦ is blocked for `reason`: still reached by Tab, and neither Enter nor a click asks the AI. */
 async function expectBlocked(page: Page, language: Language, reason: string, at: string) {
   const star = opener(page, language);
   await visible(star);
   assert.equal(await star.getAttribute("aria-disabled"), "true", `${at}: ✦ aria-disabled`);
   assert.equal(await star.getAttribute("title"), reason, `${at}: ✦ title`);
-  assert.equal(await accessibleDescription(page), reason, `${at}: ✦ accessible description`);
+  assert.equal(
+    await accessibleDescription(page, OPENER),
+    reason,
+    `${at}: ✦ accessible description`,
+  );
   await visible(page.locator("p.fnf-note").getByText(reason, { exact: true }));
   const sent = await interpretRequests(page, async () => {
     await tabTo(page, star);
