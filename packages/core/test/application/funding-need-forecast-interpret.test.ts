@@ -99,7 +99,7 @@ describe("MA-29 claim words (三端措辞)", () => {
 });
 
 describe("MA-29 interpret scope (D1278)", () => {
-  it("the context result is the seven-key whitelist, its claims exactly two keys", async () => {
+  it("the context result is the seven-key whitelist, its claims exactly three keys", async () => {
     const context = await read(ma29.inputs);
     expect(Object.keys(context)).toEqual(["scope", "teaching", "language", "input", "result"]);
     expect(context.input).toEqual(ma29.inputs);
@@ -114,7 +114,7 @@ describe("MA-29 interpret scope (D1278)", () => {
       "externalFinancing",
       "claims",
     ]);
-    expect(Object.keys(result.claims)).toEqual(["sales", "financing"]);
+    expect(Object.keys(result.claims)).toEqual(["sales", "financing", "offsets"]);
     const { status: _, ...whitelisted } = ma29.expected;
     expect(result).toEqual(whitelisted);
     expect(JSON.stringify(context)).not.toMatch(/"status"/u);

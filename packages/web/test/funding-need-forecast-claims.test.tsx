@@ -1,7 +1,7 @@
 // FAMA-70 (D1278 ④, S63 rules 27, 31): every contrast typed into the page shows its own forecast
 // table, exactly the claim sentences of its own `result.claims` and none of another value's, and
-// the fixed teaching paragraph; then the task's "Claim 渲染清单" for each of the eight reachable
-// branches. A surplus is said in words too, not by colour or the minus sign alone.
+// the fixed teaching paragraph; then the task's "Claim 渲染清单" for each branch a fixed contrast
+// witnesses (D1288). A surplus is said in words too, not by colour or the minus sign alone.
 import {
   fundingNeedForecastClaimFigures,
   fundingNeedForecastClaimText,
@@ -111,8 +111,9 @@ const reason = "经营负债减少得更多，净经营资产反而增加。";
 /** D1288 ③: with F = RE = 0 nothing is offset, so the sentence names no zero offsets. */
 const needAll = (n: string) => `融资总需求 ${n} 全部需外部融资。`;
 const noneBare = (n: string) => `融资总需求为 ${n}，外部融资额为 0.00。`;
+const surplusBare = (n: string, e: string) => `融资总需求为 ${n}，资金剩余 ${e}，无需外部融资。`;
 
-/** sales × financing: the eight reachable branches; unchanged × need cannot happen. */
+/** sales × financing × offsets: the branches the fixed contrasts witness. */
 const branches: [string, FundingNeedForecastContrast, string[]][] = [
   [
     "increase × need (sample)",
@@ -129,7 +130,17 @@ const branches: [string, FundingNeedForecastContrast, string[]][] = [
     ma29Contrasts.exact,
     [rise, none("800,000.00", "440,000.00", "360,000.00")],
   ],
+  [
+    "increase × surplus, offsets absent (a2)",
+    ma29Contrasts.surplusUnoffset,
+    [rise, surplusBare("−800,000.00", "800,000.00")],
+  ],
   ["decrease × need (c2)", ma29Contrasts.declineNeed, [fall, reason, needAll("400,000.00")]],
+  [
+    "decrease × need, offsets present (c4)",
+    ma29Contrasts.declineNeedOffset,
+    [fall, reason, need("400,000.00", "0.00", "270,000.00", "130,000.00")],
+  ],
   [
     "decrease × surplus (c), N signed",
     ma29Contrasts.decline,

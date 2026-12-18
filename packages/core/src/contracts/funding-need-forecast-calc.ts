@@ -90,6 +90,6 @@ export function fundingNeedForecastFigures(
     totalFinancingNeed: yuan(cents.totalFinancingNeed),
     retainedEarningsIncrease: yuan(cents.retainedEarningsIncrease),
     externalFinancing: yuan(cents.externalFinancing),
-    claims: fundingNeedForecastClaims(cents),
+    claims: fundingNeedForecastClaims({ ...cents, financialAssets: units.financialAssets }),
   };
 }

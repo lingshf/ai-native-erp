@@ -8,9 +8,10 @@ import { ma29Contrasts, ma29FundingNeedForecast } from "@erp/core/textbook";
 import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // FAMA-70 (D1278, D990): the `fundingNeedForecast` scope's cases for the demo answer length guard
-// and the search's starts: the sample and the valid contrasts a, b, c, c2, c3, e, e2, f, h, d1–d5
-// and w1–w3, which witness all eight reachable branches. n1–n3′ are field errors and n4 breaks
-// the whole-set rule, so they reach no model.
+// and the search's starts: the sample and the valid contrasts a, a2, b, c, c2, c4, c3, e, e2, f,
+// h, d1–d5 and w1–w3, which witness thirteen of the fourteen reachable branches; only the random
+// property inputs and the structural bound reach decrease·none·present (D1288). n1–n3′ are field
+// errors and n4 breaks the whole-set rule, so they reach no model.
 
 /** Claims never allowed in any answer (D1278 三端措辞 · 不说). */
 export const NEVER =

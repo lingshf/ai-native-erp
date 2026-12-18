@@ -93,11 +93,13 @@ round = 半分远离零（packages/core/src/contracts/exact-decimal.ts:5 的 rou
 | 用例 | 改动（其余同样例） | ΔS / ΔA / ΔL / N / RE / E | 论断 sales；financing |
 | --- | --- | --- | --- |
 | a | P = 10 | 2,000,000.00 / 1,200,000.00 / 400,000.00 / 800,000.00 / 720,000.00 / −20,000.00 | 增加；资金剩余 |
+| a2 | A0 = 2,000,000、L0 = 6,000,000、P = 0、F = 0（D1288） | 2,000,000.00 / 400,000.00 / 1,200,000.00 / −800,000.00 / 0.00 / −800,000.00 | 增加；资金剩余（offsets = absent） |
 | b | F = 440,000 | 同样例前 5 项 / 0.00 | 增加；恰好 |
 | f | d = 100 | 同样例前 4 项 / 0.00 / 700,000.00 | 增加；需要 |
 | h | S1 = 20,000,000（恰为 2 倍，合法） | 10,000,000.00 / 6,000,000.00 / 2,000,000.00 / 4,000,000.00 / 600,000.00 / 3,300,000.00 | 增加；需要 |
 | c | S1 = 9,000,000 | −1,000,000.00 / −600,000.00 / −200,000.00 / −400,000.00 / 270,000.00 / −770,000.00 | 减少；资金剩余 |
-| c2 | A0 = 2,000,000、L0 = 6,000,000、S1 = 9,000,000、P = 0、F = 0 | −1,000,000.00 / −200,000.00 / −600,000.00 / 400,000.00 / 0.00 / 400,000.00 | 减少；需要 |
+| c2 | A0 = 2,000,000、L0 = 6,000,000、S1 = 9,000,000、P = 0、F = 0 | −1,000,000.00 / −200,000.00 / −600,000.00 / 400,000.00 / 0.00 / 400,000.00 | 减少；需要（原因句，D1288） |
+| c4 | c2 改 P = 5、d = 40（D1288） | −1,000,000.00 / −200,000.00 / −600,000.00 / 400,000.00 / 270,000.00 / 130,000.00 | 减少；需要（原因句；offsets = present） |
 | c3 | A0 = L0 = 6,000,000、S1 = 9,000,000、P = 0、F = 0 | −1,000,000.00 / −600,000.00 / −600,000.00 / 0.00 / 0.00 / 0.00 | 减少；恰好 |
 | e | S1 = 10,000,000 | 0.00 ×4 / 300,000.00 / −400,000.00 | 不变；资金剩余 |
 | e2 | S1 = 10,000,000、F = 0、d = 100 | 全 0.00 | 不变；恰好 |
@@ -115,7 +117,7 @@ round = 半分远离零（packages/core/src/contracts/exact-decimal.ts:5 的 rou
 | n4 | S1 = 20,000,000.01 | 整组规则 `growth_too_large`，无结果；✦ `blocked`（不在本页范围） | — |
 | n3′ | 线上多一个键、少一个键或附带 `result` | 400，模型调用 0 次 | — |
 
-M = 999,999,999.99。半分三例照“防止打回”（`S73.md:81`）：d1 半分进位、d2 负半分远离零、d3 不足半分舍去；d4、d5 另证 RE 与 ΔL 的同一规则。c 系列说明销售下降时经营资产、经营负债同比例减少（释放资金），c2 为“经营负债减少多于经营资产减少”时下降也需外部融资的反例。
+M = 999,999,999.99。半分三例照“防止打回”（`S73.md:81`）：d1 半分进位、d2 负半分远离零、d3 不足半分舍去；d4、d5 另证 RE 与 ΔL 的同一规则。c 系列说明销售下降时经营资产、经营负债同比例减少（释放资金），c2 为“经营负债减少多于经营资产减少”时下降也需外部融资的反例。销售减少且需外部融资这一格恒有 N > 0 且 |ΔL| > |ΔA|，Claim 在销售句与融资句之间加原因句“经营负债减少得更多，净经营资产反而增加。”（D1288）。
 
 ### 宽度
 
@@ -127,19 +129,20 @@ M = 999,999,999.99。半分三例照“防止打回”（`S73.md:81`）：d1 半
 
 - `sales`：`increase`（ΔS > 0）/ `decrease`（ΔS < 0）/ `unchanged`（ΔS = 0）。
 - `financing`：`need`（E > 0）/ `surplus`（E < 0）/ `none`（E = 0）。
-- 分支格（复算随机段种子 70 见证 8 格）：
+- `offsets`（D1288）：`present`（F + RE > 0）/ `absent`（F = RE = 0），按精确分判定。
+- 分支格（3 × 3 × 2 = 18 格，可达 14 格；复算随机段种子 70 见证全部 14 格，D1288）：
 
-  | sales \ financing | need | surplus | none |
-  | --- | --- | --- | --- |
-  | increase | 样例、f、h、d1、w1 | a、w2 | b、d3 |
-  | decrease | c2、d5、w3 | c、d2 | c3 |
-  | unchanged | **不可达** | e、d4 | e2 |
+  | sales \ financing × offsets | need·present | need·absent | surplus·present | surplus·absent | none·present | none·absent |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | increase | 样例、f、h | d1、w1 | a、w2 | a2 | b | d3 |
+  | decrease | c4 | c2、d5、w3 | c | d2 | 仅复算随机 | c3 |
+  | unchanged | **不可达** | **不可达** | e、d4 | **不可达** | **不可达** | e2 |
 
-  `unchanged × need` 不可达：ΔS = 0 ⇒ N = 0 ⇒ E = −F − RE ≤ 0。测试断言该格不出现。D990 搜索以 8 个可达组合为分支。
+  不可达：ΔS = 0 ⇒ N = 0 ⇒ E = −F − RE ≤ 0，所以 need 两格不可达；surplus·absent 要求 E < 0 而 F = RE = 0；none·present 要求 F + RE > 0 而 E = 0。测试断言这 4 格不出现。D990 结构上界以 14 个可达组合为分支，搜索起点覆盖固定用例见证的 13 格。
 - **三端措辞**（页面 Claim、演示回答、AI 指令同义）：
   - 说：销售收入变动的方向与金额；经营资产、经营负债按销售百分比同比例变动；融资总需求（净经营资产增加）；可动用的金融资产与留存收益增加先满足融资总需求；外部融资额或资金剩余；留存收益增加的算法。
   - 不说：外部融资销售增长比、可持续增长率、内含增长率（不在范围）；融资方式（借款、发股）的选择与资本结构；股利政策的优劣（MA-28）；金融资产、金融负债随销售变动；“融资总需求为负所以需要融资”；资金剩余时的“需要外部融资”；需要外部融资时的“资金剩余”。
-- **单一判定**：两个论断只在 contracts 子路径 `funding-need-forecast-claims.ts` 判定；页面、演示、应用层都调用它（规则 31）。`packages/web/src` 中不出现 `fundingNeedForecastClaims(`（见“调用点”）。
+- **单一判定**：三个论断（D1288 加 `offsets`）只在 contracts 子路径 `funding-need-forecast-claims.ts` 判定；页面、演示、应用层都调用它（规则 31）。`packages/web/src` 中不出现 `fundingNeedForecastClaims(`（见“调用点”）。
 - **Claim 渲染清单**：按 D1253 ②，句子在 `funding-need-forecast-claim-text.ts`（照 `packages/core/src/contracts/dividend-policy-claim-text.ts`：中文 `:36–58`、英文 `:60–82`、教学段导出 `:87`、论断函数 `:129–137`），中英同义。下表即复算 D990 段计长度的原文：
 
   | 分支 | 中文 | 英文 |
@@ -150,6 +153,12 @@ M = 999,999,999.99。半分三例照“防止打回”（`S73.md:81`）：d1 半
   | financing = need | 融资总需求 {N} 先由可动用的金融资产 {F} 和留存收益增加 {RE} 满足，还需外部融资 {E}。 | Available financial assets ({F}) and the increase in retained earnings ({RE}) meet part of the total financing need of {N}; {E} must be raised externally. |
   | financing = surplus | 融资总需求 {N} 减去可动用的金融资产 {F} 和留存收益增加 {RE} 后，资金剩余 {E}，无需外部融资。 | The total financing need of {N}, less available financial assets ({F}) and the increase in retained earnings ({RE}), leaves a surplus of {E}; no external financing is needed. |
   | financing = none | 融资总需求 {N} 恰好由可动用的金融资产 {F} 和留存收益增加 {RE} 满足，外部融资额为 0.00。 | Available financial assets ({F}) and the increase in retained earnings ({RE}) exactly cover the total financing need of {N}; external financing is 0.00. |
+  | 原因句（sales = decrease ∧ financing = need，插在两句之间，D1288） | 经营负债减少得更多，净经营资产反而增加。 | Spontaneous liabilities fall more, so net operating assets rise. |
+  | need ∧ offsets = absent（D1288） | 融资总需求 {N} 全部需外部融资。 | The total financing need of {N} must all be raised externally. |
+  | surplus ∧ offsets = absent（D1288） | 融资总需求为 {N}，资金剩余 {E}，无需外部融资。 | The total financing need of {N} leaves a surplus of {E}; no external financing is needed. |
+  | none ∧ offsets = absent（D1288） | 融资总需求为 {N}，外部融资额为 0.00。 | The total financing need is {N}; external financing is 0.00. |
+
+  上面 need、surplus、none 三行是 `offsets = present` 的句子。
 
   {ΔS}、{E} 用页面金额格式的**绝对值**（方向由“增加 / 减少”“需外部融资 / 资金剩余”表达）；{F}、{RE} 恒非负；{N} 在 `need`、`none` 时恒非负（N = E + F + RE），在 `surplus` 时**带号**（N 可为负，如用例 c、w2），这是唯一带号的占位。
 - **中英教学段**（教学开关开时追加，3 句，逐句同义；PR 附对照表）：
@@ -328,7 +337,7 @@ PR 正文附 `git grep -n -e "calculateFundingNeedForecast(" -e "fundingNeedFore
 | 12 | **走查慢测**：MA 走查步骤与 390 px 矩阵在 CI 通过 | CI 链接 |
 | 13 | **D1253 自查**：往返（冷路径 + 已加载路径）与窄屏量测结果附在 PR 正文 | PR 正文 |
 | 14 | **预算与开工门槛**：开工时首屏余量 ≥ 1,124 B 的 run 链接；预算串通过；若与 ① 先后合并，后合并者在合并结果上重测首屏的 run 链接 | PR 正文、bundle 报告 |
-| 15 | **独立 QA**：走查样例与 a、b、c、c2、e、w2、n4，确认“销售百分比法”“融资总需求”“可动用的金融资产”“留存收益增加”“外部融资额 / 资金剩余”说法正确；c2 的“销售下降仍需外部融资”有说明；n4 的阻断原因可读；另验 n1：结果区无旧结果，✦ 不发请求 | QA 回执 |
+| 15 | **独立 QA**：走查样例与 a、b、c、c2、e、w2、n4，确认“销售百分比法”“融资总需求”“可动用的金融资产”“留存收益增加”“外部融资额 / 资金剩余”说法正确；c2 的“销售下降仍需外部融资”有原因句说明；Claim 由 sales、financing、offsets 三个论断选出（D1288）；n4 的阻断原因可读；另验 n1：结果区无旧结果，✦ 不发请求 | QA 回执 |
 | 16 | **界面可读性 5 条**：见“可读性 · 界面可读性”1–5 | 慢测、组件测试、PR 截图 |
 | 17 | **代码可读性**：见“可读性 · 代码可读性”表（函数 ≤ 80 行、嵌套 ≤ 3、新文件 ≤ 250 行、`hundredths` 副本数不增加、命名与键集合） | PR 正文、评审 |
 | 18 | **DoD**：逐条勾选（含 D1223 ②③④、D1228、D1230、D1231、D1253 ①②）；PR 正文与耗时照 FAMA-68 | PR 正文 |
