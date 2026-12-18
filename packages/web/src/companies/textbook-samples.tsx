@@ -8,12 +8,10 @@ import {
 } from "@erp/core/contracts/demo-textbook";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { CompanyKey, CompanyText } from "../ui/company-labels.ts";
-import { type RowShared, TextbookSampleRow } from "./textbook-sample-row.tsx";
+import { NOTICE, type RowShared, TextbookSampleRow } from "./textbook-sample-row.tsx";
 import { generateFailureText, useGenerateTextbook, useTextbookCatalogue } from "./use-companies.ts";
 import { type Blocked, useTextbookHost } from "./use-textbook-host.ts";
 
-/** The notice every disabled "Open" is described by (TBLINK-01, D960). */
-const NOTICE = "textbook-notice";
 /** The table's columns, which section and chapter headers span. */
 const COLUMNS = 5;
 
@@ -35,6 +33,17 @@ function hostsBySample(catalogue: TextbookCatalogueDto | undefined) {
   return hosts;
 }
 
+/** The notice's sentence saying why no sample may link, which every row's blocked ✦ repeats. */
+function noticeSentence(blocked: Blocked, code: string, t: CompanyText): string {
+  const sentences: Record<Blocked, string> = {
+    loading: t("tb.loadingCompany"),
+    unlisted: t("tb.unlistedCompany", { code }),
+    missing: t("tb.missingCompany", { code }),
+    failed: t("master.error"),
+  };
+  return sentences[blocked];
+}
+
 /**
  * FAMA-02b (D842), FAMA-09 (D880): one click creates the next three sandbox `TBnn` companies that
  * together hold all seven samples. The table lists every sample with the company holding it, the
@@ -49,6 +58,7 @@ export function TextbookSamples({
   const catalogue = useTextbookCatalogue();
   const hosts = hostsBySample(catalogue.data);
   const { selected, active, away, blocked, more } = useTextbookHost(companies, catalogue);
+  const notice = blocked && noticeSentence(blocked, selected ?? "", t);
   // MA-4's row opens its highest host (hosts are highest first), so that host decides the hint (D886).
   const legacy = catalogue.data?.hosts.find(({ samples }) => samples.includes("MA-4"))?.legacy;
   return (
@@ -80,7 +90,7 @@ export function TextbookSamples({
               key={section.section}
               section={section}
               hosts={hosts}
-              row={{ active, legacy, blocked: blocked && NOTICE, away, ...shared }}
+              row={{ active, legacy, notice, away, ...shared }}
             />
           ))}
         </table>
@@ -192,7 +202,7 @@ function GenerateSamples({
  * TBLINK-01 (D960): one sentence above the catalogue while no sample may link, and the way out —
  * loading (none), a `?company=` not on the pages loaded so far (load the next page), one no page has
  * (focus the app bar's company select), or a failed read (retry). Only the last two are errors.
- * The sentence alone carries the id every disabled "Open" is described by.
+ * The sentence (`noticeSentence`) alone carries the id every disabled "Open" is described by.
  */
 function TextbookNotice({
   blocked,
@@ -209,17 +219,17 @@ function TextbookNotice({
 }) {
   const error = blocked === "missing" || blocked === "failed";
   const choose = () => document.getElementById("workspace-company")?.focus();
-  // Each state's sentence, then its button's label and action (none while loading).
-  const notices: Record<Blocked, [sentence: string, label?: string, run?: () => void]> = {
-    loading: [t("tb.loadingCompany")],
-    unlisted: [t("tb.unlistedCompany", { code }), t("master.loadMore"), more],
-    missing: [t("tb.missingCompany", { code }), t("tb.chooseCompany"), choose],
-    failed: [t("master.error"), t("master.retry"), retry],
+  // Each state's button label and action (none while loading).
+  const actions: Record<Blocked, [label?: string, run?: () => void]> = {
+    loading: [],
+    unlisted: [t("master.loadMore"), more],
+    missing: [t("tb.chooseCompany"), choose],
+    failed: [t("master.retry"), retry],
   };
-  const [sentence, label, run] = notices[blocked];
+  const [label, run] = actions[blocked];
   return (
     <MessageBar tone={error ? "danger" : "info"} role={error ? "alert" : "status"}>
-      <span id={NOTICE}>{sentence}</span>{" "}
+      <span id={NOTICE}>{noticeSentence(blocked, code, t)}</span>{" "}
       {run && (
         <button type="button" className="btn btn-secondary btn-sm" onClick={run}>
           {label}

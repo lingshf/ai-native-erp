@@ -1,10 +1,20 @@
 // FAMA-16 (D935 AC3): the bank reconciliation page by keyboard alone, and every field's bound N
 // passing and N+1 refused on the page — the same rule the HTTP and unit tests hold at their layers.
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
-import { bankReconciliationZh as zh } from "../src/bank/bank-reconciliation-labels.ts";
+import {
+  bankReconciliationEn as en,
+  bankReconciliationZh as zh,
+} from "../src/bank/bank-reconciliation-labels.ts";
+import {
+  type BlockedExplain,
+  expectActivationIgnored,
+  expectBlockedAndDescribed,
+  expectPanelClosesWhenBlocked,
+  type Language,
+} from "./asset-interpret-blocked-support.ts";
 import {
   at,
   explain,
@@ -13,6 +23,7 @@ import {
   press,
   tab,
   tabTo,
+  type Text,
   type,
 } from "./bank-reconciliation-support.ts";
 import { bodies, serve } from "./cvp-stub.ts";
@@ -71,7 +82,7 @@ describe("bank reconciliation by keyboard (FAMA-16)", () => {
       zh["bankReconciliation.issue.invalid_decimal"],
     );
     expect(book.getAttribute("aria-invalid")).toBe("true");
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 });
 
@@ -102,11 +113,11 @@ describe("bank reconciliation field bounds (FAMA-16)", () => {
     type(n);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(statement()).toBeTruthy();
-    expect(explain(zh).disabled).toBe(false);
+    expect(explain(zh).getAttribute("aria-disabled")).toBeNull();
     type(over);
     expect(screen.getByRole("alert").textContent).toBe(zh[`bankReconciliation.issue.${code}`]);
     expect(statement()).toBeNull();
-    expect(explain(zh).disabled).toBe(true);
+    expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("refuses a memo of spaces only", async () => {
@@ -117,5 +128,38 @@ describe("bank reconciliation field bounds (FAMA-16)", () => {
     input("企业已收、银行未收 第 1 笔：摘要").focus();
     type("   ");
     expect(screen.getByRole("alert").textContent).toBe(zh["bankReconciliation.issue.invalid_memo"]);
+  });
+});
+
+const blockedExplain = (language: Language, t: Text): BlockedExplain => ({
+  language,
+  label: t["bankReconciliation.explain"],
+  reasonId: "bank-reconciliation-blocked",
+  reason: `${t["bankReconciliation.incomplete"]} ${t["bankReconciliation.explainBlocked"]}`,
+});
+
+describe.each([
+  ["zh", zh],
+  ["en", en],
+] as const)("bank reconciliation's blocked ✦ in %s (UI-18, D1277)", (language, t) => {
+  it("is reached by Tab, described by its reason, and ignores Enter and click", async () => {
+    at("");
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("button", { name: t["bankReconciliation.sample"] });
+    const page = blockedExplain(language, t);
+    expectActivationIgnored(page, expectBlockedAndDescribed(page));
+  });
+
+  it("closes the open panel when an amount becomes 0", async () => {
+    serve();
+    prefer(language, false, "red");
+    render(<App />);
+    await screen.findByRole("table", { name: t["bankReconciliation.bookSide"] });
+    const amount = document.getElementById("bank-reconciliation-bankDebitsNotBooked-2-amount");
+    await expectPanelClosesWhenBlocked(blockedExplain(language, t), () =>
+      fireEvent.change(amount as HTMLElement, { target: { value: "0" } }),
+    );
   });
 });
