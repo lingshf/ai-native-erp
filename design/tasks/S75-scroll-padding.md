@@ -36,11 +36,12 @@ scroll-padding-top: var(--appbar-h);
 - **效果**：根滚动容器的“可见区”顶边下移 `--appbar-h`。浏览器滚入目标（`scrollIntoView` 的任意 `block`、聚焦滚动、`#id` 锚点）时，目标顶边至少停在顶栏下方。手动滚动、滚动条与页面总高度不变。
 - **为什么不用 `scroll-margin-top`**：那要加在每个可能被滚到的元素上（输入、按钮、表格行……），规则多、易漏；`scroll-padding` 一处覆盖全站。
 - **不处理**：✦ 面板内部、侧栏内部、表格容器内部的滚动（各自容器，顶部没有遮挡物）；`position: fixed` 的 ✦ 面板对主内容的横向遮挡（另有 UI-22 布局规则）。
+- **≤ 760 px 的导航带不在本项**：D1284 ⑦ 追加，TL 裁定。窄屏规则（`shell.css:409`–`:425`）把侧栏变为顶栏下的一条横向导航带，但不撤销 `.sidebar` 的 `position: sticky; top: var(--appbar-h)`（`shell.css:277`–`:279`）。这条导航带 TL 实测高约 117 px，同样粘顶。因此 ≤ 760 px 时，目标停在 `--appbar-h` 下方，仍可能被导航带盖住（遮挡区共约 165 px，≤ 679 px 时约 213 px）。本项在 ≤ 760 px 只保证“在顶栏之下”；导航带遮挡记为 [Backlog 23](S75.md#s75-期间新增的-backlog-项d1286)，另行处理。≥ 761 px 侧栏在左栏，不遮挡主内容，须完全修好。
 
 ## 要求
 
 1. **一条声明**：只在 `base.css` 的 `html` 规则中加 `scroll-padding-top: var(--appbar-h);`，加一行注释“D1284：滚入视口的目标停在粘顶顶栏下方（Backlog 22）”。不新增选择器、不新增媒体查询、不改 `--appbar-h`。
-2. **全宽度生效**：1280 px（顶栏 48 px）与 390 px（顶栏 96 px）都由同一条声明覆盖。
+2. **全宽度生效**：1280 px（顶栏 48 px）与 390 px（顶栏 96 px）都由同一条声明覆盖。≤ 760 px 只要求目标在顶栏之下，不要求避开粘顶导航带（D1284 ⑦），也不为此改 `scroll-padding-top` 的取值。
 3. **不改变静止版面**：页面首次加载时的滚动位置（0）、页面总高度、粘顶元素位置都不变；Demo 截图不受影响（截图不依赖滚入定位，捕获脚本若用 `scrollIntoView` 定位截图区域，截图中目标会下移到顶栏之下——这是预期变化，见“给版本管理”）。
 4. **不加 JS**：不在任何组件里补偿顶栏高度；已有的 `queue-view.tsx:9` 不改。
 
@@ -53,19 +54,21 @@ scroll-padding-top: var(--appbar-h);
 | s1 | 390 zh red | 打开一个高于 3 个视口的页面（开发选定并在测试注释写明理由，例如 MA-29 资金需要量预测载入样例后的页面，或总账查询的长列表）；滚到页底；对页面上方第一个输入调用 `focus()` | 该输入 `getBoundingClientRect().top ≥ --appbar-h`（= 96）且在视口内（`expectInViewport`） |
 | s2 | 390 en green | 同 s1，改用键盘：滚到页底后 Shift+Tab 回到上方第一个输入 | 同 s1 |
 | s3 | 760 zh green | 同 s1（顶栏 48） | `top ≥ 48` |
+| s3′ | 761 zh green | 同 s1（顶栏 48，侧栏在左栏） | `top ≥ 48` 且目标整框在视口内、不与任何粘顶或固定元素相交（≥ 761 px 完全修好；D1284 ⑦） |
 | s4 | 1280 en red | 对页面下方一个元素调用 `scrollIntoView({ block: "start" })` | `top` = `--appbar-h` ± 1（不是 0） |
 | s5 | 390 zh red | 打开 ✦ 面板后按 Tab 在面板内移动 | 面板标题与“收起”在顶栏下、视口内且面板自身不滚动（复用 `expectPanelChrome`，`packages/infra/test/support/ai-interpret-layout.ts:104`–`:124`，它读 `--appbar-h`） |
 | s6 | 390 zh red | 页面首次加载 | `document.scrollingElement.scrollTop === 0`；`document.documentElement.scrollWidth ≤ 390`（`expectNoOverflow`，`ai-interpret-layout.ts:77`） |
 
 - s1–s4 须在 base 上失败、在 head 上通过（沿用 D968 的做法）：PR 正文贴 base 上 s1 与 s4 的失败信息各一次（预期 s1 `top < 96`、s4 `top = 0`）。
 - 测试读 `--appbar-h` 的计算值，不写死 48 / 96。
+- s1–s3（≤ 760 px）只断言“在顶栏之下”，不断言避开导航带，也不得为了通过测试而挑选导航带恰好不遮挡的目标位置；s3′ 与 s4（≥ 761 px）断言完全可见（D1284 ⑦）。s3′ 也须在 base 上失败。
 - 新测试文件在 `scripts/test-shard-weights.json` 末尾加键；权重先按同类 GUI 文件估，Full 实测后按 D1282 v6 口径（`vitest.json` 的 endTime − startTime 取整）更新。
 - 测试函数 ≤ 80 行；文件 ≤ 200 行。
 
 ## 真实 Chrome 自查（D1253 ①）
 
 **窄屏：适用**。DevTools 设备模式 390 与 760 px，中英各一次：
-- 在一个长页面上滚到页底，Shift+Tab 回到上方字段：字段完整出现在顶栏之下；
+- 在一个长页面上滚到页底，Shift+Tab 回到上方字段：字段顶边在顶栏之下。≤ 760 px 时字段可能仍被粘顶导航带盖住，这是已知情况（Backlog 23），截图如实呈现即可，不另修；
 - 在待转队列（`business-events`）窄屏下 Tab 到操作列按钮：横向露出行为与改前相同（`queue-view.tsx:9`）；
 - 打开 ✦ 面板，面板内 Tab 与滚动与改前相同。
 
@@ -77,8 +80,8 @@ scroll-padding-top: var(--appbar-h);
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| v1 | 390、760、1280 px：聚焦、Shift+Tab 与 `scrollIntoView` 滚入的目标顶边 ≥ `--appbar-h`，且在视口内（s1–s4） | GUI 测试 |
-| v2 | s1–s4 在 base 上失败、在 head 上通过；PR 贴 base 失败信息 | PR 正文 |
+| v1 | ≤ 760 px（390、760）：聚焦、Shift+Tab 滚入的目标顶边 ≥ `--appbar-h`，即在顶栏之下（s1–s3），不要求避开粘顶导航带（D1284 ⑦，Backlog 23）；≥ 761 px（761、1280）：目标顶边 ≥ `--appbar-h`，整框在视口内且不被任何粘顶或固定元素遮挡（s3′、s4） | GUI 测试 |
+| v2 | s1–s4 与 s3′ 在 base 上失败、在 head 上通过；PR 贴 base 失败信息 | PR 正文 |
 | v3 | 首次加载滚动位置为 0，页面不横向溢出；✦ 面板标题与“收起”在顶栏下且面板自身不滚动（s5、s6） | GUI 测试 |
 | v4 | 改动只有 `base.css` 一条声明 + 一行注释；`git grep -n -E "scroll-(padding\|margin)" <head> -- packages/web/src` 恰 1 行 | PR 正文 |
 | v5 | 既有顶栏、✦ 面板与 FA-36 走查用例不改断言且通过 | CI |
@@ -90,8 +93,8 @@ scroll-padding-top: var(--appbar-h);
 **独立 QA 需要的理由**：一条全局 CSS 改变所有页面的滚入定位；键盘可用性的结论依赖真实浏览器。
 
 **QA 范围**（真实 Chrome）：
-- **q1**：390 px 中英、红绿：两个长页面（一个计算器、一个列表）滚到底后 Shift+Tab 往回，字段都在顶栏下完整可见。
-- **q2**：760 与 1280 px：同 q1，顶栏 48 px。
+- **q1**：390 px 中英、红绿：两个长页面（一个计算器、一个列表）滚到底后 Shift+Tab 往回，字段顶边都在顶栏之下。被粘顶导航带盖住属已知情况（Backlog 23），记为观察，不判不通过。
+- **q2**：760 px 同 q1（顶栏 48 px，导航带同上）；1280 px 同 q1，并且字段须完整可见、不被任何粘顶元素遮挡。
 - **q3**：390 px 打开 ✦ 面板、滚动侧栏、在待转队列横向 Tab，行为与改前一致。
 - **q4**：首屏加载、手动滚动、页底留白与改前一致（不出现额外空白）。
 
@@ -122,9 +125,9 @@ scroll-padding-top: var(--appbar-h);
 
 ## 可读性
 
-1. **在视口内**：滚入目标不被遮挡（v1）；这是本项的界面可读性目标。
+1. **在视口内**：≥ 761 px 滚入目标不被遮挡；≤ 760 px 只保证不被顶栏遮挡，导航带遮挡进 Backlog 23（v1，D1284 ⑦）。
 2. **中英、红绿**：s1–s4 覆盖四种组合；不写颜色值。
-3. **键盘**：Shift+Tab 往回聚焦的目标完整可见（s2）。
+3. **键盘**：Shift+Tab 往回聚焦的目标在顶栏之下（s2）；≥ 761 px 完整可见（s3′）。
 4. **代码**：
    - CSS 只加一条声明 + 一行注释；`base.css` 今 63 行，改后 ≤ 65 行。
    - 新测试文件 ≤ 200 行、每个函数 ≤ 80 行、嵌套 ≤ 3 层；`expectInViewport` 不复制（移到共用处或导入），PR 写明“新增重复 0 处”。
@@ -141,4 +144,4 @@ scroll-padding-top: var(--appbar-h);
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1284 | S75 ① 滚动定位不再停在顶栏下（Backlog 22）：<br>① 在 `theme/base.css` 既有 `html` 规则中加 `scroll-padding-top: var(--appbar-h)`，随 ≤ 679 px 的 96 px 自动变化；不新增选择器、不加 JS、不用 `scroll-margin`；<br>② 只作用于文档根滚动；侧栏、✦ 面板、表格容器的内部滚动不在范围；<br>③ 验收：390、760、1280 px 下聚焦、Shift+Tab 与 `scrollIntoView` 的目标顶边 ≥ `--appbar-h`，新 GUI 测试在 base 上失败、head 上通过；首次加载与静止版面不变；<br>④ 预算：首屏 JS ±0（基线 126,264 B）；`assets/index.css` ≤ +32 B（估算 +12 B），超出即停；<br>⑤ 独立 QA 需要（q1–q4）；D1253 ① 窄屏适用、往返不适用；<br>⑥ TL 已裁定通过 | 界面 | 本书；[S74 Backlog 22](S74.md#s73-末新增的-backlog-项d1275)；D1279、D1281；D1231；D1276 ② |
+| D1284 | S75 ① 滚动定位不再停在顶栏下（Backlog 22）：<br>① 在 `theme/base.css` 既有 `html` 规则中加 `scroll-padding-top: var(--appbar-h)`，随 ≤ 679 px 的 96 px 自动变化；不新增选择器、不加 JS、不用 `scroll-margin`；<br>② 只作用于文档根滚动；侧栏、✦ 面板、表格容器的内部滚动不在范围；<br>③ 验收：390、760、1280 px 下聚焦、Shift+Tab 与 `scrollIntoView` 的目标顶边 ≥ `--appbar-h`，新 GUI 测试在 base 上失败、head 上通过；首次加载与静止版面不变；<br>④ 预算：首屏 JS ±0（基线 126,264 B）；`assets/index.css` ≤ +32 B（估算 +12 B），超出即停；<br>⑤ 独立 QA 需要（q1–q4）；D1253 ① 窄屏适用、往返不适用；<br>⑥ TL 已裁定通过；<br>⑦ **追加（TL 裁定）**：≤ 760 px 时 `.sidebar` 仍粘顶于 `top: var(--appbar-h)`（`shell.css:277`–`:279`，窄屏规则 `:419`–`:425` 未撤销），横向导航带约 117 px，聚焦目标仍可能落在它下面。所以 ≤ 760 px 的 v1 与 s1–s3 只要求“在顶栏之下”；≥ 761 px 须完全修好（新增 s3′，s4 同）。导航带遮挡（约 165–213 px）列为 Backlog 23（D1286），不在本项处理，也不为此改 `scroll-padding-top` | 界面 | 本书；[S74 Backlog 22](S74.md#s73-末新增的-backlog-项d1275)；D1279、D1281；D1231；D1276 ② |
