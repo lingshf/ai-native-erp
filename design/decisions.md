@@ -30,7 +30,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 
 | 编号 | 类型 | 摘要（仅表行） | 位置 |
 | --- | --- | --- | --- |
-| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) 等 6 处 |
+| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) 等 4 处 |
 | D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:203](roadmap.md)；[design/roadmap.md:223](roadmap.md) 等 4 处 |
 | D3 | 表 | 4173 原账套不动 | [design/reviews/M0.md:37](reviews/M0.md)；[design/roadmap.md:204](roadmap.md)；[design/roadmap.md:224](roadmap.md) 等 4 处 |
 | D4 | 表 | 存储与迁移版本 | [design/reviews/M0.md:38](reviews/M0.md) |
