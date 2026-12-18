@@ -1,0 +1,106 @@
+# S74 ⑤：Demo 自测进 CI、FA 走查分片权重
+
+- **来源**：[S74](S74.md) 有序 Backlog ⑤（D1274），即 Backlog 16（#1117 评审 N3）与 [S73 Backlog 14](S73.md)（#1102 评审 N5）；设计决定 D1282。
+- **负责与验收**：版本管理负责实现（S74.md:64，不占开发位）；评审兼验收，**不需要独立 QA**（CI 运行记录即证据，S74.md:46）。
+- **冲突域**：
+  - 改：`.github/workflows/ci.yml`；`scripts/ci.ts`；`packages/infra/test/tooling/ci.test.ts`；`scripts/test-shard-weights.json` 中 FA 走查一行。
+  - 只读：`docs/demo/*/scripts/`。**不改 `docs/demo/**`**（含 v0.48.0 的自测脚本），不改 `.github/workflows/full.yml`，不改业务代码。
+  - 与 S74 其他项：①②④⑥ 已合并；③（#1126）只改两个计算器页面，不相交。`scripts/test-shard-weights.json` 若与他人同时改，后合并者 rebase。
+- **基线**：main `311e1de`（#1125 合并后）。凡描述现有代码的句子都附 `311e1de` 上核对过的 `path:line`（规则 18）；开工与 rebase 时在实际 base 上重核，不符时停下报 PO。
+- **PR 正文第一行**：“任务书：`design/tasks/S74-demo-selftest-ci.md` @ `<main 上的提交>`”（规则 22）。
+- **适用规则**：规则 1–39；先 plan 模式。
+
+## 来由（`311e1de` 上核对）
+
+- **16**：`docs/demo/<版本>/scripts/*.selftest.mjs` 只在门 1 本地运行（`docs/demo/v0.48.0/scripts/README.md:84`–`:85` 的 `node --test …`）；`git grep selftest -- .github` 无结果。门 2 期间改过的脚本是否仍通过自测，只有本地记录可依。
+- **14**：`scripts/test-shard-weights.json:287` 的 `textbook-walkthrough-fa-gui.slow.test.ts` 记 94,957 ms；Full 49966766556 实测 119,237 ms。分片按权重排，权重过低使该分片偏长。
+- **现状事实**：
+  - 当前最大版本目录 `docs/demo/v0.48.0/scripts/` 有 4 个自测：`capture`、`screen`、`shoot-guard`、`window-commands`。共 64 个 `*.selftest.mjs` 分布在各版本目录中，按目录名字典序 `v0.9.0` 排在 `v0.48.0` 之后。
+  - 自测只 import `node:` 内置模块与相对路径（`capture.selftest.mjs:5–11` 等），不需要 `npm ci`。
+  - `capture.selftest.mjs:47` 以 `http://127.0.0.1:1` 驱动假浏览器，不起 Chrome、不起服务器。
+  - `window-commands.selftest.mjs:81–83` 用 `pwsh` 调 `window-commands.ps1`，后者 `:108` 调 `Get-CimInstance Win32_Process`，**只在 Windows 上可用**；该自测监听 6798（`:247`），不碰 4410 / 4173。
+  - CI 结论由 `verify` job 汇总（`ci.yml:153`–`:176`，`needs: [plan, checks, shards]`）；判定在 `scripts/ci.ts:341` `verifyProblems`，各 job 结果经 `ci.ts:525`–`:526` 的环境变量读入。
+  - `scripts/ci.ts` 顶层只 import `node:` 模块（`:1`–`:4`），vitest 在 `:152` 惰性 import，因此新子命令在未 `npm ci` 的 runner 上可运行。
+
+## 要求
+
+### 16：当前版本的 Demo 自测进 CI
+
+1. **子命令** `node scripts/ci.ts demo-selftests`：
+   - 选出**当前版本**：`docs/demo/` 下按**语义版本**（不是字典序）最大、且 `scripts/` 内有至少一个 `*.selftest.mjs` 的目录。选择逻辑写成导出的纯函数（输入目录名与各目录的自测文件列表）。
+   - 第一行输出 `demo selftests: <版本> (<n> files)`，随后逐行列出文件。
+   - 以 `node --test <全部文件>` 一次运行，退出码原样传出。
+   - 没有任何符合的目录、或选中目录 0 个文件 → 退出非 0，说明原因。
+   - **只跑当前版本**。旧版本目录是历史证据，不跑、不维护。`scripts/demo/selftest-*` 不在本项范围。
+2. **新 job `demo-selftest`**（`ci.yml`）：
+   - `runs-on: windows-latest`。理由：`window-commands.ps1:108` 依赖 Windows CIM；门 1 也在 Windows 上运行，平台一致。
+   - 步骤只有 checkout、setup-node（与其他 job 相同的 `26.x`）、运行子命令；**不 `npm ci`、不装浏览器、不起应用**。
+   - `timeout-minutes: 10`（同其他 job）。
+   - 每次 CI 都跑，**不加路径过滤**（release 在 Sprint 中新建 `v0.49.0` 目录时自动切换，不用改 CI）。
+3. **汇总**：`verify` 的 `needs` 加 `demo-selftest`；`VerifyState.results` 加该 job，要求 `success`；`failure`、`cancelled`、`skipped`、缺失都使 `verify` 失败。
+4. **失败即红，不靠放宽变绿**：
+   - CI 上某个自测失败、而本地 Windows 门 1 通过：停下报 TL 与 PO，不改 `docs/demo/**`，不跳过该文件。
+   - 若失败原因是 `window-commands` 的期限超时：报 TL 裁定是否在 job 设 `ERP_SELFTEST_SCALE`（`window-commands.selftest.mjs:72`），不自行设置。
+5. **耗时**：`demo-selftest` 与 shards 并行，**墙钟不得超过同一次运行中最长的 shard job**。超出则停下报 TL（再议路径过滤），不改此判据。
+
+### 14：FA 走查分片权重
+
+6. 只改 `scripts/test-shard-weights.json` 中 `packages/infra/test/http/textbook-walkthrough-fa-gui.slow.test.ts` 一行。
+   - 取值：main 上**最近一次推送触发的绿色 Full** 中该文件的耗时（ms，取整），来自该 run 的 `vitest-shard-*` artifact 的 `vitest.json`。按日志 “Tested commit” 行核对被测提交。
+   - **不运行 `node scripts/ci.ts weights`**：它会重写整个文件。
+   - PR 正文写 run id、artifact 名、原值 94,957 与新值。
+7. 同一 Full 中其他 `textbook-walkthrough-*` 键的实测值与记录值列成表附在 PR 正文，**不改**；如有明显偏差，报 PO 记入 Backlog。
+
+## 测试（`packages/infra/test/tooling/ci.test.ts`，不新增测试文件，因此不新增权重键）
+
+| # | 用例 |
+| --- | --- |
+| t1 | 版本选择按语义版本：`v0.9.0`、`v0.48.0`、`v0.10.0` → `v0.48.0` |
+| t2 | 最大版本目录没有自测时跳过它，选下一个有自测的目录 |
+| t3 | 没有任何符合的目录 → 报错（子命令退出非 0） |
+| t4 | `verifyProblems`：`demo-selftest` 为 `failure`、`cancelled`、`skipped`、缺失时各报一条问题；`success` 时无问题。`all=false` 与 `all=true` 两条路径都覆盖 |
+| t5 | 现有 `verifyProblems` 用例更新为含新 job 后仍通过 |
+
+## 自查（PR 正文逐条附证据）
+
+- 本地 Windows 运行 `node scripts/ci.ts demo-selftests`，输出首行为 `demo selftests: v0.48.0 (4 files)`，且 `node --test` 全部通过。
+- **不在 Demo 窗口内运行**（规则 16）。窗口期间所有本地 Node 进程都停，证据取 CI。
+
+## 验收
+
+| # | 标准 | 证据 |
+| --- | --- | --- |
+| v1 | PR 自身的 CI 中 `demo-selftest` 在 `windows-latest` 上成功，日志首行为 `demo selftests: v0.48.0 (4 files)`，`node --test` 汇总 0 失败 | CI run 链接 |
+| v2 | `verify` 的 `needs` 含 `demo-selftest`，t4 通过 | diff、CI |
+| v3 | job 步骤无 `npm ci`、无浏览器安装、无应用启动；日志中无 4410 / 4173 监听 | diff、job 日志 |
+| v4 | `demo-selftest` 墙钟 ≤ 同一 run 最长 shard job；两数写进 PR 正文 | CI run |
+| v5 | t1–t3 通过（语义版本，非字典序） | CI |
+| v6 | 权重文件 diff 只有 FA 走查一行，新值等于所引 Full 实测；`node scripts/ci.ts weights-check` 在 CI 通过 | diff、Full run 链接 |
+| v7 | `docs/demo/**`、`full.yml`、`packages/web/**`、`packages/core/**` 无改动 | `git diff --stat` |
+| v8 | 失败即红的证明：t4 的 `failure` 用例，加上子命令退出码原样传出的单测（注入失败的运行结果） | CI |
+
+## 首屏与 bundle
+
+不进 bundle：只改 CI、`scripts/` 与测试。Bundle measure 照常运行，预期 `--first-screen 0`，不需要 `--route` / `--chunk` 参数。
+
+## AI 与界面
+
+不适用：不改界面、文案与 ✦。
+
+## 防止打回
+
+- 当前版本按**语义版本**选，不能用目录名字典序（`v0.9.0` > `v0.48.0`）。
+- 不改 `docs/demo/**`；CI 自测失败时停下报告，不跳过、不放宽。
+- 权重只改一行，不整文件重生成。
+- `verify` 对新 job 的 `skipped` 也判失败：此 job 不受 `plan` 的 `all` 输出影响，总要运行。
+
+## 给版本管理
+
+- v0.49.0 候选新建 `docs/demo/v0.49.0/` 后，CI 自动改跑该目录的自测。若新目录的自测在 CI 上失败，候选 PR 就是红的，须在门 2 前修好。
+- 门 1 的“各 selftest 通过”此后可以引用 CI 运行记录；本地运行仍作为窗口前检查。
+
+## 决定
+
+| 决定 | 内容 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| D1282 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本**的 Demo 自测，当前版本 = `docs/demo/` 下按语义版本最大、且有 `scripts/*.selftest.mjs` 的目录；由 `node scripts/ci.ts demo-selftests` 选出并以 `node --test` 一次运行，没有可跑的文件即失败；旧版本目录与 `scripts/demo/selftest-*` 不跑；<br>② 新 job `demo-selftest` 运行在 `windows-latest`（`window-commands.ps1:108` 依赖 Windows CIM，与门 1 平台一致），不 `npm ci`、不装浏览器、不起应用，每次 CI 都跑、不加路径过滤；<br>③ `verify` 要求该 job 为 `success`，其他结果一律失败；<br>④ CI 自测失败时不改 `docs/demo/**`、不跳过；期限超时是否设 `ERP_SELFTEST_SCALE` 由 TL 裁定；<br>⑤ 墙钟不超过同一 run 最长 shard job，超出停下报 TL；<br>⑥ 分片权重只改 FA 走查一行，取 main 最近一次推送触发的绿色 Full 实测值，不整文件重生成；其他走查键只报告不改；<br>⑦ 版本管理负责，评审兼验收，不需要独立 QA | CI | 本文；S74.md ⑤ 行；#1117 评审 N3；#1102 评审 N5；TL 裁定（负责人与 D 号） |
