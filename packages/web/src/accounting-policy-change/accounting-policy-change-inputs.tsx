@@ -32,6 +32,7 @@ const groups = [
   readonly AccountingPolicyChangeField[],
 ])[];
 
+/** A rate runs from 0; every other number is a signed difference (D1280 ①: the full keyboard). */
 const isRate = (field: NumberField) => field === "taxRate" || field === "reserveRate";
 
 /** A number field's problem; differences run from −999,999,999.99 and rates from 0. */
@@ -88,7 +89,7 @@ function NumberInput({ field, ...shown }: Shown & { field: NumberField }) {
       <label htmlFor={id}>{t(`apc.${field}`)}</label>
       <input
         id={id}
-        inputMode="decimal"
+        inputMode={isRate(field) ? "decimal" : "text"}
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${id}-issue` : undefined}
         value={state.form[field]}

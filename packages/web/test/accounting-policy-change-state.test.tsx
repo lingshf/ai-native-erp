@@ -18,11 +18,13 @@ import {
   expectReblocked,
   explain,
   fill,
+  fixReason,
   input,
   issueOf,
   lowerCumulative,
   markImpracticable,
   mendEarlier,
+  missingReason,
   notComputed,
   open,
   openAndSend,
@@ -75,7 +77,7 @@ describe("FAMA-69 ✦ state table", () => {
 
   it("an empty form blocks a closed ✦ with the reason; clicks open nothing", async () => {
     const fetcher = await open();
-    expectReblocked(zh["apc.incomplete"]);
+    expectReblocked(missingReason("practicable"));
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
@@ -130,7 +132,7 @@ describe("FAMA-69 ✦ state table", () => {
     expect(stale()).toBe("");
     expect(issueOf("earlierDifference")).toBe(zh["apc.issue.invalid"]);
     expect(effect()).toEqual([]);
-    expect(explain().title).toBe(zh["apc.fixFields"]);
+    expect(explain().title).toBe(fixReason("earlierDifference"));
   });
 
   it("legal edit, case a: A0 −900,000 and A1 100,000 turn the cumulative effect negative", async () => {
@@ -159,7 +161,7 @@ describe("FAMA-69 ✦ state table", () => {
     expect(effect()).toEqual([]);
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(input("earlierDifference"));
-    expectReblocked(zh["apc.incomplete"]);
+    expectReblocked(missingReason("earlierDifference"));
     mendEarlier();
     expect(usable()).toBe(true);
     fireEvent.click(explain());
@@ -176,7 +178,7 @@ describe("FAMA-69 ✦ state table", () => {
     expect(effect()).toEqual([]);
     expect(panel()).toBeNull();
     expect(explain().getAttribute("aria-expanded")).toBe("false");
-    expectReblocked(zh["apc.incomplete"]);
+    expectReblocked(missingReason("earlierDifference"));
     explain().focus();
     press("Enter");
     expect(panel()).toBeNull();

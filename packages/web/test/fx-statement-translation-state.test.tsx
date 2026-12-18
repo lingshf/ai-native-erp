@@ -15,9 +15,11 @@ import {
   explain,
   fill,
   fivePlaceRate,
+  fixReason,
   input,
   issueOf,
   mendAssets,
+  missingReason,
   open,
   openAndSend,
   panel,
@@ -69,7 +71,7 @@ describe("FAMA-63 ✦ state table", () => {
 
   it("an empty form blocks a closed ✦ with the reason; clicks open nothing", async () => {
     const fetcher = await open();
-    expectReblocked(zh["fst.incomplete"]);
+    expectReblocked(missingReason("totalAssets"));
     expect(sentBodies(fetcher)).toHaveLength(0);
   });
 
@@ -114,7 +116,7 @@ describe("FAMA-63 ✦ state table", () => {
     expect(stale()).toBe("");
     expect(issueOf("closingRate")).toBe(zh["fst.issue.invalidRate"]);
     expect(statement()).toEqual([]);
-    expect(explain().title).toBe(zh["fst.fixFields"]);
+    expect(explain().title).toBe(fixReason("closingRate"));
   });
 
   it("i: A cleared closes the open panel, keeps focus and blocks ✦ until mended", async () => {
@@ -123,7 +125,7 @@ describe("FAMA-63 ✦ state table", () => {
     clearAssets();
     expect(panel()).toBeNull();
     expect(document.activeElement).toBe(input("totalAssets"));
-    expectReblocked(zh["fst.incomplete"]);
+    expectReblocked(missingReason("totalAssets"));
     mendAssets();
     expect(usable()).toBe(true);
     fireEvent.click(explain());

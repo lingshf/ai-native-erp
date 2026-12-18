@@ -1,6 +1,7 @@
 import {
   type AccountingPolicyChangeField,
   type AccountingPolicyChangeFieldCode,
+  type AccountingPolicyChangeFieldIssue,
   type AccountingPolicyChangeInput,
   accountingPolicyChangeFieldIssues,
   accountingPolicyChangeFields,
@@ -30,6 +31,19 @@ export const fa36Form: AccountingPolicyChangeForm = {
 };
 
 /**
+ * Every field's problem as the core found it, `required` included, keyed in Tab order (D1280 ③);
+ * `issues` are the marked ones among them.
+ */
+export type FieldCodes = ReadonlyMap<AccountingPolicyChangeField, AccountingPolicyChangeFieldCode>;
+
+const byField = (issues: readonly AccountingPolicyChangeFieldIssue[]): FieldCodes =>
+  new Map(issues.map(({ field, code }) => [field, code]));
+
+/** The field rules alone, for an input the page did not calculate (the answered one). */
+export const fieldCodes = (input: AccountingPolicyChangeInput) =>
+  byField(accountingPolicyChangeFieldIssues(input));
+
+/**
  * One field as the stale rule sees it (D1271 a′): whether the core accepts it on its own and its
  * normalised value. Text the format rule refuses stays as typed, so "700000.001" differs from
  * "700000" while "700000.0", "0700000" are one value and "-0" is "0".
@@ -45,11 +59,14 @@ function fieldState(
 
 /**
  * The business key: the company and each field's state, so an answer is stale if and only if a
- * field's validity or normalised value changes. It never calls the calculation.
+ * field's validity or normalised value changes. It takes the input's `codes` already found
+ * (D1280 ③) and never calls the field rules or the calculation.
  */
-export function businessKey(company: string, input: AccountingPolicyChangeInput): string {
-  const issues = accountingPolicyChangeFieldIssues(input);
-  const codes = new Map(issues.map(({ field, code }) => [field, code]));
+export function businessKey(
+  company: string,
+  input: AccountingPolicyChangeInput,
+  codes: FieldCodes,
+): string {
   const states = accountingPolicyChangeFields.map((field) =>
     fieldState(field, input[field] ?? "", codes.get(field)),
   );
@@ -57,16 +74,13 @@ export function businessKey(company: string, input: AccountingPolicyChangeInput)
 }
 
 /**
- * The core's result — computed here once per render, claims included (S63 rule 30) — and each
- * field's problem. An empty field or unchosen practicability is not marked, it only hides the
- * result.
+ * The core's result — computed here once per render, claims included (S63 rule 30) — with every
+ * field's problem (`codes`) and the marked ones (`issues`). An empty field or unchosen
+ * practicability is not marked, it only hides the result.
  */
 export function issuesByField(form: AccountingPolicyChangeForm) {
   const calculated = calculateAccountingPolicyChange(form);
-  const issues = new Map<AccountingPolicyChangeField, AccountingPolicyChangeFieldCode>();
-  if (calculated.status !== "fieldIssues") return { calculated, issues };
-  for (const { field, code } of calculated.issues) {
-    if (code !== "required") issues.set(field, code);
-  }
-  return { calculated, issues };
+  const codes = byField(calculated.status === "fieldIssues" ? calculated.issues : []);
+  const issues: FieldCodes = new Map([...codes].filter(([, code]) => code !== "required"));
+  return { calculated, codes, issues };
 }

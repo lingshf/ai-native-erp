@@ -21,9 +21,10 @@ export function useAccountingPolicyChange() {
     params.delete("sample");
     setParams(params, { replace: true });
   }, [params, setParams]);
-  const { calculated, issues } = issuesByField(form);
+  const { calculated, codes, issues } = issuesByField(form);
   return {
     form,
+    codes,
     issues,
     result: calculated.status === "calculated" ? calculated : undefined,
     // The practicability comes from the select's own option values, which are never padded.

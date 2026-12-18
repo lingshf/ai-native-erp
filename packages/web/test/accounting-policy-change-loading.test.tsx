@@ -12,6 +12,7 @@ import {
   explain,
   input,
   lowerCumulative,
+  missingReason,
   open,
   panel,
   press,
@@ -56,10 +57,10 @@ const blankPanel = async () =>
 const loadingDone = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 const expanded = () => explain().getAttribute("aria-expanded");
 
-/** ✦ is blocked as incomplete, collapsed, and neither a click nor Enter opens it. */
+/** ✦ is blocked by the missing A0, collapsed, and neither a click nor Enter opens it. */
 function expectStillBlocked() {
   expect(explain().getAttribute("aria-disabled")).toBe("true");
-  expect(explain().title).toBe(zh["apc.incomplete"]);
+  expect(explain().title).toBe(missingReason("earlierDifference"));
   expect(expanded()).toBe("false");
   fireEvent.click(explain());
   expect(panel()).toBeNull();

@@ -5,22 +5,35 @@
 // in -state and the async events in -races and -loading.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import {
+  type AccountingPolicyChangeField,
+  accountingPolicyChangeFieldIssue,
+  accountingPolicyChangeFields,
+} from "@erp/core/contracts/accounting-policy-change";
 import { fa36Contrasts, fa36FieldErrors, fa36Inputs, withFa36 } from "@erp/core/textbook";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  businessKey,
+  emptyForm,
+  fieldCodes,
+} from "../src/accounting-policy-change/accounting-policy-change-form.ts";
 import { accountingPolicyChangeEn as en } from "../src/accounting-policy-change/accounting-policy-change-labels-en.ts";
 import { accountingPolicyChangeZh as zh } from "../src/accounting-policy-change/accounting-policy-change-labels.ts";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { decimalText } from "../src/management/page-text.ts";
 import {
   amounts,
+  blockedNote,
   claims,
   effect,
   emphasised,
   explain,
   fill,
+  fixReason,
   input,
   issueOf,
+  missingReason,
   notComputed,
   open,
   press,
@@ -28,6 +41,7 @@ import {
   sampleButton,
   tabStops,
   type Text,
+  type,
 } from "./accounting-policy-change-support.tsx";
 
 afterEach(() => {
@@ -36,12 +50,13 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-/** Problems leave no result on the page and block a closed ✦ with `reason`. */
-function expectNoResult(reason: string = zh["apc.fixFields"]) {
+/** Problems leave no result and block a closed ✦ with `reason`, which the page also says. */
+function expectNoResult(reason: string) {
   expect(effect()).toEqual([]);
   expect(claims()).toEqual([]);
   expect(explain().getAttribute("aria-disabled")).toBe("true");
   expect(explain().title).toBe(reason);
+  expect(blockedNote()).toBe(reason);
 }
 
 /** What the page says for an issue's field and code; `required` is never marked. */
@@ -154,7 +169,10 @@ describe("FAMA-69 accounting-policy-change page", () => {
         expect(input(name).getAttribute("aria-invalid")).toBe("true");
       }
       expect(document.querySelectorAll("[aria-invalid='true']")).toHaveLength(marked.length);
-      expectNoResult(marked.length > 0 ? zh["apc.fixFields"] : zh["apc.incomplete"]);
+      const [named] = (marked[0] ?? errors.issues[0] ?? "").split(" ") as [
+        AccountingPolicyChangeField,
+      ];
+      expectNoResult(marked.length > 0 ? fixReason(named) : missingReason(named));
     },
   );
 
@@ -165,7 +183,7 @@ describe("FAMA-69 accounting-policy-change page", () => {
     expect(effect()).toEqual(sampleEffect);
     fill(withFa36({ earlierDifference: "000000000000700000.00" }));
     expect(issueOf("earlierDifference")).toBe(zh["apc.issue.invalid"]);
-    expectNoResult();
+    expectNoResult(fixReason("earlierDifference"));
   });
 
   it("practicability 不能 keeps A0 and A1 shown and checked (rules 24, 26)", async () => {
@@ -174,7 +192,7 @@ describe("FAMA-69 accounting-policy-change page", () => {
     for (const name of Object.keys(fa36Inputs) as (keyof typeof fa36Inputs)[])
       expect(input(name)).toBeTruthy();
     expect(issueOf("priorDifference")).toBe(issueWords("priorDifference out_of_range"));
-    expectNoResult();
+    expectNoResult(fixReason("priorDifference"));
   });
 
   it("Tab: practicability, A0, A1, A2, r, k, then 载入 FA-36; a native select", async () => {
@@ -202,7 +220,7 @@ describe("FAMA-69 accounting-policy-change page", () => {
     for (const name of Object.keys(fa36Inputs) as (keyof typeof fa36Inputs)[])
       expect(input(name).value).toBe("");
     expect(document.querySelectorAll("[aria-invalid='true']")).toHaveLength(0);
-    expectNoResult(zh["apc.incomplete"]);
+    expectNoResult(missingReason("practicable"));
   });
 
   it("Enter on 载入 FA-36 fills the sample and keeps the focus on the button", async () => {
@@ -245,5 +263,80 @@ describe("FAMA-69 accounting-policy-change page", () => {
     expect(screen.getByText(en["apc.privacy"])).toBeTruthy();
     fill(fa36Contrasts.prospective.inputs);
     expect(amounts(en).slice(0, 5)).toEqual(notComputed(en));
+  });
+});
+
+describe("S74 ③ input items (D1280)", () => {
+  it("t1: fields the core lets go negative get the full keyboard, the rest decimal", async () => {
+    await open();
+    const typed = accountingPolicyChangeFields.filter((field) => input(field).tagName === "INPUT");
+    expect(typed.length).toBeGreaterThan(0);
+    for (const field of typed) {
+      const signed = accountingPolicyChangeFieldIssue(field, "-1") === undefined;
+      expect(input(field).getAttribute("inputmode"), field).toBe(signed ? "text" : "decimal");
+    }
+  });
+
+  it("t2: names the first empty field in Tab order, then the next as each is filled", async () => {
+    await open();
+    for (const field of accountingPolicyChangeFields) {
+      expectNoResult(missingReason(field));
+      type(input(field), fa36Inputs[field]);
+    }
+    expect(effect()).toEqual(sampleEffect);
+    expect(explain().title).toBe("");
+    expect(blockedNote()).toBe(zh["apc.privacy"]);
+  });
+
+  it.each([
+    ["an empty field before it", { practicable: "", taxRate: "100.01" }, "taxRate"],
+    [
+      "a later marked field",
+      { practicable: "", priorDifference: "1000000000", taxRate: "100.01" },
+      "priorDifference",
+    ],
+  ] as const)("t3: names the first marked field despite %s", async (_case, change, field) => {
+    await open();
+    fill(withFa36(change));
+    expectNoResult(fixReason(field));
+  });
+
+  it("t4: names the English label in English", async () => {
+    await open("", [], en);
+    expect(explain(en).title).toBe(missingReason("practicable", en));
+    fill(withFa36({ practicable: "", taxRate: "100.01" }));
+    expect(explain(en).title).toBe(fixReason("taxRate", en));
+  });
+
+  // The keys businessKey(company, input) gave at 87975f5, when it ran the field rules itself.
+  it.each([
+    [
+      "the sample",
+      fa36Inputs,
+      [
+        [true, "yes"],
+        [true, "700000.00"],
+        [true, "500000.00"],
+        [true, "200000.00"],
+        [true, "25.00"],
+        [true, "10.00"],
+      ],
+    ],
+    ["an empty form", emptyForm, accountingPolicyChangeFields.map(() => [false, ""])],
+    [
+      "a form with two marked fields",
+      withFa36({ earlierDifference: "700000.001", taxRate: "100.01" }),
+      [
+        [true, "yes"],
+        [false, "700000.001"],
+        [true, "500000.00"],
+        [true, "200000.00"],
+        [false, "100.01"],
+        [true, "10.00"],
+      ],
+    ],
+  ] as const)("t6: %s keeps its businessKey given its codes", (_name, form, states) => {
+    const key = businessKey("DEFAULT", form, fieldCodes(form));
+    expect(key).toBe(`DEFAULT ${JSON.stringify(states)}`);
   });
 });

@@ -20,9 +20,10 @@ export function useFxStatementTranslation() {
     params.delete("sample");
     setParams(params, { replace: true });
   }, [params, setParams]);
-  const { calculated, issues } = issuesByField(form);
+  const { calculated, codes, issues } = issuesByField(form);
   return {
     form,
+    codes,
     issues,
     result: calculated.status === "calculated" ? calculated : undefined,
     set: (field: FxStatementTranslationField, value: string) =>

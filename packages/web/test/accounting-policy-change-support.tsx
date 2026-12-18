@@ -81,8 +81,16 @@ export async function openAndSend(fetcher: Fetcher) {
 }
 export const stale = () => document.querySelector(".apc-stale")?.textContent ?? "";
 export const usable = () => explain().getAttribute("aria-disabled") === null;
+/** D1280 ②: the reason naming `field`, the first marked one. */
+export const fixReason = (field: AccountingPolicyChangeField, t: Text = zh) =>
+  t["apc.fixField"].replace("{field}", t[`apc.${field}`]);
+/** D1280 ②: the reason naming `field`, the first empty one when none is marked. */
+export const missingReason = (field: AccountingPolicyChangeField, t: Text = zh) =>
+  t["apc.missingField"].replace("{field}", t[`apc.${field}`]);
+/** The page's note under the results heading: the reason ✦ is blocked, when it is. */
+export const blockedNote = () => document.querySelector(".apc-results .apc-note")?.textContent;
 /** ✦ is blocked by `reason` again and a click opens nothing. */
-export function expectReblocked(reason: string = zh["apc.incomplete"]) {
+export function expectReblocked(reason: string) {
   expect(explain().getAttribute("aria-disabled")).toBe("true");
   expect(explain().title).toBe(reason);
   fireEvent.click(explain());
