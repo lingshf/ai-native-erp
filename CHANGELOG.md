@@ -6,15 +6,15 @@
 
 ## [Unreleased]
 
-`7314448` 之后尚无新的产品合并。
+`ec52483` 之后尚无新的产品合并。
 
 ## [0.49.0] - 2026-12-18
 
-> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-18。**Demo 尚未运行**（本 RC PR 只含脚本与文档；运行证据由后续证据 PR 补充）。应用树 `73144484` 的完整 40 位 SHA 见 RC PR 正文；Sprint S74 产品终点是 #1126。tag 目标是本版 release-docs 合并提交，其 `packages/` 树与 `7314448` 的差异只允许 `packages/infra/test/tooling/ci.test.ts`（#1128，仅 CI 测试；`git diff --name-only 7314448 8e2a7b0 -- packages` 已核对）；tag 与 Release 须用户授权；v0.40.0 至 v0.48.0 也尚未打 tag。
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-18。**Demo 尚未运行**（本 RC PR 只含脚本与文档；运行证据由后续证据 PR 补充）。应用树 `ec52483` 的完整 40 位 SHA 见 RC PR 正文；Sprint S74 产品终点是 #1126，其后 main 又合并了 S75 ① 的 #1132（已含在本版，见下表）。tag 目标是本版 release-docs 合并提交，其 `packages/` 树必须与 `ec52483` 完全相同（`git diff --name-only ec52483 <tag 目标> -- packages` 应无输出）；tag 与 Release 须用户授权；v0.40.0 至 v0.48.0 也尚未打 tag。
 >
 > **版本号**：minor（0.48.0 → 0.49.0）：0.x 阶段，有新的用户可见功能（MA-29）与行为变化（顶栏两行、阻断态 ✦ 可聚焦），**没有数据库迁移**。
 >
-> **范围**：自 v0.48.0 应用树 `7a6a741` 到 `8e2a7b0`：`git log --first-parent --oneline 7a6a741..8e2a7b0`。产品与 CI 提交如下，其余只改文档（#1118、#1119、#1123、#1124、#1127、#1129、#1130、#1131）与 v0.48.0 证据（#1117）。
+> **范围**：自 v0.48.0 应用树 `7a6a741` 到 `ec52483`：`git log --first-parent --oneline 7a6a741..ec52483`。产品与 CI 提交如下，其余只改文档（#1118、#1119、#1123、#1124、#1127、#1129、#1130、#1131）与 v0.48.0 证据（#1117）。
 >
 > | PR | 项 | 提交 |
 > | --- | --- | --- |
@@ -24,8 +24,9 @@
 > | [#1125](https://github.com/lingshf/ai-native-erp/pull/1125) | ④ 窄屏顶栏两行（D1279） | `311e1de` |
 > | [#1126](https://github.com/lingshf/ai-native-erp/pull/1126) | ③ 带符号输入与 ✦ 点名字段（D1280） | `7314448` |
 > | [#1128](https://github.com/lingshf/ai-native-erp/pull/1128) | ⑤ Demo 自测进 CI（D1282，仅 CI） | `8e2a7b0` |
+> | [#1132](https://github.com/lingshf/ai-native-erp/pull/1132) | S75 ① 滚动目标停在粘顶顶栏下方（D1284，Backlog 22） | `ec52483` |
 >
-> **迁移与依赖**：**没有数据库迁移**（最新仍是 `039-accruals.sql`；核对命令：`git diff --name-only 7a6a741 8e2a7b0 -- packages/infra/migrations package.json package-lock.json` 应无输出）。
+> **迁移与依赖**：**没有数据库迁移**（最新仍是 `039-accruals.sql`；核对命令：`git diff --name-only 7a6a741 ec52483 -- packages/infra/migrations package.json package-lock.json` 应无输出）。
 
 ### Added（用户可见）
 
@@ -38,6 +39,7 @@
 - **窄屏顶栏**（④，[#1125](https://github.com/lingshf/ai-native-erp/pull/1125)，D1279，断点经 D1281 定为 679）：≤ 679 px 顶栏两行（96 px）：第一行菜单、☆、✦、公司切换（长公司名省略号，title 与所选项仍是全名），第二行右对齐语言、主题、教学开关；侧栏吸顶与 ✦ 面板从 96 px 起。680–760 px 仍一行 48 px，公司名省略号、语言与主题下拉显示完整。761 px 及以上不变。只改 `shell.css`。
 - **带符号输入**（③，[#1126](https://github.com/lingshf/ai-native-erp/pull/1126)，D1280）：FA-36 与 FA-32 的带符号字段用 `inputMode="text"`，可输入负号；阻断态 ✦ 点名第一个有问题的字段（例如“先修正“上年以前各年税前利润差异”。”“还缺“…”，填完全部输入即显示结果。”）。
 - **首屏体积**（①，[#1120](https://github.com/lingshf/ai-native-erp/pull/1120)，D1276）：外壳契约（zod）移出首屏，首屏 gzip 153,608 → 126,264 B（−27,344，Bundle measure [50187090011](https://github.com/lingshf/ai-native-erp/actions/runs/50187090011)）；没有用户可见变化，主页健康卡与重试行为不变。首屏 ±0 来自 #1125 的 Bundle measure [50198099470](https://github.com/lingshf/ai-native-erp/actions/runs/50198099470)。
+- **滚动目标停在顶栏下方**（S75 ①，[#1132](https://github.com/lingshf/ai-native-erp/pull/1132)，D1284）：`html` 增加 `scroll-padding-top: var(--appbar-h)`；用 Tab / Shift+Tab 或跳转回到页面上方的字段时，字段停在粘顶顶栏下方完整可见。首屏与静止版面无变化。≤ 760 px 时侧栏变为粘顶导航带，目标仍可能落在导航带后面（PR 正文的已知限制，Backlog 23 / D1286）。
 
 ### 流程（无用户可见变化）
 
@@ -56,7 +58,7 @@
 - **数据库**：无迁移，升级不改库结构。
 - **`ai-interpret`**：请求联合类型新增 `fundingNeedForecast`；对联合做穷尽匹配的调用方须补上。
 - **路由**：`/management/funding-need-forecast`。
-- **包导出**：`@erp/core` 新增 3 个子路径：`./contracts/funding-need-forecast`、`-claims`、`-schema`（`git diff 7a6a741 8e2a7b0 -- packages/core/package.json` 已核对）。
+- **包导出**：`@erp/core` 新增 3 个子路径：`./contracts/funding-need-forecast`、`-claims`、`-schema`（`git diff 7a6a741 ec52483 -- packages/core/package.json` 已核对）。
 - **可访问性**：银行对账与公司页教学表的阻断态 ✦ 使用 `aria-disabled="true"`，不再是原生 `disabled`；依赖旧行为的测试须调整。
 - **布局**：≤ 679 px 顶栏高 96 px（`--appbar-h`）。
 
