@@ -12,6 +12,7 @@ import {
   expectReblocked,
   explain,
   fivePlaceRate,
+  fixReason,
   held,
   input,
   lowerClosingRate,
@@ -88,7 +89,7 @@ describe("FAMA-63 ✦ async events", () => {
 
   it("a′: 7.10000 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
     const fetcher = await invalidWhilePending();
-    expectReblocked(zh["fst.fixFields"]);
+    expectReblocked(fixReason("closingRate"));
     expect(sentBodies(fetcher)).toHaveLength(1);
     mendRate();
     expect(usable()).toBe(true);

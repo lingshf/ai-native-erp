@@ -13,6 +13,7 @@ import {
   effect,
   expectReblocked,
   explain,
+  fixReason,
   held,
   input,
   lowerCumulative,
@@ -89,7 +90,7 @@ describe("FAMA-69 ✦ async events", () => {
   it("a′: 700000.001 made while pending closes the panel once A lands; ✦ waits for the mend", async () => {
     const fetcher = await invalidWhilePending();
     expect(input("earlierDifference").disabled).toBe(false);
-    expectReblocked(zh["apc.fixFields"]);
+    expectReblocked(fixReason("earlierDifference"));
     expect(sentBodies(fetcher)).toHaveLength(1);
     mendEarlier();
     expect(usable()).toBe(true);

@@ -10,6 +10,7 @@ import {
   explain,
   fivePlaceRate,
   lowerClosingRate,
+  missingReason,
   open,
   panel,
   type Reply,
@@ -108,7 +109,7 @@ describe("FAMA-63 ✦ while the panel module first loads (row h)", () => {
     await loadingDone();
     expect(statement()).toEqual([]);
     expect(explain().getAttribute("aria-expanded")).toBe("false");
-    expectReblocked(zh["fst.incomplete"]);
+    expectReblocked(missingReason("totalAssets"));
     await loadingDone();
     expect(panel()).toBeNull();
     expect(sentBodies(fetcher)).toHaveLength(0);

@@ -8,7 +8,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
-import { businessKey } from "./accounting-policy-change-form.ts";
+import { businessKey, fieldCodes } from "./accounting-policy-change-form.ts";
 import { AccountingPolicyChangeInputsCard } from "./accounting-policy-change-inputs.tsx";
 import {
   type AccountingPolicyChangeText,
@@ -65,7 +65,21 @@ function blockedReason(
 ) {
   if (panel.pending) return t("apc.pending");
   if (state.result) return undefined;
-  return t(state.issues.size > 0 ? "apc.fixFields" : "apc.incomplete");
+  return firstFieldReason(state, t);
+}
+
+/**
+ * D1280 ②: name the first marked field in Tab order, else the first empty one. With no result the
+ * core always reports a field, so `codes` is never empty here.
+ */
+function firstFieldReason(
+  { codes, issues }: AccountingPolicyChangeState,
+  t: AccountingPolicyChangeText,
+) {
+  const [marked] = issues.keys();
+  if (marked) return t("apc.fixField", { field: t(`apc.${marked}`) });
+  const [missing] = codes.keys();
+  return t("apc.missingField", { field: t(`apc.${missing}`) });
 }
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */
@@ -74,7 +88,7 @@ function answeredKey(panel: PanelState) {
   if (!panel.answered || scope?.kind !== "accountingPolicyChange") return undefined;
   // The panel captured this page's own target, so the input has the core's wire shape.
   const input = scope.input as unknown as AccountingPolicyChangeInput;
-  return businessKey(panel.answered.company, input);
+  return businessKey(panel.answered.company, input, fieldCodes(input));
 }
 
 type WorkspaceProps = { company: string; preferences: Preferences; t: AccountingPolicyChangeText };
@@ -89,7 +103,8 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const state = useAccountingPolicyChange();
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
   const answered = answeredKey(panel);
-  const stale = answered !== undefined && answered !== businessKey(company, state.form);
+  const stale =
+    answered !== undefined && answered !== businessKey(company, state.form, state.codes);
   const blocked = blockedReason(state, panel, t);
   return (
     <>

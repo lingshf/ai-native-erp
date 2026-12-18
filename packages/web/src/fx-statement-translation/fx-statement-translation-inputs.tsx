@@ -42,6 +42,8 @@ const groups = [
 ])[];
 
 const isRate = (field: FxStatementTranslationField) => bounds[field] === RATE;
+/** D1280 ①: a field whose lower bound is negative gets the full keyboard, which has a minus. */
+const isSigned = (field: FxStatementTranslationField) => bounds[field][0].startsWith("-");
 
 /** A field's problem; an empty field is never marked, it only hides the result. */
 function issueText(
@@ -68,7 +70,7 @@ function FieldInput({ field, ...shown }: Shown & { field: FxStatementTranslation
       <label htmlFor={id}>{t(`fst.${field}`)}</label>
       <input
         id={id}
-        inputMode="decimal"
+        inputMode={isSigned(field) ? "text" : "decimal"}
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${id}-issue` : undefined}
         value={state.form[field]}

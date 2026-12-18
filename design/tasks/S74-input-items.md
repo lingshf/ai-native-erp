@@ -22,7 +22,7 @@
 | Backlog | 现状 | 位置 |
 | --- | --- | --- |
 | 11 负号 | 带符号金额（FA-36 三个差异，下限 −999,999,999.99；FA-32 本年净利润、期初留存收益、期初折算差额）与无符号字段一样用 `inputMode="decimal"`。iOS 的十进制键盘没有负号，手机上无法输入负数 | `accounting-policy-change-inputs.tsx:91`（下限见 `:43`）；`fx-statement-translation-inputs.tsx:71`（`bounds` 见 `:23`–`:33`） |
-| 12 阻断理由 | 无结果时 ✦ 的理由只有泛化的“先修正输入”或“填完全部输入即显示结果。”，不说是哪个字段；FA-36 有 6 个字段、FA-32 有 9 个，用户要逐个找 | `AccountingPolicyChange.tsx:61`–`:69`；`FxStatementTranslation.tsx:61`–`:68`；文案 `accounting-policy-change-labels.ts:43`–`:44`、`-labels-en.ts:38`–`:39`，`fx-statement-translation-labels.ts:41`–`:42`、`-labels-en.ts:37`–`:38` |
+| 12 阻断理由 | 无结果时 ✦ 的理由只有泛化的“先修正输入”或“填完全部输入即显示结果。”，不说是哪个字段；FA-36 有 6 个字段、FA-32 有 9 个，用户要逐个找 | `AccountingPolicyChange.tsx:61`–`:69`；`FxStatementTranslation.tsx:61`–`:69`；文案 `accounting-policy-change-labels.ts:43`–`:44`、`-labels-en.ts:38`–`:39`，`fx-statement-translation-labels.ts:41`–`:42`、`-labels-en.ts:37`–`:38` |
 | 13 重复计算 | 每次渲染当前表单的字段问题算两次：钩子里 `issuesByField(form)` 调 core 的计算（计算内部先算字段问题，core `accounting-policy-change.ts:29`–`:33`、`fx-statement-translation.ts:28`–`:32`），页面判断“答案是否过期”时 `businessKey(company, state.form)` 又调一次字段规则 | `accounting-policy-change-form.ts:50`–`:51`、`use-accounting-policy-change.ts:24`、`AccountingPolicyChange.tsx:92`；`fx-statement-translation-form.ts:52`–`:54`、`use-fx-statement-translation.ts:23`、`FxStatementTranslation.tsx:91` |
 
 **12 扩到 FA-32**：S74 ③ 原文只写 FA-36（S73 Backlog 12 来自 #1102）。FA-32 的 `blockedReason` 与文案逐字相同（见上表），11、13 本就改两页；只改一页会让两个同类计算器的阻断理由口径不一。本书把 12 扩到两页（D1280 ②），不增冲突域。
@@ -48,8 +48,10 @@
 | --- | --- | --- |
 | 1 | 面板等待中 | 不变：`apc.pending` / `fst.pending` |
 | 2 | 有结果 | 不变：无理由 |
-| 3 | 有字段被标出（`invalid`、`out_of_range`，即页面已标红的字段；空字段的 `required` 不算） | 新键 `apc.fixField` / `fst.fixField`：“先修正“{field}”。” / “Fix “{field}” first.” |
-| 4 | 否则（只有空字段） | 新键 `apc.missingField` / `fst.missingField`：“还缺“{field}”，填完全部输入即显示结果。” / ““{field}” is missing; fill in every input to see the result.” |
+| 3 | 有字段被标出（`invalid`、`out_of_range`，即页面已标红的字段；空字段的 `required` 不算） | 新键 `apc.fixField` / `fst.fixField`：`先修正“{field}”。` / `Fix “{field}” first.` |
+| 4 | 否则（只有空字段） | 新键 `apc.missingField` / `fst.missingField`：`还缺“{field}”，填完全部输入即显示结果。` / `“{field}” is missing; fill in every input to see the result.` |
+
+表中文案以代码格式给出原文；中英文案的标签引号都用弯引号 `“”`。
 
 1. `{field}` 为该字段的可见标签（`t(\`apc.${field}\`)`、`t(\`fst.${field}\`)`），按 **Tab 顺序**取第一个：FA-36 为 `accountingPolicyChangeFields`（core `accounting-policy-change-fields.ts:11`–`:18`），FA-32 为 `fxStatementTranslationFields`（`fx-statement-translation-fields.ts:9`–`:19`），两者注释均写明即页面 Tab 顺序；开工时对照输入组件的 `groups` 重核。
 2. 被标出的字段优先于空字段：先修错，再补空，与现行“有标出即‘先修正输入’”的优先级相同（`AccountingPolicyChange.tsx:68`）。
@@ -88,7 +90,7 @@
 | t3 点名出错字段 | 同上 | 前面有空字段、后面有错字段时，理由点名**错字段**；两个错字段时点名 Tab 顺序在前者 |
 | t4 英文 | 同上 | 英文界面至少一例 `fixField` 与一例 `missingField`，插值为英文标签 |
 | t5 既有断言 | 两页的页面测试、`*-state`、`*-races`、`*-loading` 与 `*-support.tsx` | 原来期望 `zh["apc.fixFields"]` / `zh["apc.incomplete"]`（及 `fst`）的 18 行（FA-36 10 行、FA-32 8 行；`git grep -n -E "(apc\|fst)\.(fixFields\|incomplete)" 87975f5 -- packages/web/test`）改为期望具体字段的理由；`expectReblocked`、`expectNoResult` 的默认参数随之去掉或改为必填，不留指向已删键的默认值 |
-| t6 businessKey | 两页的表单测试所在文件（无则放页面测试） | 对样例、空表单与含错字段的表单，`businessKey(company, input, 预算字段问题)` 与改前的 `businessKey(company, input)` 结果逐字相同（改前的值以字面量写进测试，或由 core 字段规则现算后比较） |
+| t6 businessKey | 两页的表单测试所在文件（无则放页面测试） | 对样例、空表单与含错字段的表单，`businessKey(company, input, codes)`（`codes` 为已算好的字段问题）与改前的 `businessKey(company, input)` 结果逐字相同（改前的值以字面量写进测试，或由 core 字段规则现算后比较） |
 
 - 不用 `vi.mock` 统计调用次数（`isolate: false`）；13 的“只算一次”由代码评审与 PR 正文的调用点清单证明，t6 证明行为不变。
 - 新断言须在 base 上失败、在 head 上通过（t1–t4）；PR 正文贴 base 上 t2 的失败信息一次即可。
@@ -126,16 +128,17 @@
 | 项 | 预算 |
 | --- | --- |
 | 首屏 JS | **±0**（两页均为懒加载路由，`app/lazy-pages.ts:170`、`:176`；文案只在本页 `*-labels*.ts`，不进 `ui/labels.ts`） |
-| `src/accounting-policy-change/AccountingPolicyChange.tsx` 路由与 chunk | **≤ +64 B**（新增取首字段的几行与两条插值文案，减去删掉的两条文案） |
-| `src/fx-statement-translation/FxStatementTranslation.tsx` 路由与 chunk | **≤ +64 B**（同上） |
+| `src/accounting-policy-change/AccountingPolicyChange.tsx` 路由与 chunk | **≤ +128 B**（新增取首字段的几行与两条插值文案，减去删掉的两条文案；计划阶段实测 +90） |
+| `src/fx-statement-translation/FxStatementTranslation.tsx` 路由与 chunk | **≤ +128 B**（同上；计划阶段实测 +110） |
 | 其他路由、chunk 与 CSS | ±0 |
 
 本步的 `budgets`（整串原样填入，语法见 `scripts/measure/README.md`）：
 
 ```text
---first-screen 0 --route src/accounting-policy-change/AccountingPolicyChange.tsx=+64 --chunk src/accounting-policy-change/AccountingPolicyChange.tsx=+64 --route src/fx-statement-translation/FxStatementTranslation.tsx=+64 --chunk src/fx-statement-translation/FxStatementTranslation.tsx=+64
+--first-screen 0 --route src/accounting-policy-change/AccountingPolicyChange.tsx=+128 --chunk src/accounting-policy-change/AccountingPolicyChange.tsx=+128 --route src/fx-statement-translation/FxStatementTranslation.tsx=+128 --chunk src/fx-statement-translation/FxStatementTranslation.tsx=+128
 ```
 
+- **计划阶段实测（D1280 ⑤）**：原定 +64 B 放不下。`Bundle measure` 对同一 base 测了四种写法（首屏与其他各项均 ±0）：两个 Map + 分支取理由 +90 / +110（run [50197618538](https://github.com/lingshf/ai-native-erp/actions/runs/50197618538)）；数组 + `find` +115 / +117（[50197945625](https://github.com/lingshf/ai-native-erp/actions/runs/50197945625)）；前者改一行三元 +91 / +113（[50198205062](https://github.com/lingshf/ai-native-erp/actions/runs/50198205062)）；只改文案与 `inputMode` 的下限 +33 / +43（[50198209531](https://github.com/lingshf/ai-native-erp/actions/runs/50198209531)）（FA-36 / FA-32）。TL 裁定两页路由与 chunk 各 ≤ +128 B，按第一种写法实现，目标约 +90 / +110；任一页超过 +128 仍停下报 TL。
 - **键名已核对**：`Bundle measure` run [50187090011](https://github.com/lingshf/ai-native-erp/actions/runs/50187090011) 的日志中两页的路由键为 `src/accounting-policy-change/AccountingPolicyChange.tsx` 与 `src/fx-statement-translation/FxStatementTranslation.tsx`，产物为 `AccountingPolicyChange-*.js`、`FxStatementTranslation-*.js`。
 - 若两页的文案或表单模块被拆进独立共用 chunk，未列项会报变化：停下报 PO，不自行加键。
 - 任何一项超出：停下报 PO 与 TL，不自行放宽。PR 正文附 run 链接、`budgets:` 行与 `RESULT` 行。
@@ -176,4 +179,4 @@ S74 要求每个开发任务书写明代码可读性要求（TL 裁定）。前 
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1280 | S74 ③ FA-36 与外币折算输入小项（S73 Backlog 11–13）：<br>① 下限为负的金额字段用 `inputMode="text"`（手机完整键盘含负号），其余保持 `decimal`；带符号与否由各页既有下限推出，不另立名单；不改字段规则；<br>② 无结果时 ✦ 理由点名 Tab 顺序第一个字段：有标出的错误时“先修正“{field}”。”（`fixField`），否则“还缺“{field}”，填完全部输入即显示结果。”（`missingField`）；pending 优先、有结果无理由不变；**扩到 FA-32**，两页口径一致；删除 `apc`/`fst` 的 `fixFields`、`incomplete` 四键，不留兜底；✦ `title` 与页面说明同源；同步 `docs/user/ai.md:97`、`:103`；<br>③ 当前表单的字段问题每次渲染只由 core 计算一次，`businessKey` 改为接收已算好的字段问题，结果不变；`answeredKey` 对已回答输入的那次计算保留；<br>④ 只改理由文字，面板关闭与焦点不变（改前 / 改后表）；<br>⑤ 预算：首屏 ±0；两页路由与 chunk 各 ≤ +64 B，其余 ±0；<br>⑥ 独立 QA 不需要（组件测试 + 评审对照中英）；D1253 ① 往返适用、窄屏不适用；<br>⑦ 其他页面带符号字段的 `inputMode` 不在本步，记入 S74 Backlog 21 | 可用性、可读性 | S74 ③、`S74.md:44`、`:72`；S73 Backlog 11–13；D1110、D1251、D1271、D1273 ②⑩、D1274 |
+| D1280 | S74 ③ FA-36 与外币折算输入小项（S73 Backlog 11–13）：<br>① 下限为负的金额字段用 `inputMode="text"`（手机完整键盘含负号），其余保持 `decimal`；带符号与否由各页既有下限推出，不另立名单；不改字段规则；<br>② 无结果时 ✦ 理由点名 Tab 顺序第一个字段：有标出的错误时 `先修正“{field}”。`（`fixField`），否则 `还缺“{field}”，填完全部输入即显示结果。`（`missingField`）；pending 优先、有结果无理由不变；**扩到 FA-32**，两页口径一致；删除 `apc`/`fst` 的 `fixFields`、`incomplete` 四键，不留兜底；✦ `title` 与页面说明同源；同步 `docs/user/ai.md:97`、`:103`；<br>③ 当前表单的字段问题每次渲染只由 core 计算一次，`businessKey` 改为接收已算好的字段问题，结果不变；`answeredKey` 对已回答输入的那次计算保留；<br>④ 只改理由文字，面板关闭与焦点不变（改前 / 改后表）；<br>⑤ 预算：首屏 ±0；两页路由与 chunk 各 ≤ +128 B（计划阶段实测 +64 B 放不下，TL 裁定），其余 ±0；<br>⑥ 独立 QA 不需要（组件测试 + 评审对照中英）；D1253 ① 往返适用、窄屏不适用；<br>⑦ 其他页面带符号字段的 `inputMode` 不在本步，记入 S74 Backlog 21 | 可用性、可读性 | S74 ③、`S74.md:44`、`:72`；S73 Backlog 11–13；D1110、D1251、D1271、D1273 ②⑩、D1274 |

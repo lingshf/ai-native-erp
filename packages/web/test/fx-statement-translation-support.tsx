@@ -79,8 +79,16 @@ export async function openAndSend(fetcher: Fetcher) {
 }
 export const stale = () => document.querySelector(".fst-stale")?.textContent ?? "";
 export const usable = () => explain().getAttribute("aria-disabled") === null;
+/** D1280 ②: the reason naming `field`, the first marked one. */
+export const fixReason = (field: FxStatementTranslationField, t: Text = zh) =>
+  t["fst.fixField"].replace("{field}", t[`fst.${field}`]);
+/** D1280 ②: the reason naming `field`, the first empty one when none is marked. */
+export const missingReason = (field: FxStatementTranslationField, t: Text = zh) =>
+  t["fst.missingField"].replace("{field}", t[`fst.${field}`]);
+/** The page's note under the results heading: the reason ✦ is blocked, when it is. */
+export const blockedNote = () => document.querySelector(".fst-results .fst-note")?.textContent;
 /** ✦ is blocked by `reason` again and a click opens nothing. */
-export function expectReblocked(reason: string = zh["fst.fixFields"]) {
+export function expectReblocked(reason: string) {
   expect(explain().getAttribute("aria-disabled")).toBe("true");
   expect(explain().title).toBe(reason);
   fireEvent.click(explain());

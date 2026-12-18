@@ -8,7 +8,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
-import { businessKey } from "./fx-statement-translation-form.ts";
+import { businessKey, fieldCodes } from "./fx-statement-translation-form.ts";
 import { FxStatementTranslationInputsCard } from "./fx-statement-translation-inputs.tsx";
 import {
   type FxStatementTranslationText,
@@ -65,7 +65,21 @@ function blockedReason(
 ) {
   if (panel.pending) return t("fst.pending");
   if (state.result) return undefined;
-  return t(state.issues.size > 0 ? "fst.fixFields" : "fst.incomplete");
+  return firstFieldReason(state, t);
+}
+
+/**
+ * D1280 ②: name the first marked field in Tab order, else the first empty one. With no result the
+ * core always reports a field, so `codes` is never empty here.
+ */
+function firstFieldReason(
+  { codes, issues }: FxStatementTranslationState,
+  t: FxStatementTranslationText,
+) {
+  const [marked] = issues.keys();
+  if (marked) return t("fst.fixField", { field: t(`fst.${marked}`) });
+  const [missing] = codes.keys();
+  return t("fst.missingField", { field: t(`fst.${missing}`) });
 }
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */
@@ -73,7 +87,8 @@ function answeredKey(panel: PanelState) {
   const scope = panel.answered?.scope;
   if (!panel.answered || scope?.kind !== "fxStatementTranslation") return undefined;
   // The panel captured this page's own target, so the input has the core's wire shape.
-  return businessKey(panel.answered.company, scope.input as unknown as FxStatementTranslationInput);
+  const input = scope.input as unknown as FxStatementTranslationInput;
+  return businessKey(panel.answered.company, input, fieldCodes(input));
 }
 
 type WorkspaceProps = { company: string; preferences: Preferences; t: FxStatementTranslationText };
@@ -88,7 +103,8 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const state = useFxStatementTranslation();
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
   const answered = answeredKey(panel);
-  const stale = answered !== undefined && answered !== businessKey(company, state.form);
+  const stale =
+    answered !== undefined && answered !== businessKey(company, state.form, state.codes);
   const blocked = blockedReason(state, panel, t);
   return (
     <>
