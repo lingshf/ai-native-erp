@@ -34,16 +34,17 @@ export function withMa29(change: Ma29Change): FundingNeedForecastSampleInputs {
 
 /** ΔS, ΔA, ΔL, N, RE and E, in the result's order. */
 export type Ma29Figures = readonly [string, string, string, string, string, string];
-/** The sales and financing claims, in that order. */
+/** The sales, financing and offsets claims, in that order. */
 export type Ma29Claims = readonly [
   FundingNeedForecastSampleClaims["sales"],
   FundingNeedForecastSampleClaims["financing"],
+  FundingNeedForecastSampleClaims["offsets"],
 ];
 
-/** A result from its six figures and its two claims. */
+/** A result from its six figures and its three claims. */
 export function ma29Expectation(
   [salesChange, assets, liabilities, need, retained, external]: Ma29Figures,
-  [sales, financing]: Ma29Claims,
+  [sales, financing, offsets]: Ma29Claims,
 ): FundingNeedForecastExpectation {
   return {
     status: "calculated",
@@ -53,7 +54,7 @@ export function ma29Expectation(
     totalFinancingNeed: need,
     retainedEarningsIncrease: retained,
     externalFinancing: external,
-    claims: { sales, financing },
+    claims: { sales, financing, offsets },
   };
 }
 
@@ -75,7 +76,7 @@ export const ma29FundingNeedForecast: FundingNeedForecastScenario = {
   inputs: ma29Inputs,
   expected: ma29Expectation(
     ["2000000.00", "1200000.00", "400000.00", "800000.00", "360000.00", "340000.00"],
-    ["increase", "need"],
+    ["increase", "need", "present"],
   ),
 };
 

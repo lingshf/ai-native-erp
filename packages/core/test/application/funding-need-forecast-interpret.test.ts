@@ -1,4 +1,4 @@
-// FAMA-70 (D1278) AC 4 and 5: the interpret scope's whitelist (exactly six result figures and two
+// FAMA-70 (D1278) AC 4 and 5: the interpret scope's whitelist (exactly six result figures and three
 // claims, no status, F only in the input), the whole-set rule n4 refused before the model is
 // asked (200 with invalid, no model call), the request-scope wiring (registry, server schema,
 // request check), each claim value's words against the 三端措辞 table — what it says and what it
@@ -39,11 +39,16 @@ const read = (input: unknown, language?: Language) =>
 const [n4] = ma29RuleBreaks;
 if (!n4) throw new Error("n4 missing");
 
-/** Each value's phrase, per claim. */
+/** Each value's phrase, per claim; financing's by offsets too (D1288). */
 const markers = {
   zh: {
     sales: { increase: "比基期增加", decrease: "比基期减少", unchanged: "与基期相同" },
-    financing: { need: "还需外部融资", surplus: "资金剩余", none: "恰好由" },
+    financing: {
+      need: { present: "还需外部融资", absent: "全部需外部融资" },
+      surplus: { present: "后，资金剩余", absent: /融资总需求为 [^，]+，资金剩余/u },
+      none: { present: "恰好由", absent: /融资总需求为 [^，]+，外部融资额/u },
+    },
+    reason: "经营负债减少得更多",
   },
   en: {
     sales: {
@@ -52,12 +57,15 @@ const markers = {
       unchanged: "Forecast sales equal base sales",
     },
     financing: {
-      need: "must be raised externally",
-      surplus: "leaves a surplus of",
-      none: "exactly cover",
+      need: { present: "must be raised externally", absent: "must all be raised externally" },
+      surplus: { present: "), leaves a surplus of", absent: /need of \S+ leaves a surplus of/u },
+      none: { present: "exactly cover", absent: "The total financing need is" },
     },
+    reason: "Spontaneous liabilities fall more",
   },
 } as const;
+const says = (text: string, words: string | RegExp) =>
+  typeof words === "string" ? text.includes(words) : words.test(text);
 /** The 不说 list for every result (D1278). */
 const never = {
   zh: /外部融资销售增长比|可持续增长|内含增长|借款|发行股票|发股|资本结构|股利政策|金融负债/u,
@@ -76,8 +84,13 @@ describe("MA-29 claim words (三端措辞)", () => {
       const text = claimText(language, input).join("");
       for (const [value, words] of Object.entries(markers[language].sales))
         expect(text.includes(words), words).toBe(value === claims.sales);
-      for (const [value, words] of Object.entries(markers[language].financing))
-        expect(text.includes(words), words).toBe(value === claims.financing);
+      for (const [value, byOffsets] of Object.entries(markers[language].financing))
+        for (const [offsets, words] of Object.entries(byOffsets))
+          expect(says(text, words), String(words)).toBe(
+            value === claims.financing && offsets === claims.offsets,
+          );
+      const reasoned = claims.sales === "decrease" && claims.financing === "need";
+      expect(text.includes(markers[language].reason)).toBe(reasoned);
       expect(text).not.toMatch(never[language]);
     }
   });
@@ -99,7 +112,7 @@ describe("MA-29 claim words (三端措辞)", () => {
 });
 
 describe("MA-29 interpret scope (D1278)", () => {
-  it("the context result is the seven-key whitelist, its claims exactly two keys", async () => {
+  it("the context result is the seven-key whitelist, its claims exactly three keys", async () => {
     const context = await read(ma29.inputs);
     expect(Object.keys(context)).toEqual(["scope", "teaching", "language", "input", "result"]);
     expect(context.input).toEqual(ma29.inputs);
@@ -114,7 +127,7 @@ describe("MA-29 interpret scope (D1278)", () => {
       "externalFinancing",
       "claims",
     ]);
-    expect(Object.keys(result.claims)).toEqual(["sales", "financing"]);
+    expect(Object.keys(result.claims)).toEqual(["sales", "financing", "offsets"]);
     const { status: _, ...whitelisted } = ma29.expected;
     expect(result).toEqual(whitelisted);
     expect(JSON.stringify(context)).not.toMatch(/"status"/u);
@@ -167,10 +180,10 @@ describe("MA-29 interpret scope (D1278)", () => {
     expect(instruction).toContain("The total financing need of -400000.00, less");
     expect(instruction).toContain("(100000.00)");
     expect(instruction).toContain("leaves a surplus of 770000.00");
-    expect(instruction).not.toContain(markers.en.financing.need);
+    expect(instruction).not.toContain(markers.en.financing.need.present);
     const exact = fundingNeedForecastScope.claims((await read(contrasts.exact.inputs)) as never);
     expect(exact).toContain("(440000.00)");
-    expect(exact).toContain(markers.en.financing.none);
+    expect(exact).toContain(markers.en.financing.none.present);
     for (const sentence of fundingNeedForecastTeaching("en"))
       expect(fundingNeedForecastInstructions).toContain(sentence);
   });

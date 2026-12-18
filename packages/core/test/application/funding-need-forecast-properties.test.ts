@@ -3,11 +3,12 @@
 // half a cent away from zero, N = ΔA − ΔL and E = N − F − RE whole-cent sums — and on every
 // result ΔA and ΔL follow the sign of ΔS with |ΔA| ≤ A0 and |ΔL| ≤ L0, ΔS, ΔA, ΔL and N lie
 // within [−M, M], RE within [0, M] and E within [−2,999,999,999.96, M], so grouped they are at
-// most 15, 14 and 17 characters (D1278 ⑤). The eight reachable branches all occur; `unchanged
-// need` never does. A quarter of the inputs set F so that E is exactly zero, or `none` would be
-// rare. The rounding is the shared `roundedUnits`, called exactly three times in the calculation
-// (the suite shares a module graph per worker, so the core project cannot vi.mock it; the source
-// and the half-cent cases show it).
+// most 15, 14 and 17 characters (D1278 ⑤). The fourteen reachable branches all occur and the four
+// unreachable never do; offsets follow only the sign of F + RE, and falling sales that need
+// external funds always have N > 0 with |ΔL| > |ΔA| (D1288). A quarter of the inputs set F so
+// that E is exactly zero, or `none` would be rare. The rounding is the shared `roundedUnits`,
+// called exactly three times in the calculation (the suite shares a module graph per worker, so
+// the core project cannot vi.mock it; the source and the half-cent cases show it).
 import { calculateFundingNeedForecast, type FundingNeedForecastInput } from "@erp/core/application";
 import { ma29Contrasts as contrasts } from "@erp/core/textbook";
 import { readFileSync } from "node:fs";
@@ -96,6 +97,7 @@ function oracle(input: FundingNeedForecastInput) {
     claims: {
       sales: bySign(rows.salesChange, ["increase", "decrease", "unchanged"] as const),
       financing: bySign(rows.external, ["need", "surplus", "none"] as const),
+      offsets: unitsOf(input).financialAssets + rows.retained > 0n ? "present" : "absent",
     },
   };
 }
@@ -181,9 +183,16 @@ describe("MA-29 properties over 20,000 seeded inputs", () => {
     }
   });
 
-  it("the eight reachable branches occur; unchanged × need never does", () => {
+  it("the fourteen reachable branches occur; the four unreachable never do", () => {
     const branches = new Set(inputs.map(branchOf));
     expect([...branches].sort()).toEqual([...everyBranch].sort());
+  });
+
+  it("falling sales that need external funds: N > 0 and |ΔL| > |ΔA| (D1288 ②)", () => {
+    for (const input of inputs.filter((each) => branchOf(each).startsWith("decrease need"))) {
+      const { assets, liabilities, need } = rowCents(input);
+      expect(need > 0n && size(liabilities) > size(assets), where(input)).toBe(true);
+    }
   });
 
   it("ΔA, ΔL and RE are rounded by the shared roundedUnits, once each", () => {

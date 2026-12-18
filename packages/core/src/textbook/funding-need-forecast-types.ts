@@ -14,10 +14,11 @@ export interface FundingNeedForecastSampleInputs {
   readonly financialAssets: string;
 }
 
-/** The two claims (D1278 ④). */
+/** The three claims (D1278 ④, D1288). */
 export interface FundingNeedForecastSampleClaims {
   readonly sales: "increase" | "decrease" | "unchanged";
   readonly financing: "need" | "surplus" | "none";
+  readonly offsets: "present" | "absent";
 }
 
 /** The result's keys in its order; every amount is signed except RE. */

@@ -1,8 +1,9 @@
-// FAMA-70 (D1278) AC 1, 2, 3 and 4: MA-29's hand-calculated sample and contrasts a, b, c, c2, c3,
-// e, e2, f, h, d1–d5 and w1–w3 to the 0.01 in every key and its order (each title names the
-// mistake its case catches), the whole-set rule n4 and its edge h, a fixed witness for each of
-// the eight reachable branches, the widest rows, the strict seven-key wire schema and the Claim
-// 渲染清单 row by row in Chinese and English, amounts grouped as the page shows them.
+// FAMA-70 (D1278) AC 1, 2 and 3 and S75 ④ (D1288) t1: MA-29's hand-calculated sample and
+// contrasts a, a2, b, c, c2, c3, c4, e, e2, f, h, d1–d5 and w1–w3 to the 0.01 in every key and its
+// order, claims included (each title names the mistake its case catches), the offsets claim, the
+// whole-set rule n4 and its edge h, a fixed witness for thirteen of the fourteen reachable
+// branches, the widest rows and the strict seven-key wire schema. The Claim sentences are in
+// funding-need-forecast-claim-text.test.ts.
 import {
   calculateFundingNeedForecast,
   fundingNeedForecastInputSchema,
@@ -19,10 +20,10 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   branchOf,
-  claimText,
   everyBranch,
   figuresOf,
   grouped,
+  randomOnlyBranch,
   ruleCodesOf,
 } from "../support/funding-need-forecast.ts";
 
@@ -35,6 +36,8 @@ const guards: Record<Name, string> = {
   doubled: "h: forecast sales exactly twice base sales calculate",
   decline: "c: falling sales release operating assets and liabilities, every row signed",
   declineNeed: "c2: liabilities falling faster than assets still need external funds",
+  declineNeedOffset: "c4: c2 with RE 270,000.00 offsets part of the need: offsets present",
+  surplusUnoffset: "a2: rising sales free funds with F = RE = 0: surplus, offsets absent",
   declineNone: "c3: equal assets and liabilities fall together: N is 0.00",
   unchanged: "e: unchanged sales leave F and RE as a surplus",
   unchangedNone: "e2: unchanged sales with nothing retained: every row 0.00",
@@ -57,18 +60,35 @@ describe("MA-29 funding need forecast", () => {
     expect(JSON.stringify(figuresOf(example.inputs))).toBe(JSON.stringify(example.expected));
   });
 
-  it("the sample, a, b, c2, c, c3, e and e2 witness the eight reachable branches", () => {
+  it("the contrasts witness every reachable branch but decrease·none·present (D1288)", () => {
     const witnesses = [
       ma29,
+      contrasts.halfUp,
       contrasts.surplus,
+      contrasts.surplusUnoffset,
       contrasts.exact,
+      contrasts.belowHalf,
+      contrasts.declineNeedOffset,
       contrasts.declineNeed,
       contrasts.decline,
+      contrasts.halfDown,
       contrasts.declineNone,
       contrasts.unchanged,
       contrasts.unchangedNone,
     ];
-    expect(witnesses.map(({ inputs }) => branchOf(inputs))).toEqual(everyBranch);
+    expect(witnesses.map(({ inputs }) => branchOf(inputs))).toEqual(
+      everyBranch.filter((branch) => branch !== randomOnlyBranch),
+    );
+  });
+
+  it("offsets are present when only F or only RE is above zero (D1288)", () => {
+    const onlyRetained = withMa29({ financialAssets: "0" });
+    const onlyFinancial = withMa29({ netProfitMargin: "0" });
+    expect(figuresOf(onlyRetained).claims.offsets).toBe("present");
+    expect(figuresOf(onlyFinancial).claims.offsets).toBe("present");
+    expect(figuresOf(withMa29({ financialAssets: "0", netProfitMargin: "0" })).claims.offsets).toBe(
+      "absent",
+    );
   });
 
   it("ΔA is rounded from the exact fraction, not from a rounded sales percentage", () => {
@@ -137,59 +157,5 @@ describe("MA-29 wire schema (D1278)", () => {
     expect(parsed.error?.issues.map(({ path, message }) => `${path.join(".")} ${message}`)).toEqual(
       ["baseSales required", "netProfitMargin out_of_range", "financialAssets invalid"],
     );
-  });
-});
-
-describe("MA-29 Claim 渲染清单 (D1253 ②)", () => {
-  const both = (input: FundingNeedForecastContrast["inputs"]) => [
-    claimText("zh", input),
-    claimText("en", input),
-  ];
-
-  it("increase and need (sample): amounts grouped", () => {
-    expect(both(ma29.inputs)).toEqual([
-      [
-        "预计销售收入比基期增加 2,000,000.00，经营资产与经营负债按销售百分比同比例增加。",
-        "融资总需求 800,000.00 先由可动用的金融资产 100,000.00 和留存收益增加 360,000.00 满足，还需外部融资 340,000.00。",
-      ],
-      [
-        "Forecast sales rise by 2,000,000.00; operating assets and spontaneous liabilities rise in proportion.",
-        "Available financial assets (100,000.00) and the increase in retained earnings (360,000.00) meet part of the total financing need of 800,000.00; 340,000.00 must be raised externally.",
-      ],
-    ]);
-  });
-
-  it("decrease and surplus (c): ΔS and E unsigned, N signed", () => {
-    expect(both(contrasts.decline.inputs)).toEqual([
-      [
-        "预计销售收入比基期减少 1,000,000.00，经营资产与经营负债按销售百分比同比例减少。",
-        "融资总需求 -400,000.00 减去可动用的金融资产 100,000.00 和留存收益增加 270,000.00 后，资金剩余 770,000.00，无需外部融资。",
-      ],
-      [
-        "Forecast sales fall by 1,000,000.00; operating assets and spontaneous liabilities fall in proportion.",
-        "The total financing need of -400,000.00, less available financial assets (100,000.00) and the increase in retained earnings (270,000.00), leaves a surplus of 770,000.00; no external financing is needed.",
-      ],
-    ]);
-  });
-
-  it("none (b): F as the page echoes it, external financing 0.00", () => {
-    expect(both(contrasts.exact.inputs).map((text) => text[1])).toEqual([
-      "融资总需求 800,000.00 恰好由可动用的金融资产 440,000.00 和留存收益增加 360,000.00 满足，外部融资额为 0.00。",
-      "Available financial assets (440,000.00) and the increase in retained earnings (360,000.00) exactly cover the total financing need of 800,000.00; external financing is 0.00.",
-    ]);
-  });
-
-  it("unchanged (e): the fixed sentence, then the surplus", () => {
-    expect(both(contrasts.unchanged.inputs).map((text) => text[0])).toEqual([
-      "预计销售收入与基期相同，经营资产与经营负债不变。",
-      "Forecast sales equal base sales; operating assets and spontaneous liabilities do not change.",
-    ]);
-    expect(claimText("zh", contrasts.unchanged.inputs)[1]).toContain("资金剩余 400,000.00，");
-  });
-
-  it("w2 quotes N as −M and E's floor unsigned", () => {
-    const [, financing] = claimText("zh", contrasts.w2.inputs);
-    expect(financing).toContain("融资总需求 -999,999,999.99 ");
-    expect(financing).toContain("资金剩余 2,999,999,999.96，");
   });
 });

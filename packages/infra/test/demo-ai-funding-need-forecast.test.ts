@@ -5,7 +5,11 @@ import {
 } from "@erp/core/application";
 import { ma29Contrasts as cases, ma29FundingNeedForecast as ma29 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
-import { branchOf, everyBranch } from "../../core/test/support/funding-need-forecast.ts";
+import {
+  branchOf,
+  everyBranch,
+  randomOnlyBranch,
+} from "../../core/test/support/funding-need-forecast.ts";
 import { demoInterpretAnswer } from "../src/demo-ai-interpret.ts";
 import {
   fundingNeedForecastContext,
@@ -57,9 +61,10 @@ const teaching = {
 };
 
 /**
- * Every figure as wide as the renderer can quote it (D1278 D990): each typed amount, ΔS, F and
- * RE at M (14 characters), each ratio at 100.00, the signed N, ΔA and ΔL at −M (15) and |E| at
- * 2,999,999,999.96 (16), under each of the eight branches.
+ * Every figure as wide as the renderer can quote it (D1278 D990, D1288 ⑤): each typed amount,
+ * ΔS, F and RE at M (14 characters), each ratio at 100.00, ΔA and ΔL at −M (15), N at −M for a
+ * surplus and M otherwise, and |E| at 2,999,999,999.96 (16) for a surplus but at most N (M) for a
+ * need, under each of the fourteen branches. With offsets absent F = RE = 0 and |E| = |N|.
  */
 const M = "999999999.99";
 const widestInput = {
@@ -71,28 +76,37 @@ const widestInput = {
   payoutRatio: "100.00",
   financialAssets: M,
 };
-function lengthOf(language: Language, teachingOn: boolean, branch: string) {
-  const [sales, financing] = branch.split(" ") as [never, never];
+const widestExternal = { need: M, surplus: "-2999999999.96", none: "0.00" } as const;
+function widestContext(branch: string) {
+  const [sales, financing, offsets] = branch.split(" ") as [
+    never,
+    keyof typeof widestExternal,
+    never,
+  ];
+  const need = financing === "surplus" ? `-${M}` : M;
+  const offset = offsets === "absent" ? "0.00" : M;
   const result = {
     salesChange: M,
     operatingAssetIncrease: `-${M}`,
     operatingLiabilityIncrease: `-${M}`,
-    totalFinancingNeed: `-${M}`,
-    retainedEarningsIncrease: M,
-    externalFinancing: "-2999999999.96",
-    claims: { sales, financing },
+    totalFinancingNeed: need,
+    retainedEarningsIncrease: offset,
+    externalFinancing: offsets === "absent" ? need : widestExternal[financing],
+    claims: { sales, financing, offsets },
   };
+  return { input: { ...widestInput, financialAssets: offset }, result };
+}
+function lengthOf(language: Language, teachingOn: boolean, branch: string) {
   const context = {
     scope: "fundingNeedForecast",
     language,
     teaching: teachingOn,
-    input: widestInput,
-    result,
+    ...widestContext(branch),
   } as const;
   return demoInterpretAnswer(context satisfies AiInterpretContext).length;
 }
 
-/** D990 structural bound per language × teaching over the eight branches. */
+/** D990 structural bound per language × teaching over the fourteen branches. */
 function fundingNeedForecastStructuralBounds(): Record<string, number> {
   const bounds: Record<string, number> = {};
   for (const language of ["zh", "en"] as const)
@@ -165,18 +179,42 @@ describe("demoFundingNeedForecast", () => {
       ...named.flatMap(([, input]) => everyAnswer(input).map((t) => t.length)),
     );
     console.info("MA-29 structural bounds", bounds, "measured max", measured);
-    // The task book's bounds (recompute-fama70.py), the widest at a surplus.
-    expect(bounds).toEqual({ "zh+principles": 508, zh: 366, "en+principles": 1133, en: 718 });
+    // The task book's bounds (recompute-s75-fama70-wording.py), widest at decrease·need·present.
+    expect(bounds).toEqual({ "zh+principles": 521, zh: 379, "en+principles": 1175, en: 760 });
     for (const length of Object.values(bounds))
       expect(length).toBeLessThanOrEqual(aiInterpretLimits.answer);
   });
 
-  it("D990: the search's starts cover all 8 reachable branches", () => {
+  it("D990: the search's starts cover every reachable branch a contrast witnesses", () => {
     const entry = searchEntries.find(({ scope }) => scope === "fundingNeedForecast");
     if (!entry?.claim) throw new Error("fundingNeedForecast is not registered with its claims");
     const starts = startsOf(entry).map(({ inputs }) => inputs as FundingNeedForecastInput);
     const branches = [...new Set(starts.map(branchOf))].sort();
-    expect(branches).toEqual([...everyBranch].sort());
-    expect(branches).not.toContain("unchanged need");
+    // decrease·none·present has no fixed contrast (D1288); the structural bound above covers it.
+    expect(branches).toEqual(everyBranch.filter((branch) => branch !== randomOnlyBranch).sort());
+    expect(starts.map(branchOf)).toEqual(
+      expect.arrayContaining([
+        "decrease need absent",
+        "decrease need present",
+        "increase surplus absent",
+      ]),
+    );
+  });
+
+  it("c2 and c4 quote the claim text verbatim, the reason between (D1288)", () => {
+    expectInOrder(answer("zh", cases.declineNeed.inputs), [
+      "预计销售收入比基期减少 1,000,000.00，经营资产与经营负债按销售百分比同比例减少。",
+      "经营负债减少得更多，净经营资产反而增加。",
+      "融资总需求 400,000.00 全部需外部融资。",
+    ]);
+    expectInOrder(answer("en", cases.declineNeedOffset.inputs), [
+      "Forecast sales fall by 1,000,000.00; operating assets and spontaneous liabilities fall in proportion.",
+      "Spontaneous liabilities fall more, so net operating assets rise.",
+      "Available financial assets (0.00) and the increase in retained earnings (270,000.00) meet part of the total financing need of 400,000.00; 130,000.00 must be raised externally.",
+    ]);
+    for (const text of everyAnswer(cases.declineNeed.inputs)) {
+      expect(text).not.toContain("0.00 和留存收益增加 0.00");
+      expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
+    }
   });
 });

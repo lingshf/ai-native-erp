@@ -1,5 +1,5 @@
 // FAMA-70 (D1278): shared helpers for MA-29's core tests — the page's calculation of a wire input,
-// its field issues as "field code", its whole-set rule codes, the D990 branch (the two claims)
+// its field issues as "field code", its whole-set rule codes, the D990 branch (the three claims)
 // and the claim sentences with digits grouped and F normalised as the page shows them.
 import {
   calculateFundingNeedForecast,
@@ -31,23 +31,28 @@ export function ruleCodesOf(input: FundingNeedForecastInput): string[] {
   return result.status === "invalid" ? result.issues.map(({ code }) => code) : [];
 }
 
-/** The result's two claims, as one line. */
+/** The result's three claims, as one line. */
 export const branchOf = (input: FundingNeedForecastInput) => {
-  const { sales, financing } = figuresOf(input).claims;
-  return `${sales} ${financing}`;
+  const { sales, financing, offsets } = figuresOf(input).claims;
+  return `${sales} ${financing} ${offsets}`;
 };
 
-/** The eight reachable D990 branches (D1278 ④): `unchanged need` cannot happen. */
+/**
+ * The fourteen reachable D990 branches (D1278 ④, D1288): unchanged sales leave E = −F − RE ≤ 0,
+ * so `unchanged need`, `unchanged surplus absent` and `unchanged none present` cannot happen.
+ */
 export const everyBranch = [
-  "increase need",
-  "increase surplus",
-  "increase none",
-  "decrease need",
-  "decrease surplus",
-  "decrease none",
-  "unchanged surplus",
-  "unchanged none",
+  ...["increase", "decrease"].flatMap((sales) =>
+    ["need", "surplus", "none"].flatMap((financing) =>
+      ["present", "absent"].map((offsets) => `${sales} ${financing} ${offsets}`),
+    ),
+  ),
+  "unchanged surplus present",
+  "unchanged none absent",
 ];
+
+/** The one reachable branch no fixed contrast witnesses; only random inputs reach it (D1288). */
+export const randomOnlyBranch = "decrease none present";
 
 /** "-20000.00" → "-20,000.00", as the page groups digits. */
 export const grouped = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/gu, ",");

@@ -21,14 +21,17 @@ import {
   fundingNeedForecastResult,
   NEVER,
 } from "../support/demo-answer-cases-funding-need-forecast.ts";
-import { claimExpectations } from "../support/funding-need-forecast-claim-patterns.ts";
+import {
+  claimExpectations,
+  claimPatterns,
+} from "../support/funding-need-forecast-claim-patterns.ts";
 
 // S74 `fundingNeedForecast` (FAMA-70, D1278) AC 5: only the seven raw inputs are sent, by both the
 // demo and the Copilot adapter; the server recomputes the result and sends only its whitelist
-// (seven keys, the claims two), never `status`. The sample and cases a, b, c, c2, c3, e, e2, f and
-// h are answered with their own claims only. A field issue (n1–n3), a sent result or extra or
-// missing keys (n3′) are a 400 and the whole-set rule (n4) a 200 `invalid`, both reaching no
-// model, and nothing is written.
+// (seven keys, the claims three), never `status`. The sample and cases a, a2, b, c, c2, c4, c3, e,
+// e2, f and h are answered with their own claims only; c2 and c4 also give the reason (D1288). A
+// field issue (n1–n3), a sent result or extra or missing keys (n3′) are a 400 and the whole-set
+// rule (n4) a 200 `invalid`, both reaching no model, and nothing is written.
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
 let tracking: { stop(): void } | undefined;
 async function stop() {
@@ -102,7 +105,7 @@ function expectPrivate(
     "externalFinancing",
     "claims",
   ]);
-  expect(keys(result.claims)).toEqual(["sales", "financing"]);
+  expect(keys(result.claims)).toEqual(["sales", "financing", "offsets"]);
   for (const [key, values] of Object.entries(fundingNeedForecastClaimValues))
     expect(values).toContain(result.claims[key]);
   for (const text of serialized) for (const name of unsent) expect(text).not.toContain(name);
@@ -131,13 +134,15 @@ for (const mode of ["demo", "copilot"] as const)
     expectPrivate(sentContext(adapter.calls[0]), ma29.inputs, serialized);
   }, 60_000);
 
-/** The sample and cases a, b, c, c2, c3, e, e2, f and h: every claim value, eight branches. */
+/** The sample and the fixed cases: every claim value, every branch a contrast witnesses. */
 const answered: [string, FundingNeedForecastInput][] = [
   ["sample", ma29.inputs],
   ["a", cases.surplus.inputs],
+  ["a2", cases.surplusUnoffset.inputs],
   ["b", cases.exact.inputs],
   ["c", cases.decline.inputs],
   ["c2", cases.declineNeed.inputs],
+  ["c4", cases.declineNeedOffset.inputs],
   ["c3", cases.declineNone.inputs],
   ["e", cases.unchanged.inputs],
   ["e2", cases.unchangedNone.inputs],
@@ -162,6 +167,19 @@ it.each(["demo", "copilot"] as const)(
     expect(adapter.calls).toHaveLength(answered.length);
   },
 );
+
+it("c2 and c4 through the interface: offsets in the context, the reason in the answer (D1288)", async () => {
+  const { target, adapter } = await start();
+  for (const [input, offsets] of [
+    [cases.declineNeed.inputs, "absent"],
+    [cases.declineNeedOffset.inputs, "present"],
+  ] as const) {
+    const result = await askInterpret(target, body(input));
+    const claims = (sentContext(adapter.calls.at(-1)).result as { claims: unknown }).claims;
+    expect(claims).toEqual({ sales: "decrease", financing: "need", offsets });
+    expect(result.status === "answer" && result.text).toMatch(claimPatterns.reason);
+  }
+});
 
 it("fundingNeedForecast refuses n4 with a 200 invalid, calling no model", async () => {
   const { target, adapter } = await start();

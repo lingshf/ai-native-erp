@@ -1059,6 +1059,7 @@
   "packages/web/test/accounting-policy-change-races.test.tsx": 2951,
   "packages/web/test/accounting-policy-change-state.test.tsx": 3085,
   "packages/core/test/application/funding-need-forecast.test.ts": 5,
+  "packages/core/test/application/funding-need-forecast-claim-text.test.ts": 3,
   "packages/core/test/application/funding-need-forecast-fields.test.ts": 3,
   "packages/core/test/application/funding-need-forecast-interpret.test.ts": 34,
   "packages/core/test/application/funding-need-forecast-properties.test.ts": 1263,

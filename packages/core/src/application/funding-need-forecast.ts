@@ -24,7 +24,7 @@ export {
 } from "@erp/core/contracts/funding-need-forecast";
 export { fundingNeedForecastInputSchema } from "@erp/core/contracts/funding-need-forecast-schema";
 
-/** The whitelist (D1278): exactly seven keys, the claims exactly two; no status. */
+/** The whitelist (D1278): exactly seven keys, the claims exactly three; no status. */
 export interface FundingNeedForecastContextResult {
   readonly salesChange: string;
   readonly operatingAssetIncrease: string;
@@ -47,6 +47,6 @@ export function fundingNeedForecastContextResult(
     totalFinancingNeed: figures.totalFinancingNeed,
     retainedEarningsIncrease: figures.retainedEarningsIncrease,
     externalFinancing: figures.externalFinancing,
-    claims: { sales: claims.sales, financing: claims.financing },
+    claims: { sales: claims.sales, financing: claims.financing, offsets: claims.offsets },
   };
 }

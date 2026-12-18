@@ -2,7 +2,13 @@
 // are the sample's own hand-calculated constants, and an interpret round trip over HTTP shows the
 // server recomputes those values. Every figure is asserted once, in the core test; this layer
 // checks the headline ones.
-import { ma29Figures, ma29FundingNeedForecast as sample, textbookSample } from "@erp/core/textbook";
+import { calculateFundingNeedForecast } from "@erp/core/application";
+import {
+  ma29Contrasts,
+  ma29Figures,
+  ma29FundingNeedForecast as sample,
+  textbookSample,
+} from "@erp/core/textbook";
 import { afterEach, expect, it } from "vitest";
 import { DemoAiAdapter } from "../../../src/demo-ai.ts";
 import { aiHttpFixture } from "../../support/ai-http.ts";
@@ -34,6 +40,18 @@ it("MA-29 is a calculator on its own page quoting its hand-calculated figures", 
   ]);
 });
 
+it("the contrasts hold c4 and a2, their claims as the calculation gives (D1288)", () => {
+  const { declineNeedOffset: c4, surplusUnoffset: a2 } = ma29Contrasts;
+  expect(c4.expected.claims).toEqual({ sales: "decrease", financing: "need", offsets: "present" });
+  expect(a2.expected.claims).toEqual({
+    sales: "increase",
+    financing: "surplus",
+    offsets: "absent",
+  });
+  for (const { inputs, expected } of [c4, a2])
+    expect(calculateFundingNeedForecast(inputs).claims).toEqual(expected.claims);
+});
+
 it("an interpret round trip carries the forecast and the claims", async () => {
   const adapter = recordingPort(new DemoAiAdapter());
   fixture = await aiHttpFixture(adapter.port, "demo");
@@ -54,6 +72,6 @@ it("an interpret round trip carries the forecast and the claims", async () => {
     totalFinancingNeed: "800000.00",
     retainedEarningsIncrease: "360000.00",
     externalFinancing: "340000.00",
-    claims: { sales: "increase", financing: "need" },
+    claims: { sales: "increase", financing: "need", offsets: "present" },
   });
 });
