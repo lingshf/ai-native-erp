@@ -1311,4 +1311,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1279 | 表 | S74 ④ 窄屏长公司名（Backlog 15）：<br>① ≤ 760 px 语言与主题下拉框保持 max-conte… | [design/tasks/S74-narrow-appbar-company.md:199](tasks/S74-narrow-appbar-company.md) |
 | D1280 | 表 | S74 ③ FA-36 与外币折算输入小项（S73 Backlog 11–13）：<br>① 下限为负的金额字段用 `i`… | [design/tasks/S74-input-items.md:179](tasks/S74-input-items.md) |
 | D1281 | 表 | S74 ④ 两行顶栏断点上移：取代 D1279 ② ③ 的断点，≤ 679 px 顶栏两行，680–760 px 一行（… | [design/tasks/S74-narrow-appbar-company.md:200](tasks/S74-narrow-appbar-company.md) |
-| D1282 | 表 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本… | [design/tasks/S74-demo-selftest-ci.md:106](tasks/S74-demo-selftest-ci.md) |
+| D1282 | 表 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本… | [design/tasks/S74-demo-selftest-ci.md:114](tasks/S74-demo-selftest-ci.md) |
