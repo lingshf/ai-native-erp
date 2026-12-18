@@ -38,7 +38,7 @@ S74 ③ 把 FA-36、FA-32 的带符号金额改成 `inputMode="text"`（iOS 的 
 **本步范围（D1289 ①）**：11 页超过 D1283 的 6 页上限。取 #1–#6：
 1. 先改 #1 每股收益：`signedShares` 今天是 `numeric`，手机上**完全无法**输入负号，最严重；
 2. 再按财务会计教材顺序取 FA7、FA10、FA11、FA12、FA13；
-3. #7–#11（业务事件与 4 个管理会计页）记为 S76 Backlog（见文末），规则同本书。
+3. #7–#11（业务事件与 4 个管理会计页）记为 Backlog 25（TL 分配），S76 候选，规则同本书。
 
 ## 要求
 
@@ -128,12 +128,12 @@ DevTools 设备模式（iPhone）下 6 页各点一个带符号字段与一个�
 4. bundle 超出即停，不自行放宽。
 5. 开工与 rebase 时重核上表所有 `path:line`。
 
-## S76 Backlog（本步登记）
+## Backlog 25（本步登记，S76 候选）
 
-#7 业务事件统计数量、#8 MA6 资本预算 `cashFlows`、#9 MA11 保留或停产 `otherProductsProfit`（可直接用已导出的 `isKeepOrDropSignedField`）、#10 MA13 投资中心、#11 MA24 经济增加值：按本书规则改 `inputMode`，路径与依据见“来由”表。Backlog 编号由 TL 在 S76 范围提议时分配。
+#7 业务事件统计数量、#8 MA6 资本预算 `cashFlows`、#9 MA11 保留或停产 `otherProductsProfit`（可直接用已导出的 `isKeepOrDropSignedField`）、#10 MA13 投资中心、#11 MA24 经济增加值：按本书规则改 `inputMode`，路径与依据见“来由”表。编号 25 由 TL 分配；TL 已接受要求 2 的两个 core 只读导出。
 
 ## 决定
 
 | 决定 | 内容 |
 | --- | --- |
-| D1289 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 上限取 6 页：每股收益（`signedShares` 今为 `numeric`，最严重）与 FA7、FA10、FA11、FA12、FA13；业务事件与 MA6、MA11、MA13、MA24 进 S76。② 是否带符号由各页已有规则推出（每股收益用字段类型名，坏账准备与递延所得税在 core 新增 `is<Page>SignedField` 导出，其余用已导出的规则或下限），不手写名单。③ 只改 `inputMode`；首屏 ±0，各页路由与 chunk ≤ +128 B，plan 实测收紧。④ 不需要独立 QA。 |
+| D1289 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 上限取 6 页：每股收益（`signedShares` 今为 `numeric`，最严重）与 FA7、FA10、FA11、FA12、FA13；业务事件与 MA6、MA11、MA13、MA24 记为 Backlog 25（S76 候选）。② 是否带符号由各页已有规则推出（每股收益用字段类型名，坏账准备与递延所得税在 core 新增 `is<Page>SignedField` 导出，其余用已导出的规则或下限），不手写名单。③ 只改 `inputMode`；首屏 ±0，各页路由与 chunk ≤ +128 B，plan 实测收紧。④ 不需要独立 QA。 |
