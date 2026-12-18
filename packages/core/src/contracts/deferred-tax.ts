@@ -60,6 +60,9 @@ const bounds = (field: DeferredTaxField) => {
   if (field === "taxRate") return RATE;
   return { min: field === "accountingProfit" ? -AMOUNT_MAX : 0n, max: AMOUNT_MAX };
 };
+/** D1289: the numeric field's bounds go below zero, so its input needs the full keyboard. */
+export const isDeferredTaxSignedField = (field: DeferredTaxField) =>
+  field !== "item" && bounds(field).min < 0n;
 /** Any sign, at most two places; the integer part is capped so the bound check stays exact. */
 const DECIMAL = /^-?(?:0|[1-9]\d{0,11})(?:\.\d{1,2})?$/u;
 
