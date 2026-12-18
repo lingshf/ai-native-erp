@@ -180,6 +180,9 @@
     "./contracts/bond-valuation": "./src/contracts/bond-valuation.ts",
     "./contracts/bond-valuation-claims": "./src/contracts/bond-valuation-claims.ts",
     "./contracts/bond-valuation-schema": "./src/contracts/bond-valuation-schema.ts",
+    "./contracts/stock-valuation": "./src/contracts/stock-valuation.ts",
+    "./contracts/stock-valuation-claims": "./src/contracts/stock-valuation-claims.ts",
+    "./contracts/stock-valuation-schema": "./src/contracts/stock-valuation-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

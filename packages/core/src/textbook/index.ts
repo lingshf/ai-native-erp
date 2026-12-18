@@ -438,6 +438,20 @@ export {
 } from "./ma30-bond-valuation.ts";
 export { ma30Contrasts } from "./ma30-bond-valuation-contrasts.ts";
 export { ma30Figures } from "./figures-ma30.ts";
+export type * from "./stock-valuation-types.ts";
+export {
+  type Ma31Change,
+  type Ma31Claims,
+  type Ma31Figures,
+  ma31Expectation,
+  ma31FieldErrors,
+  ma31Inputs,
+  ma31RuleBreaks,
+  ma31StockValuation,
+  withMa31,
+} from "./ma31-stock-valuation.ts";
+export { ma31Contrasts } from "./ma31-stock-valuation-contrasts.ts";
+export { ma31Figures } from "./figures-ma31.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

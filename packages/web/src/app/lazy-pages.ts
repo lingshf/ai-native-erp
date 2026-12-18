@@ -164,6 +164,7 @@ export const FundingNeedForecast = lazy(
   () => import("../funding-need-forecast/FundingNeedForecast.tsx"),
 );
 export const BondValuation = lazy(() => import("../bond-valuation/BondValuation.tsx"));
+export const StockValuation = lazy(() => import("../stock-valuation/StockValuation.tsx"));
 export const NonmonetaryExchange = lazy(
   () => import("../nonmonetary-exchange/NonmonetaryExchange.tsx"),
 );
