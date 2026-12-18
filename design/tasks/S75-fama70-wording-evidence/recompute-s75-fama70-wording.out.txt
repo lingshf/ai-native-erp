@@ -1,0 +1,57 @@
+== 1. c2 decomposition (why falling sales still need external financing) ==
+S0 10,000,000.00  S1 9,000,000.00  A0 2,000,000.00  L0 6,000,000.00  P 0  d 4000  F 0.00
+dS -1,000,000.00  dA -200,000.00  dL -600,000.00  N = dA - dL = 400,000.00  RE 0.00  E = N - F - RE = 400,000.00
+operating assets released 200,000.00 < spontaneous liabilities lost 600,000.00: True
+F = 0.00, RE = 0.00: the S74 Backlog 19 guess (released assets < fall in RE or dividends) does not apply
+
+== 2. cases (sales ; financing ; offsets) ==
+MA-29  increase ; need ; present  OK
+c2     decrease ; need ; absent  OK
+c4     decrease ; need ; present  OK
+c3     decrease ; none ; absent  OK
+a2     increase ; surplus ; absent  OK
+e2     unchanged ; none ; absent  OK
+d1     increase ; need ; absent  OK
+d2     decrease ; surplus ; absent  OK
+d3     increase ; none ; absent  OK
+d5     decrease ; need ; absent  OK
+w3     decrease ; need ; absent  OK
+b      increase ; none ; present  OK
+c      decrease ; surplus ; present  OK
+e      unchanged ; surplus ; present  OK
+
+== 3. random: random.Random(75), 200,000 valid sets ==
+decrease x need without N > 0 and |dL| > |dA|: 0
+cell increase  x need    x present: 10332
+cell increase  x need    x absent : 10777
+cell increase  x surplus x present: 43613
+cell increase  x surplus x absent : 11986
+cell increase  x none    x present: 3261
+cell increase  x none    x absent : 297
+cell decrease  x need    x present: 11584
+cell decrease  x need    x absent : 12352
+cell decrease  x surplus x present: 50558
+cell decrease  x surplus x absent : 13805
+cell decrease  x none    x present: 3776
+cell decrease  x none    x absent : 290
+cell unchanged x need    x present: 0  (unreachable)
+cell unchanged x need    x absent : 0  (unreachable)
+cell unchanged x surplus x present: 18272
+cell unchanged x surplus x absent : 0  (unreachable)
+cell unchanged x none    x present: 0  (unreachable)
+cell unchanged x none    x absent : 9097
+reachable cells witnessed: 14 / 14; unreachable seen: 0
+
+== 4. D990 structural upper bound (14 branches x widest placeholders) ==
+zh             379 (widest decrease x need x present; limit 1200, margin 821); decrease x need x present 379  OK
+zh+principles  521 (widest decrease x need x present; limit 1200, margin 679); decrease x need x present 521  OK
+en             760 (widest decrease x need x present; limit 1200, margin 440); decrease x need x present 760  OK
+en+principles  1175 (widest decrease x need x present; limit 1200, margin 25); decrease x need x present 1175  OK
+
+== 5. c2 claim sentences and answer length (demo, teaching on) ==
+[zh] 预计销售收入比基期减少 1,000,000.00，经营资产与经营负债按销售百分比同比例减少。 | 经营负债减少得更多，净经营资产反而增加。 | 融资总需求 400,000.00 全部需外部融资。
+[zh] length 421
+[en] Forecast sales fall by 1,000,000.00; operating assets and spontaneous liabilities fall in proportion. | Spontaneous liabilities fall more, so net operating assets rise. | The total financing need of 400,000.00 must all be raised externally.
+[en] length 1017
+
+ALL MATCH
