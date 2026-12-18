@@ -367,7 +367,8 @@ const DEMO_VERSION_DIR = /^v(\d+)\.(\d+)\.(\d+)$/;
 // Serial, so one slow file cannot starve the others; spec names the running subtest on a hang.
 const DEMO_SELFTEST_FLAGS = ["--test", "--test-concurrency=1", "--test-reporter=spec"];
 // Walks every scene with the fake browser (over 25 min); the release candidate runs it locally.
-const DEMO_SELFTEST_LOCAL_ONLY = new Set(["capture.selftest.mjs"]);
+export const DEMO_SELFTEST_EXCLUDED = ["capture.selftest.mjs"];
+const DEMO_SELFTEST_EXCLUDED_NOTE = "D1282 ⑧: run locally by release at RC";
 
 /**
  * The newest `vX.Y.Z` Demo directory (by version number, not by name) that has self-tests.
@@ -384,6 +385,8 @@ export function selectDemoSelftests(selftestsByDir: Record<string, string[]>) {
   return candidates[0];
 }
 
+const isExcluded = (file: string) => DEMO_SELFTEST_EXCLUDED.includes(basename(file));
+
 /** Runs the current version's Demo self-tests once; returns the exit code to pass on. */
 export function runDemoSelftests(
   root: string,
@@ -398,7 +401,7 @@ export function runDemoSelftests(
     const dir = join(root, scripts);
     selftestsByDir[entry.name] = existsSync(dir)
       ? readdirSync(dir)
-          .filter((name) => name.endsWith(".selftest.mjs") && !DEMO_SELFTEST_LOCAL_ONLY.has(name))
+          .filter((name) => name.endsWith(".selftest.mjs"))
           .map((name) => `${scripts}/${name}`.replaceAll("\\", "/"))
       : [];
   }
@@ -407,9 +410,15 @@ export function runDemoSelftests(
     log("No docs/demo/vX.Y.Z/scripts directory has a *.selftest.mjs file.");
     return 1;
   }
-  log(`demo selftests: ${selected.version} (${selected.files.length} files)`);
-  for (const file of selected.files) log(file);
-  return runTests(selected.files);
+  const files = selected.files.filter((file) => !isExcluded(file));
+  log(`demo selftests: ${selected.version} (${files.length} files)`);
+  for (const file of files) log(file);
+  log(`excluded: ${DEMO_SELFTEST_EXCLUDED.join(", ")} (${DEMO_SELFTEST_EXCLUDED_NOTE})`);
+  if (!files.length) {
+    log(`${selected.version} has no self-test left to run after the exclusion.`);
+    return 1;
+  }
+  return runTests(files);
 }
 
 function cell(value: string) {

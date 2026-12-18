@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   balanceShards,
   collectTestSpecs,
+  DEMO_SELFTEST_EXCLUDED,
   fileWeights,
   guiStartupSummary,
   listedFiles,
@@ -418,12 +419,10 @@ describe("CI selection and reporting", () => {
     expect(code).toBe(3);
     expect(run).toHaveLength(1);
     expect(lines[0]).toMatch(/^demo selftests: v\d+\.\d+\.\d+ \(\d+ files\)$/);
-    expect(lines.slice(1)).toEqual(run[0]);
-    expect(run[0].some((file) => file.endsWith("/capture.selftest.mjs"))).toBe(false);
+    expect(lines.slice(1, -1)).toEqual(run[0]);
+    expect(lines.at(-1)).toMatch(/^excluded: capture\.selftest\.mjs \(/);
 
-    const emptyRoot = mkdtempSync(join(tmpdir(), "demo-empty-"));
-    try {
-      mkdirSync(join(emptyRoot, "docs", "demo", "v0.1.0", "scripts"), { recursive: true });
+    withDemoRoot({ "v0.1.0": [] }, (emptyRoot) => {
       lines.length = 0;
       expect(
         runDemoSelftests(
@@ -433,8 +432,53 @@ describe("CI selection and reporting", () => {
         ),
       ).toBe(1);
       expect(lines).toEqual(["No docs/demo/vX.Y.Z/scripts directory has a *.selftest.mjs file."]);
-    } finally {
-      rmSync(emptyRoot, { recursive: true, force: true });
-    }
+    });
+  });
+
+  it("leaves capture.selftest.mjs out of the run (D1282 ⑧)", () => {
+    expect(DEMO_SELFTEST_EXCLUDED).toEqual(["capture.selftest.mjs"]);
+    const names = ["capture", "screen", "shoot-guard", "window-commands"];
+    withDemoRoot({ "v0.48.0": names.map((name) => `${name}.selftest.mjs`) }, (demoRoot) => {
+      const run: string[][] = [];
+      const lines: string[] = [];
+      const code = runDemoSelftests(demoRoot, recordRun(run), (line) => lines.push(line));
+      const base = "docs/demo/v0.48.0/scripts";
+      expect(code).toBe(0);
+      expect(run).toEqual([
+        [
+          `${base}/screen.selftest.mjs`,
+          `${base}/shoot-guard.selftest.mjs`,
+          `${base}/window-commands.selftest.mjs`,
+        ],
+      ]);
+      expect(lines[0]).toBe("demo selftests: v0.48.0 (3 files)");
+    });
+    withDemoRoot({ "v0.48.0": ["capture.selftest.mjs"] }, (demoRoot) => {
+      const run: string[][] = [];
+      const code = runDemoSelftests(demoRoot, recordRun(run), () => {});
+      expect(code).toBe(1);
+      expect(run).toEqual([]);
+    });
   });
 });
+
+function recordRun(run: string[][]) {
+  return (files: string[]) => {
+    run.push(files);
+    return 0;
+  };
+}
+
+function withDemoRoot(demos: Record<string, string[]>, body: (demoRoot: string) => void) {
+  const demoRoot = mkdtempSync(join(tmpdir(), "demo-root-"));
+  try {
+    for (const [version, files] of Object.entries(demos)) {
+      const scripts = join(demoRoot, "docs", "demo", version, "scripts");
+      mkdirSync(scripts, { recursive: true });
+      for (const file of files) writeFileSync(join(scripts, file), "");
+    }
+    body(demoRoot);
+  } finally {
+    rmSync(demoRoot, { recursive: true, force: true });
+  }
+}
