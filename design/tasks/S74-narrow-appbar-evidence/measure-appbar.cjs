@@ -12,11 +12,12 @@ const css = ["tokens.css", "base.css", "components.css", "shell.css"]
   .join("\n");
 const C =
   "@media (max-width: 760px) { .appbar-prefs { flex-shrink: 0; } .appbar-prefs select { min-width: max-content; } .appbar-company select { text-overflow: ellipsis; } }" +
-  "@media (max-width: 639px) { :root { --appbar-h: 96px; } .appbar { flex-wrap: wrap; align-content: center; row-gap: var(--space-2); } .appbar-company { flex: 1 1 0; } .appbar-prefs { flex-basis: 100%; justify-content: flex-end; } }";
+  "@media (max-width: 679px) { :root { --appbar-h: 96px; } .appbar { flex-wrap: wrap; align-content: center; row-gap: var(--space-2); } .appbar-company { flex: 1 1 0; } .appbar-prefs { flex-basis: 100%; justify-content: flex-end; } }";
 // 宽字体夹具同 appbar-layout-gui.slow.test.ts 的 WIDE_TEXT_SPACING。
 const WIDE = ".appbar, .appbar * { letter-spacing: 1.2px !important; }";
 const variants = { base: "", "base-wide": WIDE, C, "C-wide": WIDE + C };
-const widths = [390, 639, 640, 700, 760];
+// D1281：两行断点由 639 / 640 上移到 679 / 680（CI Linux 字体下宽文字英文 640 px 公司只有 114 px）。
+const widths = [390, 640, 679, 680, 760];
 
 // 文字同 ui/labels.ts:122–127、:272–277 与 app-company-switch.tsx:8；长公司名同 appbar-layout-gui.slow.test.ts 的 LONG。
 const L = {

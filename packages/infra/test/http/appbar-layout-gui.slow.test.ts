@@ -9,8 +9,8 @@
 // baseline height (from 1024 px with its text shown); a long company name at 1024 px gives way
 // with an ellipsis while the select keeps its name and a title with the full company. S73 ④a (b3):
 // at 390 px the page does not overflow sideways (overlay scrollbars here; classic ones in the PR).
-// D1279: up to 760 px the preference values stay whole and the company is ellipsized; up to 639 px
-// the bar has two rows (96 px), on every page, with the ✦ panel and sticky sidebar below it.
+// D1279: up to 760 px the preference values stay whole and the company is ellipsized; up to 679 px
+// (D1281) the bar has two rows (96 px), on every page, with the ✦ panel and sticky sidebar below it.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -241,9 +241,9 @@ const long = (language: Language, width: number, wide = false): LongCase => {
 };
 const longCases = [
   ...[1024, 390].flatMap((width) => [long("zh", width), long("en", width)]),
-  ...[639, 640].map((width) => long("en", width)),
+  ...[679, 680].map((width) => long("en", width)),
   long("zh", 760),
-  ...[640, 390].map((width) => long("en", width, true)),
+  ...[680, 390].map((width) => long("en", width, true)),
 ];
 
 test.each(longCases)(

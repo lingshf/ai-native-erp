@@ -1,6 +1,6 @@
 // UI-16 (D996): the app bar's "✦ Ask AI" button keeps one line, and a long brand title or company
 // name gives way with an ellipsis instead. D1279 adds the narrow bar: whole preference values, an
-// ellipsized company and two rows up to 639 px. Shared by appbar-layout-gui.slow.test.ts.
+// ellipsized company and two rows up to 679 px (D1281). Shared by appbar-layout-gui.slow.test.ts.
 import assert from "node:assert/strict";
 import type { Locator, Page } from "playwright";
 import { expectAppbarFits, expectNoOverflow } from "./ai-interpret-layout.ts";
@@ -99,8 +99,8 @@ export async function expectNamesEllipsized(page: Page, full: string, name: stri
   assert.equal(fit.titleOverflow, "ellipsis", `${facts}: the title is cut without an ellipsis`);
 }
 
-/** D1279 ②: up to this width the app bar has two rows. */
-export const TWO_ROWS_UP_TO = 639;
+/** D1279 ② / D1281: up to this width the app bar has two rows. */
+export const TWO_ROWS_UP_TO = 679;
 
 /**
  * D1279 ① / ④ (superseding D996's "≤ 760 px unchanged"): at every width the company select cuts
