@@ -316,7 +316,7 @@ class Loc {
     }
     if (new RegExp(`role\\(button,/?(${BLOCKED_BUTTON})`, "u").test(this.desc) && this.page.uiBlocked) {
       if (name === "aria-disabled") return "true";
-      if (name === "title") return "BLOCKED-REASON";
+      if (name === "title") return /^#\/accounting-policy-change/u.test(this.page.hash ?? "") && this.page.apcHint ? APC_HINTS[this.page.prefs?.language === "en" ? "en" : "zh"][this.page.apcHint] : "BLOCKED-REASON";
     }
     if (/role\(button,\/?(解读投资性房地产|Interpret the investment property)/u.test(this.desc)) {
       if (name === "aria-disabled") return this.page.ipInvalid ? "true" : null;
@@ -413,8 +413,8 @@ class Loc {
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
     if (/css\(h4\.textbook-section-title\)>nth\(0\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Financial accounting (FA) · 36 samples" : "财务会计（FA） · 36 个样例";
     if (/css\(h4\.textbook-section-title\)>nth\(1\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Management accounting (MA) · 29 samples" : "管理会计（MA） · 29 个样例";
-    if (/label\[for="apc-earlierDifference"\]/u.test(d)) return APC_HINT_LABEL[this.page.combo.lang];
-    if (/apc-note:first-of-type/u.test(d) && this.page.apcHint) return APC_HINTS[this.page.combo.lang][this.page.apcHint];
+    if (/label\[for="apc-earlierDifference"\]/u.test(d)) return APC_HINT_LABEL[this.page.prefs?.language === "en" ? "en" : "zh"];
+    if (/apc-note:first-of-type/u.test(d) && this.page.apcHint) return APC_HINTS[this.page.prefs?.language === "en" ? "en" : "zh"][this.page.apcHint];
     if (new RegExp(`css\\(${BLOCKED_NOTE_LOC}\\)$`, "u").test(d)) return "BLOCKED-REASON";
     if (/css\(\.nav-results\)/u.test(d)) return "搜索结果（0） 没有匹配的页面。 Results (0) No matching pages.";
     if (/#\/(deferral-schedules\/|period-close)/u.test(this.page.hash ?? "") && !/ai-interpret-answer/u.test(d)) return S66_TEXT;

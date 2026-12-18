@@ -41,8 +41,8 @@ export async function ma29FundingNeedForecast(args) {
     id: "MA-29",
     field: "#fnf-forecastSales",
     value: "11000000.00",
-    part: fnfResults(page),
-    region: fnfResults(page),
+    part: fnfResults(args.page),
+    region: fnfResults(args.page),
     name: "121b-ma29-funding-need-forecast-stale",
     after: ["1,000,000.00"],
   });
