@@ -2,6 +2,10 @@
 // interpretation calls the API, with the inputs alone.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  type BadDebtAllowanceField,
+  badDebtAllowanceFieldIssue,
+} from "@erp/core/contracts/bad-debt-allowance";
 import type { BadDebtAllowanceExpectation } from "@erp/core/textbook";
 import { fa7BadDebtAllowance as fa7, fa7Contrasts } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
@@ -208,5 +212,23 @@ describe("bad debt allowance page: labels (FAMA-18)", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
     for (const language of ["zh", "en"] as const)
       expect(interpretLabels[language].scopes.badDebtAllowance.detail).toBeTruthy();
+  });
+});
+
+describe("S75 ⑤ signed fields' keyboard (D1289)", () => {
+  it("t1: the label and fields the core lets go negative get the full keyboard, the rest decimal", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await losses(zh);
+    const inputs = [...document.querySelectorAll<HTMLInputElement>("input[id^='bad-debt-']")];
+    expect(inputs.length).toBeGreaterThan(0);
+    for (const input of inputs) {
+      const field = input.id.split("-").at(-1) as BadDebtAllowanceField;
+      const signed = field !== "label" && badDebtAllowanceFieldIssue(field, "-1") === undefined;
+      expect(input.getAttribute("inputmode"), input.id).toBe(
+        field === "label" || signed ? "text" : "decimal",
+      );
+    }
   });
 });

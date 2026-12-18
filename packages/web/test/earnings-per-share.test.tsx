@@ -3,6 +3,11 @@
 // the -state file, the async events in -races and the panel's first load in -loading.
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  type EarningsPerShareInput,
+  earningsPerShareFieldIssues,
+} from "@erp/core/contracts/earnings-per-share";
+import { fa23Inputs } from "@erp/core/textbook";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { earningsPerShareEn as en } from "../src/earnings/earnings-per-share-labels-en.ts";
 import { earningsPerShareZh as zh } from "../src/earnings/earnings-per-share-labels.ts";
@@ -206,5 +211,33 @@ describe("FAMA-46 earnings per share page", () => {
     type(field("convertibles", 0, "taxRate"), "0");
     expect(stepCells("C1").slice(-2)).toEqual(["1.00", t["eps.conclusion.noEffect"]]);
     expect(shown()).not.toContain(t["eps.conclusion.excluded"]);
+  });
+});
+
+/** FA-23 with the field at `path` (e.g. `["changes", "1", "shares"]`) set to `value`. */
+function withValue([list, index, name]: readonly string[], value: string): EarningsPerShareInput {
+  if (index === undefined) return { ...fa23Inputs, [list as string]: value };
+  const rows = fa23Inputs[list as "changes"] as readonly object[];
+  const changed = rows.map((row, at) =>
+    at === Number(index) ? { ...row, [name as string]: value } : row,
+  );
+  return { ...fa23Inputs, [list as string]: changed };
+}
+/** The core field rule finds nothing wrong with `value` in the field at `path`. */
+const accepts = (path: readonly string[], value: string) =>
+  !earningsPerShareFieldIssues(withValue(path, value)).some(
+    (issue) => issue.path.join("-") === path.join("-"),
+  );
+
+describe("S75 ⑤ signed fields' keyboard (D1289)", () => {
+  it("t1: fields the core lets go negative get the full keyboard, whole shares numeric, the rest decimal", async () => {
+    await open("?sample=FA-23");
+    const inputs = [...document.querySelectorAll<HTMLInputElement>("input[id^='eps-']")];
+    expect(inputs.length).toBeGreaterThan(0);
+    for (const input of inputs) {
+      const path = input.id.split("-").slice(1);
+      const expected = accepts(path, "-1") ? "text" : accepts(path, "1.5") ? "decimal" : "numeric";
+      expect(input.getAttribute("inputmode"), input.id).toBe(expected);
+    }
   });
 });

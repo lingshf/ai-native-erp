@@ -2,6 +2,7 @@
 // interpretation calls the API, with the inputs alone.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { equityMethodFields, equityMethodFieldIssue } from "@erp/core/contracts/equity-method";
 import { fa12Contrasts, fa12EquityMethod as fa12, fa12OutOfRange } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
@@ -14,6 +15,7 @@ import {
   at,
   expectedPage,
   explain,
+  field,
   fill,
   rollTable,
   rows,
@@ -145,5 +147,18 @@ describe("equity-method page: labels (FAMA-30)", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
     for (const language of ["zh", "en"] as const)
       expect(interpretLabels[language].scopes.equityMethod.detail).toBeTruthy();
+  });
+});
+
+describe("S75 ⑤ signed fields' keyboard (D1289)", () => {
+  it("t1: fields the core lets go negative get the full keyboard, the rest decimal", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await screen.findByLabelText(zh[`equityMethod.field.${equityMethodFields[0]}`]);
+    for (const key of equityMethodFields) {
+      const signed = equityMethodFieldIssue(key, "-1") === undefined;
+      expect(field(zh, key).getAttribute("inputmode"), key).toBe(signed ? "text" : "decimal");
+    }
   });
 });
