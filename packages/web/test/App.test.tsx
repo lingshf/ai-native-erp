@@ -1,8 +1,18 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { type LabelKey, label, preferenceStorageKey } from "../src/ui/index.ts";
 import { App } from "../src/App.tsx";
 import { decodeNav, navKey, navLinks, navOwner, visit } from "../src/app/nav-state.ts";
+import { useHealth } from "../src/health.ts";
+import { loadShellContract, type ShellContract } from "../src/shell-contract.ts";
 
 const healthy = {
   service: "ai-native-erp",
@@ -152,6 +162,32 @@ describe("M01 read-only health shell", () => {
       await body.promise;
     });
     expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+describe("D1276 the shell contract loads on demand", () => {
+  it("starts loading on the first render while the contract is still downloading, then validates the earlier response", async () => {
+    const contract = pending<ShellContract>();
+    const fetchMock = mockFetch().mockResolvedValue(response(healthy));
+    const pendingContract = () => contract.promise;
+    const { result } = renderHook(() => useHealth(0, pendingContract));
+    expect(result.current).toEqual({ kind: "loading" });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(result.current).toEqual({ kind: "loading" });
+    await act(async () => contract.resolve(await loadShellContract()));
+    await waitFor(() => expect(result.current).toEqual({ kind: "ready", health: healthy }));
+  });
+
+  it("reports a network error when the contract fails to download, and the next attempt recovers", async () => {
+    mockFetch().mockImplementation(async () => response(healthy));
+    const blocked: typeof loadShellContract = () => Promise.reject(new Error("chunk blocked"));
+    const { result, rerender } = renderHook(
+      ({ attempt, loadContract }) => useHealth(attempt, loadContract),
+      { initialProps: { attempt: 0, loadContract: blocked } },
+    );
+    await waitFor(() => expect(result.current).toEqual({ kind: "networkError" }));
+    rerender({ attempt: 1, loadContract: loadShellContract });
+    await waitFor(() => expect(result.current).toEqual({ kind: "ready", health: healthy }));
   });
 });
 

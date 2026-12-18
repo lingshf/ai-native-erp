@@ -11,6 +11,7 @@
 | `bundle-graph.mjs`       | 读取 manifest 与 `index.html`，哈希遮蔽，静态闭包、首屏与路由新增字节（D432）                                         |
 | `bundle-d454.mjs`        | D454 首屏判定（只差预加载顺序时按 ±0）                                                                                |
 | `bundle-budgets.mjs`     | 预算项、限额解析与预算参数                                                                                            |
+| `bundle-moved-off.mjs`   | D1276 ⑤：`--moved-off-first-screen` 的白名单与判定（路由合计、全部 chunk 总和）                                       |
 | `bundle-report.mjs`      | 比较报告与资产 SHA-256（D487）                                                                                        |
 | `resolve-ref.mjs`        | OPS-01 工作流用：把一个分支、标签、SHA 或 `refs/pull/<n>/head` 解析成唯一的完整 SHA，拒绝形似选项或不合法的输入       |
 | `first-screen-probe.mjs` | REFAC-46a 验收 5 取证：用 Vite `build()` 加探针插件，列出首屏 chunk 中来自 `contracts/` 的源模块（不计体积）          |
@@ -46,7 +47,7 @@ D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.gi
 origin 抓取，如 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
 有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较。可选输入 `budgets` 是与
 `bundle-measure.mjs` 相同的预算参数（空格分隔，见“预算参数”），只经 `env:` 读入，整串作为 `--budget-input` 的一个参数
-交给脚本，不经 shell 拆词；脚本只接受 `--first-screen`、`--route`、`--chunk`、`--d454`，键只能用 `A-Z a-z 0-9 . _ / @ -`
+交给脚本，不经 shell 拆词；脚本只接受 `--first-screen`、`--route`、`--chunk`、`--d454`、`--moved-off-first-screen`，键只能用 `A-Z a-z 0-9 . _ / @ -`
 且不以 `-` 开头，同一项写两次或有其他记号都是用法错误（退出码 2），在建 worktree 之前失败。
 检出不保留凭据（`persist-credentials: false`），所选版本的 npm 脚本与构建运行时拿不到仓库令牌。
 完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要；摘要还写出
@@ -74,12 +75,13 @@ gh run download <run id>                               # 下载工件
 
 ### 预算参数
 
-| 参数                     | 含义                                                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `--first-screen <limit>` | 首屏屏蔽哈希后的 gzip-9 总字节                                                                                     |
-| `--d454`                 | 首屏只有预加载顺序不同、且满足 D454 四条时，首屏一项视同 ±0                                                        |
-| `--route <key>=<limit>`  | 某路由的“路由新增”字节，`key` 是 manifest 键，如 `src/TradeOrders.tsx`                                             |
-| `--chunk <key>=<limit>`  | 某个首屏以外 JS chunk 的字节（如 `src/TradeOrders.tsx`、`_useQuery.js`），或某个 CSS 文件（如 `assets/index.css`） |
+| 参数                             | 含义                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `--first-screen <limit>`         | 首屏屏蔽哈希后的 gzip-9 总字节                                                                                     |
+| `--d454`                         | 首屏只有预加载顺序不同、且满足 D454 四条时，首屏一项视同 ±0                                                        |
+| `--route <key>=<limit>`          | 某路由的“路由新增”字节，`key` 是 manifest 键，如 `src/TradeOrders.tsx`                                             |
+| `--chunk <key>=<limit>`          | 某个首屏以外 JS chunk 的字节（如 `src/TradeOrders.tsx`、`_useQuery.js`），或某个 CSS 文件（如 `assets/index.css`） |
+| `--moved-off-first-screen <key>` | D1276 ⑤：head 把白名单里的这一个共用 chunk 移出了首屏，按下文“移出首屏”判定路由与 JS chunk                         |
 
 `limit` 写法：`+N` 表示最多增加 N 字节，减少不限；`±N` 或 `N` 表示变化的绝对值不超过 N。
 没有列出的项一律须 ±0。预算里写了却不存在的键算用法错误（退出码 2），以防键名拼错后预算悄悄失效。
@@ -97,6 +99,18 @@ gh run download <run id>                               # 下载工件
 - **路由 CSS**：路由闭包里各 chunk 的 `css` 列表，逐个文件列出“原始/gzip-9”字节，仅供核对。
 - **路由合计（D812、D817）**：每个懒加载路由的“首屏 + 路由”，即首屏闭包与该路由静态闭包的并集字节，
   base、head 与 Δ 各列一行。仅供核对，不是预算项，不影响退出码。
+- **移出首屏（D1276 ⑤）**：只在加 `--moved-off-first-screen <key>` 时启用。判定路由新增时把该 chunk 视同首屏的一部分，
+  即逐个路由改判“首屏 + 路由”合计（`route-total`，含只在一侧存在的路由，另一侧按该侧首屏计），并把首屏以外各 JS chunk
+  改判为全部 JS chunk 的字节总和（`chunk-total`）；两者各自增长都不得超过 +64 B，不能用 `--route` 或 JS 的 `--chunk`
+  放宽（写了即“预算键不存在”的用法错误）。首屏与 CSS 照常逐项判定。
+  - **白名单只有一项**：`_shell.js`（zod 与 `contracts/shell`，常量 `MOVED_OFF_WHITELIST`）。其他键是用法错误（退出码 2）；
+    扩充须新的 TL 裁定，不得用作绕过预算的通道。
+  - 该 chunk 须在 head 里、不在 head 首屏、且 base 里没有（即确是这次移出的那一个），否则是用法错误。
+  - 报告另列“Moved off the first screen”：该 chunk 的字节与静态闭包含它的路由数，写进 PR。
+  - 两条守卫（TL 对 D1276 ⑤ (a) 的裁定），任一 FAIL 计入失败、退出码 1：动态导入该 chunk 的 web 入口
+    （`_shell.js` 对应 `src/shell-contract-entry.ts`）只静态导入该 chunk、原始字节 ≤ 128 B，即只做转出、不带 zod 或契约代码；
+    首屏没有 `_rolldown-runtime` chunk（直接动态导入共用 chunk 会让 Rolldown 把运行时拆出、进首屏并扰动约 150 个 chunk）。
+  - 只用于移出的那个 PR；此后首屏增长仍按各任务原有的逐项预算判定（D1276 ⑤ (e)）。
 - **首屏预加载顺序（D454）**：首屏只有预加载顺序不同时，同时满足以下四条即视同 ±0：
   ① 预加载集合相同（首屏闭包与 `m.f` 表的集合都相同）；② 原始字节 ±0；
   ③ 把 `m.f` 表与每个 `__vite__mapDeps` 列表各自排序后，base 与 head 的文本完全相同；
