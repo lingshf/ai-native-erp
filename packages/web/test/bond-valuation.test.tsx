@@ -1,40 +1,28 @@
 // FAMA-71 (D1285): the bond-valuation page — MA-30's deep link with the valuation table, what the
-// page discloses, the field rules (n1–n3, 20/21 characters, whole years) with no stale result, the
-// reason naming the first field (D1280 ②, as FA-36), the Tab order and input modes, "载入教学样例
-// MA-30" by keyboard, the label column at 390 px, theme-only colours, the English page and its
-// keys. The claims are in -claims, the ✦ state table in -state and the async events in -races and
+// page discloses, the Tab order and input modes, "载入教学样例 MA-30" by keyboard, the label
+// column at 390 px, theme-only colours, the English page and its keys. The field rules are in
+// -fields, the claims in -claims, the ✦ state table in -state and the async events in -races and
 // -loading.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import {
-  type BondValuationField,
-  bondValuationFieldRange,
-  bondValuationFields,
-} from "@erp/core/contracts/bond-valuation";
-import { ma30Contrasts, ma30FieldErrors, ma30Inputs, withMa30 } from "@erp/core/textbook";
+import { bondValuationFields } from "@erp/core/contracts/bond-valuation";
+import { ma30Contrasts, ma30FieldErrors, ma30Inputs } from "@erp/core/textbook";
 import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { bondValuationEn as en } from "../src/bond-valuation/bond-valuation-labels-en.ts";
 import { bondValuationZh as zh } from "../src/bond-valuation/bond-valuation-labels.ts";
-import { decimalText } from "../src/management/page-text.ts";
 import {
-  blockedNote,
-  claims,
   explain,
   fill,
-  fixReason,
   input,
-  issueOf,
-  missingReason,
   open,
   press,
   rowsOf,
-  sampleAmounts,
   sampleButton,
+  sampleValuation,
   type Text,
   tab,
-  type,
   valuation,
 } from "./bond-valuation-support.tsx";
 
@@ -46,26 +34,6 @@ afterEach(() => {
 
 const fields = bondValuationFields;
 
-/** Problems leave no result and block a closed ✦ with `reason`, which the page also says. */
-function expectNoResult(reason: string) {
-  expect(valuation()).toEqual([]);
-  expect(claims()).toEqual([]);
-  expect(explain().getAttribute("aria-disabled")).toBe("true");
-  expect(explain().title).toBe(reason);
-  expect(blockedNote()).toBe(reason);
-}
-
-/** What the page says for an issue's field and code; `required` is never marked. */
-function issueWords(issue: string) {
-  const [field, code] = issue.split(" ") as [BondValuationField, string];
-  if (code === "invalid") return zh[field === "years" ? "bv.issue.years" : "bv.issue.invalid"];
-  const [min, max] = bondValuationFieldRange(field);
-  return zh["bv.issue.range"]
-    .replace("{min}", decimalText(min, "zh"))
-    .replace("{max}", decimalText(max, "zh"));
-}
-
-const sampleValuation = rowsOf(zh, sampleAmounts);
 /** The Tab stops of the inputs card. */
 const tabStops = () => [
   ...document.querySelectorAll<HTMLElement>(".bv-inputs input, .bv-inputs button"),
@@ -134,56 +102,6 @@ describe("FAMA-71 bond-valuation page", () => {
     expect(screen.getByText(t["bv.privacy"])).toBeTruthy();
   });
 
-  const caseNames = [
-    "n1 (M empty)",
-    "n2 (M 0)",
-    "n2 (M 1000000000)",
-    "n2 (c 100.01)",
-    "n2 (r −0.01)",
-    "n2 (n 0)",
-    "n2 (n 31)",
-    "n2 (P 0)",
-    "n3 (n 5.5)",
-    "n3 (n 5.0)",
-    "n3 (P 920.001)",
-    "n3 (P 21 characters)",
-  ];
-  it.each(ma30FieldErrors.map((errors, at) => [caseNames[at], errors] as const))(
-    "%s: every issue is marked under its field at once; no result",
-    async (_n, errors) => {
-      await open();
-      fill(errors.inputs);
-      const marked = errors.issues.filter((issue) => !issue.endsWith(" required"));
-      for (const issue of marked) {
-        const [name] = issue.split(" ") as [BondValuationField];
-        expect(issueOf(name), issue).toBe(issueWords(issue));
-        expect(input(name).getAttribute("aria-invalid")).toBe("true");
-      }
-      expect(document.querySelectorAll("[aria-invalid='true']")).toHaveLength(marked.length);
-      const first = errors.issues[0]?.split(" ")[0] as BondValuationField;
-      expectNoResult(marked.length > 0 ? fixReason(first) : missingReason(first));
-    },
-  );
-
-  it("face value of exactly 20 characters is valid; 21 are invalid", async () => {
-    await open();
-    fill(withMa30({ faceValue: `${"0".repeat(13)}1000.00` }));
-    expect(document.querySelectorAll("[aria-invalid='true']")).toHaveLength(0);
-    expect(valuation()).toEqual(sampleValuation);
-    fill(withMa30({ faceValue: `${"0".repeat(14)}1000.00` }));
-    expect(issueOf("faceValue")).toBe(zh["bv.issue.invalid"]);
-    expectNoResult(fixReason("faceValue"));
-  });
-
-  it("n 05 is the sample's 5 years; r −0 reads as 0 (n2′)", async () => {
-    await open();
-    fill(withMa30({ years: "05" }));
-    expect(valuation()).toEqual(sampleValuation);
-    fill({ ...ma30Contrasts.noDiscount.inputs, discountRate: "-0" });
-    expect(document.querySelectorAll("[aria-invalid='true']")).toHaveLength(0);
-    expect(valuation()[3]?.[1]).toBe("1,400.00");
-  });
-
   it("every value keeps the same five fields shown and checked (rules 24, 26)", async () => {
     await open("?sample=MA-30");
     const values = [ma30Contrasts.abovePar, ma30Contrasts.w1, ma30Contrasts.w2, ...ma30FieldErrors];
@@ -208,43 +126,6 @@ describe("FAMA-71 bond-valuation page", () => {
       expect(input(name).getAttribute("inputmode"), name).toBe(
         name === "years" ? "numeric" : "decimal",
       );
-  });
-
-  it("an empty page asks for every input, names 面值 and shows no result", async () => {
-    await open();
-    for (const name of fields) expect(input(name).value).toBe("");
-    expect(document.querySelectorAll("[aria-invalid='true']")).toHaveLength(0);
-    expectNoResult(missingReason("faceValue"));
-    expect(explain().title).toBe("还缺“面值”，填完全部输入即显示结果。");
-  });
-
-  it("names the first empty field in Tab order, then the next as each is filled", async () => {
-    await open();
-    for (const name of fields) {
-      expectNoResult(missingReason(name));
-      type(input(name), ma30Inputs[name]);
-    }
-    expect(valuation()).toEqual(sampleValuation);
-    expect(explain().title).toBe("");
-    expect(blockedNote()).toBe(zh["bv.privacy"]);
-  });
-
-  it.each([
-    ["an empty field before it", { faceValue: "", years: "5.5" }, "years"],
-    ["a later marked field", { faceValue: "", couponRate: "100.01", years: "5.5" }, "couponRate"],
-  ] as const)("names the first marked field despite %s", async (_case, change, field) => {
-    await open();
-    fill(withMa30(change));
-    expectNoResult(fixReason(field));
-  });
-
-  it("names the English label in English, in curly quotes", async () => {
-    await open("", [], en);
-    expect(explain(en).title).toBe(
-      "\u201CFace value\u201D is missing; fill in every input to see the result.",
-    );
-    fill(withMa30({ years: "5.5" }));
-    expect(explain(en).title).toBe("Fix \u201CTerm (years)\u201D first.");
   });
 
   it("Enter on 载入 MA-30 fills the sample and keeps the focus on the button", async () => {

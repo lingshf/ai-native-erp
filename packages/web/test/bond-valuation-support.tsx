@@ -1,6 +1,7 @@
 // FAMA-71 (D1285): helpers for the bond-valuation page tests. The app, the stubbed ✦ endpoint and
 // the panel's controls are FAMA-42's, imported from its support file; this adds the page, its
-// fields, the valuation table, FA-36's field-naming reasons (D1280 ②), a whole-input fill and the
+// fields, the valuation table, FA-36's field-naming reasons (D1280 ②), a whole-input fill, the
+// no-result check shared by the page and field tests and the
 // task's changes (task "异步事件表": r 8, case a; P 924.18, case c; n 5.0, `invalid`; M cleared,
 // `required`).
 import type { BondValuationField } from "@erp/core/contracts/bond-valuation";
@@ -114,6 +115,8 @@ export const rowsOf = (t: Text, amounts: readonly string[]) =>
   rowKeys.map((key, at) => [t[key], amounts[at]]);
 /** MA-30's six amounts. */
 export const sampleAmounts = ["80.00", "303.26", "620.92", "924.18", "920.00", "4.18"];
+/** MA-30's valuation rows in Chinese. */
+export const sampleValuation = rowsOf(zh, sampleAmounts);
 /** The amount of row `at` (0 I, 1 PVI, 2 PVM, 3 V, 4 P, 5 D). */
 export const amount = (at: number) => valuation()[at]?.[1];
 /** The claim sentences under the table, in order. */
@@ -137,4 +140,13 @@ export const mendFace = () => type(input("faceValue"), "1000.00");
 export function fill(inputs: BondValuationSampleInputs) {
   for (const [name, value] of Object.entries(inputs))
     type(input(name as BondValuationField), value);
+}
+
+/** Problems leave no result and block a closed ✦ with `reason`, which the page also says. */
+export function expectNoResult(reason: string) {
+  expect(valuation()).toEqual([]);
+  expect(claims()).toEqual([]);
+  expect(explain().getAttribute("aria-disabled")).toBe("true");
+  expect(explain().title).toBe(reason);
+  expect(blockedNote()).toBe(reason);
 }
