@@ -26,7 +26,7 @@
   - P1：`git grep -n -I -e "债券价值" -e "bondValuation" -e "bond-valuation" 7314448 -- packages scripts docs/user` 为 0 行；`git grep -n -I -w -e "MA-30" -e "ma30" -e "FAMA-71" 7314448 -- packages scripts docs/user` 为 0 行（`-w` 排除 “FAMA-30” 的子串命中）。没有已有实现，新标识符、路由与样例号未被占用。
   - P2：✦ 范围 90 个（`git --no-pager grep -c "kind: z.literal(" 7314448 -- packages/core/src/contracts/ai-interpret.ts`），导航 86 个入口（`git --no-pager grep -c "{ to: " 7314448 -- packages/web/src/app/navigation.ts`），样例 65 个（`packages/infra/test/http/demo-textbook.test.ts:181`）。
 - **与已有页面的区别**：
-  - FA 债权投资（`/debt-investment`，`packages/web/src/app/navigation.ts:89`）按实际利率法算**已持有**投资的摊余成本与利息收入，是会计计量；本页是**买入前**的估值与投资决策，不记账。两页不共用计算代码，只照其整数期数字段规则（`packages/core/src/contracts/debt-investment.ts:22`、`:42`、`:48`）。
+  - FA 债权投资（`/debt-investment`，`packages/web/src/app/navigation.ts:89`）按实际利率法算**已持有**投资的摊余成本与利息收入，是会计计量；本页是**买入前**的估值与投资决策，不记账。两页不共用计算代码，也不共用字段规则：本页期限用 WHOLE 式正则 `^-?\d+$`（D1285 ⑩，见“输入”），不用 `packages/core/src/contracts/debt-investment.ts:48` 的 `INTEGER`（拒绝前导零）。
   - FA 应付债券（`/bond-payable`，`navigation.ts:93`）是发行方会计，同样不涉及。
 
 ## 设计
