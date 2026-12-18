@@ -17,7 +17,7 @@
 
 ## 来由
 
-S74 ③ 把 FA-36、FA-32 的带符号金额改成 `inputMode="text"`（iOS 的 `decimal` 键盘没有负号），并记下 Backlog 21：其他页面同样有带符号字段。`ec52483` 上逐页清扫（core 字段规则中下限为负或正则接受负号、且负数是合法值的字段）结果如下。已由 S74 修好的 3 页（`accounting-policy-change-inputs.tsx:92`、`fx-statement-translation-inputs.tsx:73`、`bank/bank-reconciliation-inputs.tsx:37`）不列。
+S74 ③ 把 FA-36、FA-32 的带符号金额改成 `inputMode="text"`（iOS 的 `decimal` 键盘没有负号），并记下 Backlog 21：其他页面同样有带符号字段。`ec52483` 上逐页清扫（core 字段规则中下限为负或正则接受负号、且负数是合法值的字段）结果如下。已由 S74 修好的 3 页（`accounting-policy-change/accounting-policy-change-inputs.tsx:92`、`fx-statement-translation/fx-statement-translation-inputs.tsx:73`、`bank/bank-reconciliation-inputs.tsx:37`）不列。
 
 | # | 页面（教材） | 输入组件现状 | 带符号字段 | core 依据 |
 | --- | --- | --- | --- | --- |
@@ -48,9 +48,9 @@ S74 ③ 把 FA-36、FA-32 的带符号金额改成 `inputMode="text"`（iOS 的 
    | 页 | 推导 |
    | --- | --- |
    | 每股收益 | web 字段类型名以 `signed` 开头（`earnings-per-share-field.tsx:10`）。**不**读 `bounds[kind][0]`：`signedShares` 的显示下限是 `"1"`（`:20`），不反映可为负 |
-   | 坏账准备 | core 新导出 `isBadDebtAllowanceSignedField(field)`，由该字段规则的正则是否接受前导负号推出（`bad-debt-allowance.ts:33`），不写字段名 |
+   | 坏账准备 | core 新导出 `isBadDebtAllowanceSignedField(field)`，由该字段规则的正则是否接受前导负号推出（`bad-debt-allowance.ts:33`），不写字段名；`label` 不是数值字段，为 false |
    | 利润分配 | `profitAppropriationFieldKind(field) === "signedAmount"`（已导出） |
-   | 递延所得税 | core 新导出 `isDeferredTaxSignedField(field)`：`field !== "item" && bounds(field).min < 0n`（`deferred-tax.ts:59`–`:62`） |
+   | 递延所得税 | core 新导出 `isDeferredTaxSignedField(field)`：`field !== "item" && bounds(field).min < 0n`（`deferred-tax.ts:59`–`:62`）；`item` 不是数值字段，为 false |
    | 权益法 | `equityMethodLimits(field).min` 以 `-` 开头（`equity-method.ts:47`–`:50`） |
    | 合并抵销 | `consolidationEliminationLimits(field).min` 以 `-` 开头（`consolidation-elimination.ts:73`–`:76`） |
 
@@ -66,7 +66,7 @@ S74 ③ 把 FA-36、FA-32 的带符号金额改成 `inputMode="text"`（iOS 的 
 | 用例 | 文件 | 断言 |
 | --- | --- | --- |
 | t1 输入模式 | `packages/web/test/{earnings-per-share,bad-debt-allowance,profit-appropriation,deferred-tax,equity-method,consolidation-elimination}.test.tsx` | 逐字段：带符号字段 `inputMode="text"`，其余为改前的值。期望由 core 字段表与要求 2 的推导现算，不手抄名单（S74 ③ t1 先例，`S74-input-items.md:88`） |
-| t2 core 导出 | core 两页既有测试（无则放 t1 所在文件） | `isBadDebtAllowanceSignedField`、`isDeferredTaxSignedField` 对全部字段：为真的恰是规则接受负值的字段（用规则本身验证：对每个字段试 `-1`，非 `out_of_range`/`invalid` 即为真） |
+| t2 core 导出 | core 两页既有测试（无则放 t1 所在文件） | `isBadDebtAllowanceSignedField`、`isDeferredTaxSignedField` 对全部**数值**字段：为真的恰是 `-1` 无字段问题的字段（用各页字段规则本身验证：对每个数值字段试 `-1`，字段问题为空即为带符号）；非数值字段 `label`（坏账准备）、`item`（递延所得税）不试 `-1`，断言其值为 false |
 
 - t1 须在 base 上失败、在 head 上通过；PR 正文贴 base 上一页的失败信息一次即可。
 - 不用 `vi.mock`。
