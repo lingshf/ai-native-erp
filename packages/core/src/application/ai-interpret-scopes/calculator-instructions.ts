@@ -51,6 +51,7 @@ import { dividendPolicyInstructions } from "./dividend-policy.ts";
 import { accountingPolicyChangeInstructions } from "./accounting-policy-change.ts";
 import { fundingNeedForecastInstructions } from "./funding-need-forecast.ts";
 import { bondValuationInstructions } from "./bond-valuation.ts";
+import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
 // the shared rules so ai-interpret.ts takes them in with one line and stays within 250 lines. Later
@@ -113,5 +114,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     accountingPolicyChange: joined(accountingPolicyChangeInstructions),
     fundingNeedForecast: joined(fundingNeedForecastInstructions),
     bondValuation: joined(bondValuationInstructions),
+    stockValuation: joined(stockValuationInstructions),
   };
 }
