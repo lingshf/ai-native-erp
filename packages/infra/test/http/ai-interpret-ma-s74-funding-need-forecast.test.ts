@@ -29,9 +29,9 @@ import {
 // S74 `fundingNeedForecast` (FAMA-70, D1278) AC 5: only the seven raw inputs are sent, by both the
 // demo and the Copilot adapter; the server recomputes the result and sends only its whitelist
 // (seven keys, the claims three), never `status`. The sample and cases a, a2, b, c, c2, c4, c3, e,
-// e2, f and h are answered with their own claims only; c2 and c4 also give the reason (D1288). A field issue (n1–n3), a sent result or extra or
-// missing keys (n3′) are a 400 and the whole-set rule (n4) a 200 `invalid`, both reaching no
-// model, and nothing is written.
+// e2, f and h are answered with their own claims only; c2 and c4 also give the reason (D1288). A
+// field issue (n1–n3), a sent result or extra or missing keys (n3′) are a 400 and the whole-set
+// rule (n4) a 200 `invalid`, both reaching no model, and nothing is written.
 let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
 let tracking: { stop(): void } | undefined;
 async function stop() {

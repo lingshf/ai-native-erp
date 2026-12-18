@@ -179,7 +179,7 @@ describe("demoFundingNeedForecast", () => {
       ...named.flatMap(([, input]) => everyAnswer(input).map((t) => t.length)),
     );
     console.info("MA-29 structural bounds", bounds, "measured max", measured);
-    // The task book's bounds (recompute-s75-fama70-wording.py), the widest at decrease·need·present.
+    // The task book's bounds (recompute-s75-fama70-wording.py), widest at decrease·need·present.
     expect(bounds).toEqual({ "zh+principles": 521, zh: 379, "en+principles": 1175, en: 760 });
     for (const length of Object.values(bounds))
       expect(length).toBeLessThanOrEqual(aiInterpretLimits.answer);

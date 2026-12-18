@@ -5,10 +5,10 @@
 // within [−M, M], RE within [0, M] and E within [−2,999,999,999.96, M], so grouped they are at
 // most 15, 14 and 17 characters (D1278 ⑤). The fourteen reachable branches all occur and the four
 // unreachable never do; offsets follow only the sign of F + RE, and falling sales that need
-// external funds always have N > 0 with |ΔL| > |ΔA| (D1288). A quarter of the inputs set F so that E is exactly zero, or `none` would be
-// rare. The rounding is the shared `roundedUnits`, called exactly three times in the calculation
-// (the suite shares a module graph per worker, so the core project cannot vi.mock it; the source
-// and the half-cent cases show it).
+// external funds always have N > 0 with |ΔL| > |ΔA| (D1288). A quarter of the inputs set F so
+// that E is exactly zero, or `none` would be rare. The rounding is the shared `roundedUnits`,
+// called exactly three times in the calculation (the suite shares a module graph per worker, so
+// the core project cannot vi.mock it; the source and the half-cent cases show it).
 import { calculateFundingNeedForecast, type FundingNeedForecastInput } from "@erp/core/application";
 import { ma29Contrasts as contrasts } from "@erp/core/textbook";
 import { readFileSync } from "node:fs";
