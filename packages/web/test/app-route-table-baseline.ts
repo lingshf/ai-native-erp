@@ -385,6 +385,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-72 (D1290): appended after bond-valuation.
+  [
+    "/management/stock-valuation",
+    "/management/stock-valuation",
+    "../src/stock-valuation/StockValuation.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-62 (D1240): appended after optimal-cash-balance.
   [
     "/nonmonetary-exchange",
@@ -829,6 +837,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.bondValuation",
     "/management/bond-valuation",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.stockValuation",
+    "/management/stock-valuation",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

@@ -72,7 +72,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -158,6 +158,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-28", "/management/dividend-policy"],
       ["MA-29", "/management/funding-need-forecast"],
       ["MA-30", "/management/bond-valuation"],
+      ["MA-31", "/management/stock-valuation"],
       ["FA-29", "/share-based-payment"],
       ["FA-30", "/debt-restructuring"],
       ["FA-31", "/nonmonetary-exchange"],
@@ -179,7 +180,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(66);
+    expect(catalogue.samples).toHaveLength(67);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -240,7 +241,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA", "资本结构", ["MA-27"]],
       ["MA", "股利分配、股票分割与股票回购", ["MA-28"]],
       ["MA", "财务报表分析和财务预测", ["MA-29"]],
-      ["MA", "债券、股票价值评估", ["MA-30"]],
+      ["MA", "债券、股票价值评估", ["MA-30", "MA-31"]],
     ]);
     const grouped = groups.flatMap(({ samples }) => samples.map(({ id }) => id));
     expect([...grouped].sort()).toEqual(textbookCatalogue.map(({ id }) => id).sort());
@@ -252,7 +253,7 @@ describe("/api/v1/demo/textbook", () => {
       ]),
     ).toEqual([
       ["FA", 36, 26],
-      ["MA", 30, 17],
+      ["MA", 31, 17],
     ]);
   }, 30_000);
 
@@ -460,6 +461,7 @@ describe("/api/v1/demo/textbook", () => {
     ["MA-28", "/management/dividend-policy", "/management/dividend", "FAMA-68"],
     ["MA-29", "/management/funding-need-forecast", "/management/funding", "FAMA-70"],
     ["MA-30", "/management/bond-valuation", "/management/bond", "FAMA-71"],
+    ["MA-31", "/management/stock-valuation", "/management/stock", "FAMA-72"],
     ["FA-29", "/share-based-payment", "/share", "FAMA-58"],
     ["FA-30", "/debt-restructuring", "/debt", "FAMA-59"],
     ["FA-31", "/nonmonetary-exchange", "/nonmonetary", "FAMA-62"],

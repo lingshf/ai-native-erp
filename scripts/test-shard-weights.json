@@ -1086,5 +1086,19 @@
   "packages/infra/test/demo-ai-bond-valuation.test.ts": 22,
   "packages/infra/test/http/ai-interpret-ma-s75-bond-valuation.test.ts": 3397,
   "packages/infra/test/scenarios/textbook/ma30-bond-valuation.test.ts": 287,
-  "packages/infra/test/http/textbook-sample-ma30-gui.slow.test.ts": 6702
+  "packages/infra/test/http/textbook-sample-ma30-gui.slow.test.ts": 6702,
+  "packages/web/test/stock-valuation.test.tsx": 764,
+  "packages/web/test/stock-valuation-fields.test.tsx": 1038,
+  "packages/web/test/stock-valuation-claims.test.tsx": 2449,
+  "packages/web/test/stock-valuation-loading.test.tsx": 2578,
+  "packages/web/test/stock-valuation-races.test.tsx": 2464,
+  "packages/web/test/stock-valuation-state.test.tsx": 3445,
+  "packages/core/test/application/stock-valuation.test.ts": 6,
+  "packages/core/test/application/stock-valuation-fields.test.ts": 6,
+  "packages/core/test/application/stock-valuation-interpret.test.ts": 24,
+  "packages/core/test/application/stock-valuation-properties.test.ts": 1639,
+  "packages/infra/test/demo-ai-stock-valuation.test.ts": 22,
+  "packages/infra/test/http/ai-interpret-ma-s75-stock-valuation.test.ts": 3397,
+  "packages/infra/test/scenarios/textbook/ma31-stock-valuation.test.ts": 287,
+  "packages/infra/test/http/textbook-sample-ma31-gui.slow.test.ts": 6702
 }
