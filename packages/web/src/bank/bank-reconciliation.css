@@ -10,8 +10,8 @@
 }
 .bank-reconciliation-items {
   display: grid;
-  gap: var(--space-2);
   align-items: start;
+  gap: var(--space-2);
 }
 .bank-reconciliation h3,
 .bank-reconciliation-principles h4,

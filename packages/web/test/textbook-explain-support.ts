@@ -9,7 +9,9 @@ type Text = typeof companyZh | typeof companyEn;
 
 /** The table row of textbook sample `id`, found by its row header "<id> · <title>…". */
 export const sampleRow = (id: string) =>
-  screen.getByRole("rowheader", { name: new RegExp(`^${id} · `, "u") }).closest("tr") as HTMLElement;
+  screen
+    .getByRole("rowheader", { name: new RegExp(`^${id} · `, "u") })
+    .closest("tr") as HTMLElement;
 
 /**
  * Checks the row's ✦ is blocked yet focusable, its accessible description is `reason` — the same

@@ -4,7 +4,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
-import { bankReconciliationEn as en, bankReconciliationZh as zh } from "../src/bank/bank-reconciliation-labels.ts";
+import {
+  bankReconciliationEn as en,
+  bankReconciliationZh as zh,
+} from "../src/bank/bank-reconciliation-labels.ts";
 import {
   type BlockedExplain,
   expectActivationIgnored,
