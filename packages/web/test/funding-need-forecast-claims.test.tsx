@@ -106,6 +106,11 @@ const surplus = (n: string, f: string, re: string, e: string) =>
   `融资总需求 ${n} 减去可动用的金融资产 ${f} 和留存收益增加 ${re} 后，资金剩余 ${e}，无需外部融资。`;
 const none = (n: string, f: string, re: string) =>
   `融资总需求 ${n} 恰好由可动用的金融资产 ${f} 和留存收益增加 ${re} 满足，外部融资额为 0.00。`;
+/** D1288 ②: why falling sales still need funds, said only for decrease × need. */
+const reason = "经营负债减少得更多，净经营资产反而增加。";
+/** D1288 ③: with F = RE = 0 nothing is offset, so the sentence names no zero offsets. */
+const needAll = (n: string) => `融资总需求 ${n} 全部需外部融资。`;
+const noneBare = (n: string) => `融资总需求为 ${n}，外部融资额为 0.00。`;
 
 /** sales × financing: the eight reachable branches; unchanged × need cannot happen. */
 const branches: [string, FundingNeedForecastContrast, string[]][] = [
@@ -124,23 +129,19 @@ const branches: [string, FundingNeedForecastContrast, string[]][] = [
     ma29Contrasts.exact,
     [rise, none("800,000.00", "440,000.00", "360,000.00")],
   ],
-  [
-    "decrease × need (c2)",
-    ma29Contrasts.declineNeed,
-    [fall, need("400,000.00", "0.00", "0.00", "400,000.00")],
-  ],
+  ["decrease × need (c2)", ma29Contrasts.declineNeed, [fall, reason, needAll("400,000.00")]],
   [
     "decrease × surplus (c), N signed",
     ma29Contrasts.decline,
     [fall, surplus("−400,000.00", "100,000.00", "270,000.00", "770,000.00")],
   ],
-  ["decrease × none (c3)", ma29Contrasts.declineNone, [fall, none("0.00", "0.00", "0.00")]],
+  ["decrease × none (c3)", ma29Contrasts.declineNone, [fall, noneBare("0.00")]],
   [
     "unchanged × surplus (e)",
     ma29Contrasts.unchanged,
     [same, surplus("0.00", "100,000.00", "300,000.00", "400,000.00")],
   ],
-  ["unchanged × none (e2)", ma29Contrasts.unchangedNone, [same, none("0.00", "0.00", "0.00")]],
+  ["unchanged × none (e2)", ma29Contrasts.unchangedNone, [same, noneBare("0.00")]],
 ];
 
 describe("FAMA-70 Claim 渲染清单 (D1253 ②)", () => {
@@ -154,6 +155,16 @@ describe("FAMA-70 Claim 渲染清单 (D1253 ②)", () => {
     expect(claims()).toEqual([
       "Forecast sales rise by 2,000,000.00; operating assets and spontaneous liabilities rise in proportion.",
       "Available financial assets (100,000.00) and the increase in retained earnings (360,000.00) meet part of the total financing need of 800,000.00; 340,000.00 must be raised externally.",
+    ]);
+  });
+
+  it("speaks c2's reason between the two English sentences (D1288)", async () => {
+    await open("", [], en);
+    fill(ma29Contrasts.declineNeed.inputs);
+    expect(claims()).toEqual([
+      "Forecast sales fall by 1,000,000.00; operating assets and spontaneous liabilities fall in proportion.",
+      "Spontaneous liabilities fall more, so net operating assets rise.",
+      "The total financing need of 400,000.00 must all be raised externally.",
     ]);
   });
 });
