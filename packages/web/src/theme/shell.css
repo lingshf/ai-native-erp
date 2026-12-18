@@ -205,10 +205,37 @@
     white-space: nowrap;
   }
 }
-/* UI-16（D996）：761 px 起公司下拉框收缩时以省略号截断公司名，完整名称见其 title；≤ 760 px 不变。 */
-@media (min-width: 761px) {
-  .appbar-company select {
-    text-overflow: ellipsis;
+/* UI-16（D996）/ D1279 ④：公司下拉框收缩时以省略号截断公司名（所有宽度），完整名称见其 title。 */
+.appbar-company select {
+  text-overflow: ellipsis;
+}
+/* D1279 ①：≤ 760 px 语言与主题下拉框保持当前值的完整宽度，空间由公司下拉框让出。 */
+@media (max-width: 760px) {
+  .appbar-prefs {
+    flex-shrink: 0;
+  }
+  .appbar-prefs select {
+    min-width: max-content;
+  }
+}
+/* D1279 ② / D1281：≤ 679 px 一行放不下品牌、✦、公司（≥ 120 px，CI Linux 字体下 640 px 仅 114）与完整的
+   偏好下拉框，顶栏改为两行：第 1 行品牌、☆、✦、公司，第 2 行偏好组右对齐；44 + 8 + 44 = 96 px，
+   侧栏与 ✦ 面板随 --appbar-h 下移。 */
+@media (max-width: 679px) {
+  :root {
+    --appbar-h: 96px;
+  }
+  .appbar {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: var(--space-2);
+  }
+  .appbar-company {
+    flex: 1 1 0;
+  }
+  .appbar-prefs {
+    flex-basis: 100%;
+    justify-content: flex-end;
   }
 }
 /* D968 ②：761–1179 px 需要让出宽度时，先压缩偏好组（收缩系数远大于标题与公司项），偏好下拉框到 64 px 下限后，
@@ -381,7 +408,7 @@ main {
 /* ---------- 窄屏 ---------- */
 @media (max-width: 760px) {
   .appbar {
-    gap: var(--space-3);
+    column-gap: var(--space-3);
     padding: 0 var(--space-3);
   }
   .shell {
