@@ -10,7 +10,7 @@
 - 样例按钮统一措辞：“载入教学样例 MA-30” / “Load teaching sample MA-30”。
 - **结构照 FAMA-70**：见 [FAMA-70 任务书](FAMA-70-funding-need-forecast.md)（MA-29 资金需要量预测，最近的 MA 计算器，同在“预算与规划”子组）。**凡本文没写的做法，一律照 FAMA-70 的对应小节**：字段规范化、20 字符规则、隐私断言、状态与异步事件表、规则 28 布局、D990 登记方式、三端措辞验收、复算脚本入库、bundle 取证、PR 正文写法。登记顺序：`fundingNeedForecast` 是 `7314448` 上各登记处的末项，本项一律追加在它之后。
 - **与 FAMA-70 的主要不同**：
-  - **5 个字段**：面值、票面利率、折现率、期限（**整数年**）、市场价格。期限是第一个整数字段的 MA 计算器，字段规则照 FA `debt-investment.ts` 的整数期数（见“输入”）。
+  - **5 个字段**：面值、票面利率、折现率、期限（**整数年**）、市场价格。期限是第一个整数字段的 MA 计算器，字段规则用 WHOLE 式整数正则（见“输入”，D1285 ⑩）。
   - **没有整组规则**：5 个字段各自合法即可计算；✦ 阻断只有“输入不完整”与“字段有误”两类，按 **D1280 ② 点名第一个字段**（S74 ③ 已在 FA-36 落地），不用 FAMA-70 的泛化原因。
   - 计算含 (1 + r)^n，**须用 bigint 精确分数**，只在最后舍入一次（见“计算”）。
   - 两个论断 `pricing`（溢价 / 平价 / 折价）× `decision`（值得 / 不值得 / 无差别），**9 格全部可达**。
@@ -26,7 +26,7 @@
   - P1：`git grep -n -I -e "债券价值" -e "bondValuation" -e "bond-valuation" 7314448 -- packages scripts docs/user` 为 0 行；`git grep -n -I -w -e "MA-30" -e "ma30" -e "FAMA-71" 7314448 -- packages scripts docs/user` 为 0 行（`-w` 排除 “FAMA-30” 的子串命中）。没有已有实现，新标识符、路由与样例号未被占用。
   - P2：✦ 范围 90 个（`git --no-pager grep -c "kind: z.literal(" 7314448 -- packages/core/src/contracts/ai-interpret.ts`），导航 86 个入口（`git --no-pager grep -c "{ to: " 7314448 -- packages/web/src/app/navigation.ts`），样例 65 个（`packages/infra/test/http/demo-textbook.test.ts:181`）。
 - **与已有页面的区别**：
-  - FA 债权投资（`/debt-investment`，`packages/web/src/app/navigation.ts:89`）按实际利率法算**已持有**投资的摊余成本与利息收入，是会计计量；本页是**买入前**的估值与投资决策，不记账。两页不共用计算代码，只照其整数期数字段规则（`packages/core/src/contracts/debt-investment.ts:22`、`:42`、`:48`）。
+  - FA 债权投资（`/debt-investment`，`packages/web/src/app/navigation.ts:89`）按实际利率法算**已持有**投资的摊余成本与利息收入，是会计计量；本页是**买入前**的估值与投资决策，不记账。两页不共用计算代码，也不共用字段规则：本页期限用 WHOLE 式正则 `^-?\d+$`（D1285 ⑩，见“输入”），不用 `packages/core/src/contracts/debt-investment.ts:48` 的 `INTEGER`（拒绝前导零）。
   - FA 应付债券（`/bond-payable`，`navigation.ts:93`）是发行方会计，同样不涉及。
 
 ## 设计
@@ -50,7 +50,7 @@
 | `price` | 市场价格 | Market price | P | 0.01–999,999,999.99 |
 
 - 金额与百分比字段照 MA-29 `funding-need-forecast` 的字段规则（FAMA-70“输入”：20 字符、`trim`、`NUMBER` 正则、`-0` 读作 0、`-0.01` 为 `out_of_range`、`hundredths` 从 `job-costing-field-rule.ts` 导入）。错误顺序 `required` → `invalid` → `out_of_range`。
-- **期限**照 `debt-investment.ts` 的整数正则 `INTEGER`（`:48`）与界值表（`:39`–`:45`，`periods` 在 `:42`）：只接受整数，`5.0`、`5.5` 为 `invalid`；`0`、`31` 为 `out_of_range`；`-0` 读作 0，因此为 `out_of_range`。上限 30 年：覆盖教材常见的 3–20 年并留余量，同时使 (1 + r)^n 的分母有界（r ≤ 100% 时 ≤ 2^30 × 10^120 量级，bigint 无溢出）。
+- **期限**用 WHOLE 式整数正则 `^-?\d+$`，与 `FAMA-71-evidence/recompute-fama71.py:22` 的 `WHOLE`（`:68` 用于 `years`）一致；先查 20 字符上限（同金额字段，`recompute-fama71.py:69`），再 `trim` 后匹配。规则只接受整数：`5.0`、`5.5` 为 `invalid`；`05` 读作 5，合法；`0`、`31` 为 `out_of_range`；`-0` 读作 0，因此也是 `out_of_range`。**不复用** `debt-investment.ts` 的 `INTEGER`（`:48`，`/^-?(?:0|[1-9]\d{0,11})$/u`）：它拒绝前导零，会把 `05` 判为 `invalid`，与 a′“改为 `05` 不过时”矛盾（D1285 ⑩，TL 裁定）。上限 30 年：覆盖教材常见的 3–20 年并留余量，同时使 (1 + r)^n 的分母有界（r ≤ 100% 时 ≤ 2^30 × 10^120 量级，bigint 无溢出）。
 - **市场价格**下界 0.01（正数字段，照 FAMA-70 的 S0、S1）；可高于面值（溢价发行），上界同金额。
 - 票面利率与折现率允许为 0（零息债券、教学上的极端对照），上界 100.00%。
 - **5 个字段始终必填**（照 FAMA-70 D1278 ⑨ 的理由：空白与 0 含义不同）。
@@ -284,7 +284,7 @@ PR 正文附 `git grep -n -e "calculateBondValuation(" -e "bondValuationClaims("
 
 | 要求 | 规则 | 验收方式 |
 | --- | --- | --- |
-| 重复 | 舍入与格式化用 `roundedUnits` / `fixed`；百分之一解析导入 `hundredths`（`job-costing-field-rule.ts:6`），不另写；整数期限的正则与界值**不复制** `debt-investment.ts`，在本页字段文件中只写本页的 1–30 界值，正则若与之相同则从共用处导入或在 PR 中说明为何不共用；`firstFieldReason` 若与 FA-36 逐字相同，PR 写明是否抽到共用模块（评审裁定，不阻塞） | PR 附 `git grep -c -e "export function hundredths(" -e "export function roundedUnits(" <head> -- packages` 前后对比（不增加） |
+| 重复 | 舍入与格式化用 `roundedUnits` / `fixed`；百分之一解析导入 `hundredths`（`job-costing-field-rule.ts:6`），不另写；整数期限的正则是 WHOLE 式 `^-?\d+$`（D1285 ⑩），与 `debt-investment.ts` 的 `INTEGER` 规则不同（后者拒绝前导零），不导入也不改它；本页字段文件只写本页的 WHOLE 正则与 1–30 界值，PR 用一句话说明不共用的原因；`firstFieldReason` 若与 FA-36 逐字相同，PR 写明是否抽到共用模块（评审裁定，不阻塞） | PR 附 `git grep -c -e "export function hundredths(" -e "export function roundedUnits(" <head> -- packages` 前后对比（不增加） |
 | 命名 | 标识符前缀 `bondValuation`（类型 `BondValuation*`），文件与目录 `bond-valuation*`；页面文案键前缀 `bv.`，导航键 `shell.bondValuation`（由路径推出，`navigation.ts:5`）；字段键用上表英文业务名，不用 `m`、`c`、`r` 缩写 | 组件测试断言 `bv.*` 中英键集合相同 |
 | 精确计算 | 现值计算只在 calc 文件一处，用 bigint，不出现 `Math.pow`、`**` 作用于 number、`toFixed` | 评审检查；PR 附 `git grep -n -E "Math\.pow|toFixed" <head> -- packages/core/src/contracts/bond-valuation*` 为 0 行 |
 
@@ -375,4 +375,4 @@ PO 用 Python 整数（金额为分、利率为万分之一）独立复算，只
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1285 | FAMA-71 MA-30 债券价值评估（S75 ②）：<br>① **范围**：每年付息、到期还本的固定利率债券，整数年期限；路由 `/management/bond-valuation`，导航在“预算与规划”子组资金需要量预测之后；样例 MA-30（M 1,000、c 8%、r 10%、n 5、P 920；V 924.18，折价、值得购买），教材章“债券、股票价值评估”成 MA 新组（16 → 17），MA-31 并入；样例 65 → 66、范围 90 → 91、导航 86 → 87；不加迁移；<br>② **字段**：5 个，均必填；期限为整数 1–30（`5.0`、`5.5` 为 `invalid`）；利率 0–100.00%；价格 0.01 起，可高于面值；无整组规则；<br>③ **计算**：bigint 精确分数，V 只舍入一次（利息不先舍入），PVM 单独舍入，PVI = V − PVM；半分远离零；页面说明与查表法可差几分（样例 924.18 对 924.16）；<br>④ **论断**：`pricing` 比较舍入后的 V 与面值，`decision` 比较 V 与价格，9 格全部可达；取整导致的平价（面值 ≤ 41.63）按平价说，不加例外；<br>⑤ **✦ 阻断原因**按 D1280 ② 点名第一个字段（`bv.fixField` / `bv.missingField`，文案照 FA-36）；<br>⑥ **D990**：结构上界 中 278 / 中 + 原理 409 / 英 573 / 英 + 原理 986，余量 214；<br>⑦ **预算**：首屏 ≤ +100 B，新路由与 chunk ≤ 20,480 B，Companies ≤ +128 B，interpret-panel ≤ +450 B，其余 ±0；<br>⑧ 独立 QA 需要；D1253 ①② 都适用；<br>⑨ **TL 已裁定通过**，附加条件：页面须有可见的 ✦ AI 入口，且 AI 解读写入验收（#9：E2E 中打开 ✦ 得到引用样例取值的回答） | 场景 | 本书；`FAMA-71-evidence/`；[S75](S75.md) ②；FAMA-70（D1278）；D1280 ②；D990；D1253 |
+| D1285 | FAMA-71 MA-30 债券价值评估（S75 ②）：<br>① **范围**：每年付息、到期还本的固定利率债券，整数年期限；路由 `/management/bond-valuation`，导航在“预算与规划”子组资金需要量预测之后；样例 MA-30（M 1,000、c 8%、r 10%、n 5、P 920；V 924.18，折价、值得购买），教材章“债券、股票价值评估”成 MA 新组（16 → 17），MA-31 并入；样例 65 → 66、范围 90 → 91、导航 86 → 87；不加迁移；<br>② **字段**：5 个，均必填；期限为整数 1–30（`5.0`、`5.5` 为 `invalid`）；利率 0–100.00%；价格 0.01 起，可高于面值；无整组规则；<br>③ **计算**：bigint 精确分数，V 只舍入一次（利息不先舍入），PVM 单独舍入，PVI = V − PVM；半分远离零；页面说明与查表法可差几分（样例 924.18 对 924.16）；<br>④ **论断**：`pricing` 比较舍入后的 V 与面值，`decision` 比较 V 与价格，9 格全部可达；取整导致的平价（面值 ≤ 41.63）按平价说，不加例外；<br>⑤ **✦ 阻断原因**按 D1280 ② 点名第一个字段（`bv.fixField` / `bv.missingField`，文案照 FA-36）；<br>⑥ **D990**：结构上界 中 278 / 中 + 原理 409 / 英 573 / 英 + 原理 986，余量 214；<br>⑦ **预算**：首屏 ≤ +100 B，新路由与 chunk ≤ 20,480 B，Companies ≤ +128 B，interpret-panel ≤ +450 B，其余 ±0；<br>⑧ 独立 QA 需要；D1253 ①② 都适用；<br>⑨ **TL 已裁定通过**，附加条件：页面须有可见的 ✦ AI 入口，且 AI 解读写入验收（#9：E2E 中打开 ✦ 得到引用样例取值的回答）；<br>⑩ **追加（TL 裁定）**：期限用 WHOLE 式正则 `^-?\d+$` 加 20 字符上限，与 `recompute-fama71.py` 一致；不复用 `debt-investment.ts` 的 `INTEGER`，因为它拒绝前导零。`05` 读作 5，因此 a′“`05` 不过时”成立 | 场景 | 本书；`FAMA-71-evidence/`；[S75](S75.md) ②；FAMA-70（D1278）；D1280 ②；D990；D1253 |
