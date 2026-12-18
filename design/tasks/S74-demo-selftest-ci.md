@@ -28,9 +28,10 @@
 
 1. **子命令** `node scripts/ci.ts demo-selftests`：
    - 选出**当前版本**：`docs/demo/` 下按**语义版本**（不是字典序）最大、且 `scripts/` 内有至少一个 `*.selftest.mjs` 的目录。只认名称匹配 `^v\d+\.\d+\.\d+$` 的目录，其余条目（如文件 `TEMPLATE.md`）忽略。选择逻辑写成导出的纯函数（输入目录名与各目录的自测文件列表）。
-   - 第一行输出 `demo selftests: <版本> (<n> files)`，随后逐行列出文件。
+   - **不跑 `capture.selftest.mjs`**：TL 裁定（D1282 ⑧）。排除名单只有这一个文件名，写成导出常量；选中目录中其余 `*.selftest.mjs` 全跑。
+   - 第一行输出 `demo selftests: <版本> (<n> files)`（n 不含被排除的文件），随后逐行列出文件，最后一行 `excluded: capture.selftest.mjs (D1282 ⑧: run locally by release at RC)`。
    - 以 `node --test <全部文件>` 一次运行，退出码原样传出。
-   - 没有任何符合的目录、或选中目录 0 个文件 → 退出非 0，说明原因。
+   - 没有任何符合的目录、或选中目录排除后 0 个文件 → 退出非 0，说明原因。
    - **只跑当前版本**。旧版本目录是历史证据，不跑、不维护。`scripts/demo/selftest-*` 不在本项范围。
 2. **新 job `demo-selftest`**（`ci.yml`）：
    - `runs-on: windows-latest`。理由：`window-commands.ps1:108` 依赖 Windows CIM；门 1 也在 Windows 上运行，平台一致。
@@ -41,7 +42,7 @@
 3. **汇总**：`verify` 的 `needs` 加 `demo-selftest`；`VerifyState.results` 加该 job，要求 `success`；`failure`、`cancelled`、`skipped`、缺失都使 `verify` 失败。
 4. **失败即红，不靠放宽变绿**：
    - CI 上某个自测失败、而本地 Windows 门 1 通过：停下报 TL 与 PO，不改 `docs/demo/**`，不跳过该文件。
-   - 若失败原因是 `window-commands` 的期限超时：报 TL 裁定是否在 job 设 `ERP_SELFTEST_SCALE`（`window-commands.selftest.mjs:72`），不自行设置。
+   - **不设 `ERP_SELFTEST_SCALE`**（`window-commands.selftest.mjs:72`；D1282 ⑧，TL 裁定）。若 `window-commands` 期限超时，停下报 TL，不自行设置。
 5. **耗时**：`demo-selftest` 与其他 job 并行，墙钟参照随 `plan` 的 `all` 输出而定：
    - `all=true`（有 shards，如本 PR 自身，因改了 `scripts/ci.ts` 与 `ci.yml`，见 `ci.ts:18`、`:20`）：**不得超过同一次运行中最长的 shard job**；
    - `all=false`（shards 跳过，`ci.yml:119`）：**不得超过同一次运行的 `checks` job**。
@@ -65,21 +66,22 @@
 | t3 | 没有任何符合的目录 → 报错（子命令退出非 0） |
 | t4 | `verifyProblems`：`demo-selftest` 为 `failure`、`cancelled`、`skipped`、缺失时各报一条问题；`success` 时无问题。`all=false` 与 `all=true` 两条路径都覆盖 |
 | t5 | 现有 `verifyProblems` 用例更新为含新 job 后仍通过 |
+| t6 | 排除（D1282 ⑧）：选中目录含 `capture`、`screen`、`shoot-guard`、`window-commands` 四个自测时，运行列表为后三个；只有 `capture.selftest.mjs` 的目录视为 0 个文件 → 退出非 0 |
 
 ## 自查（PR 正文逐条附证据）
 
-- 本地 Windows 运行 `node scripts/ci.ts demo-selftests`，输出首行为 `demo selftests: v0.48.0 (4 files)`，且 `node --test` 全部通过。
+- 本地 Windows 运行 `node scripts/ci.ts demo-selftests`，输出首行为 `demo selftests: v0.48.0 (3 files)`、末行为 `excluded: capture.selftest.mjs …`，且 `node --test` 全部通过（约 2 分钟，TL 实测）。
 - **不在 Demo 窗口内运行**（规则 16）。窗口期间所有本地 Node 进程都停，证据取 CI。
 
 ## 验收
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| v1 | PR 自身的 CI 中 `demo-selftest` 在 `windows-latest` 上成功，日志首行为 `demo selftests: v0.48.0 (4 files)`，`node --test` 汇总 0 失败 | CI run 链接 |
+| v1 | PR 自身的 CI 中 `demo-selftest` 在 `windows-latest` 上成功，日志首行为 `demo selftests: v0.48.0 (3 files)`，列出 `screen`、`shoot-guard`、`window-commands` 并有 `excluded: capture.selftest.mjs` 行，`node --test` 汇总 0 失败；job 环境中无 `ERP_SELFTEST_SCALE` | CI run 链接、`ci.yml` diff |
 | v2 | `verify` 的 `needs` 含 `demo-selftest`，t4 通过 | diff、CI |
 | v3 | job 步骤无 `npm ci`、无浏览器安装、无应用启动；日志中无 4410 / 4173 监听 | diff、job 日志 |
 | v4 | 本 PR（`all=true`）的 run 中 `demo-selftest` 墙钟 ≤ 最长 shard job；两数写进 PR 正文 | CI run |
-| v5 | t1–t3 通过（语义版本，非字典序） | CI |
+| v5 | t1–t3、t6 通过（语义版本，非字典序；排除 capture） | CI |
 | v6 | 权重文件 diff 只有 FA 走查一行；新值 = 所引推送触发 Full 的 `vitest.json` 中该 suite `round(endTime − startTime)`（`fileWeights` 口径），评审可由 PR 正文的两个时间戳复算；`node scripts/ci.ts weights-check` 在 CI 通过 | diff、Full run 与 artifact 链接 |
 | v7 | `docs/demo/**`、`full.yml`、`packages/web/**`、`packages/core/**` 无改动 | `git diff --stat` |
 | v8 | 失败即红的证明：t4 的 `failure` 用例，加上子命令退出码原样传出的单测（注入失败的运行结果） | CI |
@@ -95,7 +97,7 @@
 ## 防止打回
 
 - 当前版本按**语义版本**选，不能用目录名字典序（`v0.9.0` > `v0.48.0`）。
-- 不改 `docs/demo/**`；CI 自测失败时停下报告，不跳过、不放宽。
+- 不改 `docs/demo/**`；CI 自测失败时停下报告，不跳过、不放宽。排除名单只有 `capture.selftest.mjs`（D1282 ⑧），不得因其他自测失败或变慢而扩大。
 - 权重只改一行，不整文件重生成。
 - `verify` 对新 job 的 `skipped` 也判失败：此 job 没有 `needs`，不受 `plan` 的 `all` 输出影响，总要运行。
 - 权重取 `fileWeights` 口径（`endTime − startTime`），不取 reporter 日志行；取值 run 必须是推送触发。
@@ -105,10 +107,11 @@
 - `docs/demo/v0.48.0/scripts/README.md:84`–`:85` 仍写 `v0.47.0` 路径与“126 个场景”（`capture.selftest.mjs:3` 为 155），是旧版复制遗留；本项不改 `docs/demo/**`，请在 v0.49.0 目录的 README 中更正（评审 N4）。
 
 - v0.49.0 候选新建 `docs/demo/v0.49.0/` 后，CI 自动改跑该目录的自测。若新目录的自测在 CI 上失败，候选 PR 就是红的，须在门 2 前修好。
-- 门 1 的“各 selftest 通过”此后可以引用 CI 运行记录；本地运行仍作为窗口前检查。
+- 门 1 的“各 selftest 通过”此后可以对 `screen`、`shoot-guard`、`window-commands` 引用 CI 运行记录；本地运行仍作为窗口前检查。
+- **`capture.selftest.mjs` 不在 CI**：D1282 ⑧。`v0.48.0` 的这份文件有 85 个用例（36 处 `test(` 加 49 处 `negative(`，后者在 `:370`–`:371` 各登记一个 `test`），每个用例都启动一次 capture 进程。其中多数用 `ERP_CAPTURE_SCENES` 只跑个别场景，`:55` 等少数用例跑全部 155 个场景。TL 本地串行运行 25 分钟仍未结束（S74 期间 TL 的裁定消息，2026-12-17，本机 Windows），超出第 5 项的墙钟判据。它改为 RC 清单的必做项：版本管理在本机运行并把结果写进发布 PR 正文（[发布流程](../../docs/release/README.md#检查清单发布-pr-评审前自查)“capture 自测”一条）。
 
 ## 决定
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1282 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本**的 Demo 自测，当前版本 = `docs/demo/` 下按语义版本最大、且有 `scripts/*.selftest.mjs` 的目录；由 `node scripts/ci.ts demo-selftests` 选出并以 `node --test` 一次运行，没有可跑的文件即失败；旧版本目录与 `scripts/demo/selftest-*` 不跑；<br>② 新 job `demo-selftest` 运行在 `windows-latest`（`window-commands.ps1:108` 依赖 Windows CIM，与门 1 平台一致），没有 `needs`，不 `npm ci`、不装浏览器、不起应用，每次 CI 都跑、不加路径过滤；只认 `vX.Y.Z` 目录；<br>③ `verify` 要求该 job 为 `success`，其他结果一律失败；<br>④ CI 自测失败时不改 `docs/demo/**`、不跳过；期限超时是否设 `ERP_SELFTEST_SCALE` 由 TL 裁定；<br>⑤ 墙钟：`all=true` 不超过同一 run 最长 shard job，`all=false` 不超过同一 run 的 `checks` job，超出停下报 TL；<br>⑥ 分片权重只改 FA 走查一行，口径与 `fileWeights` 相同（`vitest.json` 中 suite 的 `endTime − startTime` 取整，不用 reporter 行），取 main 最近一次推送触发的绿色 Full（TL 裁定），不整文件重生成；其他走查键只报告不改；<br>⑦ 版本管理负责，评审兼验收，不需要独立 QA | CI | 本文；S74.md ⑤ 行；#1117 评审 N3；#1102 评审 N5；TL 裁定（负责人与 D 号） |
+| D1282 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本**的 Demo 自测，当前版本 = `docs/demo/` 下按语义版本最大、且有 `scripts/*.selftest.mjs` 的目录；由 `node scripts/ci.ts demo-selftests` 选出并以 `node --test` 一次运行，没有可跑的文件即失败；旧版本目录与 `scripts/demo/selftest-*` 不跑；<br>② 新 job `demo-selftest` 运行在 `windows-latest`（`window-commands.ps1:108` 依赖 Windows CIM，与门 1 平台一致），没有 `needs`，不 `npm ci`、不装浏览器、不起应用，每次 CI 都跑、不加路径过滤；只认 `vX.Y.Z` 目录；<br>③ `verify` 要求该 job 为 `success`，其他结果一律失败；<br>④ CI 自测失败时不改 `docs/demo/**`、不跳过；期限超时是否设 `ERP_SELFTEST_SCALE` 由 TL 裁定（已裁定不设，见 ⑧）；<br>⑤ 墙钟：`all=true` 不超过同一 run 最长 shard job，`all=false` 不超过同一 run 的 `checks` job，超出停下报 TL；<br>⑥ 分片权重只改 FA 走查一行，口径与 `fileWeights` 相同（`vitest.json` 中 suite 的 `endTime − startTime` 取整，不用 reporter 行），取 main 最近一次推送触发的绿色 Full（TL 裁定），不整文件重生成；其他走查键只报告不改；<br>⑦ 版本管理负责，评审兼验收，不需要独立 QA；<br>⑧ **追加（TL 裁定）**：`capture.selftest.mjs`（85 个用例：36 处 `test(` 加 49 处 `negative(`，每个用例启动一次 capture 进程，多数用 `ERP_CAPTURE_SCENES` 只跑个别场景，`:55` 等少数跑全部 155 个场景；TL 本地串行 25 分钟未完）不进 CI，`demo-selftest` 只跑 `screen`、`shoot-guard`、`window-commands`（约 2 分钟），排除名单只此一个文件；capture 自测改为 RC 清单必做项，由版本管理在本机运行、结果写进发布 PR 正文；不设 `ERP_SELFTEST_SCALE` | CI | 本文；S74.md ⑤ 行；#1117 评审 N3；#1102 评审 N5；TL 裁定（负责人与 D 号） |
