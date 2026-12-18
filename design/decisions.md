@@ -1308,4 +1308,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1276 | 表 | S74 ① 首屏余量回收：<br>① **目标**：净回收 ≥ 266 B（Sprint 末 ≤ 153,416 B） | [design/tasks/S74-first-screen-recovery.md:152](tasks/S74-first-screen-recovery.md) |
 | D1277 | 表 | UI-18 第 8 步（S74 ②）：<br>① 银行对账与公司页教学表格的被阻断 ✦ 统一为 `InterpretBu`… | [design/tasks/UI-18-step8-bank-textbook.md:369](tasks/UI-18-step8-bank-textbook.md) |
 | D1278 | 表 | FAMA-70 设计：新增 MA-29 资金需要量预测（销售百分比法）计算器 `/management/funding-`… | [design/tasks/FAMA-70-funding-need-forecast.md:379](tasks/FAMA-70-funding-need-forecast.md) |
-| D1279 | 表 | S74 ④ 窄屏长公司名（Backlog 15）：<br>① ≤ 760 px 语言与主题下拉框保持 max-conte… | [design/tasks/S74-narrow-appbar-company.md:193](tasks/S74-narrow-appbar-company.md) |
+| D1279 | 表 | S74 ④ 窄屏长公司名（Backlog 15）：<br>① ≤ 760 px 语言与主题下拉框保持 max-conte… | [design/tasks/S74-narrow-appbar-company.md:197](tasks/S74-narrow-appbar-company.md) |
