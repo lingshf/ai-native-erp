@@ -32,6 +32,9 @@ const rules = {
   rate: { pattern: /^(?:0|[1-9]\d{0,2})(?:\.\d{1,2})?$/u, limit: "100" },
   existingAllowance: { pattern: /^-?(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/u, limit: "1000000000000" },
 } as const;
+/** D1289: the numeric field's rule takes a minus sign, so its input needs the full keyboard. */
+export const isBadDebtAllowanceSignedField = (field: BadDebtAllowanceField) =>
+  field !== "label" && rules[field].pattern.test("-1");
 
 /** Compared as text, never through Number (D911 ①); the patterns refuse longer integer parts. */
 function exceeds(value: string, limit: string): boolean {

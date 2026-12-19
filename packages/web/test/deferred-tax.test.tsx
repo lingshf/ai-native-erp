@@ -2,6 +2,12 @@
 // the AI interpretation calls the API, with the inputs alone.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  type DeferredTaxField,
+  deferredTaxAmountFields,
+  deferredTaxFieldIssue,
+  deferredTaxWholeFields,
+} from "@erp/core/contracts/deferred-tax";
 import { fa11Contrasts, fa11DeferredTax as fa11 } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
@@ -22,6 +28,7 @@ import {
   summary,
   table,
   type Text,
+  whole,
 } from "./deferred-tax-support.ts";
 
 beforeEach(() => at("?sample=FA-11"));
@@ -174,5 +181,21 @@ describe("deferred-tax page: inputs and labels (FAMA-28)", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
     for (const language of ["zh", "en"] as const)
       expect(interpretLabels[language].scopes.deferredTax.detail).toBeTruthy();
+  });
+});
+
+describe("S75 ⑤ signed fields' keyboard (D1289)", () => {
+  it("t1: fields the core lets go negative get the full keyboard, the rest decimal", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await screen.findByLabelText(zh["deferredTax.field.taxRate"]);
+    const expected = (key: DeferredTaxField) =>
+      deferredTaxFieldIssue(key, "-1") === undefined ? "text" : "decimal";
+    for (const key of deferredTaxWholeFields)
+      expect(whole(zh, key).getAttribute("inputmode"), key).toBe(expected(key));
+    for (const [index] of fa11Inputs.items.entries())
+      for (const key of deferredTaxAmountFields)
+        expect(cell(zh, index + 1, key).getAttribute("inputmode"), key).toBe(expected(key));
   });
 });

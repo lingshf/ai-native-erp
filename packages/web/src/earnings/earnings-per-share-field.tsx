@@ -60,7 +60,7 @@ export function NumberInput({ id, label, kind, value, code, ...rest }: Props) {
       <label htmlFor={id}>{label}</label>
       <input
         id={id}
-        inputMode={whole(kind) ? "numeric" : "decimal"}
+        inputMode={kind.startsWith("signed") ? "text" : whole(kind) ? "numeric" : "decimal"}
         required
         aria-invalid={cell ? true : undefined}
         aria-describedby={cell ? `${id}-issue` : undefined}

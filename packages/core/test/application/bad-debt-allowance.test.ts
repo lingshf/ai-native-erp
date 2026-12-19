@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 import {
   type BadDebtAllowanceInputs,
   badDebtAllowanceExact,
+  badDebtAllowanceFieldIssue,
   calculateBadDebtAllowance,
+  isBadDebtAllowanceSignedField,
 } from "@erp/core/contracts/bad-debt-allowance";
 import { interpretInstruction } from "../../src/application/ai-interpret.ts";
 import { fa7Contrasts, fa7BadDebtAllowance as fa7, fa7ShownLossSum } from "@erp/core/textbook";
@@ -124,5 +126,15 @@ describe("FA-7 outbound instruction (AUDIT-05)", () => {
       "When there are two or more ageing buckets, rates that do not rise with age are valid but worth pointing out.",
     );
     expect(text).not.toContain("Rates that do");
+  });
+});
+
+describe("S75 ⑤ signed fields (D1289)", () => {
+  it("t2: a numeric field is signed exactly when its own rule accepts -1; the label never is", () => {
+    for (const field of ["balance", "rate", "existingAllowance"] as const)
+      expect(isBadDebtAllowanceSignedField(field), field).toBe(
+        badDebtAllowanceFieldIssue(field, "-1") === undefined,
+      );
+    expect(isBadDebtAllowanceSignedField("label")).toBe(false);
   });
 });

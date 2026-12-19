@@ -5,7 +5,11 @@ import { describe, expect, it } from "vitest";
 import {
   calculateDeferredTax,
   type DeferredTaxInputs,
+  deferredTaxAmountFields,
   deferredTaxExact,
+  deferredTaxFieldIssue,
+  deferredTaxWholeFields,
+  isDeferredTaxSignedField,
 } from "@erp/core/contracts/deferred-tax";
 import type { AiInterpretContext } from "@erp/core/application";
 import {
@@ -190,5 +194,15 @@ describe("FA-11 claims instruction (AUDIT-05)", () => {
       result: { status: "invalid", errors: [] },
     } as unknown as AiInterpretContext;
     expect(deferredTaxScope.claims(context)).toBe("");
+  });
+});
+
+describe("S75 ⑤ signed fields (D1289)", () => {
+  it("t2: a numeric field is signed exactly when its own rule accepts -1; the item never is", () => {
+    for (const field of [...deferredTaxWholeFields, ...deferredTaxAmountFields])
+      expect(isDeferredTaxSignedField(field), field).toBe(
+        deferredTaxFieldIssue(field, "-1") === undefined,
+      );
+    expect(isDeferredTaxSignedField("item")).toBe(false);
   });
 });

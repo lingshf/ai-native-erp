@@ -60,7 +60,7 @@ function Field({ field, state, t }: Props & { field: ProfitAppropriationField })
       <input
         id={id}
         aria-label={label}
-        inputMode="decimal"
+        inputMode={profitAppropriationFieldKind(field) === "signedAmount" ? "text" : "decimal"}
         required
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${hintId} ${issueId}` : hintId}
