@@ -293,17 +293,21 @@
 }
 .nav-group > span,
 .nav-group > button {
-  display: block;
+  display: flex;
+  gap: var(--space-1);
   padding: 0 var(--space-3) var(--space-1);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
 }
+/* UI-23: icons are as tall as a text line and sit 8 px (this margin plus the 4 px gap) before it */
+.nav svg {
+  flex: none;
+  margin-right: var(--space-1);
+}
 /* NAV-01b: a top-level heading is a toggle (▾ / ▸); a collapsed one shows its link count on the right */
 .nav-group > button {
-  display: flex;
-  gap: var(--space-1);
   width: 100%;
   padding-top: var(--space-1);
   border: 0;
@@ -350,15 +354,26 @@
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+/* A link is icon then label; the row is centred, and a wrapped label keeps the icon on its first line */
 .nav a {
   position: relative;
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  align-items: start;
+  column-gap: var(--space-1);
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   color: var(--color-text);
   text-decoration: none;
+}
+.nav a > svg {
+  color: var(--color-text-muted);
+}
+.nav a:hover > svg,
+.nav a[aria-current="page"] > svg {
+  color: inherit;
 }
 .nav a:hover {
   background: var(--color-surface-alt);
