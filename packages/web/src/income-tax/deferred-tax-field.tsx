@@ -1,4 +1,5 @@
 import type { DeferredTaxField, DeferredTaxIssueCode } from "@erp/core/contracts/deferred-tax";
+import { isDeferredTaxSignedField } from "@erp/core/contracts/deferred-tax";
 import type { DeferredTaxKey, DeferredTaxText } from "./deferred-tax-labels.ts";
 
 /** The issue keys that differ by field; any other code names its own message. */
@@ -51,7 +52,7 @@ export function Field({
       <input
         id={id}
         aria-label={label}
-        inputMode="decimal"
+        inputMode={isDeferredTaxSignedField(field) ? "text" : "decimal"}
         required
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${id}-issue` : undefined}

@@ -30,7 +30,7 @@ export function Field({
       <label htmlFor={id}>{t(`consolidation.field.${field}`)}</label>
       <input
         id={id}
-        inputMode="decimal"
+        inputMode={limits.min.startsWith("-") ? "text" : "decimal"}
         required
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${id}-issue` : undefined}

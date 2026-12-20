@@ -1,3 +1,4 @@
+import { isBadDebtAllowanceSignedField } from "@erp/core/contracts/bad-debt-allowance";
 import type {
   BadDebtAllowanceField,
   BadDebtAllowanceIssueCode,
@@ -16,7 +17,7 @@ function issueKey(
 ): BadDebtAllowanceKey {
   if (field === "label" || code === "invalid_label") return "badDebt.issue.invalid_label";
   if (code === "too_large") return `badDebt.issue.too_large.${field}`;
-  if (field === "existingAllowance") return "badDebt.issue.invalid_signed";
+  if (isBadDebtAllowanceSignedField(field)) return "badDebt.issue.invalid_signed";
   return `badDebt.issue.${code}`;
 }
 
@@ -44,7 +45,7 @@ function Field({
       <input
         id={id}
         aria-label={label}
-        inputMode={field === "label" ? "text" : "decimal"}
+        inputMode={field === "label" || isBadDebtAllowanceSignedField(field) ? "text" : "decimal"}
         required
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? issueId : undefined}

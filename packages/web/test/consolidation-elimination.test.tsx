@@ -3,6 +3,10 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  consolidationEliminationFields,
+  consolidationEliminationFieldIssue,
+} from "@erp/core/contracts/consolidation-elimination";
+import {
   type ConsolidationContrast,
   fa13ConsolidationElimination as fa13,
   fa13Contrasts,
@@ -18,6 +22,7 @@ import {
   at,
   expectedPage,
   explain,
+  field,
   fill,
   journalTable,
   rows,
@@ -148,5 +153,18 @@ describe("consolidation page: labels (FAMA-31)", () => {
     expect(Object.keys(zh).sort()).toEqual(Object.keys(en).sort());
     for (const language of ["zh", "en"] as const)
       expect(interpretLabels[language].scopes.consolidationElimination.detail).toBeTruthy();
+  });
+});
+
+describe("S75 ⑤ signed fields' keyboard (D1289)", () => {
+  it("t1: fields the core lets go negative get the full keyboard, the rest decimal", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await screen.findByLabelText(zh[`consolidation.field.${consolidationEliminationFields[0]}`]);
+    for (const key of consolidationEliminationFields) {
+      const signed = consolidationEliminationFieldIssue(key, "-1") === undefined;
+      expect(field(zh, key).getAttribute("inputmode"), key).toBe(signed ? "text" : "decimal");
+    }
   });
 });
