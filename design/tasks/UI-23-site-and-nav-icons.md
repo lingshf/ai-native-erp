@@ -54,7 +54,7 @@
 | 5 | 菜单项 | `/journals` | 凭证 | Journals | 单据里画 T 字账 = 记账凭证（借 &#124; 贷） | 20 |
 | 6 | 菜单项 | `/events` | 业务事件 | Business events | 闪电 = 业务一发生就自动生成凭证 | 20 |
 | 7 | 菜单项 | `/bank-statements` | 银行对账单 | Bank statements | 银行大楼 = 银行对账单 | 20 |
-| 8 | 菜单项 | `/bank-reconciliation` | 银行存款余额调节表 | Bank reconciliation | 逐行打勾 = 银行与账面逐笔勾对 | 20 |
+| 8 | 菜单项 | `/bank-reconciliation` | 银行存款余额调节表 | Bank reconciliation | 银行大楼加对勾 = 银行与账面核对相符（D1294） | 20 |
 | 9 | 分组 | `shell.nav.purchasing` | 采购与销售 | Purchasing and sales | 购物车 = 采购与销售 | 16 |
 | 10 | 菜单项 | `/trade-quotes` | 销售报价单 | Sales quotes | 价签 = 报价 | 20 |
 | 11 | 菜单项 | `/trade-orders` | 采购 / 销售订单 | Purchase and sales orders | 订单夹板 = 采购 / 销售订单 | 20 |
@@ -85,17 +85,17 @@
 | 36 | 菜单项 | `/borrowing-costs` | 借款费用 | Borrowing costs | 硬币里的百分号 = 借款利息 | 20 |
 | 37 | 菜单项 | `/government-grants` | 政府补助 | Government grants | 礼盒 = 政府无偿给予的补助 | 20 |
 | 38 | 菜单项 | `/nonmonetary-exchange` | 非货币性资产交换 | Non-monetary asset exchange | 两件资产互换 = 非货币性资产交换 | 20 |
-| 39 | 菜单项 | `/held-for-sale` | 持有待售资产 | Assets held for sale | 挂牌 = 持有待售 | 20 |
+| 39 | 菜单项 | `/held-for-sale` | 持有待售资产 | Assets held for sale | 资产挂上价签 = 持有待售（准备出售的资产）（D1294） | 20 |
 | 40 | 小标题 | `shell.nav.instruments` | 金融工具与长期投资 | Financial instruments and investments | K 线 = 金融工具与投资 | 16 |
 | 41 | 菜单项 | `/debt-investment` | 债权投资（摊余成本） | Debt investment (amortised cost) | 带印章的债券 = 债权投资 | 20 |
-| 42 | 菜单项 | `/fvoci-debt` | 其他债权投资（FVOCI） | Debt investment at FVOCI | 债券里的波浪 = 按公允价值计量的债权 | 20 |
-| 43 | 菜单项 | `/fair-value-investment` | 交易性金融资产与 FVOCI 权益 | Equity investments: FVTPL vs FVOCI | 行情走势 = 按公允价值计量的股票投资 | 20 |
+| 42 | 菜单项 | `/fvoci-debt` | 其他债权投资（FVOCI） | Debt investment at FVOCI | 债券加上下箭头 = 按公允价值计量的债权（D1294） | 20 |
+| 43 | 菜单项 | `/fair-value-investment` | 交易性金融资产与 FVOCI 权益 | Equity investments: FVTPL vs FVOCI | 一根 K 线（股票）加上下箭头 = 按公允价值计量的股票投资（D1294） | 20 |
 | 44 | 菜单项 | `/expected-credit-loss` | 债权投资减值（三阶段） | Debt investment impairment: three stages | 三灯信号 = 预期信用损失三阶段 | 20 |
 | 45 | 菜单项 | `/bond-payable` | 可转换公司债券（发行方） | Convertible bonds: issuer | 债券加转换箭头 = 可转换债券 | 20 |
 | 46 | 菜单项 | `/equity-method` | 长期股权投资（权益法） | Equity method investment | 两圆相交 = 对联营企业有重大影响（权益法） | 20 |
 | 47 | 菜单项 | `/consolidation-elimination` | 合并抵销（工作底稿） | Consolidation eliminations | 母子公司结构 = 合并报表抵销 | 20 |
 | 48 | 菜单项 | `/fx-statement-translation` | 外币报表折算 | Foreign-currency statement translation | 地球 = 境外子公司报表折算 | 20 |
-| 49 | 小标题 | `shell.nav.liabilities` | 负债与权益 | Liabilities and equity | 左右两栏 = 资产负债表右方：负债与权益 | 16 |
+| 49 | 小标题 | `shell.nav.liabilities` | 负债与权益 | Liabilities and equity | 签了名的借据 = 负债与权益（企业欠人的与股东投入的）（D1294） | 16 |
 | 50 | 菜单项 | `/lease-liability` | 租赁负债（承租人） | Lease liability (lessee) | 钥匙 = 租入资产（承租人） | 20 |
 | 51 | 菜单项 | `/provisions` | 预计负债 | Provisions | 雨伞 = 为可能的损失预先计提 | 20 |
 | 52 | 菜单项 | `/profit-appropriation` | 利润分配与留存收益 | Profit appropriation and retained earnings | 切开的饼 = 利润分配 | 20 |
@@ -108,7 +108,7 @@
 | 59 | 小标题 | `shell.nav.revenueTax` | 收入、所得税与坏账 | Revenue, income tax and bad debts | 一摞硬币 = 收入、所得税与坏账 | 16 |
 | 60 | 菜单项 | `/revenue-recognition` | 收入确认五步法 | Revenue recognition | 五级台阶 = 收入确认五步法 | 20 |
 | 61 | 菜单项 | `/deferred-tax` | 所得税费用与递延所得税 | Income tax expense and deferred tax | 日历里的百分号 = 递延到以后期间的所得税 | 20 |
-| 62 | 菜单项 | `/bad-debt-allowance` | 坏账准备（账龄分析法） | Bad debt allowance (aging method) | 打叉的信用卡 = 收不回的应收款 | 20 |
+| 62 | 菜单项 | `/bad-debt-allowance` | 坏账准备（账龄分析法） | Bad debt allowance (aging method) | 应收发票加向下箭头 = 应收款减值（坏账准备）（D1294） | 20 |
 | 63 | 分组 | `shell.nav.management` | 管理会计 | Management accounting | 公文包 = 管理会计（为经营决策服务） | 16 |
 | 64 | 小标题 | `shell.nav.costing` | 成本计算 | Costing | 工厂 = 成本计算 | 16 |
 | 65 | 菜单项 | `/management/activity-costing` | 作业成本法 | Activity-based costing | 脉冲线 = 按作业动因分配成本 | 20 |
@@ -150,7 +150,7 @@
 | 101 | 菜单项 | `/accounts` | 科目表 | Chart of accounts | 缩进的树形清单 = 科目表 | 20 |
 | 102 | 菜单项 | `/dimensions` | 财务维度 | Financial dimensions | 三条坐标轴 = 财务维度（部门、项目等） | 20 |
 | 103 | 菜单项 | `/trade` | 贸易主数据 | Trade master data | 名片 = 客户、供应商等贸易伙伴 | 20 |
-| 104 | 菜单项 | `/fx-rates` | 汇率 | Exchange rates | 两枚叠放的硬币 = 币种与汇率 | 20 |
+| 104 | 菜单项 | `/fx-rates` | 汇率 | Exchange rates | ¥ 与 $ 之间一对兑换箭头 = 币种与汇率（D1294） | 20 |
 | 105 | 菜单项 | `/migration` | 迁移核对 | Migration reconciliation | 数据库 = 旧账迁移与核对 | 20 |
 
 计数：列表标题 2、菜单项 88、分组 7、小标题 8，共 105 项，路径两两不同。
@@ -313,7 +313,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 ## 证据
 
 - [`UI-23-evidence/nav-icons.json`](UI-23-evidence/nav-icons.json)：`grid`、各尺寸描边、站点图标两条路径、105 个菜单图标的 `d` 与含义，键序即侧栏顺序。由 PO 的设计源生成，并在生成时断言：键集合等于 `navigation.ts`（`f0d222d`）的全部 `to`、分组、小标题加收藏 / 最近使用；路径两两不同。
-- [`UI-23-evidence/favicon.svg`](UI-23-evidence/favicon.svg)：23b 的 favicon 内容（D1293 ② 起含 `<title>`，348 B，gzip-9 235 B）。
+- [`UI-23-evidence/favicon.svg`](UI-23-evidence/favicon.svg)：23b 的 favicon 内容（D1293 ② 起含 `<title>`，348 B；gzip 上限 1,024 B 由 t6 守护）。
 - 预览（浅底侧栏、深色顶栏、窄屏标签条、站点图标 16 / 32 / 64 / 128 px 放大）已由 TL 发给用户确认；预览文件 320 KB，不入库。
 
 ## 修订（23a 合并后，main `ae493cf`）
@@ -327,9 +327,73 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 预览（旧图、新图与邻近图标在浅深两色 20 / 16 px 下的对照）已交 TL；不入库。
 
+## UI-23c：七个图标重绘（D1294，main `1acd3f0`）
+
+- 来源：#1145（23b）独立 QA 盲认（[评论](https://github.com/lingshf/ai-native-erp/pull/1145#issuecomment-7892323496)）严格计分第二组 3/10、两组合计 12–15/20，未达验收 #11 的 ≥ 8/10。TL 裁定 D1294：重画认错的 4 个与只说到“接近”的 3 个，并新增“未看过映射表的人盲认”验收。
+- 依据 D1292 ③，先改映射表与 json（本 PR），代码随 23c 改。其余 98 个图标不动。
+
+| # | 键 | 旧图 | QA 盲认 | 新图 = 含义（与 json 逐字一致） | 为什么这样画 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `/bad-debt-allowance`（表第 62 行） | 打叉的信用卡 | 被认成“作废 / 冲销单据” | 应收发票加向下箭头 = 应收款减值（坏账准备） | 应收账款就是发票，减值用全书“X 加向下箭头 = 减值”同一句式（存货跌价、资产组减值）；底形是发票不是卡片，与“信用政策”（卡片）分开 |
+| 2 | `/fx-rates`（表第 104 行） | 两枚叠放的硬币 | 被认成“合并 / 内部往来” | ¥ 与 $ 之间一对兑换箭头 = 币种与汇率 | 直接画两种币符 ¥ 与 $ 和一对兑换箭头；与“外币重估”（硬币 + 循环箭头）、“报表折算”（地球）分开 |
+| 3 | `/fvoci-debt`（表第 42 行） | 债券里的波浪 | 被认成“运行监控” | 债券加上下箭头 = 按公允价值计量的债权 | 债券 + 上下箭头：“↕ = 按公允价值上下重估”，与“债权投资”（债券 + 印章）、“可转换债券”（债券 + 转换箭头）、“估算债券价值”（债券 + 放大镜）同底形不同标记 |
+| 4 | `/held-for-sale`（表第 39 行） | 挂牌 | 被认成“目标旗帜” | 资产挂上价签 = 持有待售（准备出售的资产） | 资产挂上价签；价签与“报价”同形但缩小并挂在资产上 |
+| 5 | `/bank-reconciliation`（表第 8 行） | 逐行打勾 | 接近，但被说成“期末检查清单” | 银行大楼加对勾 = 银行与账面核对相符 | 银行大楼 + 对勾：与“银行对账单”（银行大楼）同底形，打勾表示核对相符 |
+| 6 | `shell.nav.liabilities`（表第 49 行） | 左右两栏 | 接近，但被说成“试算平衡表” | 签了名的借据 = 负债与权益（企业欠人的与股东投入的） | 签了名的借据：企业对外的义务；与“试算平衡”（天平）、“发票”（锯齿票据）分开 |
+| 7 | `/fair-value-investment`（表第 43 行） | 行情走势 | 接近，但被说成“财务分析” | 一根 K 线（股票）加上下箭头 = 按公允价值计量的股票投资 | 一根 K 线（股票）+ 上下箭头，与 fvoci-debt 同用“↕ = 公允价值”；与分组“金融工具”（两根 K 线）、“估算股票价值”（行情线 + 放大镜）分开 |
+
+新路径（与 json 逐字一致；均在 24 px 网格 2.5–21.5 内，单条 path，与其余 104 条两两不同，不含 ✦ 与四角星）：
+
+| 键 | `d` |
+| --- | --- |
+| `/bad-debt-allowance` | `M4 3H13V20L11.5 18.9L10 20L8.5 18.9L7 20L5.5 18.9L4 20ZM6.5 7.5H10.5M6.5 11H10.5M18 5V19M15.5 16.5L18 19L20.5 16.5` |
+| `/fx-rates` | `M3.5 3.5L6.5 7.5L9.5 3.5M6.5 7.5V11.5M4.5 8.5H8.5M20 14c-.5-.7-1.3-1-2.3-1-1.3 0-2.2.6-2.2 1.6s.9 1.4 2.2 1.7 2.3.7 2.3 1.7-1 1.7-2.3 1.7c-1 0-1.9-.4-2.4-1.1M17.7 11.8V21.2M13 4.5H16.5A2.5 2.5 0 0 1 19 7V10M17.5 8.5L19 10L20.5 8.5M11 19.5H7.5A2.5 2.5 0 0 1 5 17V14M3.5 15.5L5 14L6.5 15.5` |
+| `/fvoci-debt` | `M4.5 5H13.5A1.5 1.5 0 0 1 15 6.5V17.5A1.5 1.5 0 0 1 13.5 19H4.5A1.5 1.5 0 0 1 3 17.5V6.5A1.5 1.5 0 0 1 4.5 5ZM6 9H12M6 12.5H10M6 16H11M19 4V20M17 6L19 4L21 6M17 18L19 20L21 18` |
+| `/held-for-sale` | `M4.5 11.5H11A1.5 1.5 0 0 1 12.5 13V19.5A1.5 1.5 0 0 1 11 21H4.5A1.5 1.5 0 0 1 3 19.5V13A1.5 1.5 0 0 1 4.5 11.5ZM21 7.9V3.5A.9.9 0 0 0 20.1 2.6H15.8L11.2 7.2L16.4 12.4ZM18.4 5.2h.01` |
+| `/bank-reconciliation` | `M3 8L8.5 4.5L14 8ZM5 10.5V14M8.5 10.5V14M12 10.5V14M3 16.5H14M14.5 18L17 20.5L21.5 15` |
+| `shell.nav.liabilities` | `M6 3H14L19 8V21H6ZM14 3V8H19M9 10.5H13M9 17c1-1.6 1.9-1.6 2.4 0s1.5 1.6 2.4 0 1.5-1.2 2.7.3` |
+| `/fair-value-investment` | `M8 7H12A1 1 0 0 1 13 8V16A1 1 0 0 1 12 17H8A1 1 0 0 1 7 16V8A1 1 0 0 1 8 7ZM10 3V7M10 17V21M19 4V20M17 6L19 4L21 6M17 18L19 20L21 18` |
+
+**设计规则补充**：同一概念用同一标记，跨图一致——“X + 向下箭头 = 减值”（存货跌价、资产组减值、坏账准备），“X + 上下箭头 = 按公允价值计量”（FVOCI 债权、公允价值计量的股票）。预览（旧、新与易混邻居在 96 / 20 / 16 px 下对照，及浅深两色完整菜单）已交 TL；不入库。
+
+### 范围（UI-23c）
+
+1. `app/icons.tsx`：上表 7 个键的路径换成新路径；每行的行尾注释照抄 json 的 `meaning`（逐字）。
+2. 不改组件、尺寸、CSS、Sidebar 与站点图标；不改其余 98 条路径。
+
+冲突域：`app/icons.tsx`。
+
+### 测试（UI-23c）
+
+不新增用例：t1（键集合）、t2（两两不同、只含 path 命令）、t3（不含站点星）照旧守护；PR 正文附 `navIcons` 与 json 的逐键比对输出（105 键全等）。
+
+### 首屏与 bundle（UI-23c）
+
+- 7 条路径共多 418 字符；以 105 条路径的同构对象字面量测 gzip-9：5,226 → 5,467 B（**+241 B**）。
+- 预算：首屏 **+350**（241 + 余量），`assets/index.css` **+0**，其余 ±0。`budgets` 整串：
+
+```text
+23c: --first-screen +350 --chunk assets/index.css=+0
+```
+
+- 超出预算：停下报 PO 与 TL，不自行放宽；不得为压体积简化图形。
+
+### 验收（UI-23c）
+
+| # | 标准 | 证据 |
+| --- | --- | --- |
+| c1 | 7 个键的 `d` 与 json 逐字一致，其余 98 个不变；注释照抄 `meaning` | t1–t3；PR 正文逐键比对输出 |
+| c2 | 20 px 与 16 px 下浅色、深色各截一张展开后的完整侧栏，7 个新图标无截断、与文字首行居中 | 开发自查截图（真实 Windows Chrome，中文绿、英文红各一遍） |
+| c3 | 按“首屏与 bundle（UI-23c）”的 `budgets` 运行 `Bundle measure`，作业成功 | run 链接 |
+| c4 | 请求评审前最终 head 的 CI 与手动 Full 全绿，或写明仍在跑的项（D1223 ④） | run 链接；PR 正文 |
+| c5 | **盲认（D1294）**：由一位**未看过本书映射表、json 与预览**的测试者（不是本项的开发、PO 或此前做过 #1143 / #1145 盲认的 QA），在真实 Chrome 中只看图标（文字遮住，20 / 16 px 原尺寸），从 105 个中随机抽 10 个说出含义，其中**必须包含本节 7 个中的至少 4 个**；**≥ 8 个说对**才通过，“接近”不计为说对。抽到的键、测试者原话与判定逐条写进回执；说错的列给 PO | QA 回执 |
+
+不过 c5：PO 按回执再改图（回到本节流程），不改阈值。
+
 ## 决定
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
+| D1294 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowance`、`/fx-rates`、`/fvoci-debt`、`/held-for-sale`（盲认说错）与 `/bank-reconciliation`、`shell.nav.liabilities`、`/fair-value-investment`（只说到接近），新图见本书 UI-23c 节与 json；<br>② 新增验收：未看过映射表的测试者随机盲认 10 个（至少含 4 个新图），≥ 8 个说对才通过，“接近”不算；<br>③ 23c 只换路径与注释，首屏 ≤ +350 B，CSS +0，其余 ±0；<br>④ 跨图同义标记：向下箭头 = 减值，上下箭头 = 按公允价值计量 | 界面 | TL 裁定（TL 转达）；#1145 QA [盲认回执](https://github.com/lingshf/ai-native-erp/pull/1145#issuecomment-7892323496)；本文 UI-23c 节 |
 | D1293 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+400**：双色站标的 JSX 与路径已无法再压，head `f5764ea` 实测 +373（run 50662760063）；`assets/index.css` 仍 +0，其余仍 ±0；覆盖 D1292 ⑦ 中 23b 首屏一项；<br>② favicon 按 Biome a11y（`noSvgWithoutTitle`）加 `<title>ai-native-erp</title>`；证据文件同步加入，验收 #7 要求逐字一致；<br>③ favicon 在 Chrome 深色标签栏上底板不可分（见 S75 Backlog 27），不阻塞 23b | 界面 | TL 裁定（TL 转达）；run 50662760063；本文“首屏与 bundle”、验收 #7；`S75.md` Backlog 27 |
 | D1292 | UI-23 站点图标与菜单图标（PO 提议；① ② 及“窄屏显示图标”TL 已裁定，其余待评审）：<br>① 尺寸：菜单项（含收藏、最近、搜索结果链接）20 px，分组、小标题、列表标题 16 px；24 px 网格，每图一条线性 path，描边 1.75（20 px）/ 2（16 px），圆头圆角，`currentColor`；<br>② 窄屏（≤ 760 px）标签条显示图标，胶囊高 44 px 不变；<br>③ 105 个菜单图标逐项按本书映射表与 `UI-23-evidence/nav-icons.json`，换图须经 PO 改表后再改代码；新增菜单项的任务须同时加图标；<br>④ 站点图标：圆角方块 + 三道账页线 + 右上四角星（AI）；favicon 深底白线，顶栏 28 px 白底主题色线；✦ / 四角星不进任何菜单图标；<br>⑤ 代码：全部图标集中在唯一模块 `app/icons.tsx`（`navIcons`、`NavIcon`、`siteMark`、`SiteMark`），Sidebar 只加调用；<br>⑥ 无障碍：svg `aria-hidden` + `focusable="false"`，文字与可访问名不变；颜色默认 muted、悬停 text、当前页 primary，均 ≥ 3 : 1；<br>⑦ 分两片：23a 菜单（首屏 ≤ +5,600 B，`assets/index.css` ≤ +200 B）→ 23b 站点（首屏 ≤ +300 B，CSS ≤ +0）；其余 ±0，仅导出重命名可 ±50 B；<br>⑧ 不引入图标库；需要独立 QA（含 10 个图标盲认 ≥ 8） | 界面 | 用户需求原话（本文头部）；本文；`UI-23-evidence/`；D1066；D1076 ④；D1199；D1204；D1253；run 50233910397 |
