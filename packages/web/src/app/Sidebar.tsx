@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Language } from "../ui/index.ts";
+import { NavIcon } from "./icons.tsx";
 import { menuHref } from "./nav-href.ts";
 import { NavSearchBox, NavSearchResults } from "./nav-search-box.tsx";
 import { groupId, linksTo, type NavState, navLinks, ownerGroup, toggled } from "./nav-state.ts";
@@ -52,6 +53,7 @@ export function Sidebar({ language, pathname, keep, reportSearch, nav, onNav }: 
 
   const link = (item: NavItem) => (
     <NavLink key={item.to} to={menuHref(item, keep, reportSearch)} end={item.end}>
+      <NavIcon name={item.to} size={20} />
       {t(labelOf(item))}
     </NavLink>
   );
@@ -64,7 +66,10 @@ export function Sidebar({ language, pathname, keep, reportSearch, nav, onNav }: 
     heading && (
       // biome-ignore lint/a11y/useSemanticElements: UI-14 link groups; fieldset is for form controls and would need new CSS.
       <div key={heading} className="nav-group" role="group" aria-labelledby={heading}>
-        <span id={heading}>{t(heading)}</span>
+        <span id={heading}>
+          <NavIcon name={heading} size={16} />
+          {t(heading)}
+        </span>
         {items(links)}
       </div>
     );
@@ -92,6 +97,7 @@ export function Sidebar({ language, pathname, keep, reportSearch, nav, onNav }: 
           aria-label={open ? undefined : `${t(heading)}, ${count} ${t("shell.nav.items")}`}
           onClick={() => toggle(id)}
         >
+          <NavIcon name={heading} size={16} />
           {t(heading)}
           {!open && <span className="nav-count">{count}</span>}
         </button>

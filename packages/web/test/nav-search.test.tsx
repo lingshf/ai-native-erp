@@ -156,6 +156,11 @@ describe("results and keys (c4, c6)", () => {
       `${label("en", "shell.fxRevaluations")}${label("en", "shell.nav.periodEnd")}`,
       `${label("en", "shell.fxRates")}${label("en", "shell.nav.setup")}`,
     ]);
+    // UI-23a: results reuse the menu link, so each starts with its 20 px icon.
+    expect(results.map((link) => link.firstElementChild?.getAttribute("width"))).toEqual([
+      "20",
+      "20",
+    ]);
   });
 
   it("Enter opens the first result, clears the query and focuses the main area", async () => {

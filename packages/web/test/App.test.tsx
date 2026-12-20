@@ -598,6 +598,17 @@ describe("UI-14 sidebar navigation groups", () => {
         fireEvent.click(toggle);
       }
       expect(within(nav).getAllByRole("group")).toHaveLength(groups.length + subheadings.length);
+      // UI-23a: every link starts with a 20 px icon, every group and subheading title with a 16 px one.
+      const startsWithIcon = (node: Element | null, size: number) => {
+        const icon = node?.firstElementChild;
+        expect(icon?.matches('svg[aria-hidden="true"][focusable="false"]')).toBe(true);
+        expect(icon?.getAttribute("width")).toBe(String(size));
+        expect(node?.querySelectorAll("svg")).toHaveLength(1);
+      };
+      for (const link of within(nav).getAllByRole("link")) startsWithIcon(link, 20);
+      for (const group of within(nav).getAllByRole("group")) {
+        startsWithIcon(document.getElementById(group.getAttribute("aria-labelledby") ?? ""), 16);
+      }
       for (const [groupKey, inGroup] of groups) {
         const group = within(nav).getByRole("group", { name: label(language, groupKey) });
         expect(texts(within(group).getAllByRole("link"))).toEqual(
