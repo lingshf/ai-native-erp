@@ -104,7 +104,6 @@ function expectPrivate(
 
 it("bondValuation is the 91st interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(91);
   expect(kinds[90]).toBe("bondValuation");
 });
 

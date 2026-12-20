@@ -58,6 +58,7 @@ import { dividendPolicyAnswerCases } from "./demo-answer-cases-dividend-policy.t
 import { accountingPolicyChangeAnswerCases } from "./demo-answer-cases-accounting-policy-change.ts";
 import { fundingNeedForecastAnswerCases } from "./demo-answer-cases-funding-need-forecast.ts";
 import { bondValuationAnswerCases } from "./demo-answer-cases-bond-valuation.ts";
+import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
 import { fxRateAnswerCases } from "./demo-answer-cases-fx-rate.ts";
@@ -130,6 +131,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...accountingPolicyChangeAnswerCases,
   ...fundingNeedForecastAnswerCases,
   ...bondValuationAnswerCases,
+  ...stockValuationAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,
