@@ -259,7 +259,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | 4 | 可访问名、文字、折叠 `aria-label`、Tab 顺序不变；svg 均 `aria-hidden` + `focusable="false"` | t4、t5、t7；现有 `App.test.tsx` 与 `app-route-table.test.tsx` 断言不改且通过；自查第 4、6 项 |
 | 5 | 窄屏标签条显示图标，胶囊 44 px，无横向页面溢出 | 自查第 3 项 |
 | 6 | ✦ 不出现在任何菜单图标中；站点图标带 AI 星 | t3；自查第 5 项 |
-| 7 | 23b：favicon 与顶栏同形，gzip ≤ 1,024 B；`.brand-mark` 的 span 规则删除 | t6、t7；diff |
+| 7 | 23b：favicon 与顶栏同形，gzip ≤ 1,024 B；favicon 含 `<title>ai-native-erp</title>`（Biome `lint/a11y/noSvgWithoutTitle` 要求），内容与 `UI-23-evidence/favicon.svg` 逐字一致；`.brand-mark` 的 span 规则删除 | t6、t7；diff |
 | 8 | 图标只存在于 `app/icons.tsx`：`git grep -nE "<(svg\|path)[ /]\|d=\"M" packages/web/src` 只命中该文件（此式在 `f0d222d` 上为 0 命中；`<path` 单独匹配会命中 `revaluation-problem.tsx:43`、`fx-parts.tsx:78` 两处注释） | PR 正文贴输出 |
 | 9 | bundle 按下节 `budgets` 运行 `Bundle measure` 工作流，作业成功 | run 链接与工件 |
 | 10 | 请求评审前，最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或写明仍在跑的项（D1223 ④）；DoD 逐条勾选，自查结果写进 PR 正文（D1230） | run 链接；PR 正文 |
@@ -278,7 +278,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | --- | --- | --- | --- |
 | 23a | 首屏 | **+5,600** | 5,299 + 组件约 150 + 余量约 150 |
 | 23a | `assets/index.css` | **+200** | 约 6 条新规则（基线 3,358 B gzip，同一 run） |
-| 23b | 首屏 | **+300** | 两条站点路径约 120 B + 组件约 80 B；修订 ① 新路径比旧路径短 62 字符，只减不增 |
+| 23b | 首屏 | **+400**（D1293，原 +300） | 两条站点路径约 120 B + 组件约 80 B；修订 ① 新路径比旧路径短 62 字符，只减不增。实测双色站标的 JSX 与路径压不进 +300：head `f5764ea` 实测 **+373**（run [50662760063](https://github.com/lingshf/ai-native-erp/actions/runs/50662760063)） |
 | 23b | `assets/index.css` | **+0** | 只删 `.brand-mark > span` 两条；修订 ② 合并两处间距，只减不增 |
 | 两片 | 其余路由与 chunk | ±0 | 未列出即须 ±0（`scripts/measure/README.md:87`）；若仅因入口导出重命名使某路由 chunk 变化，允许 ±50 B（同 D1204 先例），须逐键写进 `budgets` 并在 PR 正文说明 |
 
@@ -286,11 +286,11 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 ```text
 23a: --first-screen +5600 --chunk assets/index.css=+200
-23b: --first-screen +300 --chunk assets/index.css=+0
+23b: --first-screen +400 --chunk assets/index.css=+0
 ```
 
 - 键 `assets/index.css` 已在 run 50233910397 报告中核对（`| chunk | assets/index.css | … | 3358 | 3358 |`）。
-- 用满后首屏约 132,295 B，距硬上限 22,405 B。超出任一预算：停下报 PO 与 TL，不自行放宽；不得为压体积而简化图形或删图标。
+- 用满后首屏约 132,395 B，距硬上限 22,305 B（D1293 后）。超出任一预算：停下报 PO 与 TL，不自行放宽；不得为压体积而简化图形或删图标。
 
 ## AI 能力在界面上的体现
 
@@ -313,7 +313,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 ## 证据
 
 - [`UI-23-evidence/nav-icons.json`](UI-23-evidence/nav-icons.json)：`grid`、各尺寸描边、站点图标两条路径、105 个菜单图标的 `d` 与含义，键序即侧栏顺序。由 PO 的设计源生成，并在生成时断言：键集合等于 `navigation.ts`（`f0d222d`）的全部 `to`、分组、小标题加收藏 / 最近使用；路径两两不同。
-- [`UI-23-evidence/favicon.svg`](UI-23-evidence/favicon.svg)：23b 的 favicon 内容。
+- [`UI-23-evidence/favicon.svg`](UI-23-evidence/favicon.svg)：23b 的 favicon 内容（D1293 ② 起含 `<title>`，348 B，gzip-9 235 B）。
 - 预览（浅底侧栏、深色顶栏、窄屏标签条、站点图标 16 / 32 / 64 / 128 px 放大）已由 TL 发给用户确认；预览文件 320 KB，不入库。
 
 ## 修订（23a 合并后，main `ae493cf`）
@@ -331,4 +331,5 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
+| D1293 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+400**：双色站标的 JSX 与路径已无法再压，head `f5764ea` 实测 +373（run 50662760063）；`assets/index.css` 仍 +0，其余仍 ±0；覆盖 D1292 ⑦ 中 23b 首屏一项；<br>② favicon 按 Biome a11y（`noSvgWithoutTitle`）加 `<title>ai-native-erp</title>`；证据文件同步加入，验收 #7 要求逐字一致；<br>③ favicon 在 Chrome 深色标签栏上底板不可分（见 S75 Backlog 27），不阻塞 23b | 界面 | TL 裁定（TL 转达）；run 50662760063；本文“首屏与 bundle”、验收 #7；`S75.md` Backlog 27 |
 | D1292 | UI-23 站点图标与菜单图标（PO 提议；① ② 及“窄屏显示图标”TL 已裁定，其余待评审）：<br>① 尺寸：菜单项（含收藏、最近、搜索结果链接）20 px，分组、小标题、列表标题 16 px；24 px 网格，每图一条线性 path，描边 1.75（20 px）/ 2（16 px），圆头圆角，`currentColor`；<br>② 窄屏（≤ 760 px）标签条显示图标，胶囊高 44 px 不变；<br>③ 105 个菜单图标逐项按本书映射表与 `UI-23-evidence/nav-icons.json`，换图须经 PO 改表后再改代码；新增菜单项的任务须同时加图标；<br>④ 站点图标：圆角方块 + 三道账页线 + 右上四角星（AI）；favicon 深底白线，顶栏 28 px 白底主题色线；✦ / 四角星不进任何菜单图标；<br>⑤ 代码：全部图标集中在唯一模块 `app/icons.tsx`（`navIcons`、`NavIcon`、`siteMark`、`SiteMark`），Sidebar 只加调用；<br>⑥ 无障碍：svg `aria-hidden` + `focusable="false"`，文字与可访问名不变；颜色默认 muted、悬停 text、当前页 primary，均 ≥ 3 : 1；<br>⑦ 分两片：23a 菜单（首屏 ≤ +5,600 B，`assets/index.css` ≤ +200 B）→ 23b 站点（首屏 ≤ +300 B，CSS ≤ +0）；其余 ±0，仅导出重命名可 ±50 B；<br>⑧ 不引入图标库；需要独立 QA（含 10 个图标盲认 ≥ 8） | 界面 | 用户需求原话（本文头部）；本文；`UI-23-evidence/`；D1066；D1076 ④；D1199；D1204；D1253；run 50233910397 |
