@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Preferences } from "../ui/index.ts";
 import { AskAiButton } from "../ai-command/ask-ai-button.tsx";
 import { FavoriteButton } from "./favorite-button.tsx";
+import { SiteMark } from "./icons.tsx";
 import { CompanySwitch } from "./lazy-pages.ts";
 import type { NavState } from "./nav-state.ts";
 import { shellText } from "./shell-text.ts";
@@ -41,9 +42,7 @@ export function AppBar({
       </a>
       <header className="appbar">
         <span className="brand-mark" aria-hidden="true">
-          <span />
-          <span />
-          <span />
+          <SiteMark size={28} />
         </span>
         <h1>{t("shell.title")}</h1>
         <FavoriteButton language={language} {...favorite} />

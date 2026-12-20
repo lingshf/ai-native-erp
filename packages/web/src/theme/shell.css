@@ -43,21 +43,8 @@
 .brand-mark {
   flex: none;
   display: grid;
-  align-content: center;
-  gap: 3px;
   width: 28px;
   height: 28px;
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
-  background: var(--color-on-appbar);
-}
-.brand-mark > span {
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--color-appbar);
-}
-.brand-mark > span:nth-child(2) {
-  margin-right: 5px;
 }
 .appbar h1 {
   flex: 0 1 auto;
@@ -294,17 +281,16 @@
 .nav-group > span,
 .nav-group > button {
   display: flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
   padding: 0 var(--space-3) var(--space-1);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
 }
-/* UI-23: icons are as tall as a text line and sit 8 px (this margin plus the 4 px gap) before it */
+/* UI-23: icons are as tall as a text line; the host's 8 px gap separates them from the text */
 .nav svg {
   flex: none;
-  margin-right: var(--space-1);
 }
 /* NAV-01b: a top-level heading is a toggle (▾ / ▸); a collapsed one shows its link count on the right */
 .nav-group > button {
@@ -361,7 +347,7 @@
   grid-template-columns: auto 1fr;
   align-content: center;
   align-items: start;
-  column-gap: var(--space-1);
+  column-gap: var(--space-2);
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);

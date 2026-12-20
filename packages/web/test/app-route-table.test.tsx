@@ -4,12 +4,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { isValidElement, type ReactElement, type ReactNode, useState } from "react";
 import { createRoutesFromChildren, Routes } from "react-router-dom";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { navIcons } from "../src/app/icons.tsx";
+import { navIcons, siteMark } from "../src/app/icons.tsx";
 import { defaultPreferences, type LabelKey, label } from "../src/ui/index.ts";
 import { reachedFromMenu, routes, sidebar } from "./app-route-table-baseline.ts";
-
-/** The site mark's four-point AI star (UI-23 task book); ✦ is never a menu icon. */
-const siteStar = "M16.5 4.5Q16.5 8 20 8Q16.5 8 16.5 11.5Q16.5 8 13 8Q16.5 8 16.5 4.5Z";
 
 // Each stand-in page shows which export it is, the prop names it received and a per-mount number.
 let mounts = 0;
@@ -222,7 +219,7 @@ describe("sidebar data (APP-ROUTES-01)", () => {
     expect(new Set(paths).size).toBe(paths.length);
     for (const d of paths) {
       expect(d).toMatch(/^M[MLHVCSQTAZmlhvcsqtaz\d\s.,-]+$/);
-      expect(d).not.toContain(siteStar);
+      expect(d).not.toContain(siteMark.star);
     }
   });
 });

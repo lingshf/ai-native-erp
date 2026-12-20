@@ -211,3 +211,25 @@ export function NavIcon({ name, size }: { name: string; size: keyof typeof strok
     </svg>
   ) : null;
 }
+
+/** UI-23b site icon: ledger lines with the AI star (✦) top right; public/favicon.svg draws the same paths. */
+export const siteMark = {
+  lines: "M6.5 8.5h5M6.5 12.5h11M6.5 16.5h8",
+  star: "M16.5 4.5Q16.5 8 20 8Q16.5 8 16.5 11.5Q16.5 8 13 8Q16.5 8 16.5 4.5Z",
+} as const;
+
+/** The app-bar site icon in the app-bar colours (style, since var() is unreliable in SVG attributes). */
+export function SiteMark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="22" height="22" rx="5" style={{ fill: "var(--color-on-appbar)" }} />
+      <path
+        d={siteMark.lines}
+        strokeWidth="2"
+        strokeLinecap="round"
+        style={{ stroke: "var(--color-appbar)" }}
+      />
+      <path d={siteMark.star} style={{ fill: "var(--color-appbar)" }} />
+    </svg>
+  );
+}
