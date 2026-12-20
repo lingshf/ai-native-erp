@@ -1321,3 +1321,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1289 | 表 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 … | [design/tasks/S75-signed-inputmode.md:139](tasks/S75-signed-inputmode.md)；[design/tasks/S75.md:159](tasks/S75.md) |
 | D1290 | 表 | FAMA-72 MA-31 股票价值评估（S75 ③）：<br>① **范围**：股利零增长或固定增长、永续持有的普通股 | [design/tasks/FAMA-72-stock-valuation.md:381](tasks/FAMA-72-stock-valuation.md)；[design/tasks/S75.md:158](tasks/S75.md) |
 | D1291 | 表 | PR CI 的 Affected tests 超时的过渡处理（TL 裁定，Backlog 26 修好之前有效）：<br>… | [design/tasks/S75.md:157](tasks/S75.md) |
+| D1292 | 表 | UI-23 站点图标与菜单图标（PO 提议 | [design/tasks/UI-23-site-and-nav-icons.md:321](tasks/UI-23-site-and-nav-icons.md) |
