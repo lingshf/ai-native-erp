@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { test } from "vitest";
 import { createApi } from "@erp/infra/http";
+import { siteMark } from "../../../web/src/app/icons.tsx";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = resolve(here, "..", "..", "..", "web");
@@ -19,6 +20,10 @@ test("index.html declares the public SVG favicon and the static server returns i
   assert.equal(href, "/favicon.svg");
   const icon = await readFile(join(web, "public", href));
   assert.ok(gzipSync(icon).length <= 1024, `gzip ${gzipSync(icon).length} B`);
+  // UI-23b (D1292): the favicon draws the same ledger lines and AI star as the app-bar mark
+  const svg = icon.toString("utf8");
+  assert.ok(svg.includes(`d="${siteMark.lines}"`), "site lines");
+  assert.ok(svg.includes(`d="${siteMark.star}"`), "site star");
 
   // Vite copies public/ to the root of dist; mirror that layout.
   const root = resolve(here, "..", `.test-artifacts-${randomUUID()}`);

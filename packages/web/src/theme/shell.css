@@ -40,24 +40,16 @@
 .appbar :focus-visible {
   outline-color: var(--color-surface);
 }
+/* UI-23b: the site mark is a light tile with ledger lines and ✦ in the app-bar colour (lines stroke currentColor) */
 .brand-mark {
   flex: none;
-  display: grid;
-  align-content: center;
-  gap: 3px;
   width: 28px;
   height: 28px;
-  padding: 0 6px;
-  border-radius: var(--radius-sm);
-  background: var(--color-on-appbar);
+  color: var(--color-appbar);
+  fill: currentColor;
 }
-.brand-mark > span {
-  height: 3px;
-  border-radius: var(--radius-pill);
-  background: var(--color-appbar);
-}
-.brand-mark > span:nth-child(2) {
-  margin-right: 5px;
+.brand-mark rect {
+  fill: var(--color-on-appbar);
 }
 .appbar h1 {
   flex: 0 1 auto;
@@ -294,17 +286,16 @@
 .nav-group > span,
 .nav-group > button {
   display: flex;
-  gap: var(--space-1);
   padding: 0 var(--space-3) var(--space-1);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
 }
-/* UI-23: icons are as tall as a text line and sit 8 px (this margin plus the 4 px gap) before it */
+/* UI-23: icons are as tall as a text line and sit one --space-2 (8 px) before it */
 .nav svg {
   flex: none;
-  margin-right: var(--space-1);
+  margin-right: var(--space-2);
 }
 /* NAV-01b: a top-level heading is a toggle (▾ / ▸); a collapsed one shows its link count on the right */
 .nav-group > button {
@@ -317,6 +308,7 @@
   cursor: pointer;
 }
 .nav-group > button::before {
+  margin-right: var(--space-1);
   content: "▾" / "";
 }
 .nav-group > button[aria-expanded="false"]::before {
@@ -327,6 +319,7 @@
 }
 .nav-count {
   margin-left: auto;
+  padding-left: var(--space-1);
   font-weight: normal;
 }
 /* NAV-01c: menu search above the groups, with a "/" keycap inside its right edge */
@@ -361,7 +354,6 @@
   grid-template-columns: auto 1fr;
   align-content: center;
   align-items: start;
-  column-gap: var(--space-1);
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);

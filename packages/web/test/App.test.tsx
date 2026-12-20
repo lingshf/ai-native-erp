@@ -76,6 +76,12 @@ describe("M01 read-only health shell", () => {
       screen.getAllByRole("heading", { level: 1, name: label("zh", "shell.title") }),
     ).toHaveLength(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    // UI-23b (D1292): the decorative site mark is one hidden svg, no longer three bars
+    const mark = document.querySelector(".brand-mark")!;
+    expect(mark.tagName.toLowerCase()).toBe("svg");
+    expect(mark.getAttribute("aria-hidden")).toBe("true");
+    expect(mark.getAttribute("focusable")).toBe("false");
+    expect(document.querySelectorAll(".brand-mark")).toHaveLength(1);
     expect(document.title).toBe(label("zh", "shell.documentTitle"));
     expect(document.documentElement.lang).toBe("zh");
   });
