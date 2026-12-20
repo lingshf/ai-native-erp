@@ -122,7 +122,7 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/management/support-allocation":
     "M12 3L12 9M5 9L19 9M5 9L5 19M12 9L12 19M19 9L19 19M3 17L5 19L7 17M10 17L12 19L14 17M17 17L19 19L21 17", // 一分为三
   "/management/joint-products":
-    "M9.5 5.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM12 8L12 11M12 11 6.5 15M12 11l5.5 4M3.5 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM15.5 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z", // 一种投入分出两种产品
+    "M4.5 3.5H19.5L15 9.5H9ZM10.5 9.5L8.5 12M13.5 9.5L15.5 12M4.5 17.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM14 14.5H20V20.5H14Z", // 一只料槽两口各出一种不同产品 = 联产品
   "/management/variable-costing":
     "M5 9H9A1 1 0 0 1 10 10V19A1 1 0 0 1 9 20H5A1 1 0 0 1 4 19V10A1 1 0 0 1 5 9ZM15 4H19A1 1 0 0 1 20 5V19A1 1 0 0 1 19 20H15A1 1 0 0 1 14 19V5A1 1 0 0 1 15 4ZM14 10L20 10", // 两根柱，一根多一层固定费用
   "/management/variance": "M7 4L7 12M3 8L11 8M13 18L21 18M18 4L6 20", // ±

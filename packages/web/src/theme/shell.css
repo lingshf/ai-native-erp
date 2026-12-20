@@ -281,16 +281,16 @@
 .nav-group > span,
 .nav-group > button {
   display: flex;
-  gap: var(--space-2);
   padding: 0 var(--space-3) var(--space-1);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   font-weight: var(--weight-semibold);
   color: var(--color-text-muted);
 }
-/* UI-23: icons are as tall as a text line; the host's 8 px gap separates them from the text */
+/* UI-23: icons are as tall as a text line and sit one --space-2 (8 px) before it */
 .nav svg {
   flex: none;
+  margin-right: var(--space-2);
 }
 /* NAV-01b: a top-level heading is a toggle (▾ / ▸); a collapsed one shows its link count on the right */
 .nav-group > button {
@@ -303,6 +303,7 @@
   cursor: pointer;
 }
 .nav-group > button::before {
+  margin-right: var(--space-1);
   content: "▾" / "";
 }
 .nav-group > button[aria-expanded="false"]::before {
@@ -313,6 +314,7 @@
 }
 .nav-count {
   margin-left: auto;
+  padding-left: var(--space-1);
   font-weight: normal;
 }
 /* NAV-01c: menu search above the groups, with a "/" keycap inside its right edge */
@@ -347,7 +349,6 @@
   grid-template-columns: auto 1fr;
   align-content: center;
   align-items: start;
-  column-gap: var(--space-2);
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
