@@ -41,9 +41,7 @@ export function AppBar({
         {t("shell.skip")}
       </a>
       <header className="appbar">
-        <span className="brand-mark" aria-hidden="true">
-          <SiteMark size={28} />
-        </span>
+        <SiteMark />
         <h1>{t("shell.title")}</h1>
         <FavoriteButton language={language} {...favorite} />
         <AskAiButton language={language} />

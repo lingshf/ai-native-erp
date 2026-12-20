@@ -218,18 +218,13 @@ export const siteMark = {
   star: "M16.5 4.5Q16.5 8 20 8Q16.5 8 16.5 11.5Q16.5 8 13 8Q16.5 8 16.5 4.5Z",
 } as const;
 
-/** The app-bar site icon in the app-bar colours (style, since var() is unreliable in SVG attributes). */
-export function SiteMark({ size }: { size: number }) {
+/** The decorative app-bar site icon; .brand-mark in shell.css gives its size and app-bar colours. */
+export function SiteMark() {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <rect x="1" y="1" width="22" height="22" rx="5" style={{ fill: "var(--color-on-appbar)" }} />
-      <path
-        d={siteMark.lines}
-        strokeWidth="2"
-        strokeLinecap="round"
-        style={{ stroke: "var(--color-appbar)" }}
-      />
-      <path d={siteMark.star} style={{ fill: "var(--color-appbar)" }} />
+    <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="1" y="1" width="22" height="22" rx="5" />
+      <path d={siteMark.lines} stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <path d={siteMark.star} />
     </svg>
   );
 }
