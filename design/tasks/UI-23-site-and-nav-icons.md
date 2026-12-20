@@ -258,7 +258,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | 5 | 窄屏标签条显示图标，胶囊 44 px，无横向页面溢出 | 自查第 3 项 |
 | 6 | ✦ 不出现在任何菜单图标中；站点图标带 AI 星 | t3；自查第 5 项 |
 | 7 | 23b：favicon 与顶栏同形，gzip ≤ 1,024 B；`.brand-mark` 的 span 规则删除 | t6、t7；diff |
-| 8 | 图标只存在于 `app/icons.tsx`：`git grep -n "<path\|d=\"M" packages/web/src` 只命中该文件 | PR 正文贴输出 |
+| 8 | 图标只存在于 `app/icons.tsx`：`git grep -nE "<(svg\|path)[ /]\|d=\"M" packages/web/src` 只命中该文件（此式在 `f0d222d` 上为 0 命中；`<path` 单独匹配会命中 `revaluation-problem.tsx:43`、`fx-parts.tsx:78` 两处注释） | PR 正文贴输出 |
 | 9 | bundle 按下节 `budgets` 运行 `Bundle measure` 工作流，作业成功 | run 链接与工件 |
 | 10 | 请求评审前，最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或写明仍在跑的项（D1223 ④）；DoD 逐条勾选，自查结果写进 PR 正文（D1230） | run 链接；PR 正文 |
 | 11 | **独立 QA**（每片一次）：Demo 窗口外、真实 Windows Chrome，独立重做自查第 1 项的中文绿、英文红与第 3、4 项；23b 另做第 5 项；并按上表随机抽 10 个图标请 QA 只看图标说出含义，≥ 8 个说对或接近即通过，说错的列给 PO | QA 回执 |
@@ -278,9 +278,9 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | 23a | `assets/index.css` | **+200** | 约 6 条新规则（基线 3,358 B gzip，同一 run） |
 | 23b | 首屏 | **+300** | 两条站点路径约 120 B + 组件约 80 B |
 | 23b | `assets/index.css` | **+0** | 只删 `.brand-mark > span` 两条，只减不增 |
-| 两片 | 其余路由与 chunk | ±0 | 未列出即须 ±0（`scripts/measure/README.md:85`）；若仅因入口导出重命名使某路由 chunk 变化，允许 ±50 B（同 D1204 先例），须逐键写进 `budgets` 并在 PR 正文说明 |
+| 两片 | 其余路由与 chunk | ±0 | 未列出即须 ±0（`scripts/measure/README.md:87`）；若仅因入口导出重命名使某路由 chunk 变化，允许 ±50 B（同 D1204 先例），须逐键写进 `budgets` 并在 PR 正文说明 |
 
-`budgets`（整串原样填入；语法见 `scripts/measure/README.md:75–85`）：
+`budgets`（整串原样填入；语法见 `scripts/measure/README.md:76–87`）：
 
 ```text
 23a: --first-screen +5600 --chunk assets/index.css=+200
