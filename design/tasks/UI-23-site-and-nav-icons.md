@@ -115,7 +115,7 @@
 | 66 | 菜单项 | `/management/process-costing` | 分步法（约当产量） | Process costing (equivalent units) | 串联的工序 = 分步法 | 20 |
 | 67 | 菜单项 | `/management/job-costing` | 分批法 | Job order costing | 扳手 = 按工单（批次）归集成本 | 20 |
 | 68 | 菜单项 | `/management/support-allocation` | 辅助生产费用分配 | Support cost allocation | 一分为三 = 辅助生产费用分配到各部门 | 20 |
-| 69 | 菜单项 | `/management/joint-products` | 联产品成本分配 | Joint product costing | 一种投入分出两种产品 = 联产品 | 20 |
+| 69 | 菜单项 | `/management/joint-products` | 联产品成本分配 | Joint product costing | 一只料槽两口各出一种不同产品 = 联产品（23b 换图，见“修订”） | 20 |
 | 70 | 菜单项 | `/management/variable-costing` | 变动成本法与完全成本法 | Variable vs absorption costing | 两根柱，一根多一层固定费用 = 变动成本法 vs 完全成本法 | 20 |
 | 71 | 菜单项 | `/management/variance` | 标准成本差异 | Standard cost variances | ± = 实际与标准的差异 | 20 |
 | 72 | 菜单项 | `/management/high-low` | 高低点法 | High-low method | 散点里连最高、最低点 = 高低点法 | 20 |
@@ -206,6 +206,8 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 3. `theme/shell.css:43–62`：`.brand-mark` 只保留 `flex: none` 与尺寸，删除 `> span` 规则；颜色经 SVG 的 `fill="var(--color-on-appbar)"` / `stroke="var(--color-appbar)"`（或等效 CSS）给出。
 4. `packages/web/public/favicon.svg` 替换为 `UI-23-evidence/favicon.svg` 的内容。
 5. 测试 t6–t7。
+6. **换图（修订 ①）**：`navIcons["/management/joint-products"]` 改为 json 中的新路径，行尾注释同步改为“料槽两口各出一种不同产品 = 联产品”。
+7. **间距（修订 ②）**：图标与文字之间的 8 px 只用一个 `var(--space-2)` 表达，不再由 `gap: var(--space-1)` 与 `.nav svg { margin-right: var(--space-1) }`（`shell.css:297`、`:305–308`、`:364`，main `ae493cf`）相加得出。▾ / ▸ 与图标、文字与折叠计数之间的间距不变（仍 4 px），窄屏胶囊之间的 `gap`（`:443`、`:450`）不动；写法由开发定，`shell.css:304` 的注释同步改。
 
 ## 不在范围
 
@@ -216,7 +218,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 ## 冲突域
 
 - 23a：`app/icons.tsx`（新）、`app/Sidebar.tsx`、`theme/shell.css`（导航段与窄屏段）、`packages/web/test/app-route-table.test.tsx`、`packages/web/test/App.test.tsx`、`packages/web/test/nav-search.test.tsx`。
-- 23b：`app/icons.tsx`、`app/AppBar.tsx`、`theme/shell.css`（`.brand-mark` 段）、`packages/web/public/favicon.svg`、`packages/infra/test/http/favicon.test.ts`、`packages/web/test/App.test.tsx`。
+- 23b：`app/icons.tsx`、`app/AppBar.tsx`、`theme/shell.css`（`.brand-mark` 段，及修订 ② 涉及的导航段 `:294–308`、`:357–370`）、`packages/web/public/favicon.svg`、`packages/infra/test/http/favicon.test.ts`、`packages/web/test/App.test.tsx`。
 - 任何同时改侧栏或菜单数据（新增菜单项）的任务与本项冲突：**新增菜单项的任务自 23a 合并起须同时在 `navIcons` 加图标**（t1 会失败）；其图标由该任务书向 PO 申请，PO 按本书规范画出并补进上表与 json。
 
 ## 测试
@@ -261,7 +263,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | 8 | 图标只存在于 `app/icons.tsx`：`git grep -nE "<(svg\|path)[ /]\|d=\"M" packages/web/src` 只命中该文件（此式在 `f0d222d` 上为 0 命中；`<path` 单独匹配会命中 `revaluation-problem.tsx:43`、`fx-parts.tsx:78` 两处注释） | PR 正文贴输出 |
 | 9 | bundle 按下节 `budgets` 运行 `Bundle measure` 工作流，作业成功 | run 链接与工件 |
 | 10 | 请求评审前，最终 head 的 CI（含 preflight）与手动触发的 Full 全绿，或写明仍在跑的项（D1223 ④）；DoD 逐条勾选，自查结果写进 PR 正文（D1230） | run 链接；PR 正文 |
-| 11 | **独立 QA**（每片一次）：Demo 窗口外、真实 Windows Chrome，独立重做自查第 1 项的中文绿、英文红与第 3、4 项；23b 另做第 5 项；并按上表随机抽 10 个图标请 QA 只看图标说出含义，≥ 8 个说对或接近即通过，说错的列给 PO | QA 回执 |
+| 11 | **独立 QA**（每片一次）：Demo 窗口外、真实 Windows Chrome，独立重做自查第 1 项的中文绿、英文红与第 3、4 项；23b 另做第 5 项，另实测修订 ② 的图标到文字 8 px、▾ 到图标与文字到计数仍 4 px，并单独请 QA 只看图标认联产品（修订 ①）；并按上表随机抽 10 个图标请 QA 只看图标说出含义，≥ 8 个说对或接近即通过，说错的列给 PO | QA 回执 |
 
 **为什么需要独立 QA**：图标“含义清楚”只能由人判断；对齐、换行与窄屏胶囊依赖真实字体与布局，jsdom 不做布局。
 
@@ -276,8 +278,8 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | --- | --- | --- | --- |
 | 23a | 首屏 | **+5,600** | 5,299 + 组件约 150 + 余量约 150 |
 | 23a | `assets/index.css` | **+200** | 约 6 条新规则（基线 3,358 B gzip，同一 run） |
-| 23b | 首屏 | **+300** | 两条站点路径约 120 B + 组件约 80 B |
-| 23b | `assets/index.css` | **+0** | 只删 `.brand-mark > span` 两条，只减不增 |
+| 23b | 首屏 | **+300** | 两条站点路径约 120 B + 组件约 80 B；修订 ① 新路径比旧路径短 62 字符，只减不增 |
+| 23b | `assets/index.css` | **+0** | 只删 `.brand-mark > span` 两条；修订 ② 合并两处间距，只减不增 |
 | 两片 | 其余路由与 chunk | ±0 | 未列出即须 ±0（`scripts/measure/README.md:87`）；若仅因入口导出重命名使某路由 chunk 变化，允许 ±50 B（同 D1204 先例），须逐键写进 `budgets` 并在 PR 正文说明 |
 
 `budgets`（整串原样填入；语法见 `scripts/measure/README.md:76–87`）：
@@ -313,6 +315,17 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 - [`UI-23-evidence/nav-icons.json`](UI-23-evidence/nav-icons.json)：`grid`、各尺寸描边、站点图标两条路径、105 个菜单图标的 `d` 与含义，键序即侧栏顺序。由 PO 的设计源生成，并在生成时断言：键集合等于 `navigation.ts`（`f0d222d`）的全部 `to`、分组、小标题加收藏 / 最近使用；路径两两不同。
 - [`UI-23-evidence/favicon.svg`](UI-23-evidence/favicon.svg)：23b 的 favicon 内容。
 - 预览（浅底侧栏、深色顶栏、窄屏标签条、站点图标 16 / 32 / 64 / 128 px 放大）已由 TL 发给用户确认；预览文件 320 KB，不入库。
+
+## 修订（23a 合并后，main `ae493cf`）
+
+依据 D1292 ③“换图须经 PO 改表后再改代码”，本节先改表与 json，代码随 23b 改。
+
+| # | 修订 | 来源 | 处理 |
+| --- | --- | --- | --- |
+| ① | **联产品换图**。旧图为一个圆分出两个相同的圆，独立 QA 盲认时被看成层级树（10 个中唯一认错的）。新图为“一只料槽（同一原料、同一工艺）两口各出一种**形状不同**的产品（圆与方）”：去掉“相同节点 + 分叉线”，也与邻近的分叉类图标“自制或外购”（向上 Y 形箭头）和“辅助生产分配”（向下分三支箭头）区分开。新路径 `M4.5 3.5H19.5L15 9.5H9ZM10.5 9.5L8.5 12M13.5 9.5L15.5 12M4.5 17.5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0ZM14 14.5H20V20.5H14Z`，在 24 px 网格 3.5–20.5 内，描边规则不变 | #1143 独立 QA 回执（[评论](https://github.com/lingshf/ai-native-erp/pull/1143#issuecomment-7891781076)，盲认 9/10） | 映射表第 69 行与 json 已改；代码见 23b 范围 6；23b 的 QA 单独复认此图 |
+| ② | **图标间距用一个令牌**：8 px 现由 4 px `gap` 加 4 px `margin-right` 拼成，改为单一 `var(--space-2)` | #1143 评审 N2（非阻塞，TL 转达） | 23b 范围 7；不改观感，QA 实测 |
+
+预览（旧图、新图与邻近图标在浅深两色 20 / 16 px 下的对照）已交 TL；不入库。
 
 ## 决定
 
