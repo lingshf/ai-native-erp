@@ -80,6 +80,7 @@ import { demoDividendPolicy } from "./demo-ai-dividend-policy.ts";
 import { demoAccountingPolicyChange } from "./demo-ai-accounting-policy-change.ts";
 import { demoFundingNeedForecast } from "./demo-ai-funding-need-forecast.ts";
 import { demoBondValuation } from "./demo-ai-bond-valuation.ts";
+import { demoEnterpriseValuation } from "./demo-ai-enterprise-valuation.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -208,6 +209,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "fundingNeedForecast") return demoFundingNeedForecast(context);
   if (context.scope === "bondValuation") return demoBondValuation(context);
   if (context.scope === "stockValuation") return demoStockValuation(context);
+  if (context.scope === "enterpriseValuation") return demoEnterpriseValuation(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

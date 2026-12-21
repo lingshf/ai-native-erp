@@ -393,6 +393,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-73 (D1299): appended after stock-valuation.
+  [
+    "/management/enterprise-valuation",
+    "/management/enterprise-valuation",
+    "../src/enterprise-valuation/EnterpriseValuation.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-62 (D1240): appended after optimal-cash-balance.
   [
     "/nonmonetary-exchange",
@@ -844,6 +852,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.stockValuation",
     "/management/stock-valuation",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.enterpriseValuation",
+    "/management/enterprise-valuation",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

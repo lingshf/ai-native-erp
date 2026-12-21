@@ -4,7 +4,7 @@ import { type Dispatch, type SetStateAction, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { PageText } from "./page-text.ts";
 
-type FieldCodes<F extends string> = {
+type FieldState<F extends string> = {
   codes: ReadonlyMap<F, unknown>;
   issues: ReadonlyMap<F, unknown>;
 };
@@ -18,7 +18,7 @@ type ReasonKey<P extends string, F extends string> =
  * result, when the core always reports a field, so `codes` is never empty.
  */
 export function firstFieldReason<P extends string, F extends string>(
-  { codes, issues }: FieldCodes<F>,
+  { codes, issues }: FieldState<F>,
   t: PageText<NoInfer<ReasonKey<P, F>>>,
   prefix: P,
 ): string {

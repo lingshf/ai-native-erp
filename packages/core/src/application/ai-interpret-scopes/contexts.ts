@@ -101,3 +101,4 @@ export type { AccountingPolicyChangeContext } from "./accounting-policy-change.t
 export type { FundingNeedForecastContext } from "./funding-need-forecast.ts";
 export type { BondValuationContext } from "./bond-valuation.ts";
 export type { StockValuationContext } from "./stock-valuation.ts";
+export type { EnterpriseValuationContext } from "./enterprise-valuation.ts";

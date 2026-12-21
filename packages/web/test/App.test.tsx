@@ -546,6 +546,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.fundingNeedForecast",
             "shell.bondValuation",
             "shell.stockValuation",
+            "shell.enterpriseValuation",
           ],
         ],
         [

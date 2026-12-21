@@ -152,6 +152,7 @@
 | 103 | 菜单项 | `/trade` | 贸易主数据 | Trade master data | 名片 = 客户、供应商等贸易伙伴 | 20 |
 | 104 | 菜单项 | `/fx-rates` | 汇率 | Exchange rates | 两枚叠放的硬币 = 币种与汇率（D1296 保留现行图） | 20 |
 | 105 | 菜单项 | `/migration` | 迁移核对 | Migration reconciliation | 数据库 = 旧账迁移与核对 | 20 |
+| 106 | 菜单项 | `/management/enterprise-valuation` | 企业价值评估 | Enterprise valuation | 楼房与放大镜：评估整个企业的价值（FAMA-73 追加） | 20 |
 
 计数：列表标题 2、菜单项 88、分组 7、小标题 8，共 105 项，路径两两不同。
 

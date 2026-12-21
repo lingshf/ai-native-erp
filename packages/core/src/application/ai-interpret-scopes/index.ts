@@ -101,6 +101,7 @@ import type {
   FundingNeedForecastContext,
   BondValuationContext,
   StockValuationContext,
+  EnterpriseValuationContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -231,7 +232,8 @@ export type AiInterpretContext =
   | AccountingPolicyChangeContext
   | FundingNeedForecastContext
   | BondValuationContext
-  | StockValuationContext;
+  | StockValuationContext
+  | EnterpriseValuationContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
