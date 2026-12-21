@@ -3,7 +3,7 @@
 - 来源：[S76](S76.md) 有序 Backlog ①（D1297）；设计决定 **D1299**（TL 分配编号；本书设计由 PO 决定）。
 - **排期**：开发位 2，接 ①a [MA 计算器骨架](S76-ma-calculator-skeleton.md)（D1298，Backlog 24）之后，串行。
 - 基线：main `85b04d4`。凡描述现有代码的句子都附该基线上核对过的 `path:line`（规则 18）。①a 只改 FA-36、FA-32、MA-30、MA-31 的页面组件与钩子，加 `packages/web/src/management/calculator-page.ts`、`vite.config.ts:13` 一处与一个测试文件，并在 `scripts/test-shard-weights.json` 末尾加一键；本书引用的其余行号预期不变。**开工与 rebase 时须在实际 base 上重核全部行号**；不符时停下报 PO。
-- **开工条件**：本书 PR 与 ①a 都已合并。本页的 ✦ 原因与样例深链**直接用** ①a 的 `firstFieldReason` 与 `useSampleDeepLink`（`management/calculator-page.ts`），不写第 5 份副本。首屏余量充足（[S76](S76.md)“现状”：距硬上限 22,416 B，本项 ≤ 100 B），不设余量门槛。
+- **开工条件**：本书 PR 与 ①a 都已合并。本页的 ✦ 原因与样例深链**直接用** ①a 的 `firstFieldReason` 与 `useSampleDeepLink`（`management/calculator-page.ts`），不写第 5 份副本。首屏余量充足（[S76](S76.md)“现状”：距硬上限 22,416 B，本项 ≤ 150 B），不设余量门槛。
 - 只计算，不过账，不加迁移（D685；迁移仍为 039）。独立 QA：**需要**（新页面、新样例、新解读范围、新样例分组）。
 - 规则 1–39 与 [S65 DoD](S65.md#dod开发任务书共用逐条勾选后才能请求合并) 适用，包括 D1223 ②③④、D1228、D1230、D1231 与 D1253 ①②（两项真实 Chrome 自查**都适用**）。本地只用 `npm run test:local` 或 `test:changed`；GUI 与 slow 测试只在 CI 跑，或先向 TL 申请。Demo 窗口内不在本地跑任何 Vitest（规则 16）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FAMA-73-enterprise-valuation.md` @ `<main 上的提交>`”（规则 22）。
@@ -26,7 +26,7 @@
   5. 低估终值的分量：教材例题中终值现值通常占企业价值的大部分。
 - **现状缺口**（`85b04d4` 上实跑）：
   - P1：`git grep -n -I -e "enterprise-valuation" -e "enterpriseValuation" -e "EnterpriseValuation" -e '"ev\.' -e "/management/enterprise" 85b04d4 -- packages scripts docs/user` 为 0 行；`git grep -n -I -w -e "MA-32" -e "ma32" -e "FAMA-73" 85b04d4 -- packages scripts docs/user` 为 0 行。没有已有实现，新标识符、路由、文案键前缀与样例号未被占用。
-  - P1′：`git grep -n -I -e "企业价值" -e "现金流量折现" -e "DCF" 85b04d4 -- packages scripts docs/user` 有 7 行，都不是实现：`docs/user/ai.md:99`、`docs/user/management-accounting.md:216`（财务杠杆节的说明）；`packages/web/test/financial-leverage-interpret.test.ts:67` 与 `packages/web/test/financial-leverage-claims.test.tsx:75`（财务杠杆页的“不说”正则）；`packages/infra/src/demo-ai-capital-budget.ts:58`；`packages/infra/test/support/demo-answer-cases-financial-leverage.ts:18`（`NEVER` 清单）；`packages/web/src/financial-leverage/financial-leverage-labels.ts:23`。本项**不改**这些正则与清单：它们只检查财务杠杆页与资本预算演示。
+  - P1′：`git grep -n -I -e "企业价值" -e "现金流量折现" -e "DCF" 85b04d4 -- packages scripts docs/user` 有 7 行，都不是实现：`docs/user/ai.md:99`、`docs/user/management-accounting.md:216`（财务杠杆节的说明）；`packages/core/test/application/financial-leverage-interpret.test.ts:67` 与 `packages/web/test/financial-leverage-claims.test.tsx:75`（财务杠杆页的“不说”正则）；`packages/infra/src/demo-ai-capital-budget.ts:58`；`packages/infra/test/support/demo-answer-cases-financial-leverage.ts:18`（`NEVER` 清单）；`packages/web/src/financial-leverage/financial-leverage-labels.ts:23`。本项**不改**这些正则与清单：它们只检查财务杠杆页与资本预算演示。
   - P2：✦ 范围 92 个（`git --no-pager grep -c "kind: z.literal(" 85b04d4 -- packages/core/src/contracts/ai-interpret.ts`），导航 88 个入口（`git --no-pager grep -c "{ to: " 85b04d4 -- packages/web/src/app/navigation.ts`），样例 67 个（`packages/infra/test/http/demo-textbook.test.ts:183`）。
 - **与已有页面的区别**：
   - MA-31 股票价值评估（`/management/stock-valuation`，`navigation.ts:154`）用**股利**折现估一股的价值；本页用**实体现金流量**折现估整个企业，再减净债务得股权价值。两页不共用计算代码。
@@ -368,7 +368,7 @@ PR 正文附 `git grep -n -e "calculateEnterpriseValuation(" -e "enterpriseValua
 
   | 项 | 预算 | 说明 |
   | --- | --- | --- |
-  | 首屏 | ≤ +100 B | 导航一项 + 路由登记 + 标签键 + 图标路径 |
+  | 首屏 | ≤ +150 B | 导航一项 + 路由登记 + 标签键 + 图标路径；推导见下 |
   | 新路由 `EnterpriseValuation.tsx`（route） | ≤ +45,056 B | 共享入口 + 本页（D1287 通则）；①a 的 `calculator-page.ts` 经 `copyPerImporter` 打入本路由块，计入此项 |
   | 新路由 chunk 与页面 CSS chunk | 各 ≤ +20,480 B | 只计本页自身 |
   | 公司页 `Companies.tsx` | ≤ +128 B | 目录一行 |
@@ -376,13 +376,18 @@ PR 正文附 `git grep -n -e "calculateEnterpriseValuation(" -e "enterpriseValua
   | nav-search | ±0 | 不加别名 |
   | 其他 | ±0 | 未列出的一律 ±0 |
 
+- **首屏预算的推导**（#1150 评审 B1）：
+  - 不含图标的同类实测：MA-30 +61 B（#1133 正文，126,264 → 126,325）、MA-31 +70 B（#1140 正文）；两者都在 UI-23 之前，没有菜单图标。
+  - 图标：本页新增一条约 170 字符的路径，插进 `icons.tsx` 的 105 键对象字面量，zlib-9 估算约 +44 B（#1150 评审）。
+  - 合计估 105–115 B，超过旧写法的 +100；取 **+150**，留约 35 B 余量。
+  - 本书没有做原型实测：原型就是本页的实现代码，PO 不写业务代码。改为：实现的第一次 Bundle measure（不带预算的那次）即实测，实测超过 +150 即停下报 PO，不压缩路径、不删图标、不调预算。
 - **预算串**：
 
   ```text
-  --first-screen +100 --route src/enterprise-valuation/EnterpriseValuation.tsx=+45056 --chunk src/enterprise-valuation/EnterpriseValuation.tsx=+20480 --chunk assets/EnterpriseValuation.css=+20480 --route src/companies/Companies.tsx=+128 --chunk src/companies/Companies.tsx=+128 --route src/ai-interpret/interpret-panel.tsx=+450 --chunk src/ai-interpret/interpret-panel.tsx=+450
+  --first-screen +150 --route src/enterprise-valuation/EnterpriseValuation.tsx=+45056 --chunk src/enterprise-valuation/EnterpriseValuation.tsx=+20480 --chunk assets/EnterpriseValuation.css=+20480 --route src/companies/Companies.tsx=+128 --chunk src/companies/Companies.tsx=+128 --route src/ai-interpret/interpret-panel.tsx=+450 --chunk src/ai-interpret/interpret-panel.tsx=+450
   ```
 
-  CSS 键预期为 `assets/EnterpriseValuation.css`；先不带预算跑一次读出准确键，不符时以实际键为准并在 PR 写明，再带预算跑；两次 run 链接贴进 PR。图标路径约 170 字符，若首屏超出 +100 B，停下报 PO（不压缩路径、不删图标）。
+  CSS 键预期为 `assets/EnterpriseValuation.css`；先不带预算跑一次读出准确键，不符时以实际键为准并在 PR 写明，再带预算跑；两次 run 链接贴进 PR。图标路径约 170 字符，若首屏超出 +150 B，停下报 PO（不压缩路径、不删图标）。
 - **R3**：需要。**迁移**：无。
 
 ## 复算（规则 34）
@@ -404,4 +409,4 @@ PO 用 Python 整数（金额为分、利率为万分之一）独立复算，只
 
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
-| D1299 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现模型，预测期 3 年 + 永续增长终值；路由 `/management/enterprise-valuation`，导航在“预算与规划”子组股票价值评估之后，侧栏名“企业价值评估”，图标“楼房加放大镜”（D1292 ③）；样例 MA-32（F 600 / 700 / 800、w 10%、g 5%、ND 3,000；PVF 1,725.01、TV 16,800.00、PVTV 12,622.09、E 14,347.10、Q 11,347.10，终值主导、股权为正），**新建**“企业价值评估”组（MA 组 17 → 18）；样例 67 → 68、范围 92 → 93、导航 88 → 89；不加迁移；<br>② **字段**：6 个，均必填；F1、F2 −999,999.99–999,999.99、ND −999,999,999.99–999,999,999.99 带号（`inputMode="text"`，D1280 ①）；F3 0.01–999,999.99、w 0.01–100.00%、g 0–50.00%（`decimal`）；字段规则照 MA-31；<br>③ **整组规则** `growth_not_below_wacc`（w ≤ g 违反），只在字段都有效时判定，照 MA-31：页面只显示规则文案、✦ `ev.outOfScope`、HTTP 200 与 `invalid`、模型调用 0 次；<br>④ **计算**：bigint；各年现值各舍入一次；PVTV 由精确 TV 只舍入一次（照 D1285 ③、D1290 ④），页面说明“用已舍入的终值重算可能有出入”；E、Q 为已舍入项之和差（与精确值差 ≤ 2 分）；半分远离零；<br>⑤ **论断**：`terminal`（PVTV > PVF 为 dominant）× `equity`（Q > 0 为 positive），4 格全部可达且各有固定用例；<br>⑥ **✦ 阻断顺序** pending → 有结果无原因 → `ev.outOfScope` → 点名第一个字段；`firstFieldReason` 与 `useSampleDeepLink` 只用 ①a 的共享模块（D1298），本项开工以 ①a 合并为前提；<br>⑦ **D990**：结构上界 中 350 / 中 + 原理 495 / 英 707 / 英 + 原理 1,156，余量 44；措辞加长须先重跑复算，超限即停；<br>⑧ **预算**：首屏 ≤ +100 B；新路由 route ≤ +45,056 B（含 `calculator-page.ts` 副本），route chunk 与 `assets/EnterpriseValuation.css` 各 ≤ +20,480 B；Companies ≤ +128 B；interpret-panel ≤ +450 B；其余 ±0；<br>⑨ 独立 QA 需要；D1253 ①② 都适用；可见 ✦ 入口与 AI 解读写入验收（#9）；<br>⑩ 不做股权现金流量模型、相对价值法、多于 3 年的预测期、负增长与期权价值评估 | 场景 | 本书；`FAMA-73-evidence/`；[S76](S76.md) ①；FAMA-72（D1290）；FAMA-71（D1285）；D1298；D1280 ①②；D1292 ③；D990；D1253 |
+| D1299 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现模型，预测期 3 年 + 永续增长终值；路由 `/management/enterprise-valuation`，导航在“预算与规划”子组股票价值评估之后，侧栏名“企业价值评估”，图标“楼房加放大镜”（D1292 ③）；样例 MA-32（F 600 / 700 / 800、w 10%、g 5%、ND 3,000；PVF 1,725.01、TV 16,800.00、PVTV 12,622.09、E 14,347.10、Q 11,347.10，终值主导、股权为正），**新建**“企业价值评估”组（MA 组 17 → 18）；样例 67 → 68、范围 92 → 93、导航 88 → 89；不加迁移；<br>② **字段**：6 个，均必填；F1、F2 −999,999.99–999,999.99、ND −999,999,999.99–999,999,999.99 带号（`inputMode="text"`，D1280 ①）；F3 0.01–999,999.99、w 0.01–100.00%、g 0–50.00%（`decimal`）；字段规则照 MA-31；<br>③ **整组规则** `growth_not_below_wacc`（w ≤ g 违反），只在字段都有效时判定，照 MA-31：页面只显示规则文案、✦ `ev.outOfScope`、HTTP 200 与 `invalid`、模型调用 0 次；<br>④ **计算**：bigint；各年现值各舍入一次；PVTV 由精确 TV 只舍入一次（照 D1285 ③、D1290 ④），页面说明“用已舍入的终值重算可能有出入”；E、Q 为已舍入项之和差（与精确值差 ≤ 2 分）；半分远离零；<br>⑤ **论断**：`terminal`（PVTV > PVF 为 dominant）× `equity`（Q > 0 为 positive），4 格全部可达且各有固定用例；<br>⑥ **✦ 阻断顺序** pending → 有结果无原因 → `ev.outOfScope` → 点名第一个字段；`firstFieldReason` 与 `useSampleDeepLink` 只用 ①a 的共享模块（D1298），本项开工以 ①a 合并为前提；<br>⑦ **D990**：结构上界 中 350 / 中 + 原理 495 / 英 707 / 英 + 原理 1,156，余量 44；措辞加长须先重跑复算，超限即停；<br>⑧ **预算**：首屏 ≤ +150 B（MA-30 +61、MA-31 +70 实测，加图标约 +44 B 估算，#1150 评审 B1）；新路由 route ≤ +45,056 B（含 `calculator-page.ts` 副本），route chunk 与 `assets/EnterpriseValuation.css` 各 ≤ +20,480 B；Companies ≤ +128 B；interpret-panel ≤ +450 B；其余 ±0；<br>⑨ 独立 QA 需要；D1253 ①② 都适用；可见 ✦ 入口与 AI 解读写入验收（#9）；<br>⑩ 不做股权现金流量模型、相对价值法、多于 3 年的预测期、负增长与期权价值评估 | 场景 | 本书；`FAMA-73-evidence/`；[S76](S76.md) ①；FAMA-72（D1290）；FAMA-71（D1285）；D1298；D1280 ①②；D1292 ③；D990；D1253 |

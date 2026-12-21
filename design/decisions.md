@@ -1326,7 +1326,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1294 | 表 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowanc`… | [design/tasks/UI-23-site-and-nav-icons.md:405](tasks/UI-23-site-and-nav-icons.md) |
 | D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:404](tasks/UI-23-site-and-nav-icons.md) |
 | D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:202](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:403](tasks/UI-23-site-and-nav-icons.md) |
-| D1297 | 表 | S76 目标、范围与顺序（PO 提议，待 TL 裁定）：<br>① **目标**：先补教材场景的端到端缺口（MA-32 … | [design/tasks/S76.md:201](tasks/S76.md) |
+| D1297 | 表 | S76 目标、范围与顺序（TL 已裁定 | [design/tasks/S76.md:201](tasks/S76.md) |
 | D1298 | 表 | S76 ①a MA 计算器骨架 helper（PO 提议，待评审）：<br>① 新模块 `packages/web/sr`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:200](tasks/S76.md) |
-| D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现… | [design/tasks/FAMA-73-enterprise-valuation.md:407](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:199](tasks/S76.md) |
+| D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:199](tasks/S76.md) |
 | D1300 | 表 | ② FA-37 职工薪酬的范围（PO 提议，待评审）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例… | [design/tasks/S76.md:198](tasks/S76.md) |
