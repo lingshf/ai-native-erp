@@ -33,7 +33,7 @@ function ValuationTable({
 }: Omit<Shown, "result"> & { amounts: Record<Row, string> }) {
   return (
     <div className="card grid-wrap scroll-hint">
-      <table className="grid sv-table" aria-label={t("sv.valuation")}>
+      <table className="grid sv-table" aria-label={t("sv.valuationTable")}>
         <thead>
           <tr>
             <th scope="col">{t("sv.item")}</th>
@@ -80,7 +80,7 @@ export function StockValuationResult({ input, ...shown }: Shown & { input: Stock
   );
   return (
     <div className="sv-results-body">
-      <h4>{t("sv.valuation")}</h4>
+      <h4>{t("sv.valuationTable")}</h4>
       <ValuationTable amounts={{ ...result, price }} language={language} t={t} />
       {sentences.map((sentence) => (
         <p key={sentence} className="sv-claim">

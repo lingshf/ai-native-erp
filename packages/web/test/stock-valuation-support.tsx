@@ -55,7 +55,6 @@ export async function open(
   const fetcher = serve(replies);
   prefer(t === zh ? "zh" : "en", false, "red");
   render(<Root />);
-  // The results heading, the table's heading and its label have the same words, further down.
   await screen.findByRole("heading", { name: t["sv.title"], level: 2 });
   return fetcher;
 }
@@ -96,10 +95,10 @@ export function expectReblocked(reason: string) {
   expect(panel()).toBeNull();
 }
 
-/** 股票价值评估 as [item, amount] rows; empty without a result. */
+/** 估值明细 as [item, amount] rows; empty without a result. */
 export const valuation = (t: Text = zh) =>
-  [...document.querySelectorAll(`table[aria-label="${t["sv.valuation"]}"] tbody tr`)].map((row) =>
-    [...row.querySelectorAll("th, td")].map((cell) => cell.textContent),
+  [...document.querySelectorAll(`table[aria-label="${t["sv.valuationTable"]}"] tbody tr`)].map(
+    (row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent),
   );
 const rowKeys = [
   "sv.row.nextDividend",

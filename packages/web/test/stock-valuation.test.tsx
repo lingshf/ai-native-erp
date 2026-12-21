@@ -167,6 +167,15 @@ describe("FAMA-72 stock-valuation page", () => {
       expect(tokens, variable).toContain(`${variable}:`);
   });
 
+  // Backlog 31: the table's heading and label no longer repeat the page name.
+  it.each([zh, en])("names the page once among the headings and the table 估值明细", async (t) => {
+    await open("?sample=MA-31", [], t as Text);
+    const headings = screen.getAllByRole("heading").map((heading) => heading.textContent);
+    expect(headings.filter((text) => text?.includes(t["sv.title"]))).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: t["sv.valuationTable"], level: 4 })).toBeTruthy();
+    expect(screen.getByRole("table", { name: t["sv.valuationTable"] })).toBeTruthy();
+  });
+
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-31", [], en);
     expect(screen.getByRole("heading", { name: en["sv.results"], level: 3 })).toBeTruthy();

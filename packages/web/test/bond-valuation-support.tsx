@@ -96,7 +96,7 @@ export function expectReblocked(reason: string) {
   expect(panel()).toBeNull();
 }
 
-/** 债券价值评估 as [item, amount] rows; empty without a result. */
+/** 估值明细 as [item, amount] rows; empty without a result. */
 export const valuation = (t: Text = zh) =>
   [...document.querySelectorAll(`table[aria-label="${t["bv.valuationTable"]}"] tbody tr`)].map(
     (row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent),
