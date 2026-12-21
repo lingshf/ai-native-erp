@@ -1,6 +1,5 @@
 import type { FxStatementTranslationField } from "@erp/core/contracts/fx-statement-translation";
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSampleDeepLink } from "../management/calculator-page.ts";
 import { emptyForm, fa32Form, issuesByField } from "./fx-statement-translation-form.ts";
 
 const SAMPLE = "FA-32";
@@ -12,14 +11,8 @@ const SAMPLE = "FA-32";
  * the figures, undefined while a field is empty or wrong.
  */
 export function useFxStatementTranslation() {
-  const [params, setParams] = useSearchParams();
   // FAMA-09 (D880), FLAKE-15 (D951): the deep link `?sample=FA-32` is the first state.
-  const [form, setForm] = useState(() => (params.get("sample") === SAMPLE ? fa32Form : emptyForm));
-  useEffect(() => {
-    if (params.get("sample") !== SAMPLE) return;
-    params.delete("sample");
-    setParams(params, { replace: true });
-  }, [params, setParams]);
+  const [form, setForm] = useSampleDeepLink(SAMPLE, fa32Form, emptyForm);
   const { calculated, codes, issues } = issuesByField(form);
   return {
     form,

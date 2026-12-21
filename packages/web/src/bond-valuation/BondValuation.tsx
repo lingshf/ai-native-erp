@@ -8,6 +8,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
+import { firstFieldReason } from "../management/calculator-page.ts";
 import { businessKey, fieldCodes } from "./bond-valuation-form.ts";
 import { BondValuationInputsCard } from "./bond-valuation-inputs.tsx";
 import { type BondValuationText, bondValuationPageText } from "./bond-valuation-labels.ts";
@@ -51,18 +52,7 @@ const closed: PanelState = { open: false, pending: false, answered: null, error:
 function blockedReason(state: BondValuationState, panel: PanelState, t: BondValuationText) {
   if (panel.pending) return t("bv.pending");
   if (state.result) return undefined;
-  return firstFieldReason(state, t);
-}
-
-/**
- * D1280 ②: name the first marked field in Tab order, else the first empty one. With no result the
- * core always reports a field, so `codes` is never empty here.
- */
-function firstFieldReason({ codes, issues }: BondValuationState, t: BondValuationText) {
-  const [marked] = issues.keys();
-  if (marked) return t("bv.fixField", { field: t(`bv.${marked}`) });
-  const [missing] = codes.keys();
-  return t("bv.missingField", { field: t(`bv.${missing}`) });
+  return firstFieldReason(state, t, "bv");
 }
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */

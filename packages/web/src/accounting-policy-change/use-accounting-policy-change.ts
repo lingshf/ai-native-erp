@@ -1,6 +1,5 @@
 import type { AccountingPolicyChangeField } from "@erp/core/contracts/accounting-policy-change";
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSampleDeepLink } from "../management/calculator-page.ts";
 import { emptyForm, fa36Form, issuesByField } from "./accounting-policy-change-form.ts";
 
 const SAMPLE = "FA-36";
@@ -13,14 +12,8 @@ const SAMPLE = "FA-36";
  * is no whole-set rule.
  */
 export function useAccountingPolicyChange() {
-  const [params, setParams] = useSearchParams();
   // FAMA-09 (D880), FLAKE-15 (D951): the deep link `?sample=FA-36` is the first state.
-  const [form, setForm] = useState(() => (params.get("sample") === SAMPLE ? fa36Form : emptyForm));
-  useEffect(() => {
-    if (params.get("sample") !== SAMPLE) return;
-    params.delete("sample");
-    setParams(params, { replace: true });
-  }, [params, setParams]);
+  const [form, setForm] = useSampleDeepLink(SAMPLE, fa36Form, emptyForm);
   const { calculated, codes, issues } = issuesByField(form);
   return {
     form,

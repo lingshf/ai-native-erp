@@ -8,6 +8,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
+import { firstFieldReason } from "../management/calculator-page.ts";
 import { businessKey, fieldCodes } from "./fx-statement-translation-form.ts";
 import { FxStatementTranslationInputsCard } from "./fx-statement-translation-inputs.tsx";
 import {
@@ -65,21 +66,7 @@ function blockedReason(
 ) {
   if (panel.pending) return t("fst.pending");
   if (state.result) return undefined;
-  return firstFieldReason(state, t);
-}
-
-/**
- * D1280 ②: name the first marked field in Tab order, else the first empty one. With no result the
- * core always reports a field, so `codes` is never empty here.
- */
-function firstFieldReason(
-  { codes, issues }: FxStatementTranslationState,
-  t: FxStatementTranslationText,
-) {
-  const [marked] = issues.keys();
-  if (marked) return t("fst.fixField", { field: t(`fst.${marked}`) });
-  const [missing] = codes.keys();
-  return t("fst.missingField", { field: t(`fst.${missing}`) });
+  return firstFieldReason(state, t, "fst");
 }
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */
