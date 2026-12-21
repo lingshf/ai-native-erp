@@ -131,7 +131,9 @@ export type TextbookRoute =
   // FAMA-75 (D1309): FA-38 joins the lease group; appended after FA-36.
   | "/lessor-lease"
   // FAMA-77 (D1311): MA-34 opens the long-term financing group.
-  | "/management/lease-or-buy";
+  | "/management/lease-or-buy"
+  // FAMA-78 (D1312): MA-35 opens the option valuation group; appended after MA-34.
+  | "/management/option-valuation";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -227,6 +229,7 @@ const order = [
   "FA-36",
   "FA-38",
   "MA-34",
+  "MA-35",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

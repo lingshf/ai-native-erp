@@ -139,6 +139,8 @@ export const textbookSampleSchema = z.strictObject({
     "/lessor-lease",
     // FAMA-77 (D1311): MA-34's page, opening the long-term financing group; appended after FA-38.
     "/management/lease-or-buy",
+    // FAMA-78 (D1312): MA-35's page, in its own option valuation group; appended after MA-34.
+    "/management/option-valuation",
   ]),
   /** The page's view to open on, as `?view=`: FA-5's ratios, FA-3 and FA-4's cash flow (D936). */
   view: z.enum(["ratios", "cash-flow"]).optional(),

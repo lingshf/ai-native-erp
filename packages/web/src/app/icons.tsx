@@ -160,6 +160,8 @@ export const navIcons: Readonly<Record<string, string>> = {
     "M3 21L11 21M4 21V4.5A1.5 1.5 0 0 1 5.5 3H11.5A1.5 1.5 0 0 1 13 4.5V11M7 7L9 7M7 10.5L9 10.5M7 14L9 14M12.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM18.5 18.5L21 21", // 楼房加放大镜
   "/management/lease-or-buy":
     "M3 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M8 8h4.5M11 8v2.5M12 13h2l1.5 6h5l1-4h-6.7M16 21.5h.01M20 21.5h.01", // 钥匙对购物车
+  "/management/option-valuation":
+    "M3 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0M6.8 11.1L17.2 5.9M6.8 12.9L17.2 18.1", // 单期二叉树
   "shell.nav.decisions": "M12 3L12 21M12 5h6.5l2 2-2 2H12M12 11H5.5l-2 2 2 2H12", // 路标
   "/management/cvp": "M4 20L20 4M4 14L20 6M14.2 8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z", // 收入线与成本线相交
   "/management/sales-mix":

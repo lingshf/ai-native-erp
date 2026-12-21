@@ -1,0 +1,87 @@
+/* FAMA-78 (D1312): the option-valuation page. Shared looks live in components.css; this lays out
+ * the five inputs and the three result tables, and keeps every figure on one line: each table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.ov,
+.ov-inputs,
+.ov-results,
+.ov-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ov h3,
+.ov h4,
+.ov-note,
+.ov-note p,
+.ov-claim {
+  margin: 0;
+}
+.ov-note {
+  color: var(--color-text-muted);
+}
+.ov-assumptions,
+.ov-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.ov-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ov-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ov-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 109,999,999.89 stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.ov-table th,
+.ov-table td {
+  white-space: nowrap;
+}
+.ov-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.ov .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ov-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ov-claim,
+.ov-stale {
+  font-weight: 600;
+}
+.ov-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ov-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.ov-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

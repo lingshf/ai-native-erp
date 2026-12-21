@@ -498,6 +498,22 @@ export {
 } from "./ma34-lease-or-buy.ts";
 export { ma34Contrasts } from "./ma34-lease-or-buy-contrasts.ts";
 export { ma34Figures } from "./figures-ma34.ts";
+export type * from "./option-valuation-types.ts";
+export {
+  type Ma35Amounts,
+  type Ma35Change,
+  type Ma35Claims,
+  type Ma35Ratios,
+  ma35Contrast,
+  ma35Expectation,
+  ma35FieldErrors,
+  ma35Inputs,
+  ma35OptionValuation,
+  ma35RuleBreaks,
+  withMa35,
+} from "./ma35-option-valuation.ts";
+export { ma35Contrasts } from "./ma35-option-valuation-contrasts.ts";
+export { ma35Figures } from "./figures-ma35.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

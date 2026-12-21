@@ -105,6 +105,7 @@ import type {
   ProductPricingContext,
   LessorLeaseContext,
   LeaseOrBuyContext,
+  OptionValuationContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -239,7 +240,8 @@ export type AiInterpretContext =
   | EnterpriseValuationContext
   | ProductPricingContext
   | LessorLeaseContext
-  | LeaseOrBuyContext;
+  | LeaseOrBuyContext
+  | OptionValuationContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);
