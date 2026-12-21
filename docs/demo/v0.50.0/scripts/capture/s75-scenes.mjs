@@ -1,6 +1,6 @@
 import { uiBlocked } from "./blocked-states.mjs";
 import { calculatorInterpret } from "./calculator-interpret.mjs";
-import { must, mustBeOnScreen, money, plain, resultFigures, until } from "./checks.mjs";
+import { must, mustBeOnScreen, money, plain, resultFigures, revealTop, until } from "./checks.mjs";
 import { HEIGHT, WIDTH, log } from "./config.mjs";
 import { both } from "./labels.mjs";
 import { generate, openSample } from "./navigation.mjs";
@@ -102,6 +102,7 @@ export async function fundingNeedReason127({ page, combo, tag }) {
   ]) {
     if (margin !== null) await page.locator("#fnf-netProfitMargin").fill(margin);
     const shown = async () => {
+      await revealTop(page, body);
       await mustBeOnScreen(page, body, `${tag} ${id} result text`);
       const text = (await body.innerText()).replace(/\s+/gu, " ");
       must(text.includes(reason[combo.lang]), `${tag} ${id} the reason sentence is missing: ${text}`);
