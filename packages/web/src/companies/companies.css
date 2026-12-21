@@ -33,15 +33,16 @@
 }
 /* Cells wrap (overriding .grid td nowrap) so the host and ✦ columns stay on screen at 1440 px, even
  * with the AI panel open. */
-.companies .textbook-table th[scope="row"],
-.companies .textbook-table td {
+.companies .textbook-table th[scope="row"] {
   vertical-align: top;
   white-space: normal;
-}
-.companies .textbook-table th[scope="row"] {
   min-width: 11rem;
   text-align: start;
   font-weight: normal;
+}
+.companies .textbook-table td {
+  vertical-align: top;
+  white-space: normal;
 }
 .textbook-chapters {
   min-width: 11rem;
@@ -59,16 +60,15 @@
 }
 /* UI-21 (D1267): the badge and ✦ may break onto two lines, between words only (main inherits
  * overflow-wrap: anywhere), so the table fits the 708 px left beside the open panel at 1440 px. */
-.companies .textbook-table .badge,
-.companies .textbook-table td:last-child > .btn {
+.companies .textbook-table .badge {
   white-space: normal;
   overflow-wrap: normal;
-}
-.companies .textbook-table .badge {
   min-width: 7rem;
   border-radius: var(--radius-lg);
 }
 .companies .textbook-table td:last-child > .btn {
+  white-space: normal;
+  overflow-wrap: normal;
   min-width: 10rem;
 }
 /* Auto layout hands spare width to the long sample and chapter columns, so with the panel closed
