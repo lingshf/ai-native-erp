@@ -5,14 +5,15 @@
 // K 40, case a; r 0 after it, case b; r 3.001, `invalid`; r 25, the whole-set rule, case x; K
 // cleared, `required`).
 import type { OptionValuationField } from "@erp/core/contracts/option-valuation";
-import type { OptionValuationSampleInputs } from "@erp/core/textbook";
-import { fireEvent, render, screen } from "@testing-library/react";
+import type { OptionValuationContrast, OptionValuationSampleInputs } from "@erp/core/textbook";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect } from "vitest";
 import { App } from "../src/App.tsx";
+import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { fieldId } from "../src/option-valuation/option-valuation-inputs.tsx";
 import type { optionValuationEn } from "../src/option-valuation/option-valuation-labels-en.ts";
 import { optionValuationZh as zh } from "../src/option-valuation/option-valuation-labels.ts";
-import { prefer } from "./bank-reconciliation-support.ts";
+import { prefer, press } from "./bank-reconciliation-support.ts";
 import {
   type Fetcher,
   panel,
@@ -167,6 +168,37 @@ export const mendStrike = () => type(input("strikePrice"), "62.00");
 export function fill(inputs: OptionValuationSampleInputs) {
   for (const [name, value] of Object.entries(inputs))
     type(input(name as OptionValuationField), value);
+}
+
+/** Opens the page with a contrast typed in. */
+export async function typed(contrast: OptionValuationContrast, t: Text = zh) {
+  await open("", [], t);
+  fill(contrast.inputs);
+}
+
+/** MA-35 (or the page after `setUp`) answered once by the default demo answer. */
+export async function answered(setUp: () => void = () => {}) {
+  const fetcher = await open("?sample=MA-35");
+  setUp();
+  await openAndSend(fetcher);
+  await screen.findByText("演示解读");
+  expect(stale()).toBe("");
+  return fetcher;
+}
+
+/** Focus on the open panel's collapse button. */
+export const focusInPanel = () =>
+  within(panel() as HTMLElement)
+    .getByRole("button", { name: interpretLabels.zh.collapse })
+    .focus();
+
+/** ✦ cannot be opened again: neither a click, Esc nor Enter brings the panel back. */
+export function expectNoReopen() {
+  fireEvent.keyDown(explain(), { key: "Escape" });
+  expect(panel()).toBeNull();
+  explain().focus();
+  press("Enter");
+  expect(panel()).toBeNull();
 }
 
 /** Problems leave no result and block a closed ✦ with `reason`, which the page also says. */

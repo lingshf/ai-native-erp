@@ -1,20 +1,19 @@
 // FAMA-78 (D1312): the ✦ state table (FAMA-43's "入口与提示的状态转换"): what blocks ✦ and in which
 // order, what is sent, and every entry the task lists that makes an answer stale — each of the five
 // fields, loading MA-35 — while nothing else does (the business key: the company and each field's
-// validity and normalised value). Also a′'s cases, the two legal edits (case a, then case b), the
-// whole-set rule (x) with the panel open, async row i: clearing K (`required`) closes an open
-// panel by itself (D1273 ②, as MA-32) and the reason names 执行价格, and the loaded path of A → B → A.
+// validity and normalised value). Also a′'s cases and the two legal edits (case a, then case b).
+// The rule break, cleared K and the loaded path are in option-valuation-state-paths.test.tsx.
 import type {
   OptionValuationField,
   OptionValuationInput,
 } from "@erp/core/contracts/option-valuation";
 import { ma35Contrasts, ma35Inputs, withMa35 } from "@erp/core/textbook";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { businessKey, fieldCodes } from "../src/option-valuation/option-valuation-form.ts";
 import { optionValuationZh as zh } from "../src/option-valuation/option-valuation-labels.ts";
 import {
+  answered,
   claims,
   clearStrike,
   collapse,
@@ -30,16 +29,13 @@ import {
   missingReason,
   noInterest,
   open,
-  openAndSend,
   panel,
-  press,
   rateAtUpMove,
   rules,
   sampleButton,
   sentBodies,
   stale,
   strikeInTheMoney,
-  switchCompany,
   type,
   usable,
   valuation,
@@ -51,31 +47,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   window.localStorage.clear();
 });
-
-/** MA-35 (or the page after `setUp`) answered once by the default demo answer. */
-async function answered(setUp: () => void = () => {}) {
-  const fetcher = await open("?sample=MA-35");
-  setUp();
-  await openAndSend(fetcher);
-  await screen.findByText("演示解读");
-  expect(stale()).toBe("");
-  return fetcher;
-}
-
-/** Focus on the open panel's collapse button. */
-const focusInPanel = () =>
-  within(panel() as HTMLElement)
-    .getByRole("button", { name: interpretLabels.zh.collapse })
-    .focus();
-
-/** ✦ cannot be opened again: neither a click, Esc nor Enter brings the panel back. */
-function expectNoReopen() {
-  fireEvent.keyDown(explain(), { key: "Escape" });
-  expect(panel()).toBeNull();
-  explain().focus();
-  press("Enter");
-  expect(panel()).toBeNull();
-}
 
 /** The business key of company A with `input`. */
 const keyOf = (input: OptionValuationInput) => businessKey("A", input, fieldCodes(input));
@@ -193,60 +164,5 @@ describe("FAMA-78 ✦ state table: a′ and legal edits", () => {
     expect(valueAt(10)).toBe("0.00");
     expect(claims()[0]).toBe("现价 60.00 高于执行价格 40.00，看涨期权处于实值，内在价值 20.00。");
     expect(claims()[1]).toBe("看涨期权价值 20.00 不高于内在价值，没有时间价值。");
-  });
-});
-
-describe("FAMA-78 ✦ state table: rule break, cleared K and the loaded path", () => {
-  it("x: r 25 with the panel open shows only the rule, closes the panel and returns focus to ✦", async () => {
-    await answered();
-    focusInPanel();
-    rateAtUpMove();
-    expect(rules()).toEqual([zh["ov.rule.rate_not_below_up_move"]]);
-    expect(valuation()).toEqual([]);
-    expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(explain());
-    expectReblocked(zh["ov.outOfScope"]);
-    mendRate();
-    expect(usable()).toBe(true);
-  });
-
-  it("i, click: clearing K closes the open panel, keeps focus and blocks ✦ until mended", async () => {
-    await answered();
-    input("strikePrice").focus();
-    clearStrike();
-    expect(valuation()).toEqual([]);
-    expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(input("strikePrice"));
-    expectReblocked(missingReason("strikePrice"));
-    mendStrike();
-    expect(usable()).toBe(true);
-    fireEvent.click(explain());
-    expect(panel()).toBeTruthy();
-  });
-
-  it("i, Esc: focus in the panel when K is cleared returns to ✦; Esc and Enter reopen nothing", async () => {
-    await answered();
-    focusInPanel();
-    clearStrike();
-    expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(explain());
-    expect(explain().title).toBe("还缺“执行价格”，填完全部输入即显示结果。");
-    expectNoReopen();
-    expectReblocked(missingReason("strikePrice"));
-  });
-
-  it("loaded path: after an answer, K cleared → company B → A leaves ✦ blocked; click and Enter send nothing", async () => {
-    const fetcher = await answered();
-    clearStrike();
-    switchCompany("BRANCH");
-    await vi.waitFor(() => expect(window.location.hash).toContain("company=BRANCH"));
-    switchCompany("DEFAULT");
-    await vi.waitFor(() => expect(window.location.hash).toContain("company=DEFAULT"));
-    expect(valuation()).toEqual([]);
-    expect(panel()).toBeNull();
-    expect(explain().getAttribute("aria-expanded")).toBe("false");
-    expectReblocked(missingReason("strikePrice"));
-    expectNoReopen();
-    expect(sentBodies(fetcher)).toHaveLength(1);
   });
 });
