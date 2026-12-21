@@ -25,7 +25,7 @@ test("says so when the element is taller than the viewport (D1305 ③)", () => {
 
 test("plans a fitting table with margin min(REVEAL_MARGIN, viewport - height) and a taller one with the header-and-first-row fallback (v0.51.0 gate 2)", () => {
   assert.deepEqual(tableRevealPlan({ x: 280, y: 168, width: 1128, height: 808 }, viewport), { kind: "fit", margin: 92 });
-  assert.deepEqual(tableRevealPlan({ x: 280, y: 168, width: 1128, height: 600 }, viewport), { kind: "fit", margin: REVEAL_MARGIN });
+  assert.deepEqual(tableRevealPlan({ x: 280, y: 400, width: 1128, height: 600 }, viewport), { kind: "fit", margin: REVEAL_MARGIN });
   assert.deepEqual(tableRevealPlan({ x: 0, y: -40, width: 1040, height: 300 }, viewport), { kind: "fit", margin: REVEAL_MARGIN });
   assert.deepEqual(tableRevealPlan({ x: 0, y: 0, width: 1040, height: 1200 }, viewport), { kind: "tall", margin: REVEAL_MARGIN });
   assert.equal(tableRevealPlan({ x: 280, y: 100, width: 1128, height: 700 }, viewport), null);
