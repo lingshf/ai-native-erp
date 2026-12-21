@@ -49,6 +49,19 @@ export async function generate(page, combo) {
   return table;
 }
 
+/** S74 run 6: the company list refetched after generate() returned (the opener was enabled then), the catalogue fell back to "not on the loaded pages" and the plain click waited 90 s on a disabled opener. The click is a short try inside the loop; while the notice shows, the next page is loaded. */
+export async function clickExplain(page, combo) {
+  const opener = page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first();
+  const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
+  while (true) {
+    must(Date.now() < deadline, `${combo.lang} the ✦ opener stayed disabled`);
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) {
+      await loadNextPage(page, combo);
+    } else if (await opener.click({ timeout: 1000 }).then(() => true, recoverable(false))) return;
+    await page.waitForTimeout(100);
+  }
+}
+
 /**
  * Click a catalogue "open" link only once its href carries company= (the link renders before the host company loads and would land on DEFAULT).
  * Gate 2 (v0.39.0, window 2): after generate() was ready the company list refetched and the catalogue fell back to "not on the loaded pages" with no links, so the sample link is awaited with the same loop as generate(): while the notice shows, load the next page; click only on the positive signal (this sample's link present with company= in its href).

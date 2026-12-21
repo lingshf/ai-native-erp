@@ -6,15 +6,15 @@
 
 ## [Unreleased]
 
-`1acd3f06` 之后尚无新的产品合并。
+`3085b5ab`（[#1153](https://github.com/lingshf/ai-native-erp/pull/1153)）之后尚无新的产品合并。
 
 ## [0.50.0] - 2026-12-20
 
-> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-20。**Demo 尚未运行**（本 RC PR 只含脚本与文档；运行证据由后续证据 PR 补充）。产品终点是 [#1145](https://github.com/lingshf/ai-native-erp/pull/1145)（`1acd3f06`）；tag 目标是本版 release-docs 合并提交，其 `packages` 内容应与 `1acd3f06` 相同（核对：`git diff --name-only 1acd3f06 <tag 目标> -- packages` 应无输出）。
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-20。**Demo 尚未运行**（本 RC PR 只含脚本与文档；运行证据由后续证据 PR 补充）。产品终点是 [#1153](https://github.com/lingshf/ai-native-erp/pull/1153)（`3085b5ab`，含 [#1152](https://github.com/lingshf/ai-native-erp/pull/1152) 重构）；tag 目标是本版 release-docs 合并提交，其 `packages` 内容应与 `3085b5ab` 相同（核对：`git diff --name-only 3085b5ab <tag 目标> -- packages` 应无输出）。
 >
 > **版本号**：minor（0.49.0 → 0.50.0）：0.x 阶段，有新的用户可见功能（MA-30、MA-31）与外观变化（菜单图标、站点标志），**没有数据库迁移**。
 >
-> **范围**：自 v0.49.0 应用树 `ec52483` 到 RC 基线 `85b04d4b`：`git log --first-parent --oneline ec524835..85b04d4b` 共 16 个提交（含 v0.49.0 RC [#1134](https://github.com/lingshf/ai-native-erp/pull/1134) 本身）。产品与测试支持提交如下，其余只改文档（[#1135](https://github.com/lingshf/ai-native-erp/pull/1135)、[#1138](https://github.com/lingshf/ai-native-erp/pull/1138)、[#1139](https://github.com/lingshf/ai-native-erp/pull/1139)、[#1141](https://github.com/lingshf/ai-native-erp/pull/1141)、[#1142](https://github.com/lingshf/ai-native-erp/pull/1142)、[#1144](https://github.com/lingshf/ai-native-erp/pull/1144)、[#1146](https://github.com/lingshf/ai-native-erp/pull/1146)、[#1147](https://github.com/lingshf/ai-native-erp/pull/1147)、[#1149](https://github.com/lingshf/ai-native-erp/pull/1149)）或是 v0.49.0 发布材料（[#1134](https://github.com/lingshf/ai-native-erp/pull/1134)），没有用户可见变化。
+> **范围**：自 v0.49.0 应用树 `ec52483` 到 RC 基线 `3085b5ab`：`git log --first-parent --oneline ec524835..3085b5ab` 共 20 个提交（含 v0.49.0 RC [#1134](https://github.com/lingshf/ai-native-erp/pull/1134) 本身）。产品与测试支持提交如下，其余只改文档（[#1135](https://github.com/lingshf/ai-native-erp/pull/1135)、[#1138](https://github.com/lingshf/ai-native-erp/pull/1138)、[#1139](https://github.com/lingshf/ai-native-erp/pull/1139)、[#1141](https://github.com/lingshf/ai-native-erp/pull/1141)、[#1142](https://github.com/lingshf/ai-native-erp/pull/1142)、[#1144](https://github.com/lingshf/ai-native-erp/pull/1144)、[#1146](https://github.com/lingshf/ai-native-erp/pull/1146)、[#1147](https://github.com/lingshf/ai-native-erp/pull/1147)、[#1149](https://github.com/lingshf/ai-native-erp/pull/1149)、[#1150](https://github.com/lingshf/ai-native-erp/pull/1150)、[#1151](https://github.com/lingshf/ai-native-erp/pull/1151)）或是 v0.49.0 发布材料（[#1134](https://github.com/lingshf/ai-native-erp/pull/1134)），没有用户可见变化。
 >
 > | PR | 项 | 提交 |
 > | --- | --- | --- |
@@ -24,8 +24,10 @@
 > | [#1140](https://github.com/lingshf/ai-native-erp/pull/1140) | FAMA-72 MA-31 股票价值评估（D1290） | `f0d222da` |
 > | [#1143](https://github.com/lingshf/ai-native-erp/pull/1143) | UI-23a 菜单图标（D1292） | `ae493cf7` |
 > | [#1145](https://github.com/lingshf/ai-native-erp/pull/1145) | UI-23b 站点图标、联产品图标、单一图标间距（D1292、D1293） | `1acd3f06` |
+> | [#1152](https://github.com/lingshf/ai-native-erp/pull/1152) | S76 ①a MA 计算器页面共用辅助函数（D1298，纯重构，无用户可见变化） | `91298d57` |
+> | [#1153](https://github.com/lingshf/ai-native-erp/pull/1153) | S76 ④ 窄屏导航带不再粘顶（D1301，Backlog 23） | `3085b5ab` |
 >
-> **迁移与依赖**：**没有数据库迁移**（最新仍是 `039-accruals.sql`；核对命令：`git diff --name-only ec524835 85b04d4b -- packages/infra/migrations package.json package-lock.json` 无输出）。
+> **迁移与依赖**：**没有数据库迁移**（最新仍是 `039-accruals.sql`；核对命令：`git diff --name-only ec524835 3085b5ab -- packages/infra/migrations package.json package-lock.json` 无输出）。
 
 ### Added（用户可见）
 
@@ -33,7 +35,8 @@
 - **股票价值评估 MA-31**（FAMA-72，[#1140](https://github.com/lingshf/ai-native-erp/pull/1140)，D1290）：同组，在 MA-30 之后（`#/management/stock-valuation`）。股利零增长或固定增长的普通股：输入最近一期每股股利 D0、增长率 g%、必要报酬率 rs% 与市场价格 P；结果行为下一年股利 D1、每股价值 V、减：市场价格、价值减价格。样例（`?sample=MA-31`）：D0 2.00、g 5%、rs 10%、P 40.00，D1 2.10、V 42.00，比价格高 2.00，值得购买。g 不低于 rs 时只显示“不适用”，✦ 阻断并点名原因。
 - **菜单图标**（UI-23a，[#1143](https://github.com/lingshf/ai-native-erp/pull/1143)，D1292）：侧栏菜单项前 20 px 图标、分组标题前 16 px 图标，窄屏标签带与菜单搜索结果也带图标；图标为装饰（`aria-hidden`、不入 Tab 顺序），✦ 仍只表示 AI。图标集在 `packages/web/src/app/icons.tsx`（`navIcons`）。
 - **站点标志**（UI-23b，[#1145](https://github.com/lingshf/ai-native-erp/pull/1145)，D1292、D1293）：顶栏左侧标志由三条横线换成账簿加 ✦ 的图形（`svg.brand-mark`，28 px），浏览器标签图标换成同一图形（深色底，带 `<title>`）；联产品页图标重画；图标与文字的间距统一为一个 8 px 的 `--space-2`。
-- **计数**：教学样例目录 65 → 67 行；✦ 范围 90 → 92；导航 86 → 88；MA 组 16 → 17（新增“债券、股票价值评估”）。数字来自 [#1133](https://github.com/lingshf/ai-native-erp/pull/1133)、[#1140](https://github.com/lingshf/ai-native-erp/pull/1140) 正文；MA 组数以 #1140 正文为准（MA-31 与 MA-30 同组，组数不变）。
+- **窄屏导航带不再粘顶**（S76 ④，[#1153](https://github.com/lingshf/ai-native-erp/pull/1153)，D1301，Backlog 23）：≤ 760 px 时顶栏下的横向导航带（117 px 高）随页面滚走，不再粘顶遮挡滚入的目标；阅读区多出约 117 px，用 Tab / Shift+Tab、点击跳转或 `scrollIntoView` 回到的字段停在顶栏下方。代价：在页中要用导航须先回到页顶；顶栏（☆、✦、公司切换）仍粘顶。≥ 761 px 的左栏侧栏仍粘顶，首次加载版面、✦ 面板位置与 JS 不变。只改 `packages/web/src/theme/shell.css`（`.sidebar` 加 `position: static`）。
+- **计数**：教学样例目录 65 → 67 行；✦ 范围 90 → 92；导航 86 → 88（新增 MA-30、MA-31 两项）；MA 组 16 → 17（MA-30 新增“债券、股票价值评估”组，MA-31 并入同组，所以组数只增 1，导航项增 2）。数字来自 [#1133](https://github.com/lingshf/ai-native-erp/pull/1133)、[#1140](https://github.com/lingshf/ai-native-erp/pull/1140) 正文。
 
 ### Changed
 
@@ -43,13 +46,13 @@
 
 ### 流程（无用户可见变化）
 
+- [#1152](https://github.com/lingshf/ai-native-erp/pull/1152)（D1298）把 FA-36、FA-32、MA-30、MA-31 四个计算器页面的 `firstFieldReason` 与 `?sample=` 深链各收为一处（`packages/web/src/management/calculator-page.ts`），纯重构：措辞、✦ 行为、深链、Tab 顺序、样式与计算均不变，没有迁移，首屏 ±0，新增一个测试文件。
 - 其余为文档：S74 评审与回顾、S75 任务书与决策（D1287–D1295）、UI-23 任务书与图标重绘验收（[#1135](https://github.com/lingshf/ai-native-erp/pull/1135)、[#1138](https://github.com/lingshf/ai-native-erp/pull/1138)、[#1139](https://github.com/lingshf/ai-native-erp/pull/1139)、[#1141](https://github.com/lingshf/ai-native-erp/pull/1141)、[#1142](https://github.com/lingshf/ai-native-erp/pull/1142)、[#1144](https://github.com/lingshf/ai-native-erp/pull/1144)、[#1146](https://github.com/lingshf/ai-native-erp/pull/1146)、[#1147](https://github.com/lingshf/ai-native-erp/pull/1147)、[#1149](https://github.com/lingshf/ai-native-erp/pull/1149)）。
 - [#1137](https://github.com/lingshf/ai-native-erp/pull/1137) 的 PR 级 Affected-tests 作业超时（0 个失败），按 D1291 由 Full 运行顶替（Full [50228459616](https://github.com/lingshf/ai-native-erp/actions/runs/50228459616) 通过）。
 
 ### 已知限制
 
 - 债券与股票价值评估不读账簿、不生成凭证；债券只算每年付息一次、估值日为发行日或刚付息日；不计算到期收益率。
-- ≤ 760 px 时侧栏变为粘顶导航带，滚动目标仍可能落在导航带后面（见 [0.49.0] 的同名限制，本版未改）。
 - 浏览器标签图标在深色标签栏里对比度不足（Backlog 27）；抽象财务图标的可识别度仍待改进（Backlog 28，D1294 为重绘验收任务书，尚未实现）。
 - 本版 Demo 脚本的场景 125–129 的选择器来自源码，尚未经真实浏览器证明。
 
