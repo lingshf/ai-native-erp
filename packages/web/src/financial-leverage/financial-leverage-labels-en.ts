@@ -2,6 +2,7 @@
 // Chinese text is financial-leverage-labels.ts; the entry adds only `shell.financialLeverage`.
 export const financialLeverageEn = {
   "flv.title": "Financial leverage and EPS indifference point",
+  "flv.results": "Results",
   "flv.description":
     "A company chooses between two financing plans: compare the degrees of operating, financial and total leverage and the EPS indifference point; check every figure by hand.",
   "flv.noJournal":

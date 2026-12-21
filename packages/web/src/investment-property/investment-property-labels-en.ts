@@ -3,6 +3,7 @@
 // `shell.investmentProperty`.
 export const investmentPropertyEn = {
   "ip.title": "Investment property",
+  "ip.results": "Results",
   "ip.description":
     "One investment property under the cost model (straight-line depreciation) and the fair value model (no depreciation; fair value changes in profit or loss), compared year by year; check every figure by hand.",
   "ip.noJournal":

@@ -3,6 +3,7 @@
 // `shell.fxStatementTranslation`.
 export const fxStatementTranslationEn = {
   "fst.title": "Foreign-currency statement translation",
+  "fst.results": "Results",
   "fst.description":
     "A wholly owned foreign subsidiary's balance sheet translated into RMB by the current-rate method (CAS 19, article 12): each line at its rate, the gap as the translation difference in other comprehensive income; check every figure by hand.",
   "fst.noJournal":

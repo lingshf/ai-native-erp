@@ -6,6 +6,7 @@ import { type BondValuationKey, bondValuationEn } from "./bond-valuation-labels-
 
 export const bondValuationZh = {
   "bv.title": "债券价值评估",
+  "bv.results": "计算结果",
   "bv.description":
     "评估每年付息、到期还本的固定利率债券：把各年利息和到期本金按折现率折成现值，再与面值和市场价格比较；每个数字都可以手算复核。",
   "bv.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

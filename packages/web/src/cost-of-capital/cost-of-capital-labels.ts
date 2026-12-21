@@ -6,6 +6,7 @@ import { type CostOfCapitalKey, costOfCapitalEn } from "./cost-of-capital-labels
 
 export const costOfCapitalZh = {
   "coc.title": "加权平均资本成本",
+  "coc.results": "计算结果",
   "coc.description":
     "用资本资产定价模型与股利增长模型两种方法估计股权资本成本，算出税后债务成本，再按市场价值权重分别得到两个 WACC，每个数字都可以手算复核。",
   "coc.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

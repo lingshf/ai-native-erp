@@ -93,7 +93,7 @@ const priceAbove = () => claims()[1]?.includes("不高于") === false;
 describe("FAMA-76 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-33");
-    const head = screen.getByRole("heading", { name: zh["pp.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["pp.results"], level: 3 }).parentElement;
     expect(head?.classList.contains("pp-head")).toBe(true);
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");

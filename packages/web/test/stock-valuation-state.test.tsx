@@ -82,7 +82,7 @@ const changes: [StockValuationField, string][] = [
 describe("FAMA-72 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-31");
-    const head = screen.getByRole("heading", { name: zh["sv.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["sv.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读股票价值评估");

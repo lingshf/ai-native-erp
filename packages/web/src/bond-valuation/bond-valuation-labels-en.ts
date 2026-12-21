@@ -2,6 +2,7 @@
 // Chinese text is bond-valuation-labels.ts; the entry adds only `shell.bondValuation`.
 export const bondValuationEn = {
   "bv.title": "Bond valuation",
+  "bv.results": "Results",
   "bv.description":
     "Value a fixed-rate bond that pays interest yearly and repays its principal at maturity: discount the interest and the principal at the required rate, then compare the value with face value and with the market price. Check every figure by hand.",
   "bv.noJournal":

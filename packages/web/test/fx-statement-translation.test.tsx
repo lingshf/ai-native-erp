@@ -177,7 +177,7 @@ describe("FAMA-63 foreign-currency statement translation page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-32", [], en);
-    expect(screen.getByRole("heading", { name: en["fst.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["fst.results"], level: 3 })).toBeTruthy();
     expect(statement(en)[0]).toEqual([
       en["fst.row.assets"],
       "2,000,000.00",

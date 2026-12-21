@@ -189,7 +189,7 @@ describe("FAMA-57 economic value added page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-24", [], en);
-    expect(screen.getByRole("heading", { name: en["eva.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["eva.results"], level: 3 })).toBeTruthy();
     expect(figureOf(en["eva.evaRow"])).toBe("7,550,000.00");
     expect(figureOf(en["eva.roicRow"])).toBe("13.89%");
     expect(shown()).toContain(economicValueAddedPrinciple("en"));

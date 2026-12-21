@@ -147,7 +147,7 @@ describe("FAMA-51 high-low page", () => {
 
   it("speaks English with the same figures and names the tied periods", async () => {
     await open("?sample=MA-21", [], en);
-    expect(screen.getByRole("heading", { name: en["hl.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["hl.results"], level: 3 })).toBeTruthy();
     expect(figure(en["hl.figure.fixedCost"])).toBe("6,300.00");
     expect(shown()).toContain("Each extra unit of activity adds 2.1000 to cost.");
     type(field("rows.0.activity"), "7000");

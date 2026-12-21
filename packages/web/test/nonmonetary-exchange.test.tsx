@@ -189,7 +189,7 @@ describe("FAMA-62 non-monetary asset exchange page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-31", [], en);
-    expect(screen.getByRole("heading", { name: en["ne.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["ne.results"], level: 3 })).toBeTruthy();
     expect(measures(en)[0]).toEqual([en["ne.cost"], "810,000.00", "660,000.00"]);
     expect(explain(en)).toBeTruthy();
     expect(screen.getByText(en["ne.privacy"])).toBeTruthy();

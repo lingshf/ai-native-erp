@@ -3,6 +3,7 @@
 // `shell.enterpriseValuation`.
 export const enterpriseValuationEn = {
   "ev.title": "Enterprise valuation",
+  "ev.results": "Results",
   "ev.description":
     "Value a business by discounting three years of free cash flow and a perpetual-growth terminal value at the weighted average cost of capital, then subtract net debt for the equity value. Check every figure by hand.",
   "ev.noJournal":

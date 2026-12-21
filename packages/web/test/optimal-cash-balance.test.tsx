@@ -127,7 +127,7 @@ describe("FAMA-61 optimal cash balance page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-26", [], en);
-    expect(screen.getByRole("heading", { name: en["ocb.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["ocb.results"], level: 3 })).toBeTruthy();
     expect(figures()[3]).toEqual([en["ocb.totalCostRow"], "3,600.00", "4,080.00"]);
     expect(shown()).toContain(optimalCashBalancePrinciple("en"));
     expect(explain(en).textContent).toContain("✦");

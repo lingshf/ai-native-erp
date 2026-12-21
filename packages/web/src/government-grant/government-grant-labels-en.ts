@@ -2,6 +2,7 @@
 // Chinese text is government-grant-labels.ts; the entry adds only `shell.governmentGrants`.
 export const governmentGrantEn = {
   "gg.title": "Government grants",
+  "gg.results": "Results",
   "gg.description":
     "An asset-related government grant under the gross method (deferred income released as the asset is depreciated) and the net method (the grant deducted from the asset), compared year by year; check every figure by hand.",
   "gg.noJournal":

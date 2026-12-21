@@ -86,7 +86,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <SubsequentEventsInputsCard state={state} language={language} t={t} />
       <section className="sev-results" aria-labelledby="sev-results">
         <div className="sev-head">
-          <h3 id="sev-results">{t("sev.title")}</h3>
+          <h3 id="sev-results">{t("sev.results")}</h3>
           <InterpretButton
             key={company}
             target={{

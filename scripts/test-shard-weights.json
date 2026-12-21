@@ -1159,5 +1159,6 @@
   "packages/infra/test/demo-ai-lease-or-buy.test.ts": 14,
   "packages/infra/test/http/ai-interpret-ma-s78-lease-or-buy.test.ts": 2328,
   "packages/infra/test/scenarios/textbook/ma34-lease-or-buy.test.ts": 199,
-  "packages/infra/test/http/textbook-sample-ma34-gui.slow.test.ts": 6512
+  "packages/infra/test/http/textbook-sample-ma34-gui.slow.test.ts": 6512,
+  "packages/web/test/results-heading.test.ts": 40
 }

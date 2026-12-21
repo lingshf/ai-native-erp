@@ -6,6 +6,7 @@ import { type SubsequentEventsKey, subsequentEventsEn } from "./subsequent-event
 
 export const subsequentEventsZh = {
   "sev.title": "资产负债表日后调整事项",
+  "sev.results": "计算结果",
   "sev.description":
     "资产负债表日未决的诉讼，在财务报告批准报出前由法院判决（CAS 29）：判断是否属于调整事项，以及对报告年度报表调整多少；每个数字都可以手算复核。",
   "sev.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

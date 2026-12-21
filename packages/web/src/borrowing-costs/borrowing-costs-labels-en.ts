@@ -2,6 +2,7 @@
 // Chinese text is borrowing-costs-labels.ts; the entry adds only `shell.borrowingCosts`.
 export const borrowingCostsEn = {
   "bc.title": "Borrowing costs capitalisation",
+  "bc.results": "Results",
   "bc.description":
     "Capitalise the specific borrowing's interest less idle income and the general borrowings' amount at the capitalisation rate (capped at their interest) over the capitalised months; expense the rest, and check every figure by hand.",
   "bc.noJournal":

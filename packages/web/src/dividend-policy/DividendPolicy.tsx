@@ -86,7 +86,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <DividendPolicyInputsCard state={state} language={language} t={t} />
       <section className="dvp-results" aria-labelledby="dvp-results">
         <div className="dvp-head">
-          <h3 id="dvp-results">{t("dvp.title")}</h3>
+          <h3 id="dvp-results">{t("dvp.results")}</h3>
           <InterpretButton
             key={company}
             target={{

@@ -2,6 +2,7 @@
 // Chinese text is subsequent-events-labels.ts; the entry adds only `shell.subsequentEvents`.
 export const subsequentEventsEn = {
   "sev.title": "Adjusting events after the reporting period",
+  "sev.results": "Results",
   "sev.description":
     "A lawsuit pending at the reporting date is settled by a judgment before the statements are authorised for issue (CAS 29): is it an adjusting event, and how much does it change the reporting year's statements? Check every figure by hand.",
   "sev.noJournal":

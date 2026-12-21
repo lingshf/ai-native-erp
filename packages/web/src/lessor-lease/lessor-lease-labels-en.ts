@@ -2,6 +2,7 @@
 // Chinese text is lessor-lease-labels.ts; the entry adds only `shell.lessorLease`.
 export const lessorLeaseEn = {
   "ll.title": "Lessor lease",
+  "ll.results": "Results",
   "ll.description":
     "Classify a lease from the lessor's side as a finance or operating lease, then measure the investment in the lease and its finance income period by period, or the straight-line rental income. Check every figure by hand.",
   "ll.noJournal":

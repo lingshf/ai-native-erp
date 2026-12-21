@@ -81,7 +81,7 @@ const changes: [BondValuationField, string][] = [
 describe("FAMA-71 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-30");
-    const head = screen.getByRole("heading", { name: zh["bv.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["bv.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读债券价值评估");

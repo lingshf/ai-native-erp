@@ -78,7 +78,7 @@ const changes: [FundingNeedForecastField, string][] = [
 describe("FAMA-70 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-29");
-    const head = screen.getByRole("heading", { name: zh["fnf.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["fnf.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读资金需要量预测");

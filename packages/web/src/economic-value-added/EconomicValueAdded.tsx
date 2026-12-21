@@ -94,7 +94,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <EconomicValueAddedInputsCard state={state} language={language} t={t} />
       <section className="eva-results" aria-labelledby="eva-results">
         <div className="eva-head">
-          <h3 id="eva-results">{t("eva.title")}</h3>
+          <h3 id="eva-results">{t("eva.results")}</h3>
           <InterpretButton
             key={company}
             target={{

@@ -101,7 +101,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <AssetGroupImpairmentInputsCard state={state} language={language} t={t} />
       <section className="agi-results" aria-labelledby="agi-results">
         <div className="agi-head">
-          <h3 id="agi-results">{t("agi.title")}</h3>
+          <h3 id="agi-results">{t("agi.results")}</h3>
           <InterpretButton
             key={company}
             target={{

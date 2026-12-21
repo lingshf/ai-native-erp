@@ -2,6 +2,7 @@
 // The Chinese text is debt-restructuring-labels.ts; the entry adds only `shell.debtRestructuring`.
 export const debtRestructuringEn = {
   "dr.title": "Debt restructuring",
+  "dr.results": "Results",
   "dr.description":
     "One receivable settled in full, with inventory or by converting the debt to shares (CAS 12, 2019): the creditor's cost and investment income and the debtor's gain or loss side by side; check every figure by hand.",
   "dr.noJournal":

@@ -98,7 +98,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <FxStatementTranslationInputsCard state={state} language={language} t={t} />
       <section className="fst-results" aria-labelledby="fst-results">
         <div className="fst-head">
-          <h3 id="fst-results">{t("fst.title")}</h3>
+          <h3 id="fst-results">{t("fst.results")}</h3>
           <InterpretButton
             key={company}
             target={{

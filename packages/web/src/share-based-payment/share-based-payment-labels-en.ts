@@ -2,6 +2,7 @@
 // The Chinese text is share-based-payment-labels.ts; the entry adds only `shell.shareBasedPayment`.
 export const shareBasedPaymentEn = {
   "sbp.title": "Share-based payment",
+  "sbp.results": "Results",
   "sbp.description":
     "Equity-settled share options with a service condition: each year end's expected vesting persons, the cumulative cost and the year's expense, then the exercise entry; check every figure by hand.",
   "sbp.noJournal":

@@ -119,7 +119,7 @@ describe("FAMA-52 government-grant page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-26", [], en);
-    expect(screen.getByRole("heading", { name: en["gg.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["gg.results"], level: 3 })).toBeTruthy();
     expect(yearOf(1, en)?.[0]).toBe("120,000.00");
     expect(shown()).toContain(en["gg.grossNet"]);
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the government grant");

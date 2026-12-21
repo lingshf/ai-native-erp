@@ -3,6 +3,7 @@
 // `shell.fundingNeedForecast`.
 export const fundingNeedForecastEn = {
   "fnf.title": "Funding need forecast",
+  "fnf.results": "Results",
   "fnf.description":
     "Forecast next year's external financing by the percentage of sales: operating assets and spontaneous liabilities move with sales, and the need is met first by available financial assets and retained earnings. Check every figure by hand.",
   "fnf.noJournal":

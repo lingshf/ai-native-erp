@@ -6,6 +6,7 @@ import { type HighLowKey, highLowEn } from "./high-low-labels-en.ts";
 
 export const highLowZh = {
   "hl.title": "高低点法",
+  "hl.results": "计算结果",
   "hl.description":
     "按业务量最高、最低的两期，把混合成本拆成 y = a + b·x：b 为单位变动成本，a 为固定成本，并可预测某一业务量下的成本，每个数字都可以手算复核。",
   "hl.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

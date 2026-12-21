@@ -2,6 +2,7 @@
 // Chinese text is held-for-sale-labels.ts; the entry adds only `shell.heldForSale`.
 export const heldForSaleEn = {
   "hfs.title": "Assets held for sale",
+  "hfs.results": "Results",
   "hfs.description":
     "One non-current asset classified as held for sale (CAS 42): measured at the lower of its carrying amount and fair value less costs to sell, then remeasured at the first reporting date; check every figure by hand.",
   "hfs.noJournal":

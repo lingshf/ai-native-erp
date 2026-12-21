@@ -98,7 +98,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <AccountingPolicyChangeInputsCard state={state} language={language} t={t} />
       <section className="apc-results" aria-labelledby="apc-results">
         <div className="apc-head">
-          <h3 id="apc-results">{t("apc.title")}</h3>
+          <h3 id="apc-results">{t("apc.results")}</h3>
           <InterpretButton
             key={company}
             target={{

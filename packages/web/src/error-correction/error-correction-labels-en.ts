@@ -2,6 +2,7 @@
 // Chinese text is error-correction-labels.ts; the entry adds only `shell.errorCorrection`.
 export const errorCorrectionEn = {
   "erc.title": "Prior-period error correction",
+  "erc.results": "Results",
   "erc.description":
     "An error in last year's expense is found this year (CAS 28): is it restated retrospectively or corrected in the current period, and how does it change income tax, net profit and opening retained earnings? Check every figure by hand.",
   "erc.noJournal":

@@ -3,6 +3,7 @@
 // `shell.economicValueAdded`.
 export const economicValueAddedEn = {
   "eva.title": "Economic value added",
+  "eva.results": "Results",
   "eva.description":
     "NOPAT from net profit with interest and the R&D adjustment added back after tax, the adjusted capital and its capital charge, then economic value added; check every figure by hand.",
   "eva.noJournal":

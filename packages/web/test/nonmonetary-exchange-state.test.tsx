@@ -63,7 +63,7 @@ const changes: [NonmonetaryExchangeField, string][] = [
 describe("FAMA-62 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=FA-31");
-    const head = screen.getByRole("heading", { name: zh["ne.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["ne.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(usable()).toBe(true);

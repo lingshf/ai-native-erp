@@ -9,6 +9,7 @@ import {
 
 export const nonmonetaryExchangeZh = {
   "ne.title": "非货币性资产交换",
+  "ne.results": "计算结果",
   "ne.description":
     "一项固定资产或无形资产换入一项资产，可有补价（CAS 7，2019 年修订）：并排显示补价比例、以公允价值和以账面价值为基础的换入资产成本与损益，每个数字都可以手算复核。",
   "ne.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

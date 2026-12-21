@@ -2,6 +2,7 @@
 // Chinese text is dividend-policy-labels.ts; the entry adds only `shell.dividendPolicy`.
 export const dividendPolicyEn = {
   "dvp.title": "Dividend policy",
+  "dvp.results": "Results",
   "dvp.description":
     "For one year's net income and next year's investment plan, compare this year's dividend and retained earnings under the residual dividend policy and a fixed payout ratio. Check every figure by hand.",
   "dvp.noJournal":

@@ -6,6 +6,7 @@ import { type ShareBasedPaymentKey, shareBasedPaymentEn } from "./share-based-pa
 
 export const shareBasedPaymentZh = {
   "sbp.title": "股份支付",
+  "sbp.results": "计算结果",
   "sbp.description":
     "以权益结算、只附服务期限条件的股票期权：按每年末的预计可行权人数算累计成本与当期费用，再做行权分录，每个数字都可以手算复核。",
   "sbp.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

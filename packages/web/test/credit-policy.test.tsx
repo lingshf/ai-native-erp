@@ -145,7 +145,7 @@ describe("FAMA-60 credit policy page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-25", [], en);
-    expect(screen.getByRole("heading", { name: en["cp.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["cp.results"], level: 3 })).toBeTruthy();
     expect(figures().at(-1)).toEqual([
       en["cp.resultRow"],
       "8,776,000.00",

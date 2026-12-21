@@ -95,7 +95,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <OptimalCashBalanceInputsCard state={state} language={language} t={t} />
       <section className="ocb-results" aria-labelledby="ocb-results">
         <div className="ocb-head">
-          <h3 id="ocb-results">{t("ocb.title")}</h3>
+          <h3 id="ocb-results">{t("ocb.results")}</h3>
           <InterpretButton
             key={company}
             target={{

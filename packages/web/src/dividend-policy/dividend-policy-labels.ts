@@ -6,6 +6,7 @@ import { type DividendPolicyKey, dividendPolicyEn } from "./dividend-policy-labe
 
 export const dividendPolicyZh = {
   "dvp.title": "股利政策",
+  "dvp.results": "计算结果",
   "dvp.description":
     "同一组本年净利润与下年投资计划，比较剩余股利政策与固定股利支付率政策下本年的股利与留存；每个数字都可以手算复核。",
   "dvp.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

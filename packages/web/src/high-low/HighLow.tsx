@@ -82,7 +82,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <HighLowInputsCard state={state} language={language} t={t} />
       <section className="hl-results" aria-labelledby="hl-results">
         <div className="hl-head">
-          <h3 id="hl-results">{t("hl.title")}</h3>
+          <h3 id="hl-results">{t("hl.results")}</h3>
           <InterpretButton
             key={company}
             target={{

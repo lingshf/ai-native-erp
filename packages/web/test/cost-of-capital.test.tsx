@@ -171,7 +171,7 @@ describe("FAMA-56 cost of capital page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-23", [], en);
-    expect(screen.getByRole("heading", { name: en["coc.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["coc.results"], level: 3 })).toBeTruthy();
     expect(estimates()[1]).toEqual([en["coc.ddmRow"], "11.00%", "8.40%"]);
     expect(summaryOf(en["coc.taxShield"])).toBe("0.60");
     expect(shown()).toContain(costOfCapitalPrinciple("en"));

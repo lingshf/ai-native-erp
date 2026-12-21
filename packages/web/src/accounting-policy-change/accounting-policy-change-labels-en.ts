@@ -3,6 +3,7 @@
 // `shell.accountingPolicyChange`.
 export const accountingPolicyChangeEn = {
   "apc.title": "Accounting policy change",
+  "apc.results": "Results",
   "apc.description":
     "An accounting policy changes from the start of this year (CAS 28): is it applied retrospectively or prospectively, and how does it change opening retained earnings and this year's profit? Check every figure by hand.",
   "apc.noJournal":

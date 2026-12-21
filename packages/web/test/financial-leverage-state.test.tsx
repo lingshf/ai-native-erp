@@ -66,7 +66,7 @@ const changes: [FinancialLeverageField, string][] = [
 describe("FAMA-65 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-27");
-    const head = screen.getByRole("heading", { name: zh["flv.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["flv.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读财务杠杆与无差别点");

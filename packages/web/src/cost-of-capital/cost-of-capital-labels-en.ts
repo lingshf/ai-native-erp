@@ -2,6 +2,7 @@
 // Chinese text is cost-of-capital-labels.ts; the entry adds only `shell.costOfCapital`.
 export const costOfCapitalEn = {
   "coc.title": "Weighted average cost of capital",
+  "coc.results": "Results",
   "coc.description":
     "Two estimates of the cost of equity, the CAPM and the dividend growth model, the after-tax cost of debt, and the WACC on each estimate with market-value weights; check every figure by hand.",
   "coc.noJournal":

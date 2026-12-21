@@ -256,7 +256,7 @@ describe("FAMA-69 accounting-policy-change page", () => {
 
   it("speaks English with the same figures and says Not computed", async () => {
     await open("?sample=FA-36", [], en);
-    expect(screen.getByRole("heading", { name: en["apc.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["apc.results"], level: 3 })).toBeTruthy();
     expect(effect(en)[0]).toEqual(rowsOf(en, ["175,000.00"])[0]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

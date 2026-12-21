@@ -95,7 +95,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <NonmonetaryExchangeInputsCard state={state} language={language} t={t} />
       <section className="ne-results" aria-labelledby="ne-results">
         <div className="ne-head">
-          <h3 id="ne-results">{t("ne.title")}</h3>
+          <h3 id="ne-results">{t("ne.results")}</h3>
           <InterpretButton
             key={company}
             target={{

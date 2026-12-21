@@ -2,6 +2,7 @@
 // Chinese text is product-pricing-labels.ts; the entry adds only `shell.productPricing`.
 export const productPricingEn = {
   "pp.title": "Product pricing",
+  "pp.results": "Results",
   "pp.description":
     "Three pricing references for one product: full-cost-plus, variable-cost-plus and target costing. Check every figure by hand.",
   "pp.noJournal":

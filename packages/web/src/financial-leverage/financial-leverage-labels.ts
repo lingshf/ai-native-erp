@@ -6,6 +6,7 @@ import { type FinancialLeverageKey, financialLeverageEn } from "./financial-leve
 
 export const financialLeverageZh = {
   "flv.title": "财务杠杆与每股收益无差别点",
+  "flv.results": "计算结果",
   "flv.description":
     "一家公司在两种筹资方案间选择：计算经营杠杆、财务杠杆与总杠杆系数和每股收益无差别点；每个数字都可以手算复核。",
   "flv.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

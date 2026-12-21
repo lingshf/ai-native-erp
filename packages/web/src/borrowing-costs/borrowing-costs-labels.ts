@@ -6,6 +6,7 @@ import { type BorrowingCostsKey, borrowingCostsEn } from "./borrowing-costs-labe
 
 export const borrowingCostsZh = {
   "bc.title": "借款费用资本化",
+  "bc.results": "计算结果",
   "bc.description":
     "按资本化期间与暂停月份，把专门借款利息减闲置资金收益、一般借款按资本化率计算的金额（以实际利息为限）计入资产成本，其余费用化，每个数字都可以手算复核。",
   "bc.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

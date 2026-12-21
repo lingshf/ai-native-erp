@@ -86,7 +86,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <LessorLeaseInputsCard state={state} language={language} t={t} />
       <section className="ll-results" aria-labelledby="ll-results">
         <div className="ll-head">
-          <h3 id="ll-results">{t("ll.title")}</h3>
+          <h3 id="ll-results">{t("ll.results")}</h3>
           <InterpretButton
             key={company}
             target={{

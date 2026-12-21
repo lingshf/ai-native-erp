@@ -200,7 +200,7 @@ describe("FAMA-54 investment-property page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-27", [], en);
-    expect(screen.getByRole("heading", { name: en["ip.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["ip.results"], level: 3 })).toBeTruthy();
     expect(yearOf(1, en)?.[0]).toBe("500,000.00");
     expect(shown()).toContain(en["ip.cumulative"]);
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the investment property");

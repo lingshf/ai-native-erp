@@ -203,7 +203,7 @@ describe("FAMA-58 share-based payment page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-29", [], en);
-    expect(screen.getByRole("heading", { name: en["sbp.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["sbp.results"], level: 3 })).toBeTruthy();
     expect(years().at(-1)).toEqual([en["sbp.total"], "—", "—", "302,400.00"]);
     expect(years()[0]?.[0]).toBe("Year 1");
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the share-based payment");

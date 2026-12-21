@@ -2,6 +2,7 @@
 // text is sales-mix-labels.ts; the entry adds only `shell.salesMix`.
 export const salesMixEn = {
   "sm.title": "Sales mix break-even",
+  "sm.results": "Results",
   "sm.description":
     "Treat several products sold in a fixed mix as one mix unit: its contribution W and price S give the break-even mix units, each product's units and the revenue, and those for a target profit; check every figure by hand.",
   "sm.noJournal":

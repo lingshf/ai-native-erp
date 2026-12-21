@@ -65,7 +65,7 @@ const changes: [HeldForSaleField, string][] = [
 describe("FAMA-64 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=FA-33");
-    const head = screen.getByRole("heading", { name: zh["hfs.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["hfs.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读持有待售资产");

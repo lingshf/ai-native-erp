@@ -2,6 +2,7 @@
 // Chinese text is credit-policy-labels.ts; the entry adds only `shell.creditPolicy`.
 export const creditPolicyEn = {
   "cp.title": "Credit policy decision",
+  "cp.results": "Results",
   "cp.description":
     "Each plan's contribution less the interest on receivables, bad debts, cash discounts and collection costs gives its pre-tax profit; the difference decides the credit policy. Check every figure by hand.",
   "cp.noJournal":

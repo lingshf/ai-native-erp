@@ -6,6 +6,7 @@ import { type SalesMixKey, salesMixEn } from "./sales-mix-labels-en.ts";
 
 export const salesMixZh = {
   "sm.title": "多产品本量利",
+  "sm.results": "计算结果",
   "sm.description":
     "把按固定销售组合销售的多种产品看作一个组合单位：由组合单位边际贡献 W 与售价 S 求保本的组合单位、各产品数量与销售额，以及实现目标利润所需的数量与销售额，每个数字都可以手算复核。",
   "sm.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

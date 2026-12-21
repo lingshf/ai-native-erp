@@ -9,6 +9,7 @@ import {
 
 export const economicValueAddedZh = {
   "eva.title": "经济增加值",
+  "eva.results": "计算结果",
   "eva.description":
     "净利润加回税后的利息与研究开发费用调整项得到税后净营业利润，再减去调整后资本的资本成本，得到经济增加值，每个数字都可以手算复核。",
   "eva.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",
