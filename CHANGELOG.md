@@ -6,7 +6,63 @@
 
 ## [Unreleased]
 
-`3085b5ab`（[#1153](https://github.com/lingshf/ai-native-erp/pull/1153)）之后尚无新的产品合并。
+`f11deef9`（[#1169](https://github.com/lingshf/ai-native-erp/pull/1169)）之后尚无新的产品合并。
+
+## [0.51.0] - 2026-12-21
+
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-21。**Demo 尚未运行**：RC 合并后对合并提交运行，结果另开文档 PR 补入。产品终点是 [#1169](https://github.com/lingshf/ai-native-erp/pull/1169)（`f11deef9`）；tag 目标是本版 release-docs 合并提交，其 `packages` 内容应与 `f11deef9` 相同（核对：`git diff --name-only f11deef9 <tag 目标> -- packages` 应无输出）。
+>
+> **版本号**：minor（0.50.0 → 0.51.0）：0.x 阶段，有新的用户可见功能（MA-32、MA-33、FA-37、FA-38），**没有数据库迁移**。
+>
+> **范围**：自 v0.50.0 RC 合并提交 `32192ce` 到 `4a01f686`：`git log --first-parent --oneline 32192ce..4a01f686` 共 14 个提交。产品与测试支持提交如下，其余只改文档（[#1157](https://github.com/lingshf/ai-native-erp/pull/1157)、[#1158](https://github.com/lingshf/ai-native-erp/pull/1158)、[#1161](https://github.com/lingshf/ai-native-erp/pull/1161)、[#1162](https://github.com/lingshf/ai-native-erp/pull/1162)、[#1163](https://github.com/lingshf/ai-native-erp/pull/1163)、[#1167](https://github.com/lingshf/ai-native-erp/pull/1167)），没有用户可见变化。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1156](https://github.com/lingshf/ai-native-erp/pull/1156) | FAMA-73 MA-32 企业价值评估；`FieldState` 重命名（D1299、D1302） | `14b82da` |
+> | [#1159](https://github.com/lingshf/ai-native-erp/pull/1159) | S76 ⑤ 带符号字段手机键盘，再覆盖 5 页（D1303） | `7c08f07` |
+> | [#1160](https://github.com/lingshf/ai-native-erp/pull/1160) | FA-37 职工薪酬（D1304） | `4817efd` |
+> | [#1164](https://github.com/lingshf/ai-native-erp/pull/1164) | 清理 companies.css 重复选择器（Backlog 17，D1307，无可见变化） | `ae95cb2` |
+> | [#1166](https://github.com/lingshf/ai-native-erp/pull/1166) | CI：受影响测试超过 380 个改走 5 个分片（B26，D1306） | `05bca2d` |
+> | [#1168](https://github.com/lingshf/ai-native-erp/pull/1168) | FAMA-76 MA-33 产品定价（D1310） | `c4a95ba` |
+> | [#1169](https://github.com/lingshf/ai-native-erp/pull/1169) | FAMA-75 FA-38 出租人租赁（D1309） | `f11deef9` |
+> | [#1165](https://github.com/lingshf/ai-native-erp/pull/1165) | S76 ⑦ 分片权重重标（B29，D1308，仅 CI 工具） | `4a01f686` |
+>
+> **迁移与依赖**：**没有数据库迁移**（核对：`git diff --name-only 3085b5ab 4a01f686 -- packages/infra/migrations package.json package-lock.json` 无输出）。
+
+### Added（用户可见）
+
+- **企业价值评估 MA-32**（FAMA-73，[#1156](https://github.com/lingshf/ai-native-erp/pull/1156)，D1299）：管理会计 → 预算与规划，在“股票价值评估”之后（`#/management/enterprise-valuation`）。输入前三年实体现金流量 F1–F3、加权平均资本成本 w%、永续增长率 g% 与净债务 ND；9 行结果表与两句论断；g 不低于 w 时只显示“不适用”。只在浏览器里算，不读账簿、不生成凭证；✦ 解读范围 `enterpriseValuation`。样例 MA-32：预测期现金流量现值 1,725.01、终值 16,800.00、终值现值 12,622.09、企业价值 14,347.10、股权价值 11,347.10。
+- **产品定价 MA-33**（FAMA-76，[#1168](https://github.com/lingshf/ai-native-erp/pull/1168)，D1310）：管理会计 → 短期经营决策，在“产品组合”之后（`#/management/product-pricing`）。输入单位成本（DM、DL、VOH、FOH、Q）、成本加成 m1、m2 与目标成本 TP、tm；结果为完全成本加成价格、变动成本加成价格与目标成本、成本差距，外加两句论断；销售和管理费用不计入单位成本（教学简化，页面写明）。只在浏览器里算；✦ 范围 `productPricing`。样例 MA-33：单位制造成本 140.00、完全成本加成价 182.00、变动成本加成价 170.00、目标成本 131.25、成本差距 8.75。
+- **职工薪酬 FA-37**（FAMA-74，[#1160](https://github.com/lingshf/ai-native-erp/pull/1160)，D1304）：财务会计专题新增“职工薪酬”组，教学样例为分录走查（月度工资计提、发放，调整分录 A1 累积带薪缺勤 4,800 与 A2 辞退福利 30,000）。“一键生成教学样例公司”现在生成 **4** 家公司，TBnn+3 为 FA-37；公司页说明不再写公司数。过账后的 A1 可用已有 ✦ AI-14 解读。
+- **出租人租赁 FA-38**（FAMA-75，[#1169](https://github.com/lingshf/ai-native-erp/pull/1169)，D1309）：财务会计专题 → 资产，在“持有待售资产”之后（`#/lessor-lease`），与承租人页 FA-14 对应。输入每期租金、租赁期、内含利率、未担保余值与使用寿命，按“租赁期 ≥ 使用寿命 75%”与“收款额现值 ≥ 公允价值 90%”两条标准分类：融资租赁显示租赁投资总额、净额、未实现融资收益和逐期利息收入表（最多 60 行）；经营租赁显示每期租金收入。租赁期长于使用寿命时先要求改输入。只在浏览器里算；✦ 范围 `lessorLease`。样例 FA-38：收款额现值 421,236.38、租赁投资净额 436,181.54、总额 520,000.00、未实现融资收益 83,818.46。
+- **计数**：教学样例目录 67 → 71 行；✦ 范围 92 → 95；导航 88 → 91；MA 组 17 → 18（MA-32 新增一组，MA-33 并入“短期经营决策”）；FA-38 并入“租赁”组，FA-37 新增“职工薪酬”组。数字来自 PR 正文（[#1156](https://github.com/lingshf/ai-native-erp/pull/1156)、[#1160](https://github.com/lingshf/ai-native-erp/pull/1160)、[#1168](https://github.com/lingshf/ai-native-erp/pull/1168)、[#1169](https://github.com/lingshf/ai-native-erp/pull/1169)），并在 Demo 场景 110 由页面计数核对，不是我方重新测量。
+
+### Changed
+
+- **带符号字段键盘**（S76 ⑤，[#1159](https://github.com/lingshf/ai-native-erp/pull/1159)，D1303）：业务事件数量、资本预算现金流量、保留或放弃、投资中心、EVA 5 个页面的带符号字段在手机上可输入负号（与 v0.50.0 的 6 页合计 11 页）。
+
+### 流程（无用户可见变化）
+
+- [#1164](https://github.com/lingshf/ai-native-erp/pull/1164)（D1307）清理 `companies.css` 的重复选择器，不改外观；[#1156](https://github.com/lingshf/ai-native-erp/pull/1156) 把 `FieldState` 重命名（D1302），仍是纯重构。
+- [#1166](https://github.com/lingshf/ai-native-erp/pull/1166)（B26，D1306）：受影响测试文件超过 380 个时，PR 的 `plan` 改走 5 个并行分片（常量 `AFFECTED_SHARD_THRESHOLD`），取代 D1291 的做法；`plan` 摘要新增受影响文件数。
+- [#1165](https://github.com/lingshf/ai-native-erp/pull/1165)（B29，D1308）重标 `scripts/test-shard-weights.json` 的 5 个键，两次样本取均值；键不增不减。
+- 其余为文档：S75 评审与回顾、S76 任务书与决策（D1297–D1304）、S77 任务书与决策（D1305–D1310）、v0.50.0 Demo 证据（[#1161](https://github.com/lingshf/ai-native-erp/pull/1161)）。
+
+### 已知限制
+
+- MA-32、MA-33、FA-38 只在浏览器里计算，不读账簿、不生成凭证。
+- MA-33 不把销售和管理费用计入单位成本（教学简化）；FA-38 不涉及期初收款、初始直接费用、担保余值、可变租赁付款额、购买选择权与其他分类标准。
+- 本版 Demo 尚未运行；场景与截图在 RC 合并后补入。
+
+### 破坏性变化 / 升级影响
+
+0.x 阶段 minor 版本可含不兼容变更。
+
+- **数据库**：无迁移，升级不改库结构。
+- **`ai-interpret`**：请求联合类型新增 `enterpriseValuation`、`productPricing`、`lessorLease`；对联合做穷尽匹配的调用方须补上。
+- **路由**：`/management/enterprise-valuation`、`/management/product-pricing`、`/lessor-lease`。
+- **包导出**：`@erp/core` 新增 9 个子路径：`./contracts/enterprise-valuation`、`product-pricing`、`lessor-lease` 及各自的 `-claims`、`-schema`（`git diff 3085b5ab 4a01f686 -- packages/core/package.json` 已核对）。
+- **教学样例公司**：“一键生成”由 3 家变 4 家，依赖公司数量的脚本或测试须调整。
 
 ## [0.50.0] - 2026-12-20
 
