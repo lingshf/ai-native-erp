@@ -8,6 +8,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
+import { firstFieldReason } from "../management/calculator-page.ts";
 import { businessKey, fieldCodes } from "./accounting-policy-change-form.ts";
 import { AccountingPolicyChangeInputsCard } from "./accounting-policy-change-inputs.tsx";
 import {
@@ -65,21 +66,7 @@ function blockedReason(
 ) {
   if (panel.pending) return t("apc.pending");
   if (state.result) return undefined;
-  return firstFieldReason(state, t);
-}
-
-/**
- * D1280 ②: name the first marked field in Tab order, else the first empty one. With no result the
- * core always reports a field, so `codes` is never empty here.
- */
-function firstFieldReason(
-  { codes, issues }: AccountingPolicyChangeState,
-  t: AccountingPolicyChangeText,
-) {
-  const [marked] = issues.keys();
-  if (marked) return t("apc.fixField", { field: t(`apc.${marked}`) });
-  const [missing] = codes.keys();
-  return t("apc.missingField", { field: t(`apc.${missing}`) });
+  return firstFieldReason(state, t, "apc");
 }
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */

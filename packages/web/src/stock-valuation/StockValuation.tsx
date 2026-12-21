@@ -8,6 +8,7 @@ import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
+import { firstFieldReason } from "../management/calculator-page.ts";
 import { businessKey, fieldCodes } from "./stock-valuation-form.ts";
 import { StockValuationInputsCard } from "./stock-valuation-inputs.tsx";
 import { type StockValuationText, stockValuationPageText } from "./stock-valuation-labels.ts";
@@ -52,19 +53,7 @@ function blockedReason(state: StockValuationState, panel: PanelState, t: StockVa
   if (panel.pending) return t("sv.pending");
   if (state.result) return undefined;
   if (state.rules) return t("sv.outOfScope");
-  return firstFieldReason(state, t);
-}
-
-/**
- * D1280 ②: name the first marked field in Tab order, else the first empty one. With no result the
- * core always reports a field, so `codes` is never empty here. The fourth copy, after the
- * policy-change, FX-translation and bond pages; Backlog 24 extracts it.
- */
-function firstFieldReason({ codes, issues }: StockValuationState, t: StockValuationText) {
-  const [marked] = issues.keys();
-  if (marked) return t("sv.fixField", { field: t(`sv.${marked}`) });
-  const [missing] = codes.keys();
-  return t("sv.missingField", { field: t(`sv.${missing}`) });
+  return firstFieldReason(state, t, "sv");
 }
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */

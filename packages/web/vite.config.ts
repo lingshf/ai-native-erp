@@ -10,7 +10,10 @@ const reactRouter = createRequire(import.meta.url)
   .replace(/package\.json$/, "dist/production/index.mjs");
 
 export default defineConfig(({ command, isSsrBuild }) => ({
-  plugins: [copyPerImporter(["src/ui/use-focus-after-change.ts"]), react()],
+  plugins: [
+    copyPerImporter(["src/ui/use-focus-after-change.ts", "src/management/calculator-page.ts"]),
+    react(),
+  ],
   server: {
     host: "127.0.0.1",
     port: 5173,

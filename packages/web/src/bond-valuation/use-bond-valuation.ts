@@ -1,6 +1,5 @@
 import type { BondValuationField } from "@erp/core/contracts/bond-valuation";
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSampleDeepLink } from "../management/calculator-page.ts";
 import { emptyForm, issuesByField, ma30Form } from "./bond-valuation-form.ts";
 
 const SAMPLE = "MA-30";
@@ -12,14 +11,8 @@ const SAMPLE = "MA-30";
  * figures, undefined while a field is empty or wrong; there is no whole-set rule.
  */
 export function useBondValuation() {
-  const [params, setParams] = useSearchParams();
   // FAMA-09 (D880), FLAKE-15 (D951): the deep link `?sample=MA-30` is the first state.
-  const [form, setForm] = useState(() => (params.get("sample") === SAMPLE ? ma30Form : emptyForm));
-  useEffect(() => {
-    if (params.get("sample") !== SAMPLE) return;
-    params.delete("sample");
-    setParams(params, { replace: true });
-  }, [params, setParams]);
+  const [form, setForm] = useSampleDeepLink(SAMPLE, ma30Form, emptyForm);
   const { calculated, codes, issues } = issuesByField(form);
   return {
     form,
