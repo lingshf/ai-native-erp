@@ -10,7 +10,7 @@
 // with an ellipsis while the select keeps its name and a title with the full company. S73 ④a (b3):
 // at 390 px the page does not overflow sideways (overlay scrollbars here; classic ones in the PR).
 // D1279: up to 760 px the preference values stay whole and the company is ellipsized; up to 679 px
-// (D1281) the bar has two rows (96 px), on every page, with the ✦ panel and sticky sidebar below it.
+// (D1281) the bar has two rows (96 px), on every page, with the ✦ panel below it; D1301: nav scrolls.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -269,7 +269,7 @@ test.each(longCases)(
   90_000,
 );
 
-test("390 px (zh): the ✦ panel and the sticky sidebar start below the two-row app bar", async () => {
+test("390 px (zh): the ✦ panel is below the two-row app bar, the sidebar scrolls away", async () => {
   const kase: Case = { sample: "FA-5", language: "zh", theme: "red", widths: [390] };
   await runCase(options("appbar-two-rows-panel", "zh", "red"), async (page, t) => {
     await page.setViewportSize({ width: 390, height: 900 });
@@ -278,8 +278,8 @@ test("390 px (zh): the ✦ panel and the sticky sidebar start below the two-row 
     await expectNamedInOrder(page, t, "zh", "closed", "FA-5 zh 390 px");
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const top = (element: Element) => element.getBoundingClientRect().top;
-    const sidebar = await page.locator(".sidebar").evaluate(top);
-    assert.ok(Math.abs(sidebar - 96) < 0.5, `the scrolled sidebar (top ${sidebar}) sticks at 96`);
+    const nav = await page.locator(".sidebar").boundingBox();
+    assert.ok(nav && nav.y + nav.height <= 96, `the sidebar ${JSON.stringify(nav)} scrolls away`);
     await openPanel(page, kase);
     const panel = interpretPanel(page, "zh");
     await expectPanelChrome(panel, "FA-5 zh 390 px, panel open");

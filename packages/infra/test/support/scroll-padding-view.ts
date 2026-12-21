@@ -44,7 +44,39 @@ export async function tuckUnderAppbar(page: Page, target: Locator, name: string)
   assert.ok(Math.abs(top) <= 1, `${name}: the target's top is ${top} after scrolling, not 0`);
 }
 
-/** D1284 ⑦ (s3′, s4): no sticky or fixed element except `target`'s ancestors intersects it. */
+/**
+ * D1284 (s4, s7, s8): scrollIntoView({ block: "start" }) stops `target` at the app bar. Reviewer
+ * N2: first checks the page can scroll far enough that the browser's max scroll cannot clamp it.
+ */
+export async function scrollToAppbar(page: Page, target: Locator, name: string) {
+  const appbar = await appbarHeight(page);
+  const room = await target.evaluate((element, inset) => {
+    const top = element.getBoundingClientRect().top + scrollY;
+    return document.documentElement.scrollHeight - innerHeight - (top - inset);
+  }, appbar);
+  assert.ok(room >= 0, `${name}: the target cannot scroll to the app bar (room ${room})`);
+  await target.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  const top = await topOf(target);
+  assert.ok(Math.abs(top - appbar) <= 1, `${name}: target top ${top}, app bar ${appbar}`);
+}
+
+/** D1301: the sidebar's computed `position` — static up to 760 px, sticky from 761 px. */
+export async function expectSidebarPosition(page: Page, expected: string, name: string) {
+  const position = await page.locator(".sidebar").evaluate((element) => {
+    return getComputedStyle(element).position;
+  });
+  assert.equal(position, expected, `${name}: sidebar position`);
+}
+
+/** D1286 evidence, recorded only: the nav band's height at this width. */
+export async function logNavBand(page: Page, name: string) {
+  const height = await page.locator(".sidebar").evaluate((element) => {
+    return element.getBoundingClientRect().height;
+  });
+  console.info(`scroll-padding ${name}: nav band ${height} px`);
+}
+
+/** D1284 ⑦, D1301: no sticky or fixed element except `target`'s ancestors intersects it. */
 export async function expectUnobscured(target: Locator, name: string) {
   const covering = await target.evaluate((element) => {
     const box = element.getBoundingClientRect();
@@ -61,7 +93,7 @@ export async function expectUnobscured(target: Locator, name: string) {
   assert.deepEqual(covering, [], `${name}: covered by a sticky or fixed element`);
 }
 
-/** Backlog 23 evidence: where `selector` lands against the sticky nav strip (`.sidebar`). */
+/** D1284 evidence: where `selector` lands against the nav (`.sidebar`). */
 export async function logNavGap(page: Page, selector: string, name: string) {
   const [target, nav] = await page.evaluate(
     (s) => [s, ".sidebar"].map((one) => document.querySelector(one)?.getBoundingClientRect()),

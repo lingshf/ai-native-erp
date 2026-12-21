@@ -1073,7 +1073,7 @@
   "packages/web/test/funding-need-forecast-loading.test.tsx": 2861,
   "packages/web/test/funding-need-forecast-races.test.tsx": 1669,
   "packages/web/test/funding-need-forecast-state.test.tsx": 3048,
-  "packages/infra/test/http/scroll-padding-gui.slow.test.ts": 6203,
+  "packages/infra/test/http/scroll-padding-gui.slow.test.ts": 10732,
   "packages/web/test/bond-valuation.test.tsx": 764,
   "packages/web/test/bond-valuation-fields.test.tsx": 1038,
   "packages/web/test/bond-valuation-claims.test.tsx": 2449,
