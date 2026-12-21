@@ -1,6 +1,6 @@
 # FAMA-51 高低点法成本分解计算器（MA-21）
 
-- S63 第 ② 项（[S63](S63.md#有序-backlogd1163)），设计决定 D1166（PO 提议，待评审）。
+- S63 第 ② 项（[S63](S63.md#有序-backlogd1163)），设计决定 D1166（TL 已批准）。
 - 基线：main `9be9f4f`。S63 内只有本项碰教材共享面；与 [AUDIT-13](AUDIT-13-d990-claim-preserving-search.md)、[AI-31](AI-31-trade-master-interpret.md) 无合并顺序，合并前 rebase 到最新 main（共用文件见“冲突域”）。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 只计算，不过账，不加迁移（D685）。独立 QA：**需要**（新页面、新样例、新解读范围）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FAMA-51-high-low.md` @ `<main 上的提交>`”（规则 22）。

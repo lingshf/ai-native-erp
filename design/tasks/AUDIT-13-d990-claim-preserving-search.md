@@ -1,6 +1,6 @@
 # AUDIT-13 D990 保留论断的随机搜索守护，并修 FA-8 与 FA-11 的英文超限
 
-- S63 第 ① 项（[S63](S63.md#有序-backlogd1163)），设计决定 D1165（PO 提议，待评审）。
+- S63 第 ① 项（[S63](S63.md#有序-backlogd1163)），设计决定 D1165（TL 已批准）。
 - 基线：main `9be9f4f`。与 FAMA-51、AI-31 无合并顺序；三项只在 `scripts/test-shard-weights.json` 和登记表上共用（见“冲突域”），合并前 rebase 到最新 main。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 只改测试支持代码与两个演示回答文件的英文句子；不加迁移，不改契约、页面与 Copilot 出站。独立 QA：**需要**（✦ 演示回答对用户可见）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/AUDIT-13-d990-claim-preserving-search.md` @ `<main 上的提交>`”（规则 22）。

@@ -1,6 +1,6 @@
 # AUDIT-04 计算器 ✦ 范围“前提不存在”论断盘点（只交清单）
 
-- S62 第 ② 项（[S62](S62.md#有序-backlogd1146)），设计决定 D1150（PO 提议，待评审）。
+- S62 第 ② 项（[S62](S62.md#有序-backlogd1146)），设计决定 D1150（TL 已批准）。
 - 基线：main `c9970e3`。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时重核，不符时停下报 PO。
 - **只交清单**：不改 `packages/`、`scripts/`，不改测试，不加迁移，bundle 全部 ±0。独立 QA：**需要**（按清单抽查复现，见验收 5）。
 - 与 [FAMA-50](FAMA-50-borrowing-costs.md)、FA-19-FIX（[D1148](S62.md#fa-19-fix-设计d1148)）无合并顺序；合并前 rebase 到最新 main，并按下文“所核对的 revision”重放检索。

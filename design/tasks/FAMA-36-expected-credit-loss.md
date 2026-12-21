@@ -1,6 +1,6 @@
 # FAMA-36 第十九批教学样例：债权投资三阶段减值（FA-18，S53）
 
-- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第四片 FIN-4（D1054）。本文设计 D1070（PO 提议，待评审）。排入 [S53](S53.md) 第 ① 项，甲线。
+- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第四片 FIN-4（D1054）。本文设计 D1070（TL 已批准）。排入 [S53](S53.md) 第 ① 项，甲线。
 - 基线：main `2eb1285`（S52 全部合并）。“现状”表的计数（样例 32 → 33；范围 46 → 47）是该基线上的实测值。开工时在当时的 main 上重新 grep，与本表不符时以实际为准，并在 PR 正文写明。
 - 不加迁移。实现中发现需要迁移或索引，停下报 PO 与 TL（D685）。
 - 数据规则同 FAMA §1：样例全部自编，只记来源类型与教材章名。

@@ -1,6 +1,6 @@
 # FAMA-46 每股收益（基本 / 稀释）计算器（FA-23）
 
-- S60 第 ② 项（[S60](S60.md#有序-backlogd1132)），设计决定 D1135（PO 提议，待评审）。
+- S60 第 ② 项（[S60](S60.md#有序-backlogd1132)），设计决定 D1135（TL 已批准）。
 - 基线：main `181f40c`；教材共享面在 [FAMA-45](FAMA-45-textbook-capacity.md) 合并后 rebase。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 只计算，不过账，不加迁移（D685）。独立 QA：**需要**（新页面、新样例、新解读范围）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FAMA-46-earnings-per-share.md` @ `<main 上的提交>`”（规则 22）。

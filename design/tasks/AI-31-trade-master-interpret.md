@@ -1,6 +1,6 @@
 # AI-31 贸易主数据解读（`/trade` 行内 ✦）
 
-- S63 第 ③ 项（[S63](S63.md#有序-backlogd1163)），设计决定 D1167（PO 提议，待评审）。
+- S63 第 ③ 项（[S63](S63.md#有序-backlogd1163)），设计决定 D1167（TL 已批准）。
 - 基线：main `9be9f4f`（解读范围 66：`git show 9be9f4f:packages/core/src/contracts/ai-interpret.ts | grep -c 'kind: z.literal('`）。与 [AUDIT-13](AUDIT-13-d990-claim-preserving-search.md)、[FAMA-51](FAMA-51-high-low.md) 无合并顺序，合并前 rebase 到最新 main。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 只读，不加迁移，不改仓储、SQL、过账与校验；实现中发现需要，停下报 PO 与 TL（D685）。独立 QA：**需要**（新增解读范围与界面入口）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/AI-31-trade-master-interpret.md` @ `<main 上的提交>`”（规则 22）。

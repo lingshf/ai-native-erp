@@ -1327,9 +1327,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:409](tasks/UI-23-site-and-nav-icons.md) |
 | D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:266](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:408](tasks/UI-23-site-and-nav-icons.md) |
 | D1297 | 表 | S76 目标、范围与顺序（TL 已裁定 | [design/tasks/S76.md:265](tasks/S76.md) |
-| D1298 | 表 | S76 ①a MA 计算器骨架 helper（PO 提议，待评审）：<br>① 新模块 `packages/web/sr`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:264](tasks/S76.md) |
-| D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:263](tasks/S76.md) |
-| D1300 | 表 | ② FA-37 职工薪酬的范围（PO 提议，待评审）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例… | [design/tasks/S76.md:262](tasks/S76.md) |
+| D1298 | 表 | S76 ①a MA 计算器骨架 helper（TL 已批准）：<br>① 新模块 `packages/web/src/m`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:264](tasks/S76.md) |
+| D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（TL 已批准）：<br>① **范围**：实体现金流量折现模型，… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:263](tasks/S76.md) |
+| D1300 | 表 | ② FA-37 职工薪酬的范围（TL 已批准）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例之后 | [design/tasks/S76.md:262](tasks/S76.md) |
 | D1301 | 表 | S76 ④ 窄屏导航带不再粘顶（Backlog 23）：<br>① ≤ 760 px 时 `.sidebar` 改为 ``… | [design/tasks/S76-narrow-nav-band.md:158](tasks/S76-narrow-nav-band.md) |
 | D1302 | 表 | FAMA-73 实现中的“不改”例外（TL 授权，PO 记录）：#1156 评审 N1 后，`packages/web/`… | [design/tasks/FAMA-73-enterprise-valuation.md:413](tasks/FAMA-73-enterprise-valuation.md) |
 | D1303 | 表 | S76 ⑤ 剩余 5 页有符号字段手机键盘（Backlog 25）：① 范围为 S75 ⑤ 清扫的 #7–#11：业务事… | [design/tasks/S76-signed-inputmode-rest.md:145](tasks/S76-signed-inputmode-rest.md) |
@@ -1338,8 +1338,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1306 | 表 | S76 ③ PR CI 的 Affected tests 超时（Backlog 26）：① 采用修法 (a)：`plan`… | [design/tasks/S76-affected-tests-timeout.md:123](tasks/S76-affected-tests-timeout.md) |
 | D1307 | 表 | S76 ⑥ 公司页 CSS 重复选择器（Backlog 17）：① PO 提议本 Sprint 排入，**改变 D129… | [design/tasks/S76-companies-css-duplicates.md:92](tasks/S76-companies-css-duplicates.md) |
 | D1308 | 表 | S76 ⑦ 分片权重重标（Backlog 29，TL 提出）：① 按 Full 50764510944（Tested c… | [design/tasks/S76-shard-weights-recalibration.md:83](tasks/S76-shard-weights-recalibration.md) |
-| D1309 | 表 | FAMA-75 FA-38 出租人租赁（S77 ①）（PO 提议，待评审）：<br>① **范围**：出租人对期末等额收… | [design/tasks/FAMA-75-lessor-lease.md:416](tasks/FAMA-75-lessor-lease.md) |
-| D1310 | 表 | FAMA-76 MA-33 产品定价（S77 ②）（PO 提议，待评审）：<br>① **范围**：一种产品的完全成本加… | [design/tasks/FAMA-76-product-pricing.md:395](tasks/FAMA-76-product-pricing.md) |
+| D1309 | 表 | FAMA-75 FA-38 出租人租赁（S77 ①）（TL 已批准）：<br>① **范围**：出租人对期末等额收租的租… | [design/tasks/FAMA-75-lessor-lease.md:416](tasks/FAMA-75-lessor-lease.md) |
+| D1310 | 表 | FAMA-76 MA-33 产品定价（S77 ②）（TL 已批准）：<br>① **范围**：一种产品的完全成本加成、变… | [design/tasks/FAMA-76-product-pricing.md:395](tasks/FAMA-76-product-pricing.md) |
 | D1311 | 表 | FAMA-77 MA-34 租赁或购买决策（S78 ①）（TL 已批准 | [design/tasks/FAMA-77-lease-or-buy.md:417](tasks/FAMA-77-lease-or-buy.md) |
 | D1312 | 表 | FAMA-78 MA-35 期权价值评估：单期二叉树（S78 ②）（TL 已批准 | [design/tasks/FAMA-78-option-valuation.md:369](tasks/FAMA-78-option-valuation.md) |
 | D1313 | 表 | B30 计算器结果区标题（S78 ③）（TL 已批准 | [design/tasks/B30-results-heading.md:126](tasks/B30-results-heading.md) |

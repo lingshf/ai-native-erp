@@ -1,6 +1,6 @@
 # FAMA-34 第十七批教学样例：其他债权投资（FVOCI 债务工具，FA-16，S51）
 
-- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第二片 FIN-2（D1054），本文设计 D1059（PO 提议，待评审）。排入 [S51](S51.md) 第 ① 项，甲线；首屏预算见 S51 D1058（TL 已裁定）。
+- 来源：[FIN-SCOPE](FIN-SCOPE-financial-instruments.md) 第二片 FIN-2（D1054），本文设计 D1059（TL 已批准）。排入 [S51](S51.md) 第 ① 项，甲线；首屏预算见 S51 D1058（TL 已裁定）。
 - 基线：main `51f014c`（FAMA-33 #803、GL-COST-02 #805 已合并）。“现状”表的计数（30 → 31、43 → 44）是该基线上的实测值。开工时在当时的 main 上重新 grep，与本表不符时以实际为准，并在 PR 正文写明。
 - 不加迁移；实现中发现需要迁移或索引，停下报 PO 与 TL（D685）。
 - 数据规则同 FAMA §1：样例全部自编，只记来源类型与教材章名。

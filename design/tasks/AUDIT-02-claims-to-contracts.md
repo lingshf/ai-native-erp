@@ -1,6 +1,6 @@
 # AUDIT-02 后续 1：论断判定移到 contracts 层（FA-23、MA-19、MA-9、MA-12、MA-14）
 
-- 来源：[AUDIT-01 清单](AUDIT-01-inventory.md) 第 4 节“后续 1”（#887，main `88b49f09`）。设计决定 D1144（PO 提议，待评审）。
+- 来源：[AUDIT-01 清单](AUDIT-01-inventory.md) 第 4 节“后续 1”（#887，main `88b49f09`）。设计决定 D1144（TL 已批准）。
 - 排序：先于 [AUDIT-03](AUDIT-03-claims-unify-fa.md)。本任务立下“判定函数放 contracts 层、页面与 ✦ 共用”的做法，AUDIT-03 照做。
 - 基线：main `88b49f09`。下文 `path:line` 都在这个提交上核对过；前缀 `web/`、`core/`、`infra/` 分别指 `packages/web/src/`、`packages/core/src/`、`packages/infra/src/`。
 
