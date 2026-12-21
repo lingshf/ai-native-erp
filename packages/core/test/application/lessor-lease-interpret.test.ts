@@ -191,11 +191,11 @@ describe("FA-38 interpret scope (D1309)", () => {
 });
 
 describe("FA-38 request-scope wiring (D1309)", () => {
-  it("the registry's lessorLease entry is this scope, right after enterpriseValuation", () => {
+  it("the registry's lessorLease entry is this scope, right after productPricing", () => {
     expect(interpretScopes.lessorLease).toBe(lessorLeaseScope);
     expect(checkedInterpretRequest(request(fa38.inputs) as never)).toBe(lessorLeaseScope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("lessorLease")).toBe(kinds.indexOf("enterpriseValuation") + 1);
+    expect(kinds.indexOf("lessorLease")).toBe(kinds.indexOf("productPricing") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
