@@ -56,6 +56,7 @@ import { productPricingInstructions } from "./product-pricing.ts";
 import { lessorLeaseInstructions } from "./lessor-lease.ts";
 import { leaseOrBuyInstructions } from "./lease-or-buy.ts";
 import { optionValuationInstructions } from "./option-valuation.ts";
+import { businessCombinationInstructions } from "./business-combination.ts";
 import { sustainableGrowthInstructions } from "./sustainable-growth.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
@@ -126,6 +127,7 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     lessorLease: joined(lessorLeaseInstructions),
     leaseOrBuy: joined(leaseOrBuyInstructions),
     optionValuation: joined(optionValuationInstructions),
+    businessCombination: joined(businessCombinationInstructions),
     sustainableGrowth: joined(sustainableGrowthInstructions),
   };
 }

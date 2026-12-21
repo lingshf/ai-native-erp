@@ -211,7 +211,7 @@
 
 ### 入口、状态与键盘（规则 5、11、13、20、24、26、28）
 
-- **页面** `web/src/business-combination/BusinessCombination.tsx`（文件拆分照 `web/src/lessor-lease/`：`-form`、`-inputs`、`-result`、`-labels`、`-labels-en`、`use-business-combination`、`.css`；分录表另立 `business-combination-entries.tsx`）。结果区标题用 `bcm.results`“计算结果” / “Results”，`id="bcm-results"`（D1313 ②：`-results` 之前的部分 `bcm` 是单个词、不含连字符，`packages/web/test/results-heading.test.ts:31` 的守护测试才会检查其键与文字）。结果区：
+- **页面** `web/src/business-combination/BusinessCombination.tsx`（文件拆分照 `web/src/lessor-lease/`：`-form`、`-inputs`、`-result`、`-labels`、`-labels-en`、`use-business-combination`、`.css`；分录表另立 `business-combination-entries.tsx`）。结果区标题用 `bcm.results`“计算结果” / “Results”，`id="bcm-results"`（D1313 ②：`-results` 之前的部分 `bcm` 是单个词、不含连字符，`packages/web/test/results-heading.test.ts:28`–`:29` 的守护测试才会检查其键与文字）。结果区：
   1. **非同一控制**：表“合并成本与商誉” / “Cost and goodwill”（项目 / 值），5 行：合并成本 / Combination cost（C）；可辨认净资产公允价值份额 / Share of identifiable net assets at fair value（SF）；商誉 / Goodwill（GW）；计入营业外收入 / Non-operating income（BG）；少数股东权益 / Non-controlling interest（NCI）。
   2. **同一控制**：表“初始投资成本与差额” / “Initial cost and difference”，6 行：初始投资成本 / Initial investment cost（SB）；支付的对价 / Consideration paid（C）；差额 / Difference（D）；冲减资本公积（股本溢价） / Reduces share premium（KR）；冲减留存收益 / Reduces retained earnings（RE）；计入资本公积（股本溢价） / Added to share premium（KA）。
   3. 表“合并日分录（只显示，不过账）” / “Entry on the combination date (display only, not posted)”，3 列：借 / 贷（Dr / Cr）、科目 / Account、金额 / Amount；行按“计算”节分录表。

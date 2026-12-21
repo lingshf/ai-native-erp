@@ -111,6 +111,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-79 (D1315): appended after equity-method.
+  [
+    "/business-combination",
+    "/business-combination",
+    "../src/business-combination/BusinessCombination.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-31 (D1046): appended after equity-method.
   [
     "/consolidation-elimination",
@@ -692,6 +700,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
   ],
   ["shell.nav.topics", "shell.nav.instruments", "shell.bondPayable", "/bond-payable", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.equityMethod", "/equity-method", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.businessCombination",
+    "/business-combination",
+    false,
+  ],
   [
     "shell.nav.topics",
     "shell.nav.instruments",

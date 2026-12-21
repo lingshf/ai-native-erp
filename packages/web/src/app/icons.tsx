@@ -84,6 +84,7 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/bond-payable":
     "M4.5 4H13.5A1.5 1.5 0 0 1 15 5.5V12.5A1.5 1.5 0 0 1 13.5 14H4.5A1.5 1.5 0 0 1 3 12.5V5.5A1.5 1.5 0 0 1 4.5 4ZM6 7.5L11 7.5M6 10.5L9 10.5M18 10v5.5a3 3 0 0 1-3 3H9M11 16L8.5 18.5L11 21", // 债券加转换箭头
   "/equity-method": "M3 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM9 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z", // 两圆相交
+  "/business-combination": "M3 4h5v5H3ZM3 15h5v5H3ZM14 8h7v8h-7ZM8 6.5L14 10M8 17.5L14 14", // 两家并入一家
   "/consolidation-elimination":
     "M10 3H14A1 1 0 0 1 15 4V7A1 1 0 0 1 14 8H10A1 1 0 0 1 9 7V4A1 1 0 0 1 10 3ZM4 16H8A1 1 0 0 1 9 17V20A1 1 0 0 1 8 21H4A1 1 0 0 1 3 20V17A1 1 0 0 1 4 16ZM16 16H20A1 1 0 0 1 21 17V20A1 1 0 0 1 20 21H16A1 1 0 0 1 15 20V17A1 1 0 0 1 16 16ZM12 8L12 12M6 16v-4h12v4", // 母子公司结构
   "/fx-statement-translation":

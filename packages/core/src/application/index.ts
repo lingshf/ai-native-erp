@@ -154,6 +154,7 @@ export * from "./product-pricing.ts";
 export * from "./lessor-lease.ts";
 export * from "./lease-or-buy.ts";
 export * from "./option-valuation.ts";
+export * from "./business-combination.ts";
 export * from "./sustainable-growth.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";

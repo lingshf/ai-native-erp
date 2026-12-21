@@ -643,4 +643,21 @@ export {
 } from "./fa38-lessor-lease.ts";
 export { fa38Contrasts } from "./fa38-lessor-lease-contrasts.ts";
 export { fa38Figures } from "./figures-fa38.ts";
+export type * from "./business-combination-types.ts";
+export {
+  type Fa39Change,
+  type Fa39CommonFigures,
+  type Fa39NonCommonFigures,
+  fa39BusinessCombination,
+  fa39Common,
+  fa39Contrast,
+  fa39Credit,
+  fa39Debit,
+  fa39FieldErrors,
+  fa39Inputs,
+  fa39NonCommon,
+  withFa39,
+} from "./fa39-business-combination.ts";
+export { fa39Contrasts } from "./fa39-business-combination-contrasts.ts";
+export { fa39Figures } from "./figures-fa39.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

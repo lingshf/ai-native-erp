@@ -63,6 +63,7 @@ import { productPricingAnswerCases } from "./demo-answer-cases-product-pricing.t
 import { lessorLeaseAnswerCases } from "./demo-answer-cases-lessor-lease.ts";
 import { leaseOrBuyAnswerCases } from "./demo-answer-cases-lease-or-buy.ts";
 import { optionValuationAnswerCases } from "./demo-answer-cases-option-valuation.ts";
+import { businessCombinationAnswerCases } from "./demo-answer-cases-business-combination.ts";
 import { sustainableGrowthAnswerCases } from "./demo-answer-cases-sustainable-growth.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
@@ -143,6 +144,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...lessorLeaseAnswerCases,
   ...leaseOrBuyAnswerCases,
   ...optionValuationAnswerCases,
+  ...businessCombinationAnswerCases,
   ...sustainableGrowthAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
