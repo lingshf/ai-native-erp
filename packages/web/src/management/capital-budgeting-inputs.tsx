@@ -1,4 +1,7 @@
-import type { CapitalBudgetIssueCode } from "@erp/core/contracts/capital-budgeting";
+import {
+  type CapitalBudgetIssueCode,
+  isCapitalBudgetSignedField,
+} from "@erp/core/contracts/capital-budgeting";
 import type { CapitalBudgetingKey, CapitalBudgetingText } from "./capital-budgeting-labels.ts";
 import type { CapitalBudgetingState, CapitalBudgetSpot } from "./use-capital-budgeting.ts";
 
@@ -19,17 +22,19 @@ const issueKeys: Record<Kind, Partial<Record<CapitalBudgetIssueCode, CapitalBudg
   },
 };
 
-/** One text input with its own error below it, named by `label`. */
+/** One text input with its own error below it, named by `label`; a signed one offers a minus key. */
 function DecimalField({
   id,
   label,
   value,
+  signed,
   issue,
   onChange,
 }: {
   id: string;
   label?: string;
   value: string;
+  signed: boolean;
   issue: string | undefined;
   onChange: (value: string) => void;
 }) {
@@ -38,7 +43,7 @@ function DecimalField({
       <input
         id={id}
         aria-label={label}
-        inputMode="decimal"
+        inputMode={signed ? "text" : "decimal"}
         required
         aria-invalid={issue ? true : undefined}
         aria-describedby={issue ? `${id}-issue` : undefined}
@@ -90,6 +95,7 @@ function FlowsTable({ state, t }: Props) {
                     id={`capital-budgeting-year-${year}`}
                     label={t("capitalBudgeting.cashFlowOf", { year })}
                     value={flow}
+                    signed={isCapitalBudgetSignedField("cashFlows")}
                     issue={issueOf({ state, t }, `year${year}`, "cashFlow")}
                     onChange={(value) => state.setCashFlow(index, value)}
                   />
@@ -132,6 +138,7 @@ export function CapitalBudgetingInputsCard({ state, t }: Props) {
             <DecimalField
               id={`capital-budgeting-${field}`}
               value={inputs[field]}
+              signed={isCapitalBudgetSignedField(field)}
               issue={issueOf({ state, t }, field, field)}
               onChange={(value) => setField(field, value)}
             />

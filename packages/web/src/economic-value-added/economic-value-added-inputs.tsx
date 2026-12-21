@@ -1,6 +1,7 @@
-import type {
-  EconomicValueAddedField,
-  EconomicValueAddedFieldCode,
+import {
+  type EconomicValueAddedField,
+  type EconomicValueAddedFieldCode,
+  economicValueAddedRanges,
 } from "@erp/core/contracts/economic-value-added";
 import { decimalText } from "../management/page-text.ts";
 import type { Language } from "../ui/labels.ts";
@@ -52,7 +53,7 @@ function NumberInput({ field, ...shown }: Shown & { field: EconomicValueAddedFie
       <label htmlFor={id}>{t(rule.label)}</label>
       <input
         id={id}
-        inputMode="decimal"
+        inputMode={economicValueAddedRanges[field][0] < 0n ? "text" : "decimal"}
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${id}-issue` : undefined}
         value={state.form[field]}

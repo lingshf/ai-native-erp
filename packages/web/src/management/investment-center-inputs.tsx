@@ -1,6 +1,7 @@
-import type {
-  InvestmentCenterField,
-  InvestmentCenterIssueCode,
+import {
+  type InvestmentCenterField,
+  type InvestmentCenterIssueCode,
+  isInvestmentCenterSignedField,
 } from "@erp/core/contracts/investment-center";
 import type { InvestmentCenterKey, InvestmentCenterText } from "./investment-center-labels.ts";
 import type { InvestmentCenterState } from "./use-investment-center.ts";
@@ -14,11 +15,7 @@ const blocks = [
 ] as const satisfies readonly { key: string; fields: readonly InvestmentCenterField[] }[];
 
 type Kind = "signed" | "percent";
-const kinds: Partial<Record<InvestmentCenterField, Kind>> = {
-  operatingIncome: "signed",
-  projectIncome: "signed",
-  requiredRate: "percent",
-};
+const kinds: Partial<Record<InvestmentCenterField, Kind>> = { requiredRate: "percent" };
 /** The issue keys that differ by the kind of field; any other code names its own message. */
 const kindMessages = {
   signed: { too_small: "center.issue.too_small_signed" },
@@ -31,7 +28,7 @@ const kindMessages = {
 
 /** The message for a field's problem, worded for the kind of field it is. */
 function issueKey(field: InvestmentCenterField, code: InvestmentCenterIssueCode) {
-  const kind = kinds[field];
+  const kind = isInvestmentCenterSignedField(field) ? "signed" : kinds[field];
   const byKind: Partial<Record<InvestmentCenterIssueCode, InvestmentCenterKey>> = kind
     ? kindMessages[kind]
     : {};
@@ -52,7 +49,7 @@ function Field({ field, state, t }: Props & { field: InvestmentCenterField }) {
       <input
         id={id}
         aria-label={label}
-        inputMode="decimal"
+        inputMode={isInvestmentCenterSignedField(field) ? "text" : "decimal"}
         required={!optional}
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? `${hintId} ${issueId}` : hintId}
