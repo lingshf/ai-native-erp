@@ -1340,6 +1340,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1308 | 表 | S76 ⑦ 分片权重重标（Backlog 29，TL 提出）：① 按 Full 50764510944（Tested c… | [design/tasks/S76-shard-weights-recalibration.md:83](tasks/S76-shard-weights-recalibration.md) |
 | D1309 | 表 | FAMA-75 FA-38 出租人租赁（S77 ①）（PO 提议，待评审）：<br>① **范围**：出租人对期末等额收… | [design/tasks/FAMA-75-lessor-lease.md:416](tasks/FAMA-75-lessor-lease.md) |
 | D1310 | 表 | FAMA-76 MA-33 产品定价（S77 ②）（PO 提议，待评审）：<br>① **范围**：一种产品的完全成本加… | [design/tasks/FAMA-76-product-pricing.md:395](tasks/FAMA-76-product-pricing.md) |
-| D1311 | 表 | FAMA-77 MA-34 租赁或购买决策（S78 ①）（TL 已批准）：<br>① **范围**：承租人角度比较借款购… | [design/tasks/FAMA-77-lease-or-buy.md:417](tasks/FAMA-77-lease-or-buy.md) |
-| D1312 | 表 | FAMA-78 MA-35 期权价值评估：单期二叉树（S78 ②）（TL 已批准）：<br>① **范围**：欧式看涨期… | [design/tasks/FAMA-78-option-valuation.md:369](tasks/FAMA-78-option-valuation.md) |
-| D1313 | 表 | B30 计算器结果区标题（S78 ③）（TL 已批准）：<br>① **改动**：26 个计算器页面（R1）的结果区 h… | [design/tasks/B30-results-heading.md:126](tasks/B30-results-heading.md) |
+| D1311 | 表 | FAMA-77 MA-34 租赁或购买决策（S78 ①）（TL 已批准 | [design/tasks/FAMA-77-lease-or-buy.md:417](tasks/FAMA-77-lease-or-buy.md) |
+| D1312 | 表 | FAMA-78 MA-35 期权价值评估：单期二叉树（S78 ②）（TL 已批准 | [design/tasks/FAMA-78-option-valuation.md:369](tasks/FAMA-78-option-valuation.md) |
+| D1313 | 表 | B30 计算器结果区标题（S78 ③）（TL 已批准 | [design/tasks/B30-results-heading.md:126](tasks/B30-results-heading.md) |
