@@ -1,0 +1,37 @@
+列：套期保值比率 H / 上行概率 p | Su / Sd / Cu / Cd / 借款 B / 看涨 C / 看跌 P / 内在价值 / 时间价值
+== 样例 MA-35 ==
+样例: H 0.4815 p 0.5111 | 75.00 / 48.00 / 13.00 / 0.00 / 22.44 / 6.45 / 6.65 / 0.00 / 6.45 | notInTheMoney；hasTimeValue
+== 对照用例 ==
+a K=40（两种状态都是实值）: H 1.0000 p 0.5111 | 75.00 / 48.00 / 35.00 / 8.00 / 38.83 / 21.17 / 0.00 / 20.00 / 1.17 | inTheMoney；hasTimeValue
+b K=40、r=0: H 1.0000 p 0.4444 | 75.00 / 48.00 / 35.00 / 8.00 / 40.00 / 20.00 / 0.00 / 20.00 / 0.00 | inTheMoney；noTimeValue
+c K=80（上行也不行权）: H 0.0000 p 0.5111 | 75.00 / 48.00 / 0.00 / 0.00 / 0.00 / 0.00 / 17.67 / 0.00 / 0.00 | notInTheMoney；noTimeValue
+d K=60（平值）: H 0.5556 p 0.5111 | 75.00 / 48.00 / 15.00 / 0.00 / 25.89 / 7.44 / 5.70 / 0.00 / 7.44 | notInTheMoney；hasTimeValue
+e r=0: H 0.4815 p 0.4444 | 75.00 / 48.00 / 13.00 / 0.00 / 23.11 / 5.78 / 7.78 / 0.00 / 5.78 | notInTheMoney；hasTimeValue
+f K=75（恰等于上行股价）: H 0.0000 p 0.5111 | 75.00 / 48.00 / 0.00 / 0.00 / 0.00 / 0.00 / 12.82 / 0.00 / 0.00 | notInTheMoney；noTimeValue
+w1 最宽：S0、u 取上界、d=99.99、K=0.01: H 1.0000 p 0.0909 | 109,999,999.89 / 1,000.00 / 109,999,999.88 / 999.99 / 0.01 / 9,999,999.98 / 0.00 / 9,999,999.98 / 0.00 | inTheMoney；noTimeValue
+w2 最宽：K 取上界: H 0.9091 p 0.1818 | 109,999,999.89 / 1,000.00 / 99,999,999.90 / 0.00 / 454.57 / 9,090,537.15 / 4,090,787.17 / 0.00 / 9,090,537.15 | notInTheMoney；hasTimeValue
+x r=u=25（无套利条件不成立）: outOfScope（无风险利率不低于上行幅度）
+== 随机段（种子 78，100,000 组）==
+  格 moneyness=inTheMoney timeValue=hasTimeValue: 30017
+  格 moneyness=inTheMoney timeValue=noTimeValue: 5685
+  格 moneyness=notInTheMoney timeValue=hasTimeValue: 20743
+  格 moneyness=notInTheMoney timeValue=noTimeValue: 17559
+  blocked rows (r >= u): 25996
+  rows out of bounds: 0
+  rows wider than 14 characters: 0
+  rows whose shown p is 0.0000: 277
+== D990 结构上界 ==
+  zh: 359（最宽格 moneyness=notInTheMoney timeValue=hasTimeValue）
+  zh + 原理: 570（最宽格 moneyness=notInTheMoney timeValue=hasTimeValue）
+  en: 637（最宽格 moneyness=notInTheMoney timeValue=noTimeValue）
+  en + 原理: 1141（最宽格 moneyness=notInTheMoney timeValue=noTimeValue）
+  余量: 59
+== 样例回答（zh + 原理，466 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。股票现价 60.00，一期后上行 25.00% 或下行 20.00%，执行价格 62.00，一期无风险利率 3.00%。现价 60.00 不高于执行价格 62.00，看涨期权不处于实值，内在价值 0.00。看涨期权价值 6.45 高于内在价值，时间价值 6.45。上行股价 75.00、下行股价 48.00，到期价值 13.00 / 0.00；套期保值比率 0.4815，借款 22.44；风险中性上行概率 0.5111；看跌期权价值 6.65。
+
+管理会计原理：复制原理：买入 H 股股票并借入 B，组合到期价值与期权相同，期权价值 = H × 股价 − 借款，H = 期权价值差 ÷ 股价差。风险中性原理：上行概率 p =（无风险利率 + 下行幅度）÷（上行幅度 + 下行幅度），到期价值的期望值按无风险利率折现，与复制原理结果相同。看跌期权价值由平价关系得到：看跌 = 看涨 − 股价 + 执行价格现值；期权价值 = 内在价值 + 时间价值。本页只计算，不记账。
+== 样例回答（en + 原理，1033 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Stock price 60.00; over one period it rises 25.00% or falls 20.00%; strike 62.00; one-period risk-free rate 3.00%. The stock price 60.00 is not above the strike 62.00, so the call is not in the money; intrinsic value is 0.00. The call is worth 6.45, above its intrinsic value; time value is 6.45. Up price 75.00, down price 48.00; call payoffs 13.00 / 0.00; hedge ratio 0.4815, borrowing 22.44; risk-neutral up probability 0.5111; put value 6.65.
+
+Management accounting principles: Replication: buy H shares and borrow B so the portfolio pays what the option pays; option value = H × price − borrowing, with H = payoff spread ÷ price spread. Risk neutrality: the up probability is p = (risk-free rate + down move) ÷ (up move + down move); discounting the expected payoff at the risk-free rate gives the same value. Put-call parity gives the put: put = call − stock price + PV of strike; option value = intrinsic value + time value. Nothing is posted.
+ALL MATCH
