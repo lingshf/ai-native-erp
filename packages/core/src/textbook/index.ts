@@ -580,4 +580,20 @@ export {
 } from "./fa36-accounting-policy-change.ts";
 export { fa36Contrasts } from "./fa36-accounting-policy-change-contrasts.ts";
 export { fa36Figures } from "./figures-fa36.ts";
+export type * from "./lessor-lease-types.ts";
+export {
+  type Fa38Change,
+  type Fa38Claims,
+  type Fa38Figures,
+  fa38Contrast,
+  fa38Expectation,
+  fa38FieldErrors,
+  fa38Inputs,
+  fa38LessorLease,
+  fa38Rows,
+  fa38RuleBreaks,
+  withFa38,
+} from "./fa38-lessor-lease.ts";
+export { fa38Contrasts } from "./fa38-lessor-lease-contrasts.ts";
+export { fa38Figures } from "./figures-fa38.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";
