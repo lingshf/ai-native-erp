@@ -1,0 +1,47 @@
+== 样例 FA-38 ==
+样例: P 100,000.00 n 5 r 6.00% U 20,000.00 L 6 | PVp 421,236.38 FV 436,181.54 term met pv met -> finance | G 520,000.00 N 436,181.54 UF 83,818.46 I1 26,170.89
+  期 1: 期初 436,181.54 利息收入 26,170.89 收款 100,000.00 期末 362,352.43
+  期 2: 期初 362,352.43 利息收入 21,741.15 收款 100,000.00 期末 284,093.58
+  期 3: 期初 284,093.58 利息收入 17,045.62 收款 100,000.00 期末 201,139.20
+  期 4: 期初 201,139.20 利息收入 12,068.35 收款 100,000.00 期末 113,207.55
+  期 5: 期初 113,207.55 利息收入 6,792.45 收款 100,000.00 期末 20,000.00
+== 对照用例 ==
+a  L=7（只满足现值标准）: P 100,000.00 n 5 r 6.00% U 20,000.00 L 7 | PVp 421,236.38 FV 436,181.54 term notMet pv met -> finance | G 520,000.00 N 436,181.54 UF 83,818.46 I1 26,170.89
+b  U=200000（只满足租赁期标准）: P 100,000.00 n 5 r 6.00% U 200,000.00 L 6 | PVp 421,236.38 FV 570,688.01 term met pv notMet -> finance | G 700,000.00 N 570,688.01 UF 129,311.99 I1 34,241.28
+c  L=7 且 U=200000（经营租赁）: P 100,000.00 n 5 r 6.00% U 200,000.00 L 7 | PVp 421,236.38 FV 570,688.01 term notMet pv notMet -> operating | 每期租金收入 100,000.00 合计 500,000.00
+d  n=3 L=4（恰 75%）: P 100,000.00 n 3 r 6.00% U 20,000.00 L 4 | PVp 267,301.19 FV 284,093.58 term met pv met -> finance | G 320,000.00 N 284,093.58 UF 35,906.42 I1 17,045.62
+e  r=0 P=18000 U=10000（现值恰 90%）: P 18,000.00 n 5 r 0.00% U 10,000.00 L 7 | PVp 90,000.00 FV 100,000.00 term notMet pv met -> finance | G 100,000.00 N 100,000.00 UF 0.00 I1 0.00
+e' r=0 P=18000 U=10000.01（现值不到 90%）: P 18,000.00 n 5 r 0.00% U 10,000.01 L 7 | PVp 90,000.00 FV 100,000.01 term notMet pv notMet -> operating | 每期租金收入 18,000.00 合计 90,000.00
+f  U=0: P 100,000.00 n 5 r 6.00% U 0.00 L 6 | PVp 421,236.38 FV 421,236.38 term met pv met -> finance | G 500,000.00 N 421,236.38 UF 78,763.62 I1 25,274.18
+n4 n=7 L=6: 整组规则 term_exceeds_life
+n4' n=6 L=6（合法）: P 100,000.00 n 6 r 6.00% U 20,000.00 L 6 | PVp 491,732.43 FV 505,831.64 term met pv met -> finance | G 620,000.00 N 505,831.64 UF 114,168.36 I1 30,349.90
+== 宽度 ==
+w1 最宽: P 999,999,999.99 n 60 r 0.01% U 999,999,999.99 L 60 | PVp 59,817,377,604.50 FV 60,811,395,866.73 term met pv met -> finance | G 60,999,999,999.39 N 60,811,395,866.73 UF 188,604,132.66 I1 6,081,139.58
+  最宽值: 60,999,999,999.39 17
+w2 r=20 n=60: P 999,999,999.99 n 60 r 20.00% U 999,999,999.99 L 60 | PVp 4,999,911,264.89 FV 4,999,929,011.90 term met pv met -> finance | G 60,999,999,999.39 N 4,999,929,011.90 UF 56,000,070,987.49 I1 999,985,802.38
+  第 1 期利息收入: 999,985,802.38 14
+w3 最小: P 0.01 n 1 r 0.01% U 0.00 L 1 | PVp 0.01 FV 0.01 term met pv met -> finance | G 0.01 N 0.01 UF 0.00 I1 0.00
+结构上界 G = 60,999,999,999.39 17 字符
+== 随机段（种子 74，20,000 组）==
+  格 term=met presentValue=met: 2821
+  格 term=met presentValue=notMet: 2372
+  格 term=notMet presentValue=met: 8109
+  格 term=notMet presentValue=notMet: 6698
+  rows out of bounds: 0
+  rows wider than 17 characters: 0
+  negative interest rows: 0 min interest: 0.00
+== D990 结构上界 ==
+  zh: 294（最宽格 term=notMet presentValue=met）
+  zh + 原理: 452（最宽格 term=notMet presentValue=met）
+  en: 598（最宽格 term=notMet presentValue=met）
+  en + 原理: 1129（最宽格 term=notMet presentValue=met）
+  余量: 71
+== 样例回答（zh + 原理，399 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。每期末收租金 100,000.00，租赁期 5 期，内含利率每期 6.00%，未担保余值 20,000.00，使用寿命 6 期。租赁期 5 期达到使用寿命 6 期的 75%，满足租赁期标准。租赁收款额现值 421,236.38 达到公允价值 436,181.54 的 90%，满足现值标准。据此分类为融资租赁：租赁投资总额 520,000.00，租赁投资净额 436,181.54，未实现融资收益 83,818.46。
+
+会计原理：实质上转移了与资产所有权有关的几乎全部风险和报酬的租赁，出租人分为融资租赁，其余为经营租赁。融资租赁下，出租人按租赁投资净额（租赁收款额与未担保余值按内含利率折成的现值）入账，投资总额超出净额的部分按实际利率法确认为利息收入。经营租赁下，出租人保留该资产，按直线法把租金确认为收入。本页只计算，不记账。
+== 样例回答（en + 原理，1076 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Rent 100,000.00 at each period end for 5 periods, implicit rate 6.00% a period, unguaranteed residual 20,000.00, useful life 6 periods. The 5-period term is at least 75% of the 6-period useful life, so the term test is met. The receipts' present value of 421,236.38 is at least 90% of the 436,181.54 fair value, so the present-value test is met. So it is a finance lease: gross investment 520,000.00, net investment 436,181.54, unearned finance income 83,818.46.
+
+Accounting principles: A lessor classifies a lease as a finance lease if it transfers substantially all the risks and rewards of ownership, and otherwise as an operating lease. Under a finance lease the lessor carries the net investment, the receipts and unguaranteed residual discounted at the implicit rate, and earns the rest of the gross investment as interest by the effective-interest method. Under an operating lease the lessor keeps the asset and recognises the rent as income on a straight-line basis. Nothing is posted.
+ALL MATCH
