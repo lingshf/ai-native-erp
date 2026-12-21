@@ -11,7 +11,7 @@ faba1577823961e07977c0e7b9edc1d130a1258ca2c85ec814528a099ecba8ae	249	docs/demo/v
 7a81148789492fc6298867e2940ef81c9642b9b78eeceac95f47d2d8e8f60c78	42	docs/demo/v0.51.0/logs/runner-slot-end-rev.txt
 7a81148789492fc6298867e2940ef81c9642b9b78eeceac95f47d2d8e8f60c78	42	docs/demo/v0.51.0/logs/runner-slot-start-rev.txt
 31ae312a6f5118584095a0162d5ede856ef4ccfa1c5527c5f97f97a7223f6b3c	2036	docs/demo/v0.51.0/logs/runner-slot.out.log
-3d545317875ee695e035d8b8a260d43dbd58363d9c30a0729b4c41aff522ba82	12964	docs/demo/v0.51.0/logs/slot-run-summary.log
+4d64e3f33c55ec69cedf38d0f4fe7e975a3adde39b0c63278f65d5e5b060f0d3	12915	docs/demo/v0.51.0/logs/slot-run-summary.log
 4c744c3016a153627ca90aabdbf36b9f75628e6f90bea261bc2531a558067716	162	docs/demo/v0.51.0/logs/snapshot-loop.exit.txt
 925558630de3e461b1f702d6cf1f0ba2c288a6ff2dd231f2a992a17bcc4187ec	44	docs/demo/v0.51.0/logs/window-browser-dry.exit
 611ba413879c5f250084529f24fe2005d97409fc217a3b7c44e29d1b0a65c353	44	docs/demo/v0.51.0/logs/window-build.exit
@@ -20,7 +20,7 @@ faba1577823961e07977c0e7b9edc1d130a1258ca2c85ec814528a099ecba8ae	249	docs/demo/v
 12fbde6b3afbfa2f9fc572ae4d61cb197ac7cc23bc702fb44730b9f27309ba1a	44	docs/demo/v0.51.0/logs/window-slot-run.exit
 51343752a5b5d7820d383cd6d69fbb7d8de9fac12b295fb2f0145bc1840b6b76	44	docs/demo/v0.51.0/logs/window-snapshot-outer.exit
 191e81ea921634e136ce5be34c368cf43897b2b6d78901daf94ddc1df8d3c068	2847	docs/demo/v0.51.0/logs/window.log
-dce60dad224063449dc9119bffc2f4580c2d286a8880fde818c2534dffc96975	8249	docs/demo/v0.51.0/run-through.md
+7212dabefbffd4cbf0ab04b0b7a36708fa87267d3f22a37e80320a2283d7f237	8273	docs/demo/v0.51.0/run-through.md
 b743bf2426f04d6326c0081c306e6bacdfe98163b26a2a0fc8f32cb5fbb6c288	1919826	docs/demo/v0.51.0/shots/01-catalogue-71-en-green-1440.png
 47f6daf07872055c86ba6bbd45bd1b80e17ee4c6f76cd460bbd0e8d550e0f8f3	1742819	docs/demo/v0.51.0/shots/01-catalogue-71-zh-red-1440.png
 9a6957186bb9d4b605b65fd63c913624e5698b529133056ad4c0e840e67c198c	157498	docs/demo/v0.51.0/shots/02-flexible-budget-en-green-1440.png

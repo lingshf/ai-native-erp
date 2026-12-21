@@ -63,7 +63,7 @@ PR 评审 #1175/#1177/#1182 的要求已落实；#1182 评审的 N1（约 38 个
 
 ## 5. 已知缺口与未提交项
 
-- 日志中的绝对路径已换成 `<app>`、`<tool>`、`<evidence>`、`%TEMP%`、`<worktrees>`；`slot-run-summary.log` 去掉了 `excluded pid=` 行（含他人进程的命令行）。
+- 日志中的绝对路径已换成 `<app>`、`<tool>`、`<evidence>`、`%TEMP%`、`<worktrees>`（含正斜杠形式）；`slot-run-summary.log` 去掉了 `excluded pid=` 行（含他人进程的命令行）。
 - 未提交：`snapshot.tsv`、`excluded.tsv`、`processes.tsv`、原始 gate-snapshot tsv，以及 dry 阶段截图和 `dry/shots/capture-log.json`。
 - 目检由评审负责；演示 AI 为脚本化输出。我只抽查了场景 24、131、132 的桌面截图。
 - 个别高于视口的结果块（如 MA-33 / FA-38 的 zh-red-1440）只保证标题和第一行数据在视口内，下半部分在视口外，截图不是整页。
