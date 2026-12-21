@@ -198,6 +198,9 @@
     "./contracts/option-valuation": "./src/contracts/option-valuation.ts",
     "./contracts/option-valuation-claims": "./src/contracts/option-valuation-claims.ts",
     "./contracts/option-valuation-schema": "./src/contracts/option-valuation-schema.ts",
+    "./contracts/sustainable-growth": "./src/contracts/sustainable-growth.ts",
+    "./contracts/sustainable-growth-claims": "./src/contracts/sustainable-growth-claims.ts",
+    "./contracts/sustainable-growth-schema": "./src/contracts/sustainable-growth-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

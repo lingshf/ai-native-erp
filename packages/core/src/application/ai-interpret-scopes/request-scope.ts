@@ -140,4 +140,5 @@ export type AiInterpretScope =
   | { readonly kind: "productPricing"; readonly input: unknown }
   | { readonly kind: "lessorLease"; readonly input: unknown }
   | { readonly kind: "leaseOrBuy"; readonly input: unknown }
-  | { readonly kind: "optionValuation"; readonly input: unknown };
+  | { readonly kind: "optionValuation"; readonly input: unknown }
+  | { readonly kind: "sustainableGrowth"; readonly input: unknown };

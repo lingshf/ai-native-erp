@@ -414,6 +414,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("optionValuation"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-80 (D1316): MA-36's five sustainable growth inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("sustainableGrowth"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

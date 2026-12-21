@@ -104,6 +104,8 @@ export type TextbookRoute =
   | "/management/dividend-policy"
   // FAMA-70 (D1278): MA-29 alone; appended after MA-28.
   | "/management/funding-need-forecast"
+  // FAMA-80 (D1316): MA-36 joins MA-29's group; after MA-29's page.
+  | "/management/sustainable-growth"
   // FAMA-71 (D1285): MA-30 alone; appended after MA-29.
   | "/management/bond-valuation"
   // FAMA-72 (D1290): MA-31 alone; appended after MA-30.
@@ -230,6 +232,7 @@ const order = [
   "FA-38",
   "MA-34",
   "MA-35",
+  "MA-36",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

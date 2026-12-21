@@ -514,6 +514,20 @@ export {
 } from "./ma35-option-valuation.ts";
 export { ma35Contrasts } from "./ma35-option-valuation-contrasts.ts";
 export { ma35Figures } from "./figures-ma35.ts";
+export type * from "./sustainable-growth-types.ts";
+export {
+  type Ma36Change,
+  type Ma36Rates,
+  ma36Contrast,
+  ma36Expectation,
+  ma36FieldErrors,
+  ma36Inputs,
+  ma36RuleBreaks,
+  ma36SustainableGrowth,
+  withMa36,
+} from "./ma36-sustainable-growth.ts";
+export { ma36Contrasts } from "./ma36-sustainable-growth-contrasts.ts";
+export { ma36Figures } from "./figures-ma36.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

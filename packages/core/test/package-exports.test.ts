@@ -201,6 +201,9 @@ const domainContracts = [
   "option-valuation",
   "option-valuation-claims",
   "option-valuation-schema",
+  "sustainable-growth",
+  "sustainable-growth-claims",
+  "sustainable-growth-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

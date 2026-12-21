@@ -1,0 +1,87 @@
+/* FAMA-80 (D1316): the sustainable-growth page. Shared looks live in components.css; this lays out
+ * the five inputs and the result table, and keeps every figure on one line: each table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.sg,
+.sg-inputs,
+.sg-results,
+.sg-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.sg h3,
+.sg h4,
+.sg-note,
+.sg-note p,
+.sg-claim {
+  margin: 0;
+}
+.sg-note {
+  color: var(--color-text-muted);
+}
+.sg-assumptions,
+.sg-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.sg-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.sg-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.sg-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 99,999,999,999,900.00 stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.sg-table th,
+.sg-table td {
+  white-space: nowrap;
+}
+.sg-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.sg .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.sg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sg-claim,
+.sg-stale {
+  font-weight: 600;
+}
+.sg-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.sg-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.sg-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

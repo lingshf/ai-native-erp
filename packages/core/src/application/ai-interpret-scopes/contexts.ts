@@ -106,3 +106,4 @@ export type { ProductPricingContext } from "./product-pricing.ts";
 export type { LessorLeaseContext } from "./lessor-lease.ts";
 export type { LeaseOrBuyContext } from "./lease-or-buy.ts";
 export type { OptionValuationContext } from "./option-valuation.ts";
+export type { SustainableGrowthContext } from "./sustainable-growth.ts";
