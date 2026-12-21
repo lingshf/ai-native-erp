@@ -1332,3 +1332,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1300 | 表 | ② FA-37 职工薪酬的范围（PO 提议，待评审）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例… | [design/tasks/S76.md:198](tasks/S76.md) |
 | D1301 | 表 | S76 ④ 窄屏导航带不再粘顶（Backlog 23）：<br>① ≤ 760 px 时 `.sidebar` 改为 ``… | [design/tasks/S76-narrow-nav-band.md:158](tasks/S76-narrow-nav-band.md) |
 | D1302 | 表 | FAMA-73 实现中的“不改”例外（TL 授权，PO 记录）：#1156 评审 N1 后，`packages/web/`… | [design/tasks/FAMA-73-enterprise-valuation.md:413](tasks/FAMA-73-enterprise-valuation.md) |
+| D1303 | 表 | S76 ⑤ 剩余 5 页有符号字段手机键盘（Backlog 25）：① 范围为 S75 ⑤ 清扫的 #7–#11：业务事… | [design/tasks/S76-signed-inputmode-rest.md:145](tasks/S76-signed-inputmode-rest.md) |
+| D1304 | 表 | ② FA-37 职工薪酬任务书（PO，待评审）：<br>① **形式**：凭证走查（D1300 ⑥ 的优先方案） | [design/tasks/FA-37-employee-compensation.md:239](tasks/FA-37-employee-compensation.md) |
