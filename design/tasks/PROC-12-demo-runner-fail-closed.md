@@ -1,6 +1,6 @@
 # PROC-12 Demo runner 清场 fail-closed 与脚本 README 历史计数澄清（S59）
 
-- 本文设计 D1131（PO 提议，待评审）。排入 [S59](S59.md) 第 ③ 项，丙线。
+- 本文设计 D1131（TL 已批准）。排入 [S59](S59.md) 第 ③ 项，丙线。
 - 基线：main `68dd4c3`。开工时重核“现状”，不符时停下报 PO，按事实改任务书（规则 18）。
 - 不改 `packages/**`、CI、迁移与 `scripts/test-shard-weights.json`；不改任何已发布版本目录下的 `.ps1` / `.mjs`。独立 QA：**需要**（Windows 本机跑自测与负例）。**须在 Demo 窗口外合并**（D1127 ⑥）。
 

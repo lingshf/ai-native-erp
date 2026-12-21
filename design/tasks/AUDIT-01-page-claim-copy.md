@@ -1,6 +1,6 @@
 # AUDIT-01 计算器页结果区条件文案盘点与修正
 
-- S61 第 ③ 项（[S61](S61.md#有序-backlogd1139)），设计决定 D1143（PO 提议，待评审）。
+- S61 第 ③ 项（[S61](S61.md#有序-backlogd1139)），设计决定 D1143（TL 已批准）。
 - 基线：main `5361ef3`。不碰教材共享面，与 [FAMA-48](FAMA-48-provisions.md)、[FAMA-49](FAMA-49-economic-order-quantity.md) 无合并顺序，合并前 rebase 到最新 main。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 不加迁移，不改计算结果，不新增样例与解读范围。独立 QA：**需要**（抽查修正页的反例输入）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/AUDIT-01-page-claim-copy.md` @ `<main 上的提交>`”（规则 22）。

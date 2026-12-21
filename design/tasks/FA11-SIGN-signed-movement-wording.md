@@ -1,6 +1,6 @@
 # FA11-SIGN FA-11 递延所得税带符号变动额的措辞
 
-- S64 第 ① 项（[S64](S64.md#有序-backlogd1171)），设计决定 D1172（PO 提议，待评审）。
+- S64 第 ① 项（[S64](S64.md#有序-backlogd1171)），设计决定 D1172（TL 已批准）。
 - 基线：main `56e9ac8` + [AUDIT-13](AUDIT-13-d990-claim-preserving-search.md) #929 head `8f129a6`（FA-11 英文句以 #929 为准）。**须等 #929 合并后开工**：开工时 rebase 到含 #929 的 main，重核本文全部 `path:line` 与长度数字（规则 18、34），不符时停下报 PO。
 - 只改 ✦ 回答与 Copilot 外发指令的措辞；不改计算、不改页面、不加迁移。独立 QA：**需要**（✦ 回答可见）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FA11-SIGN-signed-movement-wording.md` @ `<main 上的提交>`”（规则 22）。

@@ -1,6 +1,6 @@
 # AUDIT-03 后续 2：FA 七页的论断统一判定（FA-8、FA-9、FA-10、FA-12、FA-19、FA-21、FA-22）
 
-- 来源：[AUDIT-01 清单](AUDIT-01-inventory.md) 第 4 节“后续 2”，以及第 5 节两条顺带发现的裁定（#887，main `88b49f09`）。设计决定 D1145（PO 提议，待评审）。
+- 来源：[AUDIT-01 清单](AUDIT-01-inventory.md) 第 4 节“后续 2”，以及第 5 节两条顺带发现的裁定（#887，main `88b49f09`）。设计决定 D1145（TL 已批准）。
 - 排序：**在 [AUDIT-02](AUDIT-02-claims-to-contracts.md) 合并后开工**，沿用它立下的做法：判定函数放在 contracts 层，页面与 ✦ 共用。
 - 基线：main `88b49f09`。前缀 `web/`、`core/`、`infra/` 分别指 `packages/web/src/`、`packages/core/src/`、`packages/infra/src/`。开工时若 AUDIT-02 已改动某行，以该行在新 main 上的位置为准，PR 正文中写明。
 

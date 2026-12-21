@@ -1,6 +1,6 @@
 # FAMA-50 借款费用资本化计算器（FA-25）
 
-- S62 第 ① 项（[S62](S62.md#有序-backlogd1146)），设计决定 D1149（PO 提议，待评审）。
+- S62 第 ① 项（[S62](S62.md#有序-backlogd1146)），设计决定 D1149（TL 已批准）。
 - 基线：main `c9970e3`。S62 内只有本项碰教材共享面；与 [AUDIT-04](AUDIT-04-premise-absent-claims.md)、FA-19-FIX 无合并顺序，合并前 rebase 到最新 main。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 只计算，不过账，不加迁移（D685）。独立 QA：**需要**（新页面、新样例、新解读范围）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FAMA-50-borrowing-costs.md` @ `<main 上的提交>`”（规则 22）。

@@ -1,6 +1,6 @@
 # FAMA-49 经济订货量与再订货点计算器（MA-20）
 
-- S61 第 ② 项（[S61](S61.md#有序-backlogd1139)），设计决定 D1142（PO 提议，待评审）。
+- S61 第 ② 项（[S61](S61.md#有序-backlogd1139)），设计决定 D1142（TL 已批准）。
 - 基线：main `5361ef3`。教材共享面在 [FAMA-48](FAMA-48-provisions.md) **之后**合并：可同时开发，FAMA-48 合并后 rebase 一次再合并。凡描述现有代码的句子都附基线上核对过的 `path:line`（规则 18）；开工与 rebase 时都重核，不符时停下报 PO。
 - 只计算，不过账，不加迁移（D685）。独立 QA：**需要**（新页面、新样例、新解读范围）。
 - 开工前 PR 正文第一行写“任务书：`design/tasks/FAMA-49-economic-order-quantity.md` @ `<main 上的提交>`”（规则 22）。

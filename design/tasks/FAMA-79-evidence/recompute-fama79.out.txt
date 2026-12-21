@@ -1,0 +1,91 @@
+== 样例 FA-39（非同一控制）==
+样例: nonCommon C 9,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 份额 8,000,000.00 商誉 1,000,000.00 营业外收入 0.00 少数股东权益 2,000,000.00 -> exceeds
+    借：长期股权投资 9,000,000.00
+    贷：银行存款 9,000,000.00
+== 样例切换为同一控制（用例 a）==
+a: common C 9,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 初始投资成本 6,400,000.00 差额 2,600,000.00 冲资本公积 500,000.00 冲留存收益 2,100,000.00 增资本公积 0.00 -> exceeds
+    借：长期股权投资 6,400,000.00
+    借：资本公积——股本溢价 500,000.00
+    借：盈余公积、利润分配——未分配利润 2,100,000.00
+    贷：银行存款 9,000,000.00
+== 对照用例 ==
+b  非同一控制 C=7,000,000（负商誉）: nonCommon C 7,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 份额 8,000,000.00 商誉 0.00 营业外收入 1,000,000.00 少数股东权益 2,000,000.00 -> notExceeds
+    借：长期股权投资 7,000,000.00
+    贷：银行存款 7,000,000.00
+c  同一控制 C=6,000,000（增加资本公积）: common C 6,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 初始投资成本 6,400,000.00 差额 400,000.00 冲资本公积 0.00 冲留存收益 0.00 增资本公积 400,000.00 -> notExceeds
+    借：长期股权投资 6,400,000.00
+    贷：银行存款 6,000,000.00
+    贷：资本公积——股本溢价 400,000.00
+d  非同一控制 C=8,000,000（恰等于份额）: nonCommon C 8,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 份额 8,000,000.00 商誉 0.00 营业外收入 0.00 少数股东权益 2,000,000.00 -> notExceeds
+    借：长期股权投资 8,000,000.00
+    贷：银行存款 8,000,000.00
+d' 同一控制 C=6,400,000（恰等于初始成本）: common C 6,400,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 初始投资成本 6,400,000.00 差额 0.00 冲资本公积 0.00 冲留存收益 0.00 增资本公积 0.00 -> notExceeds
+    借：长期股权投资 6,400,000.00
+    贷：银行存款 6,400,000.00
+e  同一控制 K=3,000,000（资本公积足够）: common C 9,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 3,000,000.00 | 初始投资成本 6,400,000.00 差额 2,600,000.00 冲资本公积 2,600,000.00 冲留存收益 0.00 增资本公积 0.00 -> exceeds
+    借：长期股权投资 6,400,000.00
+    借：资本公积——股本溢价 2,600,000.00
+    贷：银行存款 9,000,000.00
+e' 同一控制 K=2,600,000（恰好冲完）: common C 9,000,000.00 p 80.00% B 8,000,000.00 V 10,000,000.00 K 2,600,000.00 | 初始投资成本 6,400,000.00 差额 2,600,000.00 冲资本公积 2,600,000.00 冲留存收益 0.00 增资本公积 0.00 -> exceeds
+    借：长期股权投资 6,400,000.00
+    借：资本公积——股本溢价 2,600,000.00
+    贷：银行存款 9,000,000.00
+f  非同一控制 p=100%（无少数股东）: nonCommon C 9,000,000.00 p 100.00% B 8,000,000.00 V 10,000,000.00 K 500,000.00 | 份额 10,000,000.00 商誉 0.00 营业外收入 1,000,000.00 少数股东权益 0.00 -> notExceeds
+    借：长期股权投资 9,000,000.00
+    贷：银行存款 9,000,000.00
+g  p=50.01% B=V=1,234,567.89（舍入）: nonCommon C 9,000,000.00 p 50.01% B 1,234,567.89 V 1,234,567.89 K 500,000.00 | 份额 617,407.40 商誉 8,382,592.60 营业外收入 0.00 少数股东权益 617,160.49 -> exceeds
+    借：长期股权投资 9,000,000.00
+    贷：银行存款 9,000,000.00
+g' 同 g 同一控制: common C 9,000,000.00 p 50.01% B 1,234,567.89 V 1,234,567.89 K 500,000.00 | 初始投资成本 617,407.40 差额 8,382,592.60 冲资本公积 500,000.00 冲留存收益 7,882,592.60 增资本公积 0.00 -> exceeds
+    借：长期股权投资 617,407.40
+    借：资本公积——股本溢价 500,000.00
+    借：盈余公积、利润分配——未分配利润 7,882,592.60
+    贷：银行存款 9,000,000.00
+h  非同一控制 V=0: nonCommon C 9,000,000.00 p 80.00% B 8,000,000.00 V 0.00 K 500,000.00 | 份额 0.00 商誉 9,000,000.00 营业外收入 0.00 少数股东权益 0.00 -> exceeds
+    借：长期股权投资 9,000,000.00
+    贷：银行存款 9,000,000.00
+== 宽度 ==
+w1 非同一控制最宽: nonCommon C 999,999,999.99 p 50.01% B 999,999,999.99 V 999,999,999.99 K 999,999,999.99 | 份额 500,099,999.99 商誉 499,900,000.00 营业外收入 0.00 少数股东权益 499,900,000.00 -> exceeds
+    借：长期股权投资 999,999,999.99
+    贷：银行存款 999,999,999.99
+w2 同一控制最宽: common C 999,999,999.99 p 50.01% B 0.00 V 999,999,999.99 K 0.00 | 初始投资成本 0.00 差额 999,999,999.99 冲资本公积 0.00 冲留存收益 999,999,999.99 增资本公积 0.00 -> exceeds
+    借：长期股权投资 0.00
+    借：盈余公积、利润分配——未分配利润 999,999,999.99
+    贷：银行存款 999,999,999.99
+w3 最小: nonCommon C 0.01 p 100.00% B 0.00 V 0.00 K 0.00 | 份额 0.00 商誉 0.01 营业外收入 0.00 少数股东权益 0.00 -> exceeds
+    借：长期股权投资 0.01
+    贷：银行存款 0.01
+结构上界 999,999,999.99 14 字符
+== 随机段（种子 79，20,000 组）==
+  格 controlType=nonCommon consideration=exceeds: 5471
+  格 controlType=nonCommon consideration=notExceeds: 4520
+  格 controlType=common consideration=exceeds: 5384
+  格 controlType=common consideration=notExceeds: 4625
+  unbalanced entries: 0
+  rows out of bounds: 0
+  negative or wider than 14 characters: 0
+== D990 结构上界 ==
+  zh: 330（最宽格 controlType=common consideration=exceeds）
+  zh + 原理: 540（最宽格 controlType=common consideration=exceeds）
+  en: 589（最宽格 controlType=nonCommon consideration=notExceeds）
+  en + 原理: 1102（最宽格 controlType=nonCommon consideration=notExceeds）
+  余量: 98
+== 样例 回答（zh + 原理，500 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。以银行存款 9,000,000.00 取得被合并方 80.00% 的股权：被合并方账面净资产 8,000,000.00，可辨认净资产公允价值 10,000,000.00，合并方资本公积（股本溢价）500,000.00。非同一控制：长期股权投资按合并成本 9,000,000.00 入账，可辨认净资产公允价值份额 8,000,000.00，少数股东权益 2,000,000.00。合并成本 9,000,000.00 超过所取得份额 8,000,000.00，差额 1,000,000.00 在合并财务报表中确认为商誉。
+
+会计原理：参与合并的企业在合并前后均受同一方最终控制且非暂时性的，为同一控制下的企业合并：合并方按被合并方账面净资产的份额确认长期股权投资，与支付对价的差额调整资本公积（股本溢价），不足冲减的调整留存收益。其余为非同一控制下的企业合并：购买方按合并成本确认长期股权投资，合并成本超过所取得可辨认净资产公允价值份额的差额，在合并财务报表中确认为商誉。合并成本小于该份额的差额，经复核后计入当期损益。本页只计算，不记账。
+== 样例 回答（en + 原理，1077 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Paid 9,000,000.00 in cash for 80.00% of the acquiree: book net assets 8,000,000.00, identifiable net assets at fair value 10,000,000.00, acquirer's share premium 500,000.00. Not under common control: the investment is carried at the 9,000,000.00 cost; the share of net assets at fair value is 8,000,000.00 and the non-controlling interest 2,000,000.00. The 9,000,000.00 cost exceeds the 8,000,000.00 share, so the 1,000,000.00 difference is goodwill in the consolidated statements.
+
+Accounting principles: Under common control (the same party ultimately controls both entities before and after, not transitorily) the acquirer carries the investment at its share of book net assets, and the difference from the price goes to share premium, then retained earnings. Otherwise it is carried at cost, and any excess over the share of identifiable net assets at fair value is consolidated goodwill. A shortfall below that share is, after reassessment, recognised in profit or loss. Nothing is posted.
+== a 回答（zh + 原理，515 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。以银行存款 9,000,000.00 取得被合并方 80.00% 的股权：被合并方账面净资产 8,000,000.00，可辨认净资产公允价值 10,000,000.00，合并方资本公积（股本溢价）500,000.00。同一控制：长期股权投资按被合并方账面净资产的 80.00% 入账，初始投资成本 6,400,000.00，不确认商誉。支付的对价 9,000,000.00 超过初始投资成本 6,400,000.00，差额 2,600,000.00 先冲减资本公积（股本溢价）500,000.00，不足部分冲减留存收益 2,100,000.00。
+
+会计原理：参与合并的企业在合并前后均受同一方最终控制且非暂时性的，为同一控制下的企业合并：合并方按被合并方账面净资产的份额确认长期股权投资，与支付对价的差额调整资本公积（股本溢价），不足冲减的调整留存收益。其余为非同一控制下的企业合并：购买方按合并成本确认长期股权投资，合并成本超过所取得可辨认净资产公允价值份额的差额，在合并财务报表中确认为商誉。合并成本小于该份额的差额，经复核后计入当期损益。本页只计算，不记账。
+== a 回答（en + 原理，1048 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Paid 9,000,000.00 in cash for 80.00% of the acquiree: book net assets 8,000,000.00, identifiable net assets at fair value 10,000,000.00, acquirer's share premium 500,000.00. Under common control: the investment is carried at 80.00% of book net assets, 6,400,000.00, with no goodwill. The 9,000,000.00 paid exceeds the 6,400,000.00 initial cost, so the 2,600,000.00 difference reduces share premium by 500,000.00, then retained earnings by 2,100,000.00.
+
+Accounting principles: Under common control (the same party ultimately controls both entities before and after, not transitorily) the acquirer carries the investment at its share of book net assets, and the difference from the price goes to share premium, then retained earnings. Otherwise it is carried at cost, and any excess over the share of identifiable net assets at fair value is consolidated goodwill. A shortfall below that share is, after reassessment, recognised in profit or loss. Nothing is posted.
+== 图标路径 ==
+  M3 4h5v5H3ZM3 15h5v5H3ZM14 8h7v8h-7ZM8 6.5L14 10M8 17.5L14 14 61 字符
+ALL MATCH
