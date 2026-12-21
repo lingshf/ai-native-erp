@@ -558,6 +558,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.makeOrBuy",
             "shell.keepOrDrop",
             "shell.productMix",
+            "shell.productPricing",
           ],
         ],
         [

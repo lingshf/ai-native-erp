@@ -166,6 +166,8 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/management/keep-or-drop":
     "M4 6.5L20 6.5M9 6.5v-2h6v2M6 6.5l1 13.5h10l1-13.5M10 10L10 16.5M14 10L14 16.5", // 垃圾桶
   "/management/product-mix": "M3.5 4.5h17l-6.5 8v6.5l-4 2v-8.5z", // 漏斗
+  "/management/product-pricing":
+    "M3 10.5V4A1 1 0 0 1 4 3h6.5l6 6-7.5 7.5zM6.5 6.5h.01M18 14L18 21M14.5 17.5L21.5 17.5", // 价签加加号
   "shell.nav.performance":
     "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0ZM7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0ZM10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z", // 靶心
   "/management/segments":

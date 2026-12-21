@@ -110,6 +110,8 @@ export type TextbookRoute =
   | "/management/stock-valuation"
   // FAMA-73 (D1299): MA-32 alone; appended after MA-31.
   | "/management/enterprise-valuation"
+  // FAMA-76 (D1310): MA-33 joins the short-term decisions group; appended after MA-32.
+  | "/management/product-pricing"
   // FAMA-58 (D1217): FA-29 alone; appended after MA-24.
   | "/share-based-payment"
   // FAMA-59 (D1225): FA-30 alone; appended after FA-29.
@@ -210,6 +212,7 @@ const order = [
   "MA-30",
   "MA-31",
   "MA-32",
+  "MA-33",
   "FA-29",
   "FA-30",
   "FA-31",

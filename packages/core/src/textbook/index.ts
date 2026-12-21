@@ -467,6 +467,20 @@ export {
 } from "./ma32-enterprise-valuation.ts";
 export { ma32Contrasts } from "./ma32-enterprise-valuation-contrasts.ts";
 export { ma32Figures } from "./figures-ma32.ts";
+export type * from "./product-pricing-types.ts";
+export {
+  type Ma33Change,
+  type Ma33Claims,
+  type Ma33Figures,
+  ma33Contrast,
+  ma33Expectation,
+  ma33FieldErrors,
+  ma33Inputs,
+  ma33ProductPricing,
+  withMa33,
+} from "./ma33-product-pricing.ts";
+export { ma33Contrasts } from "./ma33-product-pricing-contrasts.ts";
+export { ma33Figures } from "./figures-ma33.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

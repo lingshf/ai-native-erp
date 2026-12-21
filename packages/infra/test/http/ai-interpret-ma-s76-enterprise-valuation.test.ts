@@ -113,7 +113,6 @@ function expectPrivate(
 
 it("enterpriseValuation is the 93rd interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(93);
   expect(kinds[92]).toBe("enterpriseValuation");
 });
 

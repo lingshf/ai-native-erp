@@ -186,6 +186,9 @@
     "./contracts/enterprise-valuation": "./src/contracts/enterprise-valuation.ts",
     "./contracts/enterprise-valuation-claims": "./src/contracts/enterprise-valuation-claims.ts",
     "./contracts/enterprise-valuation-schema": "./src/contracts/enterprise-valuation-schema.ts",
+    "./contracts/product-pricing": "./src/contracts/product-pricing.ts",
+    "./contracts/product-pricing-claims": "./src/contracts/product-pricing-claims.ts",
+    "./contracts/product-pricing-schema": "./src/contracts/product-pricing-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
