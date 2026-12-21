@@ -6,6 +6,9 @@ import { dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { watchDialogs } from "../../../../../scripts/r3/dialogs.mjs";
 
+// ERP_CAPTURE_SURVEY=1 (a dry-run survey, never the evidence run): a failing scene is recorded and the loop goes on, so one run lists every placement failure; the run still fails at the end.
+const SURVEY = process.env.ERP_CAPTURE_SURVEY === "1";
+const failures = [];
 let browser;
 
 // The entry calls main() once every module has been evaluated, so no scene constant is read before it is initialised.
@@ -13,7 +16,7 @@ export async function main() {
   await mkdir(out, { recursive: true });
   browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
-    const only = FAKE ? (process.env.ERP_CAPTURE_SCENES ?? "").split(",").filter(Boolean) : [];
+    const only = FAKE || SURVEY ? (process.env.ERP_CAPTURE_SCENES ?? "").split(",").filter(Boolean) : [];
     for (const name of only)
       must(
         scenes.some((scene) => scene.name === name),
@@ -21,9 +24,18 @@ export async function main() {
       );
     for (const combo of COMBOS) {
       const tag = `${combo.lang}-${combo.theme}-${WIDTH}`;
-      for (const scene of scenes) if (only.length === 0 || only.includes(scene.name)) await inPage(combo, tag, scene);
+      for (const scene of scenes) {
+        if (only.length !== 0 && !only.includes(scene.name)) continue;
+        if (!SURVEY) await inPage(combo, tag, scene);
+        else
+          await inPage(combo, tag, scene).catch((error) => {
+            failures.push({ scene: scene.name, tag, error: String(error?.message ?? error).split("\n")[0] });
+          });
+      }
     }
+    if (failures.length > 0) throw new Error(`survey: ${failures.length} scene(s) failed: ${failures.map((f) => `${f.scene} ${f.tag}`).join(", ")}`);
   } finally {
+    if (failures.length > 0) await writeFile(join(out, "survey-failures.json"), withoutLocalPaths(JSON.stringify(failures, null, 2)));
     await browser.close();
     await writeFile(join(out, "capture-log.json"), withoutLocalPaths(JSON.stringify({ log }, null, 2)));
   }

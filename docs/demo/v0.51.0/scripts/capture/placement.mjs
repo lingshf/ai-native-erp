@@ -1,4 +1,4 @@
-import { REVEAL_MARGIN, placementProblem, tableRevealPlan } from "../screen.mjs";
+import { REVEAL_MARGIN, bottomRevealMargin, placementProblem, tableRevealPlan } from "../screen.mjs";
 
 // Placement checks, kept free of config.mjs (which needs a browser and CLI arguments) so screen.selftest.mjs can drive them.
 
@@ -18,12 +18,12 @@ export async function mustBeOnScreen(page, locator, what, within) {
   await target.waitFor({ state: "visible" });
   let box = await target.boundingBox();
   let plan = within ? null : tableRevealPlan(box, page.viewportSize());
-  // Only a table has header and data rows to fall back on; any other element taller than the viewport fails the full check below.
-  if (plan?.kind === "tall" && !(await target.evaluate(isTable))) plan = null;
   if (plan) {
     await revealTop(page, target, plan.margin);
     if (plan.kind === "tall") {
-      await mustBeOnScreen(page, target.locator("tr").first(), `${what} header row`);
+      // A table has its header row; any other block (v0.51.0 run 3: the FA-38 and MA-33 result blocks, 1082 and 908 px) has its first child, the title.
+      const head = (await target.evaluate(isTable)) ? target.locator("tr").first() : target.locator(":scope > *").first();
+      await mustBeOnScreen(page, head, `${what} ${(await target.evaluate(isTable)) ? "header row" : "title"}`);
       // A calculator table opens with a one-cell note row ("负数带负号。"); the first data row is the first one with a second cell.
       const data = target.locator("tbody tr:has(td:nth-child(2))");
       if ((await data.count()) > 0) await mustBeOnScreen(page, data.first(), `${what} first data row`);
@@ -69,6 +69,25 @@ export async function revealTop(page, locator, topMargin) {
   }, margin);
   await page.waitForTimeout(200);
   if (fits) await settleTop(page, target, margin);
+}
+
+/**
+ * Scrolls the page (and every scroll container around the element) so the element's bottom edge sits above the viewport bottom: the heading and figures above it
+ * come into view with it. The gap is REVEAL_MARGIN, less when the element would otherwise end up under the top bar (bottomRevealMargin; the bar height is the page's
+ * scroll-padding-top). The ✦ panel is position: fixed, so it stays on screen. The scenes assert the result with mustBeOnScreen; nothing here loosens that check.
+ */
+export async function revealBottom(page, locator) {
+  const target = locator.last();
+  await target.waitFor({ state: "visible" });
+  const box = await target.boundingBox();
+  const bar = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+  const margin = box === null ? REVEAL_MARGIN : bottomRevealMargin(box.height, page.viewportSize().height, bar);
+  await target.evaluate((element, offset) => {
+    element.style.scrollMarginBottom = `${offset}px`;
+    element.scrollIntoView({ block: "end", behavior: "instant" });
+    element.style.scrollMarginBottom = "";
+  }, margin);
+  await page.waitForTimeout(200);
 }
 
 /** The page keeps its own offset above a revealed element (v0.51.0 run 2: scroll-margin 120 landed MA-33 at y 168, 48 px lower); this moves the element to `top` so an element that fits is not cut below. It never loosens the check: an element the page cannot scroll that far still fails. */
