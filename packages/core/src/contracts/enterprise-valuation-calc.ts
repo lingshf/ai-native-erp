@@ -54,9 +54,12 @@ export function enterpriseValuationRuleCodes(
 const R = 10_000n;
 
 /** Every row of one valid input that meets the whole-set rule. */
-export function enterpriseValuationCents(units: EnterpriseValuationUnits): EnterpriseValuationCents {
+export function enterpriseValuationCents(
+  units: EnterpriseValuationUnits,
+): EnterpriseValuationCents {
   const factor = R + units.wacc;
-  const discount = (amount: bigint, year: bigint) => roundedUnits(amount * R ** year, factor ** year);
+  const discount = (amount: bigint, year: bigint) =>
+    roundedUnits(amount * R ** year, factor ** year);
   const presentValue1 = discount(units.fcf1, 1n);
   const presentValue2 = discount(units.fcf2, 2n);
   const presentValue3 = discount(units.fcf3, 3n);

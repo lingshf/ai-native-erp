@@ -129,7 +129,9 @@ describe("FAMA-73 ✦ async events", () => {
     expect(answer("回答 A")).toBeNull();
     expect(stale()).toBe("");
   });
+});
 
+describe("FAMA-73 ✦ async events: resends, focus and switching", () => {
   it("c: resending after a change hides the notice and the old answer from the start", async () => {
     const c = held("回答 C");
     const fetcher = await staleAnswer([demo, c.reply]);

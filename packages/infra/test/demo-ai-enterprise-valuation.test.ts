@@ -162,7 +162,9 @@ describe("demoEnterpriseValuation", () => {
 
   it("a and e quote negative amounts signed, as the page shows them", () => {
     const a = answer("zh", cases.highWacc.inputs);
-    expect(a).toContain("企业实体价值 2,453.65 减去净债务 3,000.00，股权价值为 \u2212546.35，不大于零");
+    expect(a).toContain(
+      "企业实体价值 2,453.65 减去净债务 3,000.00，股权价值为 \u2212546.35，不大于零",
+    );
     const e = answer("en", cases.negativeYear.inputs);
     expect(e).toContain("Free cash flow for years 1 to 3 \u2212500.00, 200.00 and 800.00,");
     expect(e).toContain("Present values by year \u2212454.55, 165.29 and 601.05;");
@@ -179,7 +181,9 @@ describe("demoEnterpriseValuation", () => {
       expect(text).not.toMatch(NEVER);
     }
   });
+});
 
+describe("demoEnterpriseValuation teaching and D990 bounds", () => {
   it("adds the teaching paragraph only when teaching", () => {
     expect(answer("zh", ma32.inputs, true)).toContain("管理会计原理");
     expect(answer("zh", ma32.inputs, false)).not.toContain("管理会计原理");

@@ -78,7 +78,9 @@ describe("MA-32 field rules (cases n1–n3)", () => {
   it("-0 for a signed amount reads as 0: ND -0 is ND 0", () => {
     expect(figuresOf(withMa32({ netDebt: "-0" }))).toEqual(figuresOf(withMa32({ netDebt: "0" })));
   });
+});
 
+describe("MA-32 field rules: text forms and length", () => {
   it.each(["600.001", "abc", "1e3", "1,000.00", "+2", "2.", ".5", "2 000", "10%", "--1", "-"])(
     "%s is invalid",
     (text) => {

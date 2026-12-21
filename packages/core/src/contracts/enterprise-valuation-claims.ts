@@ -33,8 +33,7 @@ export function enterpriseValuationClaims(
   exact: EnterpriseValuationExact,
 ): EnterpriseValuationClaims {
   return {
-    terminal:
-      exact.terminalPresentValue > exact.forecastPresentValue ? "dominant" : "notDominant",
+    terminal: exact.terminalPresentValue > exact.forecastPresentValue ? "dominant" : "notDominant",
     equity: exact.equityValue > 0n ? "positive" : "nonPositive",
   };
 }

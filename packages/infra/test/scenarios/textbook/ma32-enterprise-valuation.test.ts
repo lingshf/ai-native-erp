@@ -2,11 +2,7 @@
 // are the sample's own hand-calculated constants, and an interpret round trip over HTTP shows the
 // server recomputes those values. Every figure is asserted once, in the core test; this layer
 // checks the headline ones.
-import {
-  ma32EnterpriseValuation as sample,
-  ma32Figures,
-  textbookSample,
-} from "@erp/core/textbook";
+import { ma32EnterpriseValuation as sample, ma32Figures, textbookSample } from "@erp/core/textbook";
 import { afterEach, expect, it } from "vitest";
 import { DemoAiAdapter } from "../../../src/demo-ai.ts";
 import { aiHttpFixture } from "../../support/ai-http.ts";

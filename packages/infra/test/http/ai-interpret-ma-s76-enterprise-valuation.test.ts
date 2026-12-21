@@ -174,7 +174,10 @@ const spellings: [string, EnterpriseValuationInput][] = [
   ["leading zeros and one place", withMa32({ wacc: "010", growthRate: "5.0" })],
   ["whole amounts", withMa32({ fcf1: "600", netDebt: "3000" })],
   ["zeros as -0", withMa32({ growthRate: "-0", netDebt: "-0" })],
-  ["n2′ at the field bounds", withMa32({ fcf1: "-999999.99", fcf2: "0", netDebt: "-999999999.99" })],
+  [
+    "n2′ at the field bounds",
+    withMa32({ fcf1: "-999999.99", fcf2: "0", netDebt: "-999999999.99" }),
+  ],
 ];
 it.each(["demo", "copilot"] as const)(
   "%s: enterpriseValuation takes every page spelling and sends the parsed input and the whitelist",

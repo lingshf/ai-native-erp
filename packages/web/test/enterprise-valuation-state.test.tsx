@@ -133,7 +133,9 @@ describe("FAMA-73 ✦ state table", () => {
     collapse();
     expect(stale()).toBe("");
   });
+});
 
+describe("FAMA-73 ✦ state table: a′ and legal edits", () => {
   it("a′: the key changes for w 10 → 10.001 (now invalid) but not for 10.0, 010, ND 0 → −0 or F1 600.00", () => {
     const w10 = keyOf(withMa32({ wacc: "10" }));
     expect(keyOf(withMa32({ wacc: "10.001" }))).not.toBe(w10);
@@ -185,7 +187,9 @@ describe("FAMA-73 ✦ state table", () => {
     expect(amount(8)).toBe("2,953.65");
     expect(claims()[1]).toBe("企业实体价值 2,453.65 减去净债务 −500.00，股权价值为 2,953.65。");
   });
+});
 
+describe("FAMA-73 ✦ state table: rule break, cleared ND and the loaded path", () => {
   it("n4: g 10 with the panel open shows only the rule, closes the panel and returns focus to ✦", async () => {
     await answered();
     focusInPanel();

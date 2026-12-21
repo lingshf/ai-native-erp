@@ -84,7 +84,9 @@ export function enterpriseValuationFieldIssues(
 export type EnterpriseValuationUnits = Readonly<Record<EnterpriseValuationField, bigint>>;
 
 /** The input as whole units; only for input without field issues. */
-export function enterpriseValuationUnits(input: EnterpriseValuationInput): EnterpriseValuationUnits {
+export function enterpriseValuationUnits(
+  input: EnterpriseValuationInput,
+): EnterpriseValuationUnits {
   const entries = enterpriseValuationFields.map((field) => [
     field,
     enterpriseValuationFieldUnits(input[field]),

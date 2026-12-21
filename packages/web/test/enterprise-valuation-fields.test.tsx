@@ -138,7 +138,9 @@ describe("FAMA-73 enterprise-valuation field rules", () => {
       ]),
     );
   });
+});
 
+describe("FAMA-73 enterprise-valuation field reasons", () => {
   it("an empty page asks for every input, names 第 1 年实体现金流量 and shows no result", async () => {
     await open();
     for (const name of fields) expect(input(name).value).toBe("");

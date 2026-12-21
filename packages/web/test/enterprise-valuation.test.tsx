@@ -63,9 +63,7 @@ describe("FAMA-73 enterprise-valuation page", () => {
     await open("?sample=MA-32");
     for (const name of fields) expect(input(name).value).toBe(ma32Inputs[name]);
     expect(valuation()).toEqual(sampleValuation);
-    await vi.waitFor(() =>
-      expect(window.location.hash).toBe("#/management/enterprise-valuation"),
-    );
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/enterprise-valuation"));
   });
 
   it("groups F1, F2, F3 under the forecast and w, g, ND under discounting and debt", async () => {
@@ -120,7 +118,9 @@ describe("FAMA-73 enterprise-valuation page", () => {
       sentences.every((claim) => result.indexOf(claim) < result.indexOf(last as Element)),
     ).toBe(true);
   });
+});
 
+describe("FAMA-73 enterprise-valuation inputs and keyboard", () => {
   it.each([
     ["zh", zh],
     ["en", en],
@@ -175,7 +175,9 @@ describe("FAMA-73 enterprise-valuation page", () => {
     expect(input("netDebt").value).toBe(ma32Inputs.netDebt);
     expect(valuation()).toEqual(sampleValuation);
   });
+});
 
+describe("FAMA-73 enterprise-valuation layout, sources and English", () => {
   // D1253 ①: real Chrome measures the words at 390 px (the MA walkthrough slow test).
   it("at 390 px wraps a row's label only between words and keeps every amount on one line", () => {
     const css = source(`${pageDir}/enterprise-valuation.css`);
@@ -210,7 +212,12 @@ describe("FAMA-73 enterprise-valuation page", () => {
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-32", [], en);
     expect(screen.getByRole("heading", { name: en["ev.title"], level: 3 })).toBeTruthy();
-    expect(valuation(en)).toEqual(rowsOf(en, sampleValuation.map(([, value]) => value ?? "")));
+    expect(valuation(en)).toEqual(
+      rowsOf(
+        en,
+        sampleValuation.map(([, value]) => value ?? ""),
+      ),
+    );
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the enterprise valuation");
     expect(sampleButton(en)).toBeTruthy();
     expect(screen.getByText(en["ev.privacy"])).toBeTruthy();
