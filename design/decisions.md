@@ -995,7 +995,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D963 | 表 | （数值已由 D965 取代）TBLINK-01 打包预算：公司页路由增量由 ≤ +128 B 放宽为按实际 base ≤… | [design/tasks/S43.md:96](tasks/S43.md) |
 | D964 | 提及 | | [design/tasks/S42.md](tasks/S42.md)；[CHANGELOG.md](../CHANGELOG.md)；[docs/demo/v0.30.0/README.md](../docs/demo/v0.30.0/README.md) 等 5 处 |
 | D965 | 表 | TBLINK-01 打包预算（取代 D963 的数值）：公司页路由增量按实际 base ≤ +768 B | [design/tasks/S43.md:97](tasks/S43.md) |
-| D966 | 表 | COMPANY-SWITCHER-01：`?company=` 的三种状态只判定一次（找到 / `unlisted` 还… | [design/tasks/S43.md:98](tasks/S43.md) |
+| D966 | 表 | COMPANY-SWITCHER-01：`?company=` 的三种状态只判定一次（找到 / `unlisted` 还… | [design/tasks/S43.md:98](tasks/S43.md)；[design/tasks/S76.md:221](tasks/S76.md) |
 | D967 | 表 | FLAKE-16：`useFocusAfterChange` 暂不合并成共用 hook，各页（银行页、FA-7）内联，采… | [design/tasks/S43.md:99](tasks/S43.md) |
 | D968 | 表 | LAYOUT-01：中等宽度横溢的根因在应用栏，不在表格容器（比率表到视口每一层都有 `min-width: 0` 或滚… | [design/tasks/S43.md:100](tasks/S43.md)；[design/tasks/LAYOUT-01-appbar-mid-width.md:114](tasks/LAYOUT-01-appbar-mid-width.md) |
 | D969 | 表 | COMPANY-SWITCHER-01 打包预算（只对五条路由取代 D966 的单路由数值）：首屏须同时满足 D454 … | [design/tasks/S43.md:101](tasks/S43.md) |
@@ -1320,17 +1320,18 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1288 | 表 | S75 ④ FAMA-70 两处教学措辞（Backlog 19、20）：<br>① **新论断** `offsets`（… | [design/tasks/S75-fama70-wording.md:202](tasks/S75-fama70-wording.md)；[design/tasks/S75.md:162](tasks/S75.md) |
 | D1289 | 表 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 … | [design/tasks/S75-signed-inputmode.md:139](tasks/S75-signed-inputmode.md)；[design/tasks/S75.md:161](tasks/S75.md) |
 | D1290 | 表 | FAMA-72 MA-31 股票价值评估（S75 ③）：<br>① **范围**：股利零增长或固定增长、永续持有的普通股 | [design/tasks/FAMA-72-stock-valuation.md:381](tasks/FAMA-72-stock-valuation.md)；[design/tasks/S75.md:160](tasks/S75.md) |
-| D1291 | 表 | PR CI 的 Affected tests 超时的过渡处理（TL 裁定，Backlog 26 修好之前有效）：<br>… | [design/tasks/S75.md:159](tasks/S75.md)；[design/tasks/S76.md:173](tasks/S76.md) |
+| D1291 | 表 | PR CI 的 Affected tests 超时的过渡处理（TL 裁定，Backlog 26 修好之前有效）：<br>… | [design/tasks/S75.md:159](tasks/S75.md)；[design/tasks/S76.md:197](tasks/S76.md) |
 | D1292 | 表 | UI-23 站点图标与菜单图标（PO 提议 | [design/tasks/UI-23-site-and-nav-icons.md:408](tasks/UI-23-site-and-nav-icons.md) |
 | D1293 | 表 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+4… | [design/tasks/UI-23-site-and-nav-icons.md:407](tasks/UI-23-site-and-nav-icons.md) |
 | D1294 | 表 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowanc`… | [design/tasks/UI-23-site-and-nav-icons.md:406](tasks/UI-23-site-and-nav-icons.md) |
 | D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:405](tasks/UI-23-site-and-nav-icons.md) |
-| D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:202](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:404](tasks/UI-23-site-and-nav-icons.md) |
-| D1297 | 表 | S76 目标、范围与顺序（TL 已裁定 | [design/tasks/S76.md:201](tasks/S76.md) |
-| D1298 | 表 | S76 ①a MA 计算器骨架 helper（PO 提议，待评审）：<br>① 新模块 `packages/web/sr`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:200](tasks/S76.md) |
-| D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:199](tasks/S76.md) |
-| D1300 | 表 | ② FA-37 职工薪酬的范围（PO 提议，待评审）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例… | [design/tasks/S76.md:198](tasks/S76.md) |
+| D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:256](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:404](tasks/UI-23-site-and-nav-icons.md) |
+| D1297 | 表 | S76 目标、范围与顺序（TL 已裁定 | [design/tasks/S76.md:255](tasks/S76.md) |
+| D1298 | 表 | S76 ①a MA 计算器骨架 helper（PO 提议，待评审）：<br>① 新模块 `packages/web/sr`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:254](tasks/S76.md) |
+| D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:253](tasks/S76.md) |
+| D1300 | 表 | ② FA-37 职工薪酬的范围（PO 提议，待评审）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例… | [design/tasks/S76.md:252](tasks/S76.md) |
 | D1301 | 表 | S76 ④ 窄屏导航带不再粘顶（Backlog 23）：<br>① ≤ 760 px 时 `.sidebar` 改为 ``… | [design/tasks/S76-narrow-nav-band.md:158](tasks/S76-narrow-nav-band.md) |
 | D1302 | 表 | FAMA-73 实现中的“不改”例外（TL 授权，PO 记录）：#1156 评审 N1 后，`packages/web/`… | [design/tasks/FAMA-73-enterprise-valuation.md:413](tasks/FAMA-73-enterprise-valuation.md) |
 | D1303 | 表 | S76 ⑤ 剩余 5 页有符号字段手机键盘（Backlog 25）：① 范围为 S75 ⑤ 清扫的 #7–#11：业务事… | [design/tasks/S76-signed-inputmode-rest.md:145](tasks/S76-signed-inputmode-rest.md) |
 | D1304 | 表 | ② FA-37 职工薪酬任务书（PO，待评审）：<br>① **形式**：凭证走查（D1300 ⑥ 的优先方案） | [design/tasks/FA-37-employee-compensation.md:239](tasks/FA-37-employee-compensation.md) |
+| D1305 | 表 | S75 Demo 中工具问题的改进（S75 回顾，Demo 后补）：<br>① v0.50.0 Demo 第 1–6c … | [design/tasks/S76.md:251](tasks/S76.md) |
