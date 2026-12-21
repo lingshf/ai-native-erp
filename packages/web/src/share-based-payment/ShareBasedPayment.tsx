@@ -90,7 +90,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <ShareBasedPaymentInputsCard state={state} language={language} t={t} />
       <section className="sbp-results" aria-labelledby="sbp-results">
         <div className="sbp-head">
-          <h3 id="sbp-results">{t("sbp.title")}</h3>
+          <h3 id="sbp-results">{t("sbp.results")}</h3>
           <InterpretButton
             key={company}
             target={{

@@ -2,6 +2,7 @@
 // Chinese text is stock-valuation-labels.ts; the entry adds only `shell.stockValuation`.
 export const stockValuationEn = {
   "sv.title": "Stock valuation",
+  "sv.results": "Results",
   "sv.description":
     "Value a share whose dividend does not grow or grows at a constant rate: divide next year's dividend by the required return less the growth rate, then compare the value with the market price. Check every figure by hand.",
   "sv.noJournal":

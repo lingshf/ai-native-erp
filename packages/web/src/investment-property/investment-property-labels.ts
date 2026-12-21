@@ -9,6 +9,7 @@ import {
 
 export const investmentPropertyZh = {
   "ip.title": "投资性房地产",
+  "ip.results": "计算结果",
   "ip.description":
     "一项投资性房地产按成本模式（直线法折旧）与公允价值模式（不提折旧，公允价值变动计入损益）逐年对照，每个数字都可以手算复核。",
   "ip.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

@@ -211,7 +211,7 @@ describe("FAMA-73 enterprise-valuation layout, sources and English", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-32", [], en);
-    expect(screen.getByRole("heading", { name: en["ev.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["ev.results"], level: 3 })).toBeTruthy();
     expect(valuation(en)).toEqual(
       rowsOf(
         en,

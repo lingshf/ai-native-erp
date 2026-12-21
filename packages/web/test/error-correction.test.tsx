@@ -210,7 +210,7 @@ describe("FAMA-67 error-correction page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-35", [], en);
-    expect(screen.getByRole("heading", { name: en["erc.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["erc.results"], level: 3 })).toBeTruthy();
     expect(effect(en)[0]).toEqual(rowsOf(en, ["500,000.00"])[0]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

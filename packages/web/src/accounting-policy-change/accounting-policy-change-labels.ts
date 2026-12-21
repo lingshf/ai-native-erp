@@ -9,6 +9,7 @@ import {
 
 export const accountingPolicyChangeZh = {
   "apc.title": "会计政策变更",
+  "apc.results": "计算结果",
   "apc.description":
     "本年年初变更一项会计政策（CAS 28）：判断追溯调整法还是未来适用法，以及对年初留存收益与本年利润的影响；每个数字都可以手算复核。",
   "apc.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

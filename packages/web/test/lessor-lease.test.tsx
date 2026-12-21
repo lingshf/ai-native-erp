@@ -225,7 +225,7 @@ describe("FAMA-75 lessor-lease layout, sources and English", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-38", [], en);
-    expect(screen.getByRole("heading", { name: en["ll.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["ll.results"], level: 3 })).toBeTruthy();
     expect(classification(en)).toEqual([
       [en["ll.row.receiptsPresentValue"], "421,236.38"],
       [en["ll.row.fairValue"], "436,181.54"],

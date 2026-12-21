@@ -6,6 +6,7 @@ import { type ProductPricingKey, productPricingEn } from "./product-pricing-labe
 
 export const productPricingZh = {
   "pp.title": "产品定价",
+  "pp.results": "计算结果",
   "pp.description":
     "为一种产品计算完全成本加成、变动成本加成与目标成本三种定价参考；每个数字都可以手算复核。",
   "pp.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

@@ -97,7 +97,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <InvestmentPropertyInputsCard state={state} language={language} t={t} />
       <section className="ip-results" aria-labelledby="ip-results">
         <div className="ip-head">
-          <h3 id="ip-results">{t("ip.title")}</h3>
+          <h3 id="ip-results">{t("ip.results")}</h3>
           <InterpretButton
             key={company}
             target={{

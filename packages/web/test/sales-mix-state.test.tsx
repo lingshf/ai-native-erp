@@ -47,7 +47,7 @@ async function answered() {
 describe("FAMA-53 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-22");
-    const head = screen.getByRole("heading", { name: zh["sm.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["sm.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(usable()).toBe(true);

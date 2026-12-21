@@ -208,7 +208,7 @@ describe("FAMA-64 held-for-sale page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-33", [], en);
-    expect(screen.getByRole("heading", { name: en["hfs.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["hfs.results"], level: 3 })).toBeTruthy();
     expect(measurement(en)[0]).toEqual([en["hfs.row.bookValue"], "550,000.00"]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

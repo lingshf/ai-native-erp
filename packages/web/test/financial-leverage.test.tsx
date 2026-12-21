@@ -234,7 +234,7 @@ describe("FAMA-65 financial-leverage page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-27", [], en);
-    expect(screen.getByRole("heading", { name: en["flv.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["flv.results"], level: 3 })).toBeTruthy();
     expect(plans(en)[2]).toEqual([en["flv.row.eps"], "0.8125", "0.8250"]);
     expect(indifference(en)[0]).toEqual([en["flv.indifference.ebit"], "1,500,000.00"]);
     expect(explain(en)).toBeTruthy();

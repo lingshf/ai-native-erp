@@ -6,6 +6,7 @@ import { type CreditPolicyKey, creditPolicyEn } from "./credit-policy-labels-en.
 
 export const creditPolicyZh = {
   "cp.title": "信用政策决策",
+  "cp.results": "计算结果",
   "cp.description":
     "每个方案的边际贡献减去应收账款应计利息、坏账损失、现金折扣成本与收账费用得到税前损益，比较两个方案的税前损益决定信用政策，每个数字都可以手算复核。",
   "cp.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

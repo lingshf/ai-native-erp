@@ -194,7 +194,7 @@ describe("FAMA-59 debt restructuring page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-30", [], en);
-    expect(screen.getByRole("heading", { name: en["dr.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["dr.results"], level: 3 })).toBeTruthy();
     expect(figures("debtor", en)).toEqual([[en["dr.debtorGain.asset"], "300,000.00"]]);
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the debt restructuring");
   });

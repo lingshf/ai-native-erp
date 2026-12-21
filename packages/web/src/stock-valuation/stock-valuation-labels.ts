@@ -6,6 +6,7 @@ import { type StockValuationKey, stockValuationEn } from "./stock-valuation-labe
 
 export const stockValuationZh = {
   "sv.title": "股票价值评估",
+  "sv.results": "计算结果",
   "sv.description":
     "评估股利零增长或每年按固定比率增长的普通股：用下一年股利除以必要报酬率与增长率之差得到每股价值，再与市场价格比较；每个数字都可以手算复核。",
   "sv.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

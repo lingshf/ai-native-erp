@@ -86,7 +86,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <HeldForSaleInputsCard state={state} language={language} t={t} />
       <section className="hfs-results" aria-labelledby="hfs-results">
         <div className="hfs-head">
-          <h3 id="hfs-results">{t("hfs.title")}</h3>
+          <h3 id="hfs-results">{t("hfs.results")}</h3>
           <InterpretButton
             key={company}
             target={{

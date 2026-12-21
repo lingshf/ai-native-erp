@@ -210,7 +210,7 @@ describe("FAMA-66 subsequent-events page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-34", [], en);
-    expect(screen.getByRole("heading", { name: en["sev.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["sev.results"], level: 3 })).toBeTruthy();
     expect(effect(en)[0]).toEqual(rowsOf(en, ["200,000.00"])[0]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

@@ -2,6 +2,7 @@
 // text is high-low-labels.ts; the entry adds only `shell.highLow`.
 export const highLowEn = {
   "hl.title": "High-low method",
+  "hl.results": "Results",
   "hl.description":
     "Split a mixed cost into y = a + b·x from the periods of highest and lowest activity: b is the variable cost per unit and a the fixed cost; optionally forecast the cost at an activity, and check every figure by hand.",
   "hl.noJournal":

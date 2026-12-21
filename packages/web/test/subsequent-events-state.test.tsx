@@ -63,7 +63,7 @@ const changes: [SubsequentEventsField, string][] = [
 describe("FAMA-66 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=FA-34");
-    const head = screen.getByRole("heading", { name: zh["sev.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["sev.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读日后调整事项");

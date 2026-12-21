@@ -90,7 +90,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <FinancialLeverageInputsCard state={state} language={language} t={t} />
       <section className="flv-results" aria-labelledby="flv-results">
         <div className="flv-head">
-          <h3 id="flv-results">{t("flv.title")}</h3>
+          <h3 id="flv-results">{t("flv.results")}</h3>
           <InterpretButton
             key={company}
             target={{

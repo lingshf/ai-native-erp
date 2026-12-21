@@ -9,6 +9,7 @@ import {
 
 export const enterpriseValuationZh = {
   "ev.title": "企业价值评估",
+  "ev.results": "计算结果",
   "ev.description":
     "用实体现金流量折现模型评估企业价值：把 3 年预测期现金流量与永续增长终值按加权平均资本成本折现，再减去净债务得到股权价值；每个数字都可以手算复核。",
   "ev.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

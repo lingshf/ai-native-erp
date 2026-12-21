@@ -6,6 +6,7 @@ import { type HeldForSaleKey, heldForSaleEn } from "./held-for-sale-labels-en.ts
 
 export const heldForSaleZh = {
   "hfs.title": "持有待售资产",
+  "hfs.results": "计算结果",
   "hfs.description":
     "一项非流动资产划分为持有待售（CAS 42）：按账面价值与公允价值减去出售费用后的净额孰低计量，再在其后的第一个资产负债表日重新计量；每个数字都可以手算复核。",
   "hfs.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

@@ -6,6 +6,7 @@ import { type LessorLeaseKey, lessorLeaseEn } from "./lessor-lease-labels-en.ts"
 
 export const lessorLeaseZh = {
   "ll.title": "出租人租赁",
+  "ll.results": "计算结果",
   "ll.description":
     "从出租人角度把一项租赁分为融资租赁或经营租赁，再计量租赁投资与逐期利息收入，或按直线法确认的租金收入；每个数字都可以手算复核。",
   "ll.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

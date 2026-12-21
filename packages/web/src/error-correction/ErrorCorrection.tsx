@@ -86,7 +86,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <ErrorCorrectionInputsCard state={state} language={language} t={t} />
       <section className="erc-results" aria-labelledby="erc-results">
         <div className="erc-head">
-          <h3 id="erc-results">{t("erc.title")}</h3>
+          <h3 id="erc-results">{t("erc.results")}</h3>
           <InterpretButton
             key={company}
             target={{

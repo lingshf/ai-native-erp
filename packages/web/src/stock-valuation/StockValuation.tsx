@@ -85,7 +85,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <StockValuationInputsCard state={state} language={language} t={t} />
       <section className="sv-results" aria-labelledby="sv-results">
         <div className="sv-head">
-          <h3 id="sv-results">{t("sv.title")}</h3>
+          <h3 id="sv-results">{t("sv.results")}</h3>
           <InterpretButton
             key={company}
             target={{

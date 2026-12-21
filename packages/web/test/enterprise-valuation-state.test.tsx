@@ -96,7 +96,7 @@ const equityNotPositive = () => claims()[1]?.includes("不大于零");
 describe("FAMA-73 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-32");
-    const head = screen.getByRole("heading", { name: zh["ev.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["ev.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-label")).toBe("解读企业价值评估");

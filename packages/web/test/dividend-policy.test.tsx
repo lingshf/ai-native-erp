@@ -213,7 +213,7 @@ describe("FAMA-68 dividend-policy page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-28", [], en);
-    expect(screen.getByRole("heading", { name: en["dvp.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["dvp.results"], level: 3 })).toBeTruthy();
     expect(comparison(en)[0]).toEqual(rowsOf(en, ["1,080,000.00"])[0]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

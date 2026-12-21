@@ -196,7 +196,7 @@ describe("FAMA-55 asset group impairment page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=FA-28", [], en);
-    expect(screen.getByRole("heading", { name: en["agi.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["agi.results"], level: 3 })).toBeTruthy();
     expect(assetRow(1)?.[2]).toBe("257,142.86");
     expect(summaryOf(en["agi.loss"])).toBe("1,600,000.00");
     expect(shown()).toContain(en["agi.capped"]);

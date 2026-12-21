@@ -3,6 +3,7 @@
 // `shell.nonmonetaryExchange`.
 export const nonmonetaryExchangeEn = {
   "ne.title": "Non-monetary asset exchange",
+  "ne.results": "Results",
   "ne.description":
     "One fixed or intangible asset exchanged for one asset, with or without boot (CAS 7, 2019): the boot ratio, the cost of the asset received and the disposal gain or loss at fair value and at carrying amount, side by side; check every figure by hand.",
   "ne.noJournal":

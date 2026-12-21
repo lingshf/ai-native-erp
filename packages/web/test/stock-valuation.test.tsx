@@ -169,7 +169,7 @@ describe("FAMA-72 stock-valuation page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-31", [], en);
-    expect(screen.getByRole("heading", { name: en["sv.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["sv.results"], level: 3 })).toBeTruthy();
     expect(valuation(en)[0]).toEqual(rowsOf(en, ["2.10"])[0]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

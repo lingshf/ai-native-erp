@@ -9,6 +9,7 @@ import {
 
 export const optimalCashBalanceZh = {
   "ocb.title": "最佳现金持有量",
+  "ocb.results": "计算结果",
   "ocb.description":
     "按存货模式（鲍莫尔模型）求最佳现金持有量 C* = √(2TF/K)，并比较最佳与现行持有量的机会成本、交易成本与总成本，每个数字都可以手算复核。",
   "ocb.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证；不考虑所得税。",

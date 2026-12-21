@@ -40,7 +40,7 @@ async function answered() {
 describe("FAMA-51 ✦ state table", () => {
   it("✦ sits beside the results heading with its own accessible name", async () => {
     await open("?sample=MA-21");
-    const head = screen.getByRole("heading", { name: zh["hl.title"], level: 3 }).parentElement;
+    const head = screen.getByRole("heading", { name: zh["hl.results"], level: 3 }).parentElement;
     expect(head?.contains(explain())).toBe(true);
     expect(explain().textContent).toContain("✦");
     expect(explain().getAttribute("aria-disabled")).toBeNull();

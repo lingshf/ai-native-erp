@@ -6,6 +6,7 @@ import { type ErrorCorrectionKey, errorCorrectionEn } from "./error-correction-l
 
 export const errorCorrectionZh = {
   "erc.title": "前期差错更正",
+  "erc.results": "计算结果",
   "erc.description":
     "本年发现上一年度的一项费用差错（CAS 28）：判断追溯重述还是本期更正，以及对所得税、净利润与年初留存收益的影响；每个数字都可以手算复核。",
   "erc.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

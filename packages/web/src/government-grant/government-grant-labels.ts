@@ -6,6 +6,7 @@ import { type GovernmentGrantKey, governmentGrantEn } from "./government-grant-l
 
 export const governmentGrantZh = {
   "gg.title": "政府补助",
+  "gg.results": "计算结果",
   "gg.description":
     "与资产相关的政府补助按总额法（递延收益随折旧分期转入损益）与净额法（补助冲减资产账面价值）逐年对照，每个数字都可以手算复核。",
   "gg.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

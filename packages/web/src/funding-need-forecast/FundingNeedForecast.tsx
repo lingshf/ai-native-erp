@@ -100,7 +100,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <FundingNeedForecastInputsCard state={state} language={language} t={t} />
       <section className="fnf-results" aria-labelledby="fnf-results">
         <div className="fnf-head">
-          <h3 id="fnf-results">{t("fnf.title")}</h3>
+          <h3 id="fnf-results">{t("fnf.results")}</h3>
           <InterpretButton
             key={company}
             target={{

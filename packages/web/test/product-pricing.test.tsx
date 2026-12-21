@@ -227,7 +227,7 @@ describe("FAMA-76 product-pricing layout, sources and English", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-33", [], en);
-    expect(screen.getByRole("heading", { name: en["pp.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["pp.results"], level: 3 })).toBeTruthy();
     expect(pricing(en)).toEqual(rowsOf(en, sampleAmounts));
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the product pricing");
     expect(sampleButton(en).textContent).toBe("Load teaching sample MA-33");

@@ -83,7 +83,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <DebtRestructuringInputsCard state={state} language={language} t={t} />
       <section className="dr-results" aria-labelledby="dr-results">
         <div className="dr-head">
-          <h3 id="dr-results">{t("dr.title")}</h3>
+          <h3 id="dr-results">{t("dr.results")}</h3>
           <InterpretButton
             key={company}
             target={{

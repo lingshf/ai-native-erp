@@ -9,6 +9,7 @@ import {
 
 export const assetGroupImpairmentZh = {
   "agi.title": "资产组减值",
+  "agi.results": "计算结果",
   "agi.description":
     "一个资产组连同分摊至它的商誉，在某一资产负债表日做一次减值测试：减值先冲商誉，再按账面价值比例分摊到各项资产，每项抵减额不超过其账面价值高出下限的部分，每个数字都可以手算复核。",
   "agi.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

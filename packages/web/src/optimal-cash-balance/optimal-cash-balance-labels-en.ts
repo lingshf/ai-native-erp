@@ -3,6 +3,7 @@
 // `shell.optimalCashBalance`.
 export const optimalCashBalanceEn = {
   "ocb.title": "Optimal cash balance",
+  "ocb.results": "Results",
   "ocb.description":
     "The inventory (Baumol) model's optimal cash balance C* = √(2TF/K), with the opportunity, transaction and total cost at C* and at the current balance. Check every figure by hand.",
   "ocb.noJournal":

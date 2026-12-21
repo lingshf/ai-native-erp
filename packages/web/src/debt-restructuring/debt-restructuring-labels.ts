@@ -6,6 +6,7 @@ import { type DebtRestructuringKey, debtRestructuringEn } from "./debt-restructu
 
 export const debtRestructuringZh = {
   "dr.title": "债务重组",
+  "dr.results": "计算结果",
   "dr.description":
     "一笔应收账款以库存商品清偿或债务转为股份（CAS 12，2019 年修订）：并排显示债权人的成本与投资收益、债务人的损益，每个数字都可以手算复核。",
   "dr.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

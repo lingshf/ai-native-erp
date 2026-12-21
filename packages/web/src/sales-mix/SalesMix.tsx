@@ -82,7 +82,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <SalesMixInputsCard state={state} language={language} t={t} />
       <section className="sm-results" aria-labelledby="sm-results">
         <div className="sm-head">
-          <h3 id="sm-results">{t("sm.title")}</h3>
+          <h3 id="sm-results">{t("sm.results")}</h3>
           <InterpretButton
             key={company}
             target={{

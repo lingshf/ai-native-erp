@@ -9,6 +9,7 @@ import {
 
 export const fxStatementTranslationZh = {
   "fst.title": "外币报表折算",
+  "fst.results": "计算结果",
   "fst.description":
     "全资境外子公司的资产负债表按现行汇率法折算为人民币（CAS 19 第十二条）：各行按各自的汇率折算，不平衡的差额是外币报表折算差额，列在其他综合收益；每个数字都可以手算复核。",
   "fst.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

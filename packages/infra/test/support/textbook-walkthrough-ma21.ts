@@ -103,7 +103,7 @@ async function expectNarrow(page: Page, language: string) {
 async function speak(page: Page, language: "zh" | "en") {
   await page.locator("#workspace-language").selectOption(language);
   const title = { zh, en }[language]["hl.title"];
-  // The results section repeats the title as an h3; the page title is the h2.
+  // The page title is the h2; the results h3 reads "计算结果" / "Results" (D1313).
   await visible(page.getByRole("heading", { name: title, exact: true, level: 2 }));
 }
 

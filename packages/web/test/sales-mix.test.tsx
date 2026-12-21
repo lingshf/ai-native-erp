@@ -129,7 +129,7 @@ describe("FAMA-53 sales-mix page", () => {
 
   it("speaks English with the same figures and claim wording", async () => {
     await open("?sample=MA-22", [], en);
-    expect(screen.getByRole("heading", { name: en["sm.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["sm.results"], level: 3 })).toBeTruthy();
     expect(figure(en["sm.figure.compositeMargin"])).toBe("245.00");
     expect(figure(en["sm.figure.breakEvenRevenue"])).toBe("414,000.00");
     expect(shown()).toContain(

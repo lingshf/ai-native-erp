@@ -9,6 +9,7 @@ import {
 
 export const fundingNeedForecastZh = {
   "fnf.title": "资金需要量预测",
+  "fnf.results": "计算结果",
   "fnf.description":
     "按销售百分比法预测下年的外部融资额：经营资产与经营负债随销售收入同比例变动，融资总需求先由可动用的金融资产和留存收益增加满足；每个数字都可以手算复核。",
   "fnf.noJournal": "只在浏览器里计算，不读公司账簿，不生成凭证。",

@@ -232,7 +232,7 @@ describe("FAMA-70 funding-need-forecast page", () => {
 
   it("speaks English with the same figures", async () => {
     await open("?sample=MA-29", [], en);
-    expect(screen.getByRole("heading", { name: en["fnf.title"], level: 3 })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: en["fnf.results"], level: 3 })).toBeTruthy();
     expect(forecast(en)[0]).toEqual(rowsOf(en, ["2,000,000.00"])[0]);
     expect(explain(en)).toBeTruthy();
     expect(sampleButton(en)).toBeTruthy();

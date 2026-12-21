@@ -85,7 +85,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
       <GovernmentGrantInputsCard state={state} language={language} t={t} />
       <section className="gg-results" aria-labelledby="gg-results">
         <div className="gg-head">
-          <h3 id="gg-results">{t("gg.title")}</h3>
+          <h3 id="gg-results">{t("gg.results")}</h3>
           <InterpretButton
             key={company}
             target={{
