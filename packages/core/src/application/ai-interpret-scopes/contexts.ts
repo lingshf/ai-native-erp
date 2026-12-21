@@ -105,3 +105,4 @@ export type { EnterpriseValuationContext } from "./enterprise-valuation.ts";
 export type { ProductPricingContext } from "./product-pricing.ts";
 export type { LessorLeaseContext } from "./lessor-lease.ts";
 export type { LeaseOrBuyContext } from "./lease-or-buy.ts";
+export type { OptionValuationContext } from "./option-valuation.ts";

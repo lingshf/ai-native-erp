@@ -198,6 +198,9 @@ const domainContracts = [
   "lease-or-buy",
   "lease-or-buy-claims",
   "lease-or-buy-schema",
+  "option-valuation",
+  "option-valuation-claims",
+  "option-valuation-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

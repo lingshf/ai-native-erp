@@ -1160,5 +1160,21 @@
   "packages/infra/test/http/ai-interpret-ma-s78-lease-or-buy.test.ts": 2328,
   "packages/infra/test/scenarios/textbook/ma34-lease-or-buy.test.ts": 199,
   "packages/infra/test/http/textbook-sample-ma34-gui.slow.test.ts": 6512,
-  "packages/web/test/results-heading.test.ts": 40
+  "packages/web/test/results-heading.test.ts": 40,
+  "packages/web/test/option-valuation.test.tsx": 1692,
+  "packages/web/test/option-valuation-fields.test.tsx": 4022,
+  "packages/web/test/option-valuation-claims.test.tsx": 1013,
+  "packages/web/test/option-valuation-loading.test.tsx": 2731,
+  "packages/web/test/option-valuation-races.test.tsx": 2180,
+  "packages/web/test/option-valuation-state.test.tsx": 3813,
+  "packages/core/test/application/option-valuation.test.ts": 18,
+  "packages/core/test/application/option-valuation-fields.test.ts": 12,
+  "packages/core/test/application/option-valuation-interpret.test.ts": 10,
+  "packages/core/test/application/option-valuation-properties.test.ts": 2947,
+  "packages/infra/test/demo-ai-option-valuation.test.ts": 14,
+  "packages/infra/test/http/ai-interpret-ma-s78-option-valuation.test.ts": 2328,
+  "packages/infra/test/scenarios/textbook/ma35-option-valuation.test.ts": 199,
+  "packages/infra/test/http/textbook-sample-ma35-gui.slow.test.ts": 6512,
+  "packages/web/test/option-valuation-claim-list.test.tsx": 1400,
+  "packages/web/test/option-valuation-state-paths.test.tsx": 1700
 }

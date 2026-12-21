@@ -195,6 +195,9 @@
     "./contracts/lease-or-buy": "./src/contracts/lease-or-buy.ts",
     "./contracts/lease-or-buy-claims": "./src/contracts/lease-or-buy-claims.ts",
     "./contracts/lease-or-buy-schema": "./src/contracts/lease-or-buy-schema.ts",
+    "./contracts/option-valuation": "./src/contracts/option-valuation.ts",
+    "./contracts/option-valuation-claims": "./src/contracts/option-valuation-claims.ts",
+    "./contracts/option-valuation-schema": "./src/contracts/option-valuation-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

@@ -27,6 +27,7 @@ import { ma31Figures } from "./figures-ma31.ts";
 import { ma32Figures } from "./figures-ma32.ts";
 import { ma33Figures } from "./figures-ma33.ts";
 import { ma34Figures } from "./figures-ma34.ts";
+import { ma35Figures } from "./figures-ma35.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -72,6 +73,7 @@ import { ma31StockValuation as ma31 } from "./ma31-stock-valuation.ts";
 import { ma32EnterpriseValuation as ma32 } from "./ma32-enterprise-valuation.ts";
 import { ma33ProductPricing as ma33 } from "./ma33-product-pricing.ts";
 import { ma34LeaseOrBuy as ma34 } from "./ma34-lease-or-buy.ts";
+import { ma35OptionValuation as ma35 } from "./ma35-option-valuation.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -239,5 +241,11 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/lease-or-buy",
     figures: ma34Figures(ma34),
+  },
+  {
+    ...about(ma35),
+    ...calculator,
+    route: "/management/option-valuation",
+    figures: ma35Figures(ma35),
   },
 ];
