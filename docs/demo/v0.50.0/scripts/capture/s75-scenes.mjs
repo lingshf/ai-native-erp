@@ -1,6 +1,6 @@
 import { uiBlocked } from "./blocked-states.mjs";
 import { calculatorInterpret } from "./calculator-interpret.mjs";
-import { must, mustBeOnScreen, money, plain, resultFigures, until } from "./checks.mjs";
+import { must, mustBeOnScreen, money, plain, resultFigures, revealTop, until } from "./checks.mjs";
 import { HEIGHT, WIDTH, log } from "./config.mjs";
 import { both } from "./labels.mjs";
 import { generate, openSample } from "./navigation.mjs";
@@ -102,6 +102,7 @@ export async function fundingNeedReason127({ page, combo, tag }) {
   ]) {
     if (margin !== null) await page.locator("#fnf-netProfitMargin").fill(margin);
     const shown = async () => {
+      await revealTop(page, body);
       await mustBeOnScreen(page, body, `${tag} ${id} result text`);
       const text = (await body.innerText()).replace(/\s+/gu, " ");
       must(text.includes(reason[combo.lang]), `${tag} ${id} the reason sentence is missing: ${text}`);
@@ -139,7 +140,7 @@ export async function icons128({ page, combo, tag }) {
   must(favicon.ok && favicon.svg && favicon.href.endsWith(".svg"), `${tag} the tab icon is not an SVG file: ${JSON.stringify(favicon)}`);
   log.push({ step: `${tag} icons`, links: wide.links, sizes: wide.sizes, favicon: favicon.href });
   const sidebarShown = async () => {
-    await mustBeOnScreen(page, nav, `${tag} sidebar`);
+    await mustBeOnScreen(page, nav.locator("a > svg"), `${tag} first sidebar icon`);
     await checkIcons("1440 px");
   };
   await shoot(page, combo, `128-menu-and-site-icons-${tag}`, { badgeOptional: true, check: sidebarShown });
@@ -173,6 +174,7 @@ export async function signedKeyboard129({ page, combo, tag }) {
     must(found.includes("text"), `${tag} ${id} no field asks for the full keyboard: ${found}`);
     must(found.some((mode) => mode === "decimal" || mode === "numeric"), `${tag} ${id} every field asks for the full keyboard: ${found}`);
   };
+  await until(page, async () => (await modes()).includes("text"), `${tag} ${id} signed field rendered`);
   await shown();
   log.push({ step: `${tag} ${id} inputmode`, modes: await modes() });
   await shoot(page, combo, `129-eps-signed-keyboard-${tag}`, { badgeOptional: true, check: shown });

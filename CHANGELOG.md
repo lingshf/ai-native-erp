@@ -10,7 +10,7 @@
 
 ## [0.50.0] - 2026-12-20
 
-> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-20。**Demo 尚未运行**（本 RC PR 只含脚本与文档；运行证据由后续证据 PR 补充）。产品终点是 [#1153](https://github.com/lingshf/ai-native-erp/pull/1153)（`3085b5ab`，含 [#1152](https://github.com/lingshf/ai-native-erp/pull/1152) 重构）；tag 目标是本版 release-docs 合并提交，其 `packages` 内容应与 `3085b5ab` 相同（核对：`git diff --name-only 3085b5ab <tag 目标> -- packages` 应无输出）。
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-20。**Demo 已运行**（对 RC 合并提交 `32192ce` 的完整运行通过，dry 与 slot 各 424 张截图，见 [Demo 证据](docs/demo/v0.50.0/run-through.md)；目检由评审负责）。产品终点是 [#1153](https://github.com/lingshf/ai-native-erp/pull/1153)（`3085b5ab`，含 [#1152](https://github.com/lingshf/ai-native-erp/pull/1152) 重构）；tag 目标是本版 release-docs 合并提交，其 `packages` 内容应与 `3085b5ab` 相同（核对：`git diff --name-only 3085b5ab <tag 目标> -- packages` 应无输出）。
 >
 > **版本号**：minor（0.49.0 → 0.50.0）：0.x 阶段，有新的用户可见功能（MA-30、MA-31）与外观变化（菜单图标、站点标志），**没有数据库迁移**。
 >
@@ -54,7 +54,7 @@
 
 - 债券与股票价值评估不读账簿、不生成凭证；债券只算每年付息一次、估值日为发行日或刚付息日；不计算到期收益率。
 - 浏览器标签图标在深色标签栏里对比度不足（Backlog 27）；抽象财务图标的可识别度仍待改进（Backlog 28，D1294 为重绘验收任务书，尚未实现）。
-- 本版 Demo 脚本的场景 125–129 的选择器来自源码，尚未经真实浏览器证明。
+- 本版 Demo 的场景 125–129 已在真实浏览器中通过（见 Demo 证据）；运行中发现并修复了若干脚本问题（均非产品缺陷）。
 
 ### 破坏性变化 / 升级影响
 
