@@ -58,6 +58,8 @@ const rules: Readonly<Record<InvestmentCenterField, NumberRule>> = {
   projectInvestment: amount(false, true),
   projectIncome: amount(true, true),
 };
+/** Whether a field may be negative, by its rule (D1303, for the phone keyboard). */
+export const isInvestmentCenterSignedField = (field: InvestmentCenterField) => rules[field].signed;
 const PATTERN = /^-?(?:0|[1-9]\d{0,12})(?:\.\d{1,2})?$/u;
 
 /** A field's upper limit as text, for the page's "too large" message. */

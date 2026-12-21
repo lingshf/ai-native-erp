@@ -5,6 +5,7 @@
 // in -claims, the ✦ state table in -state and the async events in -races and -loading.
 import {
   type EconomicValueAddedField,
+  economicValueAddedFieldIssues,
   economicValueAddedPrinciple,
 } from "@erp/core/contracts/economic-value-added";
 import { ma24Contrasts, ma24FieldErrors, ma24Inputs } from "@erp/core/textbook";
@@ -163,6 +164,15 @@ describe("FAMA-57 economic value added page", () => {
     expect(tabOrder.map((name) => field(name).value)).toEqual(tabOrder.map(() => ""));
     expect(tabOrder.map(issueOf)).toEqual(tabOrder.map(() => undefined));
     expectNoResult(zh["eva.incomplete"]);
+  });
+
+  it("t1: the fields the core lets go negative get the full keyboard, the rest decimal (D1303)", async () => {
+    await open("?sample=MA-24");
+    for (const name of tabOrder) {
+      const issues = economicValueAddedFieldIssues({ ...ma24Inputs, [name]: "-1" });
+      const signed = !issues.some(({ path: [issueField] }) => issueField === name);
+      expect(field(name).getAttribute("inputmode"), name).toBe(signed ? "text" : "decimal");
+    }
   });
 
   it("Enter on 载入教学样例 MA-24 fills the sample and keeps the focus on the button", async () => {

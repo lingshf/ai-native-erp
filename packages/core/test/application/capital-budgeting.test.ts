@@ -8,7 +8,12 @@ import {
   capitalBudgetInputSchema,
   interpretInstruction,
 } from "@erp/core/application";
-import { npvExact } from "@erp/core/contracts/capital-budgeting";
+import {
+  type CapitalBudgetField,
+  capitalBudgetFieldIssues,
+  isCapitalBudgetSignedField,
+  npvExact,
+} from "@erp/core/contracts/capital-budgeting";
 import { ma6CapitalBudgeting as ma6 } from "@erp/core/textbook";
 import { interpretScopes } from "../../src/application/ai-interpret-scopes/registry.ts";
 import { openApiDocument } from "../../src/contracts/openapi/index.ts";
@@ -177,6 +182,17 @@ describe("calculateCapitalBudget: input limits", () => {
         status: "invalid",
         issues: [{ field: "cashFlows", code: "years_out_of_range" }],
       });
+  });
+
+  it("names as signed exactly the fields whose rule takes -1 (D1303)", () => {
+    const fields = Object.keys(sample) as CapitalBudgetField[];
+    const minusOne = (field: CapitalBudgetField) =>
+      field === "cashFlows" ? { cashFlows: ["-1"] } : { [field]: "-1" };
+    const takesMinusOne = (field: CapitalBudgetField) =>
+      !capitalBudgetFieldIssues({ ...sample, ...minusOne(field) }).some((i) => i.field === field);
+    expect(fields).toHaveLength(3);
+    for (const field of fields)
+      expect(isCapitalBudgetSignedField(field), field).toBe(takesMinusOne(field));
   });
 });
 

@@ -17,6 +17,8 @@ export interface CapitalBudgetInputs {
   readonly cashFlows: readonly string[];
 }
 export type CapitalBudgetField = keyof CapitalBudgetInputs;
+/** The field that may be negative: a year's net cash flow (D1303, for the phone keyboard). */
+export const isCapitalBudgetSignedField = (field: CapitalBudgetField) => field === "cashFlows";
 export const CAPITAL_BUDGET_MAX_YEARS = 30;
 /** The request's own cap; 31..60 years reach the calculation and are refused there (D912). */
 const MAX_SENT_YEARS = 60;

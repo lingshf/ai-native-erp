@@ -37,7 +37,7 @@ function Field({ field, state, t }: Props & { field: KeepOrDropField }) {
       <input
         id={id}
         aria-label={label}
-        inputMode="decimal"
+        inputMode={isKeepOrDropSignedField(field) ? "text" : "decimal"}
         required
         aria-invalid={code ? true : undefined}
         aria-describedby={code ? issueId : undefined}

@@ -2,6 +2,7 @@
 // interpretation calls the API, with the inputs alone.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { keepOrDropFieldIssue, keepOrDropFields } from "@erp/core/contracts/keep-or-drop";
 import { ma11Contrasts, ma11KeepOrDrop as ma11 } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
@@ -159,6 +160,17 @@ describe("keep-or-drop page: inputs and errors (FAMA-23)", () => {
     expect(explain(zh).getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(sample);
     expect(rows(await product(zh))).toEqual(expectedTables(zh, "zh", ma11).product);
+  });
+
+  it("t1: the fields the core lets go negative get the full keyboard, the rest decimal (D1303)", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await product(zh);
+    for (const key of keepOrDropFields) {
+      const signed = keepOrDropFieldIssue(key, "-1") === undefined;
+      expect(field(zh, key).getAttribute("inputmode"), key).toBe(signed ? "text" : "decimal");
+    }
   });
 });
 

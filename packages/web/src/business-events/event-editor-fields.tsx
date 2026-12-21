@@ -63,7 +63,8 @@ export function StatisticsFields({ event, t, change }: EventFieldsProps<EventOf<
       <EventField label={t("business.quantity")}>
         <input
           required
-          inputMode="decimal"
+          // Signed: statisticsQuantity takes a negative quantity for any statistics event (D1303).
+          inputMode="text"
           maxLength={40}
           value={event.quantity}
           onChange={(e) => change({ ...event, quantity: e.target.value })}

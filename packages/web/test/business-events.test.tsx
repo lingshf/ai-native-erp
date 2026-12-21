@@ -734,3 +734,23 @@ describe("TLIST-05 business events refresh list", () => {
     expect(screen.getByRole("button", { name: label("zh", "master.retry") })).toBeTruthy();
   });
 });
+describe("S76 ⑤ signed quantity keyboard (D1303)", () => {
+  const openNew = (operation: "cash_service" | "statistics") =>
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `${label("zh", "business.new")} · ${label("zh", `business.${operation}`)}`,
+      }),
+    );
+  it("t1: the statistics quantity gets the full keyboard; the cash amount stays decimal", async () => {
+    stubEventPages();
+    render(<App />);
+    await screen.findByText("EV-000");
+    openNew("statistics");
+    const quantity = screen.getByLabelText(label("zh", "business.quantity"));
+    expect(quantity.getAttribute("inputmode")).toBe("text");
+    fireEvent.click(screen.getByRole("button", { name: label("zh", "journal.cancel") }));
+    openNew("cash_service");
+    const amount = screen.getByLabelText(`${label("zh", "business.amount")} · CNY`);
+    expect(amount.getAttribute("inputmode")).toBe("decimal");
+  });
+});

@@ -6,8 +6,10 @@ import {
   exactInvestmentCenter,
   investmentCenterClaims,
   investmentCenterFieldIssue,
+  investmentCenterFields,
   investmentCenterInputSchema,
   type InvestmentCenterField,
+  isInvestmentCenterSignedField,
   type Ratio,
 } from "@erp/core/contracts/investment-center";
 import { ma13Contrasts, ma13InvestmentCenter as ma13 } from "@erp/core/textbook";
@@ -170,6 +172,13 @@ describe("MA-13 field rules (D900)", () => {
     expect(investmentCenterFieldIssue("projectInvestment", "")).toBeUndefined();
     expect(investmentCenterFieldIssue("projectIncome", "")).toBeUndefined();
     expect(investmentCenterFieldIssue("sales", "")).toBe("invalid_decimal");
+  });
+
+  it("names as signed exactly the fields whose rule takes -1 (D1303)", () => {
+    for (const field of investmentCenterFields)
+      expect(isInvestmentCenterSignedField(field), field).toBe(
+        investmentCenterFieldIssue(field, "-1") === undefined,
+      );
   });
 
   it("rejects a sent result and extra fields", () => {
