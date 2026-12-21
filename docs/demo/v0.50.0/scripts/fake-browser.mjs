@@ -419,7 +419,7 @@ class Loc {
     if (/section\.dr-side\[aria-labelledby="dr-debtor"\]/u.test(d)) return this.page.drEquity ? "债务人 Debtor 股份公允价值 860,000.00 股本 200,000.00 股本溢价 660,000.00 投资收益 140,000.00" : "债务人 Debtor 其他收益—债务重组收益 300,000.00";
     if (/css\(#bank-(closing|opening)-error\)/u.test(d)) return /closing/u.test(d) ? "期初加全部流水不等于期末。 The opening plus all lines does not equal the closing." : "期初与上一张对账单的期末不一致（第一张时须等于总账在开始日之前的余额）。 The opening differs from the previous statement's closing";
     if (/css\(h4\.textbook-section-title\)>nth\(0\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Financial accounting (FA) · 36 samples" : "财务会计（FA） · 36 个样例";
-    if (/css\(h4\.textbook-section-title\)>nth\(1\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Management accounting (MA) · 29 samples" : "管理会计（MA） · 29 个样例";
+    if (/css\(h4\.textbook-section-title\)>nth\(1\)$/u.test(d)) return this.page.prefs?.language === "en" ? "Management accounting (MA) · 31 samples" : "管理会计（MA） · 31 个样例";
     if (/label\[for="apc-earlierDifference"\]/u.test(d)) return APC_HINT_LABEL[this.page.prefs?.language === "en" ? "en" : "zh"];
     if (/apc-note:first-of-type/u.test(d) && this.page.apcHint) return APC_HINTS[this.page.prefs?.language === "en" ? "en" : "zh"][this.page.apcHint];
     if (new RegExp(`css\\(${BLOCKED_NOTE_LOC}\\)$`, "u").test(d)) return "BLOCKED-REASON";

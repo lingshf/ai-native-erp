@@ -77,7 +77,7 @@ export async function ui19RoundTrip({ page, combo, tag }) {
   });
 }
 
-// Scene 110 (UI-20): the catalogue is grouped by FA / MA and by chapter. Two section titles carry the counts (36 FA, 29 MA; 28 MA before MA-29), chapter header rows follow, and the 65 sample rows are still the rows of scene 01.
+// Scene 110 (UI-20): the catalogue is grouped by FA / MA and by chapter. Two section titles carry the counts (36 FA, 31 MA; 29 MA before MA-30 and MA-31), chapter header rows follow, and the 65 sample rows are still the rows of scene 01.
 export async function ui20GroupedCatalogue({ page, combo, tag }) {
   const table = await generate(page, combo);
   const sections = page.locator("h4.textbook-section-title");
@@ -89,7 +89,7 @@ export async function ui20GroupedCatalogue({ page, combo, tag }) {
       (await sections.nth(1).innerText()).replace(/\s+/gu, " "),
     ];
     must(/FA/u.test(fa) && /36/u.test(fa), `${tag} the FA section title is "${fa}"`);
-    must(/MA/u.test(ma) && /29/u.test(ma), `${tag} the MA section title is "${ma}"`);
+    must(/MA/u.test(ma) && /31/u.test(ma), `${tag} the MA section title is "${ma}"`);
     must((await chapters.count()) >= 2, `${tag} the catalogue has no chapter header rows`);
     must(
       (await chapters.filter({ hasText: "外币折算" }).count()) >= 1,
