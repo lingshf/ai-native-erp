@@ -17,7 +17,9 @@ export async function mustBeOnScreen(page, locator, what, within) {
   const target = locator.first();
   await target.waitFor({ state: "visible" });
   let box = await target.boundingBox();
-  const plan = within || !(await target.evaluate(isTable)) ? null : tableRevealPlan(box, page.viewportSize());
+  let plan = within ? null : tableRevealPlan(box, page.viewportSize());
+  // Only a table has header and data rows to fall back on; any other element taller than the viewport fails the full check below.
+  if (plan?.kind === "tall" && !(await target.evaluate(isTable))) plan = null;
   if (plan) {
     await revealTop(page, target, plan.margin);
     if (plan.kind === "tall") {
@@ -27,16 +29,25 @@ export async function mustBeOnScreen(page, locator, what, within) {
       if ((await data.count()) > 0) await mustBeOnScreen(page, data.first(), `${what} first data row`);
       return;
     }
-    box = await target.boundingBox();
+    box = await settleTop(page, target, plan.margin);
   }
   const problem = placementProblem(what, box, page.viewportSize(), within ? await within.boundingBox() : undefined);
   must(problem === null, problem);
-  const uncovered = await target.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-    if (top !== null && element.contains(top)) return "";
-    return top === null ? "nothing" : `${top.tagName.toLowerCase()} "${(top.textContent ?? "").slice(0, 30)}"`;
-  });
+  // A revealed element is also probed 2 px below its top edge: the fixed top bar must not sit over the heading end of it.
+  const uncovered = await target.evaluate(
+    (element, topEdge) => {
+      const rect = element.getBoundingClientRect();
+      const points = [[rect.x + rect.width / 2, rect.y + rect.height / 2]];
+      if (topEdge) points.push([rect.x + rect.width / 2, rect.y + 2]);
+      for (const [x, y] of points) {
+        const top = document.elementFromPoint(x, y);
+        if (top === null || !element.contains(top))
+          return top === null ? "nothing" : `${top.tagName.toLowerCase()} "${(top.textContent ?? "").slice(0, 30)}"`;
+      }
+      return "";
+    },
+    plan !== null,
+  );
   must(uncovered === "", `${what} is covered by another element (${uncovered})`);
 }
 
@@ -49,4 +60,13 @@ export async function revealTop(page, locator, topMargin = REVEAL_MARGIN) {
     element.style.scrollMarginTop = "";
   }, topMargin);
   await page.waitForTimeout(200);
+}
+
+/** The page keeps its own offset above a revealed element (v0.51.0 run 2: scroll-margin 120 landed MA-33 at y 168, 48 px lower); this moves the element to `top` so an element that fits is not cut below. It never loosens the check: an element the page cannot scroll that far still fails. */
+async function settleTop(page, locator, top) {
+  const box = await locator.boundingBox();
+  if (box === null || Math.abs(box.y - top) <= 1) return box;
+  await page.evaluate((delta) => window.scrollBy(0, delta), box.y - top);
+  await page.waitForTimeout(200);
+  return locator.boundingBox();
 }

@@ -32,9 +32,9 @@ test("plans a fitting table with margin min(REVEAL_MARGIN, viewport - height) an
   assert.equal(tableRevealPlan(null, viewport), null);
 });
 
-/** A page and a table locator just detailed enough to drive mustBeOnScreen's table branch: scrolling moves `top` unless `stuck`; `coveredRows` / `covered` make the elementFromPoint probe hit another element. */
-function tableStub({ height, top, stuck = false, covered = false, coveredRows = [] }) {
-  const state = { top, margins: [] };
+/** A page and a table (or, with `tag`, another element) locator just detailed enough to drive mustBeOnScreen's table branch: scrolling moves `top` unless `stuck`; `coveredRows` / `covered` make the elementFromPoint probe hit another element. */
+function tableStub({ height, top, stuck = false, covered = false, coveredRows = [], offset = 0, tag = "TABLE", topCovered = false }) {
+  const state = { top, margins: [], scrolled: [] };
   const answer = (isCovered) => (source) => (source.includes("table-probe") ? false : source.includes("elementFromPoint") ? (isCovered ? 'div "overlay"' : "") : undefined);
   const row = (index, isCovered) => ({
     first: () => row(index, isCovered),
@@ -49,17 +49,26 @@ function tableStub({ height, top, stuck = false, covered = false, coveredRows = 
     boundingBox: async () => ({ x: 280, y: state.top, width: 1128, height }),
     evaluate: async (fn, margin) => {
       const source = String(fn);
-      if (source.includes("table-probe")) return true;
+      if (source.includes("elementFromPoint") && margin === true && topCovered) return 'div "top bar"';
+      if (source.includes("table-probe")) return tag === "TABLE";
       if (source.includes("scrollIntoView")) {
         state.margins.push(margin);
-        if (!stuck) state.top = margin;
+        if (!stuck) state.top = margin + offset;
         return undefined;
       }
       return answer(covered)(source);
     },
     locator: (selector) => (selector === "tr" ? row(0, coveredRows.includes(0)) : row(2, coveredRows.includes(2))),
   };
-  const page = { viewportSize: () => viewport, waitForTimeout: async () => undefined };
+  const page = {
+    viewportSize: () => viewport,
+    waitForTimeout: async () => undefined,
+    evaluate: async (fn, delta) => {
+      if (!String(fn).includes("scrollBy")) throw new Error("unsupported page.evaluate");
+      state.scrolled.push(delta);
+      if (!stuck) state.top -= delta;
+    },
+  };
   return { page, table, state };
 }
 
@@ -67,6 +76,30 @@ test("a table that fits but is cut below is scrolled with margin viewport - heig
   const { page, table, state } = tableStub({ height: 808, top: 168 });
   await mustBeOnScreen(page, table, "MA-33 result table");
   assert.deepEqual(state.margins, [92]);
+});
+
+test("a fitting DIV (the real MA-33 anchor, .pp-results-body) that the page lands 48 px below the margin is settled to the margin and passes (v0.51.0 run 2)", async () => {
+  const { page, table, state } = tableStub({ height: 808, top: 52, offset: 48, tag: "DIV" });
+  await mustBeOnScreen(page, table, "MA-33 result table");
+  assert.deepEqual(state.margins, [92]);
+  assert.deepEqual(state.scrolled, [48]);
+  assert.equal(state.top, 92);
+});
+
+test("an element taller than the viewport that is not a table is not scrolled into a fallback and fails", async () => {
+  const { page, table, state } = tableStub({ height: 1200, top: 400, tag: "DIV" });
+  await assert.rejects(mustBeOnScreen(page, table, "pricing result"), /pricing result is not inside the viewport/u);
+  assert.deepEqual(state.margins, []);
+});
+
+test("a fitting DIV that the page cannot scroll far enough still fails", async () => {
+  const { page, table } = tableStub({ height: 808, top: 140, stuck: true, tag: "DIV" });
+  await assert.rejects(mustBeOnScreen(page, table, "MA-33 result table"), /MA-33 result table is not inside the viewport/u);
+});
+
+test("a settled element whose top edge sits under the fixed top bar fails", async () => {
+  const { page, table } = tableStub({ height: 808, top: 52, offset: 48, tag: "DIV", topCovered: true });
+  await assert.rejects(mustBeOnScreen(page, table, "MA-33 result table"), /MA-33 result table is covered by another element \(div "top bar"\)/u);
 });
 
 test("a fitting table that stays cut below after the scroll still fails (no header-only fallback)", async () => {
