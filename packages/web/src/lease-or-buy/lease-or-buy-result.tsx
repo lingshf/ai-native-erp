@@ -87,10 +87,10 @@ function ValueTable({ title, rows, values, language, t }: TableProps) {
 const notes = ["rent", "depreciation", "residual", "excluded", "rates", "factors"] as const;
 
 /**
- * FAMA-77 (D1311): the discount-factor, buying and leasing tables, the claim sentences — the
- * decision, then the residual tax, then the detail sentence — then the fixed teaching paragraph, as MA-33,
- * and the six fixed notes. The
- * sentences are the shared wording chosen only by `result.claims` (S63 rules 23, 27, 31).
+ * FAMA-77 (D1311): the discount-factor, buying and leasing tables, the claim sentences (the
+ * decision, then the residual tax, then the detail sentence), the fixed teaching paragraph as in
+ * MA-33, and the six fixed notes. The sentences are the shared wording chosen only by
+ * `result.claims` (S63 rules 23, 27, 31).
  */
 export function LeaseOrBuyResult({ input, ...shown }: Shown & { input: LeaseOrBuyInput }) {
   const { result, language, t } = shown;
