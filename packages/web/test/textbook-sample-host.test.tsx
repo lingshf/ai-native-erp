@@ -26,7 +26,7 @@ const cursors = () =>
   companyReads().map(([path]) => new URL(String(path), "http://x").searchParams.get("cursor"));
 
 /**
- * companies-stub.ts after a generation: DEFAULT, TB01 on the first page; TB02, TB03 on the next,
+ * companies-stub.ts after a generation: DEFAULT, TB01 on the first page; TB02–TB04 on the next,
  * whose first read answers 500 when `failNextOnce`.
  */
 async function twoPages({ failNextOnce = false } = {}) {

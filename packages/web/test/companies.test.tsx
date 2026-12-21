@@ -99,7 +99,7 @@ describe("companies page (FAMA-02b)", () => {
     expect(alert).not.toContain("TB01");
   });
 
-  it("generates TB01–TB03 and lets AI explain each sample with the scenario scope", async () => {
+  it("generates TB01–TB04 and lets AI explain each sample with the scenario scope", async () => {
     const fetcher = serve();
     window.localStorage.setItem(
       preferenceStorageKey,
@@ -108,7 +108,9 @@ describe("companies page (FAMA-02b)", () => {
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: companyEn["tb.generate"] }));
     expect(
-      await screen.findByText(/Created TB01 \(FA-1, FA-3, MA-4\), TB02 \(FA-2\), TB03 \(MA-3\)\./u),
+      await screen.findByText(
+        /Created TB01 \(FA-1, FA-3, MA-4\), TB02 \(FA-2\), TB03 \(MA-3\), TB04 \(FA-37\)\./u,
+      ),
     ).toBeTruthy();
     const list = await screen.findByRole("table", { name: companyEn["tb.list"] });
     const row = (await within(list).findByRole("link", { name: "TB01" })).closest("tr");

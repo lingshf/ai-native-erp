@@ -36,7 +36,7 @@ function server() {
     return answer(path, init);
   });
   return {
-    /** Creates TB01–TB03 before the page reads anything. */
+    /** Creates TB01–TB04 before the page reads anything. */
     generate: () => fetch(CATALOGUE, { method: "POST", body: "{}" }),
     hold: (...reads: Read[]) => {
       for (const read of reads) holding.add(read);

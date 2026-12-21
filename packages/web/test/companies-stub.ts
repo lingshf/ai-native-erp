@@ -29,8 +29,8 @@ export const calculator = {
   route: "/management/cvp",
   steps: 0,
 };
-/** FAMA-09 (D880): one generation creates three companies; TB01 holds FA-1. */
-const hosted = { TB01: ["FA-1", "FA-3", "MA-4"], TB02: ["FA-2"], TB03: ["MA-3"] };
+/** FAMA-09 (D880), FA-37 (D1304): one generation creates four companies; TB01 holds FA-1. */
+const hosted = { TB01: ["FA-1", "FA-3", "MA-4"], TB02: ["FA-2"], TB03: ["MA-3"], TB04: ["FA-37"] };
 export const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 export const conflict = {
   code: "CONFLICT",
@@ -45,7 +45,7 @@ export const unavailable = (params: Record<string, string>) =>
 
 /**
  * The server as the page sees it: a company list that create and generate append to. `generated`
- * answers a generation that created TB01–TB03; a pre-creation failure answers before it does.
+ * answers a generation that created TB01–TB04; a pre-creation failure answers before it does.
  */
 export function serve(
   create: (body: CompanyDto) => Response = (body) => json(body, 201),

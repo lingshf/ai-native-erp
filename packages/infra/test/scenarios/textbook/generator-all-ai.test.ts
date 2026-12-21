@@ -22,7 +22,7 @@ afterEach(async () => {
 });
 
 const trial = (total: string) => ({ stage: "adjusted", debit: total, credit: total });
-/** Per sample: the company asked (generation order TB01 FA-1, TB02 FA-2, TB03 MA-3), steps, figures. */
+/** Per sample: the company asked (generation order TB01 FA-1, TB02 FA-2, TB03 MA-3, TB04 FA-37), steps, figures. */
 const samples = {
   "FA-1": {
     company: "TB01",
@@ -106,6 +106,7 @@ async function generatedFixture() {
     "FA-1": "TB01",
     "FA-2": "TB02",
     "MA-3": "TB03",
+    "FA-37": "TB04",
   });
   return { target: fixture, calls: port.calls };
 }
