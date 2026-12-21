@@ -66,7 +66,7 @@ export const ma33Blocked = (args) =>
     name: "131b-ma33-missing-field-blocked",
   });
 
-// Scene 132 (FA-38): rent 100,000 for 5 years at 6 %, unguaranteed residual 20,000, life 6 years: minimum payments' present value 421,236.38, net investment 436,181.54, gross 520,000.00, unearned finance income 83,818.46. 132b: 7 periods outlast the 6-year life, which is out of scope, and ✦ is blocked.
+// Scene 132 (FA-38): rent 100,000 for 5 years at 6 %, unguaranteed residual 20,000, life 6 years: 租赁收款额现值 421,236.38, net investment 436,181.54, gross 520,000.00, unearned finance income 83,818.46. 132b: 7 periods outlast the 6-year life, which is out of scope, and ✦ is blocked.
 export async function fa38LessorLease(args) {
   await calculatorInterpret(args, {
     id: "FA-38",

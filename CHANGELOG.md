@@ -46,7 +46,7 @@
 - [#1164](https://github.com/lingshf/ai-native-erp/pull/1164)（D1307）清理 `companies.css` 的重复选择器，不改外观；[#1156](https://github.com/lingshf/ai-native-erp/pull/1156) 把 `FieldState` 重命名（D1302），仍是纯重构。
 - [#1166](https://github.com/lingshf/ai-native-erp/pull/1166)（B26，D1306）：受影响测试文件超过 380 个时，PR 的 `plan` 改走 5 个并行分片（常量 `AFFECTED_SHARD_THRESHOLD`），取代 D1291 的做法；`plan` 摘要新增受影响文件数。
 - [#1165](https://github.com/lingshf/ai-native-erp/pull/1165)（B29，D1308）重标 `scripts/test-shard-weights.json` 的 5 个键，两次样本取均值；键不增不减。
-- 其余为文档：S75 评审与回顾（D1305）、S77 任务书（D1297–D1310）、v0.50.0 Demo 证据（[#1161](https://github.com/lingshf/ai-native-erp/pull/1161)）。
+- 其余为文档：S75 评审与回顾、S76 任务书与决策（D1297–D1304）、S77 任务书与决策（D1305–D1310）、v0.50.0 Demo 证据（[#1161](https://github.com/lingshf/ai-native-erp/pull/1161)）。
 
 ### 已知限制
 

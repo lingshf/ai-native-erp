@@ -115,7 +115,7 @@ test("a failed CIM node enumeration is recorded as unavailable, not as zero proc
     assert.match(readFileSync(join(out, "node-processes-before.tsv"), "utf8"), /^enumeration=failed selftest: simulated CIM failure\r?\npid\tppid\tstartUtc\r?\n$/u);
     assert.match(readFileSync(join(out, "node-processes-before.exit"), "utf8"), /^exit=1 at=\S+\n$/u);
     assert.match(log, /node processes before step 1: UNAVAILABLE/u);
-    assert.doesNotMatch(log, /node processes before step 1: 0 /u);
+    assert.doesNotMatch(log, /^node processes before step 1: 0 /mu);
     assert.match(log, /nodeSnapshotBefore=unavailable/u);
     assert.match(readFileSync(join(out, "evidence-index.txt"), "utf8"), /node-processes-before\.exit\tmtime=/u);
   } finally {
