@@ -192,6 +192,9 @@ const domainContracts = [
   "product-pricing",
   "product-pricing-claims",
   "product-pricing-schema",
+  "lessor-lease",
+  "lessor-lease-claims",
+  "lessor-lease-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",
