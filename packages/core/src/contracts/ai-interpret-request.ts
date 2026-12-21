@@ -73,6 +73,7 @@ import { productPricingInputSchema } from "./product-pricing-schema.ts";
 import { lessorLeaseInputSchema } from "./lessor-lease-schema.ts";
 import { leaseOrBuyInputSchema } from "./lease-or-buy-schema.ts";
 import { optionValuationInputSchema } from "./option-valuation-schema.ts";
+import { businessCombinationInputSchema } from "./business-combination-schema.ts";
 import { sustainableGrowthInputSchema } from "./sustainable-growth-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
@@ -216,6 +217,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-75 (D1309) swaps `lessorLease`.
 // FAMA-77 (D1311) swaps `leaseOrBuy`.
 // FAMA-78 (D1312) swaps `optionValuation`.
+// FAMA-79 (D1315) swaps `businessCombination`.
 // FAMA-80 (D1316) swaps `sustainableGrowth`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
@@ -365,6 +367,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("lessorLease"), input: lessorLeaseInputSchema }),
   z.strictObject({ kind: z.literal("leaseOrBuy"), input: leaseOrBuyInputSchema }),
   z.strictObject({ kind: z.literal("optionValuation"), input: optionValuationInputSchema }),
+  z.strictObject({ kind: z.literal("businessCombination"), input: businessCombinationInputSchema }),
   z.strictObject({ kind: z.literal("sustainableGrowth"), input: sustainableGrowthInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

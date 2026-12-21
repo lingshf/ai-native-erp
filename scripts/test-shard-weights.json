@@ -1192,5 +1192,19 @@
   "packages/web/test/sustainable-growth-races.test.tsx": 2180,
   "packages/web/test/sustainable-growth-state.test.tsx": 3813,
   "packages/web/test/sustainable-growth-claim-list.test.tsx": 1400,
-  "packages/web/test/sustainable-growth-state-paths.test.tsx": 1700
+  "packages/web/test/sustainable-growth-state-paths.test.tsx": 1700,
+  "packages/core/test/application/business-combination.test.ts": 9,
+  "packages/core/test/application/business-combination-fields.test.ts": 5,
+  "packages/core/test/application/business-combination-interpret.test.ts": 12,
+  "packages/core/test/application/business-combination-properties.test.ts": 1361,
+  "packages/infra/test/demo-ai-business-combination.test.ts": 42,
+  "packages/infra/test/http/ai-interpret-fa-s79-business-combination.test.ts": 3288,
+  "packages/infra/test/scenarios/textbook/fa39-business-combination.test.ts": 196,
+  "packages/web/test/business-combination.test.tsx": 3405,
+  "packages/web/test/business-combination-fields.test.tsx": 2358,
+  "packages/web/test/business-combination-claims.test.tsx": 4255,
+  "packages/web/test/business-combination-loading.test.tsx": 2443,
+  "packages/web/test/business-combination-races.test.tsx": 4329,
+  "packages/web/test/business-combination-state.test.tsx": 3377,
+  "packages/infra/test/http/textbook-sample-fa39-gui.slow.test.ts": 6512
 }

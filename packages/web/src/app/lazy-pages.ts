@@ -179,6 +179,9 @@ export const HeldForSale = lazy(() => import("../held-for-sale/HeldForSale.tsx")
 export const LessorLease = lazy(() => import("../lessor-lease/LessorLease.tsx"));
 export const LeaseOrBuy = lazy(() => import("../lease-or-buy/LeaseOrBuy.tsx"));
 export const OptionValuation = lazy(() => import("../option-valuation/OptionValuation.tsx"));
+export const BusinessCombination = lazy(
+  () => import("../business-combination/BusinessCombination.tsx"),
+);
 export const SustainableGrowth = lazy(() => import("../sustainable-growth/SustainableGrowth.tsx"));
 export const SubsequentEvents = lazy(() => import("../subsequent-events/SubsequentEvents.tsx"));
 export const ErrorCorrection = lazy(() => import("../error-correction/ErrorCorrection.tsx"));

@@ -135,7 +135,9 @@ export type TextbookRoute =
   // FAMA-77 (D1311): MA-34 opens the long-term financing group.
   | "/management/lease-or-buy"
   // FAMA-78 (D1312): MA-35 opens the option valuation group; appended after MA-34.
-  | "/management/option-valuation";
+  | "/management/option-valuation"
+  // FAMA-79 (D1315): FA-39 opens the business combination group.
+  | "/business-combination";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -232,6 +234,7 @@ const order = [
   "FA-38",
   "MA-34",
   "MA-35",
+  "FA-39",
   "MA-36",
   "FA-37",
 ];
