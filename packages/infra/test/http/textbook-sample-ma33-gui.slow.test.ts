@@ -56,7 +56,9 @@ async function openFromCatalogue(page: Page, language: Language) {
   const open = (id: string) => `${company["co.open"]} ${id}`;
   const link = chapter.getByRole("link", { name: open("MA-33"), exact: true });
   await visible(link);
-  const links = await chapter.getByRole("link").allTextContents();
+  const links = await chapter
+    .getByRole("link")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("aria-label")));
   const ma12 = links.indexOf(open("MA-12"));
   assert.ok(
     ma12 >= 0 && links.indexOf(open("MA-33")) > ma12,
