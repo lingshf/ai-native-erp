@@ -37,7 +37,7 @@ export const bondValuationZh = {
   "bv.issue.invalid": "请输入数字，最多 2 位小数、20 个字符。",
   "bv.issue.years": "请输入整数年。",
   "bv.issue.range": "须在 {min} 到 {max} 之间。",
-  "bv.valuation": "债券价值评估",
+  "bv.valuationTable": "估值明细",
   "bv.item": "项目",
   "bv.amount": "金额",
   "bv.signNote": "负数表示价值低于价格。",

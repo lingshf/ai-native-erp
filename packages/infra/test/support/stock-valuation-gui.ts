@@ -26,7 +26,7 @@ export const field = (page: Page, name: Ma31Field) => page.locator(`#sv-${name}`
 export const opener = (page: Page, language: Language) =>
   button(page, svTexts[language]["sv.explain"]);
 export const valuationTable = (page: Page, language: Language) =>
-  page.getByRole("table", { name: svTexts[language]["sv.valuation"], exact: true });
+  page.getByRole("table", { name: svTexts[language]["sv.valuationTable"], exact: true });
 
 /** Types the four inputs in Tab order. */
 export async function fillMa31(page: Page, inputs: StockValuationSampleInputs) {

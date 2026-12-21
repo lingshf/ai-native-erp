@@ -29,7 +29,7 @@ export const field = (page: Page, name: Ma32Field) => page.locator(`#ev-${name}`
 export const opener = (page: Page, language: Language) =>
   button(page, evTexts[language]["ev.explain"]);
 export const valuationTable = (page: Page, language: Language) =>
-  page.getByRole("table", { name: evTexts[language]["ev.valuation"], exact: true });
+  page.getByRole("table", { name: evTexts[language]["ev.valuationTable"], exact: true });
 
 /** Types the six inputs in Tab order. */
 export async function fillMa32(page: Page, inputs: EnterpriseValuationSampleInputs) {

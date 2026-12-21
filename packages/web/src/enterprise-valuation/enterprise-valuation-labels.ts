@@ -45,7 +45,7 @@ export const enterpriseValuationZh = {
   "ev.issue.invalid": "请输入数字，最多 2 位小数、20 个字符。",
   "ev.issue.range": "须在 {min} 到 {max} 之间。",
   "ev.rule.growth_not_below_wacc": "永续增长率不低于加权平均资本成本，永续增长模型不适用",
-  "ev.valuation": "企业价值评估",
+  "ev.valuationTable": "估值明细",
   "ev.item": "项目",
   "ev.amount": "金额",
   "ev.signNote": "负数带负号。",

@@ -38,7 +38,7 @@ export const stockValuationZh = {
   "sv.issue.invalid": "请输入数字，最多 2 位小数、20 个字符。",
   "sv.issue.range": "须在 {min} 到 {max} 之间。",
   "sv.rule.growth_not_below_return": "股利增长率不低于必要报酬率，固定增长模型不适用",
-  "sv.valuation": "股票价值评估",
+  "sv.valuationTable": "估值明细",
   "sv.item": "项目",
   "sv.amount": "金额",
   "sv.signNote": "负数表示价值低于价格。",

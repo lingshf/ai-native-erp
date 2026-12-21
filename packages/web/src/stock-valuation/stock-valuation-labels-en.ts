@@ -38,7 +38,7 @@ export const stockValuationEn = {
   "sv.issue.range": "Must be between {min} and {max}.",
   "sv.rule.growth_not_below_return":
     "The growth rate is not below the required return, so the constant-growth model does not apply",
-  "sv.valuation": "Stock valuation",
+  "sv.valuationTable": "Valuation details",
   "sv.item": "Item",
   "sv.amount": "Amount",
   "sv.signNote": "Negative: the value is below the price.",
