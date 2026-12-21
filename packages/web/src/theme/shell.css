@@ -424,6 +424,8 @@ main {
     background: none;
   }
   .sidebar {
+    /* D1301：窄屏导航带随页面滚走，不遮挡滚入的目标（Backlog 23） */
+    position: static;
     z-index: 4;
     max-height: none;
     overflow: visible;
