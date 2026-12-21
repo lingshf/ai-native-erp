@@ -19,6 +19,15 @@ export function tableRevealPlan(box, viewport) {
 }
 
 /**
+ * Gap between a bottom-revealed element and the viewport bottom (v0.51.0 run 3: with the ✦ panel open the quote region was 772 px high and REVEAL_MARGIN put its top at y 8, under
+ * the 48 px top bar). An element that fits below the top bar (`barHeight`) keeps min(REVEAL_MARGIN, free room), so its top never goes under the bar; a taller one keeps REVEAL_MARGIN.
+ */
+export function bottomRevealMargin(height, viewportHeight, barHeight) {
+  const room = viewportHeight - barHeight - height;
+  return room >= 0 ? Math.min(REVEAL_MARGIN, room) : REVEAL_MARGIN;
+}
+
+/**
  * Returns why `box` is not fully inside `viewport` (and inside `frame`, a scroll container's box, when given), or null.
  * `box` and `frame` are Playwright bounding boxes; null means the element has no box, undefined `frame` means no container check.
  */

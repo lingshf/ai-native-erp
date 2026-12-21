@@ -638,6 +638,7 @@ class Page extends Loc {
     if (source.includes("location.hash")) return this.hash ?? "#/settlement";
     if (source.includes("link[rel~='icon']")) return { href: "/favicon.svg", ok: true, svg: true };
     if (source.includes("fetch(")) return "reversed";
+    if (source.includes("scrollPaddingTop")) return 48;
     if (source.includes("scrollBy")) return undefined;
     if (source.includes("bound.every") && process.env.ERP_FAKE_CELLSOFF) return false;
     if (source.includes("elementFromPoint")) return source.includes("bound.every") ? true : "";

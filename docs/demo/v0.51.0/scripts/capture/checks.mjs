@@ -1,9 +1,7 @@
 import { HEIGHT, WAIT_MS, WIDTH } from "./config.mjs";
 import { L } from "./labels.mjs";
-import { REVEAL_MARGIN } from "../screen.mjs";
-import { must, mustBeOnScreen, revealTop } from "./placement.mjs";
-
-export { must, mustBeOnScreen, revealTop };
+import { must, mustBeOnScreen, revealBottom, revealTop } from "./placement.mjs";
+export { must, mustBeOnScreen, revealBottom, revealTop };
 
 export const rowCount = (page, selector) => page.locator(selector).count();
 
@@ -57,20 +55,6 @@ export function badgeInViewport(page, combo, width = WIDTH) {
   );
 }
 
-/**
- * Scrolls the page (and every scroll container around the element) so the element's bottom edge sits REVEAL_MARGIN px above the
- * viewport bottom: the heading and figures above it come into view with it. The ✦ panel is position: fixed, so it stays on screen.
- * The scenes assert the result with mustBeOnScreen; nothing here loosens that check.
- */
-export async function revealBottom(page, locator) {
-  await locator.last().waitFor({ state: "visible" });
-  await locator.last().evaluate((element, margin) => {
-    element.style.scrollMarginBottom = `${margin}px`;
-    element.scrollIntoView({ block: "end", behavior: "instant" });
-    element.style.scrollMarginBottom = "";
-  }, REVEAL_MARGIN);
-  await page.waitForTimeout(200);
-}
 
 // ---- v0.37.0 calculators (scenes 37-42, FA-15..FA-20): opened from the catalogue link like 32-34; the figures come from packages/core/src/textbook/fa15..fa20 and the demo-AI tests ----
 
