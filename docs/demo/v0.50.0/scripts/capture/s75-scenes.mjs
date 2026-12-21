@@ -174,6 +174,7 @@ export async function signedKeyboard129({ page, combo, tag }) {
     must(found.includes("text"), `${tag} ${id} no field asks for the full keyboard: ${found}`);
     must(found.some((mode) => mode === "decimal" || mode === "numeric"), `${tag} ${id} every field asks for the full keyboard: ${found}`);
   };
+  await until(page, async () => (await modes()).includes("text"), `${tag} ${id} signed field rendered`);
   await shown();
   log.push({ step: `${tag} ${id} inputmode`, modes: await modes() });
   await shoot(page, combo, `129-eps-signed-keyboard-${tag}`, { badgeOptional: true, check: shown });
