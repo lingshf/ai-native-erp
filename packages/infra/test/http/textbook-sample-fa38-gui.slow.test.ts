@@ -61,7 +61,9 @@ async function openFromCatalogue(page: Page, language: Language) {
   const chapter = page.locator("tbody.textbook-chapter").filter({ has: title });
   const link = chapter.getByRole("link", { name: `${company["co.open"]} FA-38`, exact: true });
   await visible(link);
-  const links = await chapter.getByRole("link").allTextContents();
+  const links = await chapter
+    .getByRole("link")
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
   const order = ["FA-14", "FA-38"].map((id) => links.findIndex((text) => text.endsWith(id)));
   assert.ok(order[0] !== -1 && order[0] < (order[1] ?? -1), `FA-38 follows FA-14: ${links}`);
   const section = chapter.locator(
