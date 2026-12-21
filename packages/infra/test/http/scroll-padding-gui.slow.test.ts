@@ -1,9 +1,10 @@
 // S75 ① (D1284, Backlog 22), real Chrome: a target scrolled into view stops below the sticky app
 // bar (`--appbar-h`). Page: the companies list (form on top, a several-viewport catalogue below).
-// s1–s3′: the first field, tucked under the bar, comes back via focus()/Shift+Tab below it; at 761
-// px (s3′) and in s4 no sticky or fixed element covers the target (D1284 ⑦). Up to 760 px the
-// sticky nav strip is Backlog 23 (D1286). s4: scrollIntoView({ block: "start" }) stops at the bar;
-// s5: Tab in the ✦ panel keeps its chrome; s6: a fresh load starts at 0 and does not overflow.
+// s1–s3′: the first field, tucked under the bar, comes back via focus()/Shift+Tab below it, and no
+// sticky or fixed element covers it (D1284 ⑦, D1301). s4: scrollIntoView({ block: "start" }) stops
+// at the bar; s5: Tab in the ✦ panel keeps its chrome; s6: a fresh load starts at 0 and does not
+// overflow. S76 ④ (D1301): up to 760 px the nav band scrolls away (s7), from 761 px the left
+// sidebar still sticks (s8); s9: at the page bottom the nav search comes back by keyboard.
 import { join } from "node:path";
 import assert from "node:assert/strict";
 import { afterAll, beforeAll, test, vi } from "vitest";
@@ -23,10 +24,12 @@ import { migrateFile } from "../support/textbook-http.ts";
 import { demoSend, interpretPanel } from "../support/textbook-walkthrough.ts";
 import { expectInViewport } from "../support/textbook-walkthrough-fa36-view.ts";
 import {
-  appbarHeight,
   expectRootScrolls,
+  expectSidebarPosition,
   expectUnobscured,
+  logNavBand,
   logNavGap,
+  scrollToAppbar,
   topOf,
   tuckUnderAppbar,
 } from "../support/scroll-padding-view.ts";
@@ -96,8 +99,6 @@ const returns: (Case & { how: Return })[] = [
   { width: 760, language: "zh", theme: "green", how: "focus" },
   { width: 761, language: "zh", theme: "green", how: "focus" },
 ];
-/** D1284 ⑦: from here the sidebar is a left column, so the target must be wholly unobscured. */
-const UNOBSCURED_FROM = 761;
 
 test.each(returns)(
   "s1–s3′ ($width px, $language, $theme, $how): the field scrolls back below the app bar",
@@ -110,7 +111,7 @@ test.each(returns)(
       await bringBack(page, kase.how);
       await logNavGap(page, "#company-code", at(kase));
       await expectInViewport(firstField(page), `${at(kase)} ${kase.how}`);
-      if (kase.width >= UNOBSCURED_FROM) await expectUnobscured(firstField(page), at(kase));
+      await expectUnobscured(firstField(page), at(kase));
     });
   },
   90_000,
@@ -121,18 +122,8 @@ test("s4 (1280 px, en, red): scrollIntoView({ block: 'start' }) stops at the app
   await runCase(options("scroll-padding-into-view", kase), async (page) => {
     await openCompanies(page, kase.width);
     await expectRootScrolls(page, at(kase));
-    const appbar = await appbarHeight(page);
-    const target = catalogueCell(page);
-    // Reviewer N2: the page can scroll far enough that the browser's max scroll cannot clamp it.
-    const room = await target.evaluate((element, inset) => {
-      const top = element.getBoundingClientRect().top + scrollY;
-      return document.documentElement.scrollHeight - innerHeight - (top - inset);
-    }, appbar);
-    assert.ok(room >= 0, `${at(kase)}: the target cannot scroll to the app bar (room ${room})`);
-    await target.evaluate((element) => element.scrollIntoView({ block: "start" }));
-    const top = await topOf(target);
-    assert.ok(Math.abs(top - appbar) <= 1, `${at(kase)}: target top ${top}, app bar ${appbar}`);
-    await expectUnobscured(target, at(kase));
+    await scrollToAppbar(page, catalogueCell(page), at(kase));
+    await expectUnobscured(catalogueCell(page), at(kase));
   });
 }, 90_000);
 
@@ -158,5 +149,43 @@ test("s6 (390 px, zh, red): a fresh load starts at the top and does not overflow
     const top = await page.evaluate(() => document.scrollingElement?.scrollTop);
     assert.equal(top, 0, `${at(kase)}: first load scroll position`);
     await expectNoOverflow(page, at(kase));
+  });
+}, 90_000);
+
+/** D1301: up to 760 px the nav band is static and scrolls away; from 761 px it sticks. */
+const NARROW_UP_TO = 760;
+const bands: Case[] = [
+  { width: 390, language: "zh", theme: "red" },
+  { width: 679, language: "en", theme: "green" },
+  { width: 680, language: "zh", theme: "green" },
+  { width: NARROW_UP_TO, language: "en", theme: "red" },
+  { width: NARROW_UP_TO + 1, language: "zh", theme: "red" },
+];
+
+test.each(bands)(
+  "s7–s8 ($width px, $language, $theme): the nav does not cover a target scrolled into view",
+  async (kase) => {
+    await runCase(options(`scroll-padding-nav-${kase.width}`, kase), async (page) => {
+      await openCompanies(page, kase.width);
+      await logNavBand(page, at(kase));
+      await scrollToAppbar(page, catalogueCell(page), at(kase));
+      await expectUnobscured(catalogueCell(page), at(kase));
+      const expected = kase.width <= NARROW_UP_TO ? "static" : "sticky";
+      await expectSidebarPosition(page, expected, at(kase));
+    });
+  },
+  90_000,
+);
+
+test("s9 (390 px, en, green): from the page bottom the nav search comes back by keyboard", async () => {
+  const kase: Case = { width: 390, language: "en", theme: "green" };
+  await runCase(options("scroll-padding-nav-search", kase), async (page) => {
+    await openCompanies(page, kase.width);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const bar = await topOf(page.locator(".appbar"));
+    assert.ok(Math.abs(bar) <= 0.5, `${at(kase)}: the app bar (top ${bar}) sticks at 0`);
+    const search = page.locator(".sidebar .nav-search input");
+    await search.evaluate((element) => element.focus());
+    await expectInViewport(search, `${at(kase)} nav search`);
   });
 }, 90_000);
