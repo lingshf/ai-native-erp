@@ -1,0 +1,120 @@
+== Step vouchers (debit = credit) ==
+OK   step 1 2026-01-02 normal balanced, 2 lines: 500,000.00 (expected 500,000.00)
+       借 1000 银行存款 500,000.00
+       贷 3000 实收资本 500,000.00
+OK   step 2 2026-01-15 normal balanced, 2 lines: 200,000.00 (expected 200,000.00)
+       借 1000 银行存款 200,000.00
+       贷 4000 主营业务收入 200,000.00
+OK   step 3 2026-01-20 normal balanced, 3 lines: 100,000.00 (expected 100,000.00)
+       借 5300 管理费用 60,000.00
+       借 5400 销售费用 40,000.00
+       贷 2010 应付职工薪酬—工资 100,000.00
+OK   step 4 2026-01-20 normal balanced, 4 lines: 34,000.00 (expected 34,000.00)
+       借 5300 管理费用 20,400.00
+       借 5400 销售费用 13,600.00
+       贷 2011 应付职工薪酬—社会保险费 24,000.00
+       贷 2012 应付职工薪酬—住房公积金 10,000.00
+OK   step 5 2026-01-25 normal balanced, 4 lines: 100,000.00 (expected 100,000.00)
+       借 2010 应付职工薪酬—工资 100,000.00
+       贷 2210 其他应付款 20,500.00
+       贷 2220 应交税费—应交个人所得税 2,350.00
+       贷 1000 银行存款 77,150.00
+OK   step 6 2026-01-28 normal balanced, 5 lines: 56,850.00 (expected 56,850.00)
+       借 2011 应付职工薪酬—社会保险费 24,000.00
+       借 2012 应付职工薪酬—住房公积金 10,000.00
+       借 2210 其他应付款 20,500.00
+       借 2220 应交税费—应交个人所得税 2,350.00
+       贷 1000 银行存款 56,850.00
+OK   step A1 2026-01-31 adjusting balanced, 2 lines: 4,800.00 (expected 4,800.00)
+       借 5300 管理费用 4,800.00
+       贷 2013 应付职工薪酬—累积带薪缺勤 4,800.00
+OK   step A2 2026-01-31 adjusting balanced, 2 lines: 30,000.00 (expected 30,000.00)
+       借 5300 管理费用 30,000.00
+       贷 2014 应付职工薪酬—辞退福利 30,000.00
+
+== Derived amounts ==
+OK   employer social insurance 24 %: 24,000.00 (expected 24,000.00)
+OK   employer housing fund 10 %: 10,000.00 (expected 10,000.00)
+OK   personal SI 10.5 % + HF 10 % withheld: 20,500.00 (expected 20,500.00)
+OK   net pay = gross - withheld - IIT: 77,150.00 (expected 77,150.00)
+OK   cumulative paid absence 12 days x 400: 4,800.00 (expected 4,800.00)
+OK   step 6 remittance: 56,850.00 (expected 56,850.00)
+
+== Unadjusted trial ==
+OK   unadjusted debit: 700,000.00 (expected 700,000.00)
+OK   unadjusted credit: 700,000.00 (expected 700,000.00)
+OK   unadjusted 1000 银行存款: 566,000.00 (expected 566,000.00)
+OK   unadjusted 2010 应付职工薪酬—工资: 0.00 (expected 0.00)
+OK   unadjusted 2011 应付职工薪酬—社会保险费: 0.00 (expected 0.00)
+OK   unadjusted 2012 应付职工薪酬—住房公积金: 0.00 (expected 0.00)
+OK   unadjusted 2013 应付职工薪酬—累积带薪缺勤: 0.00 (expected 0.00)
+OK   unadjusted 2014 应付职工薪酬—辞退福利: 0.00 (expected 0.00)
+OK   unadjusted 2210 其他应付款: 0.00 (expected 0.00)
+OK   unadjusted 2220 应交税费—应交个人所得税: 0.00 (expected 0.00)
+OK   unadjusted 3000 实收资本: 500,000.00 (expected 500,000.00)
+OK   unadjusted 3100 留存收益: 0.00 (expected 0.00)
+OK   unadjusted 4000 主营业务收入: 200,000.00 (expected 200,000.00)
+OK   unadjusted 5300 管理费用: 80,400.00 (expected 80,400.00)
+OK   unadjusted 5400 销售费用: 53,600.00 (expected 53,600.00)
+
+== Adjusted trial ==
+OK   adjusted debit: 734,800.00 (expected 734,800.00)
+OK   adjusted credit: 734,800.00 (expected 734,800.00)
+OK   adjusted 1000 银行存款: 566,000.00 (expected 566,000.00)
+OK   adjusted 2010 应付职工薪酬—工资: 0.00 (expected 0.00)
+OK   adjusted 2011 应付职工薪酬—社会保险费: 0.00 (expected 0.00)
+OK   adjusted 2012 应付职工薪酬—住房公积金: 0.00 (expected 0.00)
+OK   adjusted 2013 应付职工薪酬—累积带薪缺勤: 4,800.00 (expected 4,800.00)
+OK   adjusted 2014 应付职工薪酬—辞退福利: 30,000.00 (expected 30,000.00)
+OK   adjusted 2210 其他应付款: 0.00 (expected 0.00)
+OK   adjusted 2220 应交税费—应交个人所得税: 0.00 (expected 0.00)
+OK   adjusted 3000 实收资本: 500,000.00 (expected 500,000.00)
+OK   adjusted 3100 留存收益: 0.00 (expected 0.00)
+OK   adjusted 4000 主营业务收入: 200,000.00 (expected 200,000.00)
+OK   adjusted 5300 管理费用: 115,200.00 (expected 115,200.00)
+OK   adjusted 5400 销售费用: 53,600.00 (expected 53,600.00)
+
+== Post-closing trial ==
+OK   post-closing debit: 566,000.00 (expected 566,000.00)
+OK   post-closing credit: 566,000.00 (expected 566,000.00)
+OK   post-closing 1000 银行存款: 566,000.00 (expected 566,000.00)
+OK   post-closing 2010 应付职工薪酬—工资: 0.00 (expected 0.00)
+OK   post-closing 2011 应付职工薪酬—社会保险费: 0.00 (expected 0.00)
+OK   post-closing 2012 应付职工薪酬—住房公积金: 0.00 (expected 0.00)
+OK   post-closing 2013 应付职工薪酬—累积带薪缺勤: 4,800.00 (expected 4,800.00)
+OK   post-closing 2014 应付职工薪酬—辞退福利: 30,000.00 (expected 30,000.00)
+OK   post-closing 2210 其他应付款: 0.00 (expected 0.00)
+OK   post-closing 2220 应交税费—应交个人所得税: 0.00 (expected 0.00)
+OK   post-closing 3000 实收资本: 500,000.00 (expected 500,000.00)
+OK   post-closing 3100 留存收益: 31,200.00 (expected 31,200.00)
+OK   post-closing 4000 主营业务收入: 0.00 (expected 0.00)
+OK   post-closing 5300 管理费用: 0.00 (expected 0.00)
+OK   post-closing 5400 销售费用: 0.00 (expected 0.00)
+
+== Statements ==
+OK   revenue: 200,000.00 (expected 200,000.00)
+OK   expense: 168,800.00 (expected 168,800.00)
+OK   profit: 31,200.00 (expected 31,200.00)
+OK   assets: 566,000.00 (expected 566,000.00)
+OK   liabilities: 34,800.00 (expected 34,800.00)
+OK   capitalAndRetained: 500,000.00 (expected 500,000.00)
+OK   currentEarnings: 31,200.00 (expected 31,200.00)
+OK   equity: 531,200.00 (expected 531,200.00)
+OK   assets = liabilities + equity: 566,000.00 (expected 566,000.00)
+
+== Cash flow (direct, default classes: cash / capital -> financing / else operating) ==
+       step 1: financing 500,000.00
+       step 2: operating 200,000.00
+       step 5: operating -77,150.00
+       step 6: operating -56,850.00
+OK   operating inflow: 200,000.00 (expected 200,000.00)
+OK   operating outflow: 134,000.00 (expected 134,000.00)
+OK   operating net: 66,000.00 (expected 66,000.00)
+OK   investing net: 0.00 (expected 0.00)
+OK   financing inflow: 500,000.00 (expected 500,000.00)
+OK   financing net: 500,000.00 (expected 500,000.00)
+OK   cash change: 566,000.00 (expected 566,000.00)
+OK   cash change = closing bank: 566,000.00 (expected 566,000.00)
+OK   unclassified vouchers: 0.00 (expected 0.00)
+
+ALL MATCH
