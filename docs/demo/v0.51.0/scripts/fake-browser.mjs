@@ -533,6 +533,8 @@ class Loc {
       return undefined;
     }
     if (source.includes("activeElement")) return true;
+    // mustBeOnScreen asks whether the element is a table (isTable in checks.mjs); the fake pages have none, and screen.selftest.mjs drives the table branch with its own stub.
+    if (source.includes("table-probe")) return false;
     if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
     if (source.includes("textbook-section")) return [38, 33];
     if (source.includes("starColumnFit")) return { right: 900, cardRight: 1000, panelLeft: 1020, scrolls: Boolean(process.env.ERP_FAKE_STARSCROLL), scrollHint: true };

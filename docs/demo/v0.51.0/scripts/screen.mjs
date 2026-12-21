@@ -7,6 +7,18 @@ export const REVEAL_MARGIN = 120;
 const SUBPIXEL = 0.5;
 
 /**
+ * How a table that is not fully in view vertically is brought on screen (v0.51.0 gate 2: an 808 px table at y 168 in a 900 px viewport), or null when it is
+ * already inside or has no box. A table no taller than the viewport is scrolled so its top sits `margin` = min(REVEAL_MARGIN, viewport height - table height)
+ * px below the viewport top, then the whole table gets the full check ("fit"). Only a table taller than the viewport can never be fully inside: it is
+ * scrolled to REVEAL_MARGIN and only its header row and first data row are asserted ("tall", the D1305 ③ case).
+ */
+export function tableRevealPlan(box, viewport) {
+  if (!box || (box.y >= -SUBPIXEL && box.y + box.height <= viewport.height + SUBPIXEL)) return null;
+  if (box.height > viewport.height + SUBPIXEL) return { kind: "tall", margin: REVEAL_MARGIN };
+  return { kind: "fit", margin: Math.max(0, Math.min(REVEAL_MARGIN, viewport.height - box.height)) };
+}
+
+/**
  * Returns why `box` is not fully inside `viewport` (and inside `frame`, a scroll container's box, when given), or null.
  * `box` and `frame` are Playwright bounding boxes; null means the element has no box, undefined `frame` means no container check.
  */

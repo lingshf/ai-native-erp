@@ -1,6 +1,9 @@
 import { HEIGHT, WAIT_MS, WIDTH } from "./config.mjs";
 import { L } from "./labels.mjs";
-import { REVEAL_MARGIN, placementProblem } from "../screen.mjs";
+import { REVEAL_MARGIN } from "../screen.mjs";
+import { must, mustBeOnScreen, revealTop } from "./placement.mjs";
+
+export { must, mustBeOnScreen, revealTop };
 
 export const rowCount = (page, selector) => page.locator(selector).count();
 
@@ -54,29 +57,6 @@ export function badgeInViewport(page, combo, width = WIDTH) {
   );
 }
 
-export function must(condition, message) {
-  if (!condition) throw new Error(`assertion failed: ${message}`);
-}
-
-/**
- * Fails unless the first match is visible, fully inside the viewport (and inside `within`, a scroll container, when given) and
- * not covered: the element at its centre point must be the element itself or one of its descendants.
- */
-export async function mustBeOnScreen(page, locator, what, within) {
-  const target = locator.first();
-  await target.waitFor({ state: "visible" });
-  const box = await target.boundingBox();
-  const problem = placementProblem(what, box, page.viewportSize(), within ? await within.boundingBox() : undefined);
-  must(problem === null, problem);
-  const uncovered = await target.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const top = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-    if (top !== null && element.contains(top)) return "";
-    return top === null ? "nothing" : `${top.tagName.toLowerCase()} "${(top.textContent ?? "").slice(0, 30)}"`;
-  });
-  must(uncovered === "", `${what} is covered by another element (${uncovered})`);
-}
-
 /**
  * Scrolls the page (and every scroll container around the element) so the element's bottom edge sits REVEAL_MARGIN px above the
  * viewport bottom: the heading and figures above it come into view with it. The ✦ panel is position: fixed, so it stays on screen.
@@ -88,17 +68,6 @@ export async function revealBottom(page, locator) {
     element.style.scrollMarginBottom = `${margin}px`;
     element.scrollIntoView({ block: "end", behavior: "instant" });
     element.style.scrollMarginBottom = "";
-  }, REVEAL_MARGIN);
-  await page.waitForTimeout(200);
-}
-
-/** Scrolls the element's top edge to REVEAL_MARGIN px below the viewport top, so the heading above it shows with it (the opened sample lands scrolled past it). mustBeOnScreen still decides. */
-export async function revealTop(page, locator) {
-  await locator.first().waitFor({ state: "visible" });
-  await locator.first().evaluate((element, margin) => {
-    element.style.scrollMarginTop = `${margin}px`;
-    element.scrollIntoView({ block: "start", behavior: "instant" });
-    element.style.scrollMarginTop = "";
   }, REVEAL_MARGIN);
   await page.waitForTimeout(200);
 }

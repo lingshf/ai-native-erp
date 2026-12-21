@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { captureEntry, captureModules } from "./capture-source.mjs";
-import { REVEAL_MARGIN, placementProblem } from "./screen.mjs";
+import { mustBeOnScreen } from "./capture/placement.mjs";
+import { REVEAL_MARGIN, placementProblem, tableRevealPlan } from "./screen.mjs";
 
 const viewport = { width: 1440, height: 900 };
 
@@ -22,6 +23,72 @@ test("says so when the element is taller than the viewport (D1305 ③)", () => {
   assert.match(placementProblem("catalogue", box, viewport), /taller than the viewport.*title or first item/u);
 });
 
+test("plans a fitting table with margin min(REVEAL_MARGIN, viewport - height) and a taller one with the header-and-first-row fallback (v0.51.0 gate 2)", () => {
+  assert.deepEqual(tableRevealPlan({ x: 280, y: 168, width: 1128, height: 808 }, viewport), { kind: "fit", margin: 92 });
+  assert.deepEqual(tableRevealPlan({ x: 280, y: 400, width: 1128, height: 600 }, viewport), { kind: "fit", margin: REVEAL_MARGIN });
+  assert.deepEqual(tableRevealPlan({ x: 0, y: -40, width: 1040, height: 300 }, viewport), { kind: "fit", margin: REVEAL_MARGIN });
+  assert.deepEqual(tableRevealPlan({ x: 0, y: 0, width: 1040, height: 1200 }, viewport), { kind: "tall", margin: REVEAL_MARGIN });
+  assert.equal(tableRevealPlan({ x: 280, y: 100, width: 1128, height: 700 }, viewport), null);
+  assert.equal(tableRevealPlan(null, viewport), null);
+});
+
+/** A page and a table locator just detailed enough to drive mustBeOnScreen's table branch: scrolling moves `top` unless `stuck`; `coveredRows` / `covered` make the elementFromPoint probe hit another element. */
+function tableStub({ height, top, stuck = false, covered = false, coveredRows = [] }) {
+  const state = { top, margins: [] };
+  const answer = (isCovered) => (source) => (source.includes("table-probe") ? false : source.includes("elementFromPoint") ? (isCovered ? 'div "overlay"' : "") : undefined);
+  const row = (index, isCovered) => ({
+    first: () => row(index, isCovered),
+    waitFor: async () => undefined,
+    boundingBox: async () => ({ x: 280, y: state.top + 40 * index, width: 1128, height: 40 }),
+    evaluate: async (fn) => answer(isCovered)(String(fn)),
+    count: async () => 1,
+  });
+  const table = {
+    first: () => table,
+    waitFor: async () => undefined,
+    boundingBox: async () => ({ x: 280, y: state.top, width: 1128, height }),
+    evaluate: async (fn, margin) => {
+      const source = String(fn);
+      if (source.includes("table-probe")) return true;
+      if (source.includes("scrollIntoView")) {
+        state.margins.push(margin);
+        if (!stuck) state.top = margin;
+        return undefined;
+      }
+      return answer(covered)(source);
+    },
+    locator: (selector) => (selector === "tr" ? row(0, coveredRows.includes(0)) : row(2, coveredRows.includes(2))),
+  };
+  const page = { viewportSize: () => viewport, waitForTimeout: async () => undefined };
+  return { page, table, state };
+}
+
+test("a table that fits but is cut below is scrolled with margin viewport - height, then passes the full check", async () => {
+  const { page, table, state } = tableStub({ height: 808, top: 168 });
+  await mustBeOnScreen(page, table, "MA-33 result table");
+  assert.deepEqual(state.margins, [92]);
+});
+
+test("a fitting table that stays cut below after the scroll still fails (no header-only fallback)", async () => {
+  const { page, table } = tableStub({ height: 808, top: 168, stuck: true });
+  await assert.rejects(mustBeOnScreen(page, table, "MA-33 result table"), /MA-33 result table is not inside the viewport/u);
+});
+
+test("a fitting table covered by another element still fails", async () => {
+  const { page, table } = tableStub({ height: 808, top: 168, covered: true });
+  await assert.rejects(mustBeOnScreen(page, table, "MA-33 result table"), /MA-33 result table is covered by another element/u);
+});
+
+test("a table taller than the viewport passes on a good header row and first data row", async () => {
+  const { page, table, state } = tableStub({ height: 1200, top: 400 });
+  await mustBeOnScreen(page, table, "catalogue");
+  assert.deepEqual(state.margins, [REVEAL_MARGIN]);
+});
+
+test("a table taller than the viewport fails when its first data row is covered", async () => {
+  const { page, table } = tableStub({ height: 1200, top: 400, coveredRows: [2] });
+  await assert.rejects(mustBeOnScreen(page, table, "catalogue"), /catalogue first data row is covered by another element/u);
+});
 test("rejects a box cut at any edge or without a box", () => {
   assert.ok(placementProblem("t", { x: 0, y: -1, width: 10, height: 10 }, viewport));
   assert.ok(placementProblem("t", { x: 1435, y: 0, width: 10, height: 10 }, viewport));
