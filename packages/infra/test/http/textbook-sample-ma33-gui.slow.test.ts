@@ -53,14 +53,15 @@ async function openFromCatalogue(page: Page, language: Language) {
   await page.goto(companies());
   const title = page.locator("th.textbook-chapter-title", { hasText: new RegExp(`^${CHAPTER}$`) });
   const chapter = page.locator("tbody.textbook-chapter").filter({ has: title });
-  const links = await chapter.getByRole("link").allTextContents();
   const open = (id: string) => `${company["co.open"]} ${id}`;
-  assert.ok(
-    links.indexOf(open("MA-33")) > links.indexOf(open("MA-12")),
-    `MA-33 follows MA-12 in ${CHAPTER}: ${links.join(" | ")}`,
-  );
   const link = chapter.getByRole("link", { name: open("MA-33"), exact: true });
   await visible(link);
+  const links = await chapter.getByRole("link").allTextContents();
+  const ma12 = links.indexOf(open("MA-12"));
+  assert.ok(
+    ma12 >= 0 && links.indexOf(open("MA-33")) > ma12,
+    `MA-33 follows MA-12 in ${CHAPTER}: ${links.join(" | ")}`,
+  );
   await link.click();
   await page.waitForURL((url) => url.hash.startsWith(ROUTE) && !url.href.includes("sample="));
   await visible(costPlusTable(page, language));

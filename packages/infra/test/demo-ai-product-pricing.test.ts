@@ -190,6 +190,10 @@ describe("demoProductPricing teaching and D990 bounds", () => {
       for (const text of everyAnswer(inputs))
         expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
     const { bounds, widest } = productPricingStructuralBounds();
+    const measured = Math.max(
+      ...named.flatMap(([, input]) => everyAnswer(input).map((t) => t.length)),
+    );
+    console.info("MA-33 structural bounds", bounds, "measured max", measured);
     // The task book's bounds (recompute-fama76.py).
     expect(bounds).toEqual({ "zh+principles": 501, zh: 349, "en+principles": 1112, en: 648 });
     expect(widest).toEqual({
