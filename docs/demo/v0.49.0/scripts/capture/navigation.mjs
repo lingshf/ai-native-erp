@@ -41,7 +41,11 @@ export async function generate(page, combo) {
   }
   // The ✦ opener stays disabled while the page is still busy loading on a slow machine; a click on it would wait the full timeout.
   const opener = page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first();
-  for (let i = 0; i < 600 && !(await opener.isEnabled({ timeout: 500 }).catch(recoverable(true))); i++) await page.waitForTimeout(200);
+  for (let i = 0; i < 600 && !(await opener.isEnabled({ timeout: 500 }).catch(recoverable(true))); i++) {
+    // The company list can refetch after the links were ready and fall back to "not on the loaded pages"; that disables the opener until the notice's own [Load more] reads the page again.
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) await loadNextPage(page, combo);
+    await page.waitForTimeout(200);
+  }
   return table;
 }
 
