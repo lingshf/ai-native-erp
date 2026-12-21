@@ -2,7 +2,7 @@ import { L, L71 } from "./labels.mjs";
 import { fitViewport, must, mustBeOnScreen, revealTop, textOf, until } from "./checks.mjs";
 import { oldAnswer, shoot } from "./shots.mjs";
 import { CATALOGUE_ROWS, HEIGHT, SAMPLE_ROWS, WIDTH, base, log } from "./config.mjs";
-import { generate, openSample } from "./navigation.mjs";
+import { clickExplain, generate, openSample } from "./navigation.mjs";
 import { recordArrival } from "./interpret-trade-pages.mjs";
 import { FLV_ROUTE } from "./calculator-interpret.mjs";
 import { REVEAL_MARGIN } from "../screen.mjs";
@@ -101,10 +101,7 @@ export async function ui20GroupedCatalogue({ page, combo, tag }) {
     );
   };
   await grouped();
-  await page
-    .getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") })
-    .first()
-    .click();
+  await clickExplain(page, combo);
   await page.getByText(L.badge[combo.lang]).first().waitFor();
   await sections.first().scrollIntoViewIfNeeded();
   const onScreen = async () => {
@@ -153,10 +150,7 @@ export async function ui21StarColumn({ page, combo, tag }) {
   const at = (width) => tag.replace(/\d+$/u, String(width));
   const table = await generate(page, combo);
   const wrap = page.locator(".grid-wrap", { has: table });
-  await page
-    .getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") })
-    .first()
-    .click();
+  await clickExplain(page, combo);
   await page.getByText(L.badge[combo.lang]).first().waitFor();
   try {
     await wrap.first().scrollIntoViewIfNeeded();
@@ -181,10 +175,7 @@ export async function ui21StarColumn({ page, combo, tag }) {
       badgeOptional: true,
       check: closed1024,
     });
-    await page
-      .getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") })
-      .first()
-      .click();
+    await clickExplain(page, combo);
     await page.getByText(L.badge[combo.lang]).first().waitFor();
     must((await page.locator("aside.ai-interpret").count()) === 1, `${tag} the panel did not open at 1024`);
     await shoot(page, combo, `115d-ui21-star-column-1024-open-${at(1024)}`, { width: 1024, keepScroll: true });

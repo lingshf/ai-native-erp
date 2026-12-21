@@ -41,8 +41,25 @@ export async function generate(page, combo) {
   }
   // The ✦ opener stays disabled while the page is still busy loading on a slow machine; a click on it would wait the full timeout.
   const opener = page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first();
-  for (let i = 0; i < 600 && !(await opener.isEnabled({ timeout: 500 }).catch(recoverable(true))); i++) await page.waitForTimeout(200);
+  for (let i = 0; i < 600 && !(await opener.isEnabled({ timeout: 500 }).catch(recoverable(true))); i++) {
+    // The company list can refetch after the links were ready and fall back to "not on the loaded pages"; that disables the opener until the notice's own [Load more] reads the page again.
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) await loadNextPage(page, combo);
+    await page.waitForTimeout(200);
+  }
   return table;
+}
+
+/** S74 run 6: the company list refetched after generate() returned (the opener was enabled then), the catalogue fell back to "not on the loaded pages" and the plain click waited 90 s on a disabled opener. The click is a short try inside the loop; while the notice shows, the next page is loaded. */
+export async function clickExplain(page, combo) {
+  const opener = page.getByRole("button", { name: new RegExp(L.explain[combo.lang], "u") }).first();
+  const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
+  while (true) {
+    must(Date.now() < deadline, `${combo.lang} the ✦ opener stayed disabled`);
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) {
+      await loadNextPage(page, combo);
+    } else if (await opener.click({ timeout: 1000 }).then(() => true, recoverable(false))) return;
+    await page.waitForTimeout(100);
+  }
 }
 
 /**
