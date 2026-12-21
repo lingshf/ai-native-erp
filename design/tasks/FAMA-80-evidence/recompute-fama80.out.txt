@@ -1,0 +1,59 @@
+== 样例 MA-36 ==
+样例: PM 10.00% AT 1.00 EM 2.00 b 40.00% gp 12.00% | ROE 20.00% g 8.70% 所需留存率 53.57% -> retentionCloses
+== 对照用例 ==
+a  gp 8%（不超过）: PM 10.00% AT 1.00 EM 2.00 b 40.00% gp 8.00% | ROE 20.00% g 8.70% 所需留存率 37.04% -> within
+b  gp 50%（只靠留存不够）: PM 10.00% AT 1.00 EM 2.00 b 40.00% gp 50.00% | ROE 20.00% g 8.70% 所需留存率 166.67% -> retentionCannotClose
+c  b 100% gp 25%（恰等于）: PM 10.00% AT 1.00 EM 2.00 b 100.00% gp 25.00% | ROE 20.00% g 25.00% 所需留存率 100.00% -> within
+c' gp 8.70%（显示相等但高于精确 g）: PM 10.00% AT 1.00 EM 2.00 b 40.00% gp 8.70% | ROE 20.00% g 8.70% 所需留存率 40.02% -> retentionCloses
+d  所需留存率恰为 100%：b 40% gp 25%: PM 10.00% AT 1.00 EM 2.00 b 40.00% gp 25.00% | ROE 20.00% g 8.70% 所需留存率 100.00% -> retentionCloses
+e  b 0（g 为 0）: PM 10.00% AT 1.00 EM 2.00 b 0.00% gp 0.00% | ROE 20.00% g 0.00% 所需留存率 0.00% -> within
+f  整组规则 PM 50 AT 1 EM 2 b 100: PM 50.00% AT 1.00 EM 2.00 b 100.00% gp 12.00% | ROE 100.00% 留存 ROE 100.00% -> 整组规则 retained_roe_not_below_one
+f' 刚好低于 1：b 99.99%: PM 50.00% AT 1.00 EM 2.00 b 99.99% gp 12.00% | ROE 100.00% g 999,900.00% 所需留存率 10.71% -> within
+== 宽度 ==
+w1 g 最大（x = 1 − 10^-12）: PM 99.01% AT 37.37 EM 3.51 b 0.77% gp 100.00% | ROE 12,987.01% g 99,999,999,999,900.00% 所需留存率 0.39% -> within
+  g 文本 99,999,999,999,900.00 21 字符
+w2 所需留存率最大（ROE 最小，gp 100%）: PM 0.01% AT 0.01 EM 1.00 b 100.00% gp 100.00% | ROE 0.00% g 0.00% 所需留存率 50,000,000.00% -> retentionCannotClose
+  所需留存率文本 50,000,000.00 13 字符
+== 不可达格的证明检查 ==
+  gp ≤ g ⇒ gp/(1+gp) ≤ g/(1+g) = x ⇒ 所需留存率 = gp/((1+gp)·ROE) ≤ x/ROE = b ≤ 100%
+== 随机段（种子 80，20,000 组）==
+  gap=within: 3905
+  gap=retentionCloses: 3678
+  gap=retentionCannotClose: 4002
+  整组规则（不计算）: 8415
+  不超过却需要更高留存率（应为 0）: 0
+  越界宽度（应为 0）: 0
+== D990 结构上界 ==
+  zh: 331（最宽格 gap=retentionCannotClose）
+  zh + 原理: 498（最宽格 gap=retentionCannotClose）
+  en: 616（最宽格 gap=retentionCannotClose）
+  en + 原理: 1062（最宽格 gap=retentionCannotClose）
+  余量: 138
+  说明：ROE 文本上界取 100.00 × 100.00 × 100.00 = 1,000,000 倍 = 100,000,000.00%；该组合必触发整组规则（b > 0 时），b = 0 时 g = 0，作为结构上界保守放宽。
+== 样例 回答（zh + 原理，387 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。销售净利率 10.00%，期末总资产周转次数 1.00，期末权益乘数 2.00，利润留存率 40.00%，计划增长率 12.00%。权益净利率为 20.00%，可持续增长率 = 20.00% × 40.00% ÷（1 − 20.00% × 40.00%）= 8.70%。计划增长率 12.00% 超过可持续增长率 8.70%；其他比率不变时，利润留存率需提高到 53.57%。
+
+管理会计原理：可持续增长率是不增发新股、不回购股票，经营效率和财务政策不变时，销售所能达到的最大增长率。按期末权益计算，可持续增长率 = 权益净利率 × 利润留存率 ÷（1 − 权益净利率 × 利润留存率）。计划增长率超过它时，需要提高销售净利率、资产周转率、权益乘数或利润留存率，或者增发新股，否则资金不足。本页只计算，不记账。
+== 样例 回答（en + 原理，901 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Net profit margin 10.00%, asset turnover 1.00, equity multiplier 2.00 (closing balances), retention ratio 40.00%, planned growth 12.00%. Return on equity is 20.00%, so the sustainable growth rate is 20.00% × 40.00% ÷ (1 − 20.00% × 40.00%) = 8.70%. Planned growth of 12.00% exceeds the 8.70% sustainable rate; with the other ratios unchanged, retention must rise to 53.57%.
+
+Management accounting principles: The sustainable growth rate is the highest sales growth a company can reach without issuing or buying back shares while its efficiency and financial policy stay unchanged. On closing balances it equals return on equity × retention ÷ (1 − return on equity × retention). Growth above it needs a higher margin, turnover, equity multiplier or retention, or new shares; otherwise funds run short. Nothing is posted.
+== a 回答（zh + 原理，380 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。销售净利率 10.00%，期末总资产周转次数 1.00，期末权益乘数 2.00，利润留存率 40.00%，计划增长率 8.00%。权益净利率为 20.00%，可持续增长率 = 20.00% × 40.00% ÷（1 − 20.00% × 40.00%）= 8.70%。计划增长率 8.00% 不超过可持续增长率 8.70%，不必增发新股或改变经营效率、财务政策。
+
+管理会计原理：可持续增长率是不增发新股、不回购股票，经营效率和财务政策不变时，销售所能达到的最大增长率。按期末权益计算，可持续增长率 = 权益净利率 × 利润留存率 ÷（1 − 权益净利率 × 利润留存率）。计划增长率超过它时，需要提高销售净利率、资产周转率、权益乘数或利润留存率，或者增发新股，否则资金不足。本页只计算，不记账。
+== a 回答（en + 原理，915 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Net profit margin 10.00%, asset turnover 1.00, equity multiplier 2.00 (closing balances), retention ratio 40.00%, planned growth 8.00%. Return on equity is 20.00%, so the sustainable growth rate is 20.00% × 40.00% ÷ (1 − 20.00% × 40.00%) = 8.70%. Planned growth of 8.00% does not exceed the 8.70% sustainable rate, so no new shares or change in efficiency or financial policy is needed.
+
+Management accounting principles: The sustainable growth rate is the highest sales growth a company can reach without issuing or buying back shares while its efficiency and financial policy stay unchanged. On closing balances it equals return on equity × retention ÷ (1 − return on equity × retention). Growth above it needs a higher margin, turnover, equity multiplier or retention, or new shares; otherwise funds run short. Nothing is posted.
+== b 回答（zh + 原理，420 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。销售净利率 10.00%，期末总资产周转次数 1.00，期末权益乘数 2.00，利润留存率 40.00%，计划增长率 50.00%。权益净利率为 20.00%，可持续增长率 = 20.00% × 40.00% ÷（1 − 20.00% × 40.00%）= 8.70%。计划增长率 50.00% 超过可持续增长率 8.70%；其他比率不变时所需利润留存率 166.67% 超过 100%，只提高留存做不到，需提高经营效率、财务杠杆或增发新股。
+
+管理会计原理：可持续增长率是不增发新股、不回购股票，经营效率和财务政策不变时，销售所能达到的最大增长率。按期末权益计算，可持续增长率 = 权益净利率 × 利润留存率 ÷（1 − 权益净利率 × 利润留存率）。计划增长率超过它时，需要提高销售净利率、资产周转率、权益乘数或利润留存率，或者增发新股，否则资金不足。本页只计算，不记账。
+== b 回答（en + 原理，984 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Net profit margin 10.00%, asset turnover 1.00, equity multiplier 2.00 (closing balances), retention ratio 40.00%, planned growth 50.00%. Return on equity is 20.00%, so the sustainable growth rate is 20.00% × 40.00% ÷ (1 − 20.00% × 40.00%) = 8.70%. Planned growth of 50.00% exceeds the 8.70% sustainable rate; with the other ratios unchanged it needs retention of 166.67%, above 100%, so the company must improve efficiency, raise leverage or issue shares.
+
+Management accounting principles: The sustainable growth rate is the highest sales growth a company can reach without issuing or buying back shares while its efficiency and financial policy stay unchanged. On closing balances it equals return on equity × retention ÷ (1 − return on equity × retention). Growth above it needs a higher margin, turnover, equity multiplier or retention, or new shares; otherwise funds run short. Nothing is posted.
+== 图标路径 ==
+  M4 20h16M6 16l4-4 3 3 6-7M15 8h4v4 34 字符
+ALL MATCH

@@ -42,9 +42,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D10 | 表 | M2 草案评审第三轮的两项分歧 | [design/roadmap.md:206](roadmap.md)；[docs/tradeoffs.md:39](../docs/tradeoffs.md)；[design/tasks/M2-04-legacy-reconciliation.md:18](tasks/M2-04-legacy-reconciliation.md) |
 | D11 | 条目 |  | [design/reviews/S11.md:53](reviews/S11.md)；[design/reviews/S12.md:67](reviews/S12.md)；[design/reviews/S13.md:67](reviews/S13.md) 等 18 处 |
 | D12 | 提及 | | [design/tasks/M0-R2-test-speedup.md](tasks/M0-R2-test-speedup.md) |
-| D13 | 提及 | | [design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md)；[design/reviews/S5.md](reviews/S5.md) 等 8 处 |
+| D13 | 提及 | | [design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md)；[design/reviews/S5.md](reviews/S5.md) 等 9 处 |
 | D14 | 无 | | |
-| D15 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md) 等 25 处 |
+| D15 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S4-retro.md](reviews/S4-retro.md)；[design/reviews/S4.md](reviews/S4.md) 等 26 处 |
 | D16 | 无 | | |
 | D17 | 无 | | |
 | D18 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/tasks/M1-R3-trade-report-capacity.md](tasks/M1-R3-trade-report-capacity.md) 等 7 处 |
@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 49 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 51 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1343,3 +1343,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1311 | 表 | FAMA-77 MA-34 租赁或购买决策（S78 ①）（TL 已批准 | [design/tasks/FAMA-77-lease-or-buy.md:417](tasks/FAMA-77-lease-or-buy.md) |
 | D1312 | 表 | FAMA-78 MA-35 期权价值评估：单期二叉树（S78 ②）（TL 已批准 | [design/tasks/FAMA-78-option-valuation.md:369](tasks/FAMA-78-option-valuation.md) |
 | D1313 | 表 | B30 计算器结果区标题（S78 ③）（TL 已批准 | [design/tasks/B30-results-heading.md:126](tasks/B30-results-heading.md) |
+| D1314 | 表 | S79 目标、范围与顺序（TL 已批准）：① FA-39 企业合并（D1315）与 ② MA-36 可持续增长率（D13… | [design/tasks/S79.md:111](tasks/S79.md) |
+| D1315 | 表 | FAMA-79 FA-39 企业合并：合并成本、商誉与同一控制下的初始投资成本（S79 ①）（TL 已批准）：<br>①… | [design/tasks/FAMA-79-business-combination.md:398](tasks/FAMA-79-business-combination.md) |
+| D1316 | 表 | FAMA-80 MA-36 可持续增长率：期末权益口径与计划增长的差距（S79 ②）（TL 已批准）：<br>① **范… | [design/tasks/FAMA-80-sustainable-growth.md:355](tasks/FAMA-80-sustainable-growth.md) |
+| D1317 | 表 | S79 ④ 分片权重全表重标的方法（TL 预授编号，方法随本 PR 评审）：① 样本为 ①② 都合并后 main 上两次… | [design/tasks/S79.md:112](tasks/S79.md) |
