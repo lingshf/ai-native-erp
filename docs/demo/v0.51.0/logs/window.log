@@ -1,0 +1,23 @@
+window start=2026-12-21T12:20:45.2330461-08:00 zone=Pacific Standard Time port=4412 app=<app> tool=<tool>
+entry-sha256=4f22ee177e0e51609e1f85b8b86f015b716d47b71e71688b7e5ebf342c5fa115
+node processes before step 1: 80 (node-processes-before.tsv)
+erp links: @erp/core -> <tool>\packages\core
+erp links: @erp/infra -> <tool>\packages\infra
+erp links: @erp/web -> <tool>\packages\web
+erp links: @erp/core -> <app>\packages\core
+erp links: @erp/infra -> <app>\packages\infra
+erp links: @erp/web -> <app>\packages\web
+listening node processes before step 1: 54 pid=5056 port=42765; pid=7856 port=4197; pid=13444 port=50834; pid=18068 port=42639; pid=18416 port=4187; pid=18604 port=4198; pid=20256 port=42627; pid=23096 port=42629; pid=23404 port=42625; pid=24916 port=42640; pid=27024 port=4185; pid=31428 port=42626; pid=32720 port=42635; pid=34284 port=42633; pid=34356 port=42762; pid=35964 port=42618; pid=36824 port=58937; pid=38676 port=4400; pid=40308 port=58617; pid=40708 port=59003; pid=40736 port=58764; pid=40752 port=42631; pid=41924 port=42641; pid=43076 port=53260; pid=44104 port=4195; pid=44416 port=42632; pid=44984 port=42624; pid=45080 port=42620; pid=47232 port=58542; pid=47828 port=56917; pid=48440 port=58766; pid=49168 port=59712; pid=58260 port=51464; pid=61104 port=53123; pid=62556 port=42619; pid=63160 port=4189; pid=66084 port=60836; pid=66356 port=42742; pid=66556 port=42741; pid=66640 port=42637; pid=68416 port=42769; pid=72296 port=42628; pid=72672 port=4208; pid=75452 port=58765; pid=78300 port=42638; pid=79672 port=42623; pid=79908 port=58763; pid=81224 port=58936; pid=83808 port=42636; pid=83844 port=42634; pid=84956 port=4199; pid=85404 port=42622; pid=85788 port=42738; pid=92172 port=56014
+step=build exit=0 at=2026-12-21T12:20:54.1338732-08:00
+snapshot loop pid=95188 started=2026-12-21T12:20:54.2536293-08:00
+step=browser-dry exit=0 at=2026-12-21T12:59:30.9639982-08:00
+step=slot-run exit=0 at=2026-12-21T13:39:28.1497449-08:00
+step=snapshot-outer exit=0 at=2026-12-21T13:39:28.6816096-08:00
+cleanup evidence: dry receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=20bef3757fef85e09251bad4dd9293137526dea9e2ff5f85359fbdb46c694a8f
+cleanup evidence: dry account path=%TEMP%\erp-demo-c1fd0a61-15b2-45fc-825d-8f5630904b11 exists=False
+cleanup evidence: dry runner evidence bound=True path=<evidence>\dry\cleanup-evidence.txt
+cleanup evidence: slot receipt path=<evidence>\slot\account-receipt.txt lines=10 sha256=320d9b58dbb920fef73fccc710ff4b0fa73347676d89be66bcfb4926db33a15e
+cleanup evidence: slot account path=%TEMP%\erp-demo-71d564a6-ebf8-4353-bbcd-8fe80860f180 exists=False
+cleanup evidence: slot runner evidence bound=True path=<evidence>\slot\cleanup-evidence.txt
+cleanup evidence: port=4412 listening=False
+window end=2026-12-21T13:39:28.8332823-08:00 failed=none nodeSnapshotBefore=ok

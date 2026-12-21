@@ -216,6 +216,19 @@ test("an answer carrying only the adjusted figure fails scene 27", () => {
   }
 });
 
+test("survey mode lists every failing scene of both combos, keeps going and still fails the run", () => {
+  const { result, dir } = run({ ERP_CAPTURE_SURVEY: "1", ERP_FAKE_BADFIGURE: "1", ERP_CAPTURE_SCENES: "ma15JobCosting,costingPostReverse" });
+  try {
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /survey: 4 scene\(s\) failed: ma15JobCosting zh-red-1440, costingPostReverse zh-red-1440, ma15JobCosting en-green-1440, costingPostReverse en-green-1440/u);
+    const failures = JSON.parse(readFileSync(join(dir, "shots", "survey-failures.json"), "utf8"));
+    assert.deepEqual(failures.map((f) => [f.scene, f.tag]), [["ma15JobCosting", "zh-red-1440"], ["costingPostReverse", "zh-red-1440"], ["ma15JobCosting", "en-green-1440"], ["costingPostReverse", "en-green-1440"]]);
+    assert.match(failures[0].error, /MA-15 answer does not quote the key figure/u);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a wrong invoice status alone fails scene 31 (lines and side are right)", () => {
   const { result, dir } = run({ ERP_FAKE_STATUSWRONG: "1", ERP_CAPTURE_SCENES: "invoiceDetailInterpret" });
   try {

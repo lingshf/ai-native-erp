@@ -10,7 +10,7 @@
 
 ## [0.51.0] - 2026-12-21
 
-> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-21。**Demo 尚未运行**：RC 合并后对合并提交运行，结果另开文档 PR 补入。产品终点是 [#1169](https://github.com/lingshf/ai-native-erp/pull/1169)（`f11deef9`）；tag 目标是本版 release-docs 合并提交，其 `packages` 内容应与 `f11deef9` 相同（核对：`git diff --name-only f11deef9 <tag 目标> -- packages` 应无输出）。
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日 2026-12-21。**Demo 已运行**（2026-12-21 第 4 次运行通过，dry 与 slot 各 436 张截图，见 [Demo 证据](docs/demo/v0.51.0/run-through.md)；前 3 次失败都是脚本问题，已披露；目检由评审负责）。产品终点是 [#1169](https://github.com/lingshf/ai-native-erp/pull/1169)（`f11deef9`）；**tag 目标是 RC [#1170](https://github.com/lingshf/ai-native-erp/pull/1170) 的合并提交 `76051f09e0760782f359a50642c670ff2ebedf2b`**，其 `packages` 内容与 `f11deef9` 相同（已核对：`git diff --name-only f11deef9 76051f09 -- packages` 无输出）。tag 与 Release 须用户授权；v0.40.0 至 v0.50.0 也尚未打 tag。该提交之后 main 的 S78、S79 产品提交不属本版，不能把 tag 打在 main 最新提交上。
 >
 > **版本号**：minor（0.50.0 → 0.51.0）：0.x 阶段，有新的用户可见功能（MA-32、MA-33、FA-37、FA-38），**没有数据库迁移**。
 >
@@ -52,7 +52,7 @@
 
 - MA-32、MA-33、FA-38 只在浏览器里计算，不读账簿、不生成凭证。
 - MA-33 不把销售和管理费用计入单位成本（教学简化）；FA-38 不涉及期初收款、初始直接费用、担保余值、可变租赁付款额、购买选择权与其他分类标准。
-- 本版 Demo 尚未运行；场景与截图在 RC 合并后补入。
+- Demo 的截图是我方运行证据，没有对全部 436 张的视觉验收；高于视口的结果块（MA-33、FA-38）只保证标题和第一行数据在视口内。
 
 ### 破坏性变化 / 升级影响
 
