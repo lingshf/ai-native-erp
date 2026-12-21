@@ -16,21 +16,23 @@ export interface TestTiming {
   durationMs: number;
 }
 
-export function selectPrTests(files: string[]) {
+export function selectPrTests(files: string[], affected = 0) {
   return {
-    all: files.some((file) => {
-      const name = basename(file);
-      return (
-        [
-          "scripts/ci.ts",
-          "scripts/test-shard-weights.json",
-          ".github/workflows/ci.yml",
-          ".github/workflows/full.yml",
-        ].includes(file) ||
-        ["package.json", "package-lock.json", "vitest.config.ts"].includes(name) ||
-        name.startsWith("tsconfig")
-      );
-    }),
+    all:
+      affected > AFFECTED_SHARD_THRESHOLD ||
+      files.some((file) => {
+        const name = basename(file);
+        return (
+          [
+            "scripts/ci.ts",
+            "scripts/test-shard-weights.json",
+            ".github/workflows/ci.yml",
+            ".github/workflows/full.yml",
+          ].includes(file) ||
+          ["package.json", "package-lock.json", "vitest.config.ts"].includes(name) ||
+          name.startsWith("tsconfig")
+        );
+      }),
   };
 }
 
@@ -260,6 +262,32 @@ export function selectShardFiles(
 
 /** Parallel test jobs of the PR `verify` check when every test runs (`all=true`, D1200). */
 export const VERIFY_SHARD_COUNT = 5;
+
+/**
+ * A PR whose `--changed` selection exceeds this many test files runs as shards too
+ * (D1306): `checks` allows 600 s, about 60 s of it before the tests; 540 s with a 30%
+ * margin at the slowest measured 0.98 s/file (S76 ③ task book) ≈ 386, rounded to 380.
+ */
+export const AFFECTED_SHARD_THRESHOLD = 380;
+
+/** Test files `vitest list` selects against `origin/<base>` as `checks` does; throws on failure. */
+function affectedTestCount(base: string) {
+  const report = "artifacts/ci/affected.json";
+  execFileSync(
+    "npx",
+    [
+      "vitest",
+      "list",
+      "--changed",
+      `origin/${base}`,
+      "--filesOnly",
+      "--passWithNoTests",
+      `--json=${report}`,
+    ],
+    { stdio: "inherit" },
+  );
+  return listedFiles(JSON.parse(readFileSync(report, "utf8"))).length;
+}
 
 /** `project path` keys of a `vitest list --filesOnly --json` report, paths repo-relative. */
 export function listedFiles(list: unknown, root = process.cwd()) {
@@ -505,15 +533,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     )
       .split("\0")
       .filter(Boolean);
-    const scope = selectPrTests(files);
     mkdirSync("artifacts/ci", { recursive: true });
+    const affected = affectedTestCount(base);
+    const scope = selectPrTests(files, affected);
     output("all", scope.all);
     output(
       "shards",
       JSON.stringify(Array.from({ length: VERIFY_SHARD_COUNT }, (_, index) => index + 1)),
     );
-    summary(`## PR scope\n\nBase: ${cell(base)}; all tests: ${scope.all}`);
-    console.log(JSON.stringify({ base, ...scope, files }));
+    summary(
+      `## PR scope\n\nBase: ${cell(base)}; all tests: ${scope.all}; affected ${affected} test files (threshold ${AFFECTED_SHARD_THRESHOLD})`,
+    );
+    console.log(JSON.stringify({ base, ...scope, affected, files }));
   } else if (command === "gate") {
     const event = process.env.GITHUB_EVENT_NAME;
     if (!event) throw new Error("GITHUB_EVENT_NAME is required");

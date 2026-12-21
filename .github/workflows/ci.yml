@@ -17,10 +17,15 @@ env:
 
 # D1200 (CI-06): when the PR selects every test (`all=true`), the tests run as weighted
 # shards in parallel jobs; otherwise `checks` runs only the changed tests, as before.
+# `plan` sets all=true for a workspace/config change, or when the `--changed` selection
+# exceeds AFFECTED_SHARD_THRESHOLD test files (scripts/ci.ts, D1306).
 # The required check is the aggregate `verify` job.
 # Regression threshold (AC7): if an all=true PR's verify takes over 9 minutes from the
 # first job's start to the end of `verify`, or any shard job times out, open an issue and
 # notify PO and TL with the run link and per-job timings.
+# Regression threshold (D1306): if an all=false PR's `Affected tests` step takes over
+# 420 s (70% of the `checks` limit), open an issue and notify PO and TL with the run link,
+# affected count and duration; PO recomputes AFFECTED_SHARD_THRESHOLD from that run.
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -35,9 +40,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "26.x"
-      # Before any job installs dependencies: checks and every shard run npm ci after plan.
+          cache: npm
+      # Before any install: plan's own below, then checks and every shard after plan.
       - name: Check public npm registry
         run: node scripts/check-lockfile-registry.mjs
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
       - name: Select tests
         id: scope
         env:

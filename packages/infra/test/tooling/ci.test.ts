@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  AFFECTED_SHARD_THRESHOLD,
   balanceShards,
   collectTestSpecs,
   DEMO_SELFTEST_EXCLUDED,
@@ -51,7 +52,24 @@ describe("CI selection and reporting", () => {
       ".github/workflows/full.yml",
     ]) {
       expect(selectPrTests([file]), file).toEqual({ all: true });
+      expect(selectPrTests([file], 0), file).toEqual({ all: true });
     }
+  });
+
+  it("shards a component-only change once its affected tests exceed the threshold", () => {
+    const files = ["packages/web/src/App.tsx"];
+    expect(selectPrTests(files, 380)).toEqual({ all: false });
+    expect(selectPrTests(files, 381)).toEqual({ all: true });
+  });
+
+  it("derives the affected-test threshold from the checks job limit (D1306)", () => {
+    const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+    const limit = /\n {2}checks:\n(?: {4}.*\n)*? {4}timeout-minutes: (\d+)\n/.exec(workflow);
+    const nonTestSeconds = 60;
+    const margin = 0.7;
+    const slowestSecondsPerFile = 0.98;
+    const budget = (Number(limit?.[1]) * 60 - nonTestSeconds) * margin;
+    expect(AFFECTED_SHARD_THRESHOLD).toBe(Math.floor(budget / slowestSecondsPerFile / 10) * 10);
   });
 
   it("skips inactive nights but not a push/manual run", () => {
