@@ -2,7 +2,12 @@
 // interpretation calls the API, with the three inputs alone.
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CapitalBudgetIrrReason } from "@erp/core/contracts/capital-budgeting";
+import {
+  type CapitalBudgetField,
+  type CapitalBudgetInputs,
+  type CapitalBudgetIrrReason,
+  capitalBudgetFieldIssues,
+} from "@erp/core/contracts/capital-budgeting";
 import { ma6CapitalBudgeting } from "@erp/core/textbook";
 import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
@@ -181,6 +186,29 @@ describe("capital budgeting page (FAMA-13)", () => {
       fireEvent.click(screen.getByRole("button", { name: `删除第 ${year} 年` }));
     const last = screen.getByRole("button", { name: "删除第 1 年" }) as HTMLButtonElement;
     expect(last.disabled).toBe(true);
+  });
+
+  it("t1: the fields the core lets go negative get the full keyboard, also in an added year (D1303)", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await yearlyTable(zh);
+    fireEvent.click(screen.getByRole("button", { name: zh["capitalBudgeting.addYear"] }));
+    const years = ma6Inputs.cashFlows.length + 1;
+    expect(years).toBeGreaterThanOrEqual(2);
+    const takesMinusOne = (minusOne: Partial<CapitalBudgetInputs>) => {
+      const [name] = Object.keys(minusOne) as CapitalBudgetField[];
+      const issues = capitalBudgetFieldIssues({ ...ma6Inputs, ...minusOne });
+      return !issues.some((issue) => issue.field === name);
+    };
+    const expectMode = (control: HTMLInputElement, minusOne: Partial<CapitalBudgetInputs>) =>
+      expect(control.getAttribute("inputmode"), control.id).toBe(
+        takesMinusOne(minusOne) ? "text" : "decimal",
+      );
+    expectMode(input(zh["capitalBudgeting.initialInvestment"]), { initialInvestment: "-1" });
+    expectMode(input(zh["capitalBudgeting.discountRate"]), { discountRate: "-1" });
+    for (let year = 1; year <= years; year += 1)
+      expectMode(yearInput(zh, year), { cashFlows: ["-1"] });
   });
 
   it("starts empty without errors and fills MA-6 from the button; every control takes focus", async () => {

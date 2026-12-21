@@ -3,6 +3,10 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  investmentCenterFieldIssue,
+  investmentCenterFields,
+} from "@erp/core/contracts/investment-center";
+import {
   type InvestmentCenterExpectation,
   ma13Contrasts,
   ma13InvestmentCenter as ma13,
@@ -253,6 +257,17 @@ describe("investment-centre page: inputs and errors (FAMA-26)", () => {
     );
     fireEvent.click(sample);
     expect(rows(await figures(zh))).toEqual(expectedTable(zh, "zh", ma13.inputs, ma13.expected));
+  });
+
+  it("t1: the fields the core lets go negative get the full keyboard, the rest decimal (D1303)", async () => {
+    serve();
+    prefer("zh", false, "red");
+    render(<App />);
+    await figures(zh);
+    for (const key of investmentCenterFields) {
+      const signed = investmentCenterFieldIssue(key, "-1") === undefined;
+      expect(field(zh, key).getAttribute("inputmode"), key).toBe(signed ? "text" : "decimal");
+    }
   });
 });
 
