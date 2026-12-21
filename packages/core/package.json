@@ -183,6 +183,9 @@
     "./contracts/stock-valuation": "./src/contracts/stock-valuation.ts",
     "./contracts/stock-valuation-claims": "./src/contracts/stock-valuation-claims.ts",
     "./contracts/stock-valuation-schema": "./src/contracts/stock-valuation-schema.ts",
+    "./contracts/enterprise-valuation": "./src/contracts/enterprise-valuation.ts",
+    "./contracts/enterprise-valuation-claims": "./src/contracts/enterprise-valuation-claims.ts",
+    "./contracts/enterprise-valuation-schema": "./src/contracts/enterprise-valuation-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

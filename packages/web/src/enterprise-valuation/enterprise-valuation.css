@@ -1,0 +1,106 @@
+/* FAMA-73 (D1299): the enterprise-valuation page. Shared looks live in components.css; this lays
+ * out the two groups of inputs and the valuation table, and keeps every figure on one line: the table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.ev,
+.ev-inputs,
+.ev-results,
+.ev-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ev h3,
+.ev h4,
+.ev-note,
+.ev-claim {
+  margin: 0;
+}
+.ev-note {
+  color: var(--color-text-muted);
+}
+.ev-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.ev-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.ev-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.ev-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ev-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ev-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 999,999,999.99 stays on one line (rule 28); a row's label wraps instead, between
+   words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.ev-table th,
+.ev-table td {
+  white-space: nowrap;
+}
+.ev-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* The sign note spans both columns and wraps between words. */
+.ev-table thead .ev-sign-note {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.ev .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ev-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative amount carries its minus sign: the colour is never the only signal. */
+.ev .ev-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.ev-claim,
+.ev-stale {
+  font-weight: 600;
+}
+.ev-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ev-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.ev-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

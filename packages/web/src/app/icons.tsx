@@ -154,6 +154,8 @@ export const navIcons: Readonly<Record<string, string>> = {
     "M4.5 4H14.5A1.5 1.5 0 0 1 16 5.5V13.5A1.5 1.5 0 0 1 14.5 15H4.5A1.5 1.5 0 0 1 3 13.5V5.5A1.5 1.5 0 0 1 4.5 4ZM6 7.5L12 7.5M6 10.5L9.5 10.5M12.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM18.5 18.5L21 21", // 债券加放大镜
   "/management/stock-valuation":
     "M3 14L7 10L10 12.5L15 7M13 16.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM19 19L21.5 21.5", // 行情线加放大镜
+  "/management/enterprise-valuation":
+    "M3 21L11 21M4 21V4.5A1.5 1.5 0 0 1 5.5 3H11.5A1.5 1.5 0 0 1 13 4.5V11M7 7L9 7M7 10.5L9 10.5M7 14L9 14M12.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM18.5 18.5L21 21", // 楼房加放大镜
   "shell.nav.decisions": "M12 3L12 21M12 5h6.5l2 2-2 2H12M12 11H5.5l-2 2 2 2H12", // 路标
   "/management/cvp": "M4 20L20 4M4 14L20 6M14.2 8a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z", // 收入线与成本线相交
   "/management/sales-mix":

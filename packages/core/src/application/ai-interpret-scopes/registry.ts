@@ -119,6 +119,7 @@ import { dividendPolicyScope } from "./dividend-policy.ts";
 import { accountingPolicyChangeScope } from "./accounting-policy-change.ts";
 import { fundingNeedForecastScope } from "./funding-need-forecast.ts";
 import { bondValuationScope } from "./bond-valuation.ts";
+import { enterpriseValuationScope } from "./enterprise-valuation.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -329,4 +330,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   fundingNeedForecast: fundingNeedForecastScope,
   bondValuation: bondValuationScope,
   stockValuation: stockValuationScope,
+  enterpriseValuation: enterpriseValuationScope,
 };
