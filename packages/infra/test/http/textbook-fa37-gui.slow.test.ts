@@ -39,12 +39,12 @@ async function expectFourCompanies(page: Page) {
   assert.equal(host(), "TB04", "TBnn+3 holds FA-37");
 }
 
-/** FA-37 is the only row of FA's 职工薪酬 group; its link opens TB04's journals. */
+/** FA-37 is the only sample of FA's 职工薪酬 group; its "打开" link opens TB04's journals. */
 async function openFa37(page: Page) {
   await page.goto(`${suite.address}/#/companies?company=${host()}`);
   const title = page.locator("th.textbook-chapter-title", { hasText: new RegExp(`^${CHAPTER}$`) });
   const chapter = page.locator("tbody.textbook-chapter").filter({ has: title });
-  const links = chapter.getByRole("link");
+  const links = chapter.getByRole("link", { name: new RegExp(`^${companyZh["co.open"]} `, "u") });
   await visible(links.first());
   const names = await links.evaluateAll((all) =>
     all.map((link) => link.getAttribute("aria-label")),
