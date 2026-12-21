@@ -5,7 +5,7 @@
   - 改：下表 5 页的输入组件（各 1 个文件）；`packages/core/src/contracts/capital-budgeting.ts`、`investment-center.ts` 各加一个导出（只读字段规则，见要求 2）；对应的既有测试文件（见“测试”）。
   - 不改：字段规则、计算、契约的其他部分；各页 CSS、文案、页面组件与钩子；`management/calculator-page.ts`（①a）；`ai-interpret/**`；`docs/demo/**`；本步范围外的页面。
   - 不新增测试文件，因此**不改** `scripts/test-shard-weights.json`。
-  - 与 S76 其他项：② FA-37 只追加 FA 教材与新页面，若做计算页也不碰这 5 页的文件；③ 只改 CI 文件。文件不相交。
+  - 与 S76 其他项：② FA-37 按 D1304 用凭证走查，不加页面，改 FA 教材、生成器与公司页一句说明（`company-labels.ts`），不碰这 5 页的文件；③ 只改 CI 文件。文件不相交。
 - **基线**：main `c0965a1`（#1157 合并后；`14b82da` 之后只改了文档，下文代码行号与 `14b82da` 相同）。
   - 凡描述现有代码的句子，都附 `c0965a1` 上核对过的 `path:line`（规则 18）。
   - **开工与 rebase 时在实际 base 上重核**；不符时停下报 PO。
