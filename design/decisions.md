@@ -1308,7 +1308,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1276 | 表 | S74 ① 首屏余量回收：<br>① **目标**：净回收 ≥ 266 B（Sprint 末 ≤ 153,416 B） | [design/tasks/S74-first-screen-recovery.md:152](tasks/S74-first-screen-recovery.md) |
 | D1277 | 表 | UI-18 第 8 步（S74 ②）：<br>① 银行对账与公司页教学表格的被阻断 ✦ 统一为 `InterpretBu`… | [design/tasks/UI-18-step8-bank-textbook.md:369](tasks/UI-18-step8-bank-textbook.md) |
 | D1278 | 表 | FAMA-70 设计：新增 MA-29 资金需要量预测（销售百分比法）计算器 `/management/funding-`… | [design/tasks/FAMA-70-funding-need-forecast.md:388](tasks/FAMA-70-funding-need-forecast.md) |
-| D1279 | 表 | S74 ④ 窄屏长公司名（Backlog 15）：<br>① ≤ 760 px 语言与主题下拉框保持 max-conte… | [design/tasks/S74-narrow-appbar-company.md:199](tasks/S74-narrow-appbar-company.md) |
+| D1279 | 表 | S74 ④ 窄屏长公司名（Backlog 15）：<br>① ≤ 760 px 语言与主题下拉框保持 max-conte… | [design/tasks/S74-narrow-appbar-company.md:199](tasks/S74-narrow-appbar-company.md)；[design/tasks/S76-narrow-nav-band.md:42](tasks/S76-narrow-nav-band.md) |
 | D1280 | 表 | S74 ③ FA-36 与外币折算输入小项（S73 Backlog 11–13）：<br>① 下限为负的金额字段用 `i`… | [design/tasks/S74-input-items.md:182](tasks/S74-input-items.md)；[design/tasks/S74-input-items.md:141](tasks/S74-input-items.md) |
 | D1281 | 表 | S74 ④ 两行顶栏断点上移：取代 D1279 ② ③ 的断点，≤ 679 px 顶栏两行，680–760 px 一行（… | [design/tasks/S74-narrow-appbar-company.md:200](tasks/S74-narrow-appbar-company.md) |
 | D1282 | 表 | S74 ⑤ Demo 自测进 CI、FA 走查分片权重（Backlog 16、14）：<br>① CI 只跑**当前版本… | [design/tasks/S74-demo-selftest-ci.md:117](tasks/S74-demo-selftest-ci.md) |
@@ -1330,3 +1330,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1298 | 表 | S76 ①a MA 计算器骨架 helper（PO 提议，待评审）：<br>① 新模块 `packages/web/sr`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:200](tasks/S76.md) |
 | D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（PO 提议，待评审）：<br>① **范围**：实体现金流量折现… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:199](tasks/S76.md) |
 | D1300 | 表 | ② FA-37 职工薪酬的范围（PO 提议，待评审）：<br>① **章**：财务会计“职工薪酬”，接在现有 FA 样例… | [design/tasks/S76.md:198](tasks/S76.md) |
+| D1301 | 表 | S76 ④ 窄屏导航带不再粘顶（Backlog 23）：<br>① ≤ 760 px 时 `.sidebar` 改为 ``… | [design/tasks/S76-narrow-nav-band.md:158](tasks/S76-narrow-nav-band.md) |

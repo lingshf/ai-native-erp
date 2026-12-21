@@ -378,7 +378,7 @@ PR 正文附 `git grep -n -e "calculateEnterpriseValuation(" -e "enterpriseValua
 
 - **首屏预算的推导**（#1150 评审 B1）：
   - 不含图标的同类实测：MA-30 +61 B（#1133 正文，126,264 → 126,325）、MA-31 +70 B（#1140 正文）；两者都在 UI-23 之前，没有菜单图标。
-  - 图标：本页新增一条约 170 字符的路径，插进 `icons.tsx` 的 105 键对象字面量，zlib-9 估算约 +44 B（#1150 评审）。
+  - 图标：本页新增一条约 163 字符的路径（原写约 170，#1150 评审 [6434196320](https://github.com/lingshf/ai-native-erp/pull/1150#pullrequestreview-6434196320) 实测 163），插进 `icons.tsx` 的 105 键对象字面量，zlib-9 估算约 +44 B（#1150 评审）。
   - 合计估 105–115 B，超过旧写法的 +100；取 **+150**，留约 35 B 余量。
   - 本书没有做原型实测：原型就是本页的实现代码，PO 不写业务代码。改为：实现的第一次 Bundle measure（不带预算的那次）即实测，实测超过 +150 即停下报 PO，不压缩路径、不删图标、不调预算。
 - **预算串**：
@@ -387,7 +387,7 @@ PR 正文附 `git grep -n -e "calculateEnterpriseValuation(" -e "enterpriseValua
   --first-screen +150 --route src/enterprise-valuation/EnterpriseValuation.tsx=+45056 --chunk src/enterprise-valuation/EnterpriseValuation.tsx=+20480 --chunk assets/EnterpriseValuation.css=+20480 --route src/companies/Companies.tsx=+128 --chunk src/companies/Companies.tsx=+128 --route src/ai-interpret/interpret-panel.tsx=+450 --chunk src/ai-interpret/interpret-panel.tsx=+450
   ```
 
-  CSS 键预期为 `assets/EnterpriseValuation.css`；先不带预算跑一次读出准确键，不符时以实际键为准并在 PR 写明，再带预算跑；两次 run 链接贴进 PR。图标路径约 170 字符，若首屏超出 +150 B，停下报 PO（不压缩路径、不删图标）。
+  CSS 键预期为 `assets/EnterpriseValuation.css`；先不带预算跑一次读出准确键，不符时以实际键为准并在 PR 写明，再带预算跑；两次 run 链接贴进 PR。图标路径约 163 字符，若首屏超出 +150 B，停下报 PO（不压缩路径、不删图标）。
 - **R3**：需要。**迁移**：无。
 
 ## 复算（规则 34）
