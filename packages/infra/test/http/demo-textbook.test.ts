@@ -26,7 +26,7 @@ describe("nextTextbookCode", () => {
 });
 
 describe("/api/v1/demo/textbook", () => {
-  it("generates TB01 then TB04, each matching FA-1, without changing an existing company", async () => {
+  it("generates TB01 then TB05, each matching FA-1, without changing an existing company", async () => {
     const { call, filename } = await startTextbookApiAt();
     await createSampleCompany(call, "REAL", sample);
     await postStep(call, "REAL", sample.steps[0]);
@@ -34,7 +34,7 @@ describe("/api/v1/demo/textbook", () => {
 
     const first = (await call("POST", "/api/v1/demo/textbook", {})).companies[0];
     const second = (await call("POST", "/api/v1/demo/textbook", {})).companies[0];
-    expect([first.company.code, second.company.code]).toEqual(["TB01", "TB04"]);
+    expect([first.company.code, second.company.code]).toEqual(["TB01", "TB05"]);
     for (const generated of [first, second]) {
       expect(generated.company).toMatchObject({ sandbox: true, currency: "CNY", scale: 2 });
       expect(generated.samples).toEqual(fa1HostSamples);
@@ -42,7 +42,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(companyRowsHash(filename, "REAL")).toBe(before);
 
     await expectCycleResults(call, "TB01", sample);
-    await expectCycleResults(call, "TB04", sample);
+    await expectCycleResults(call, "TB05", sample);
     // Two real generations (≤ 3 s p95 each, D856 ⑨) plus a server start: 15 s is too tight under load.
   }, 30_000);
 
@@ -72,7 +72,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-37";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -169,9 +169,11 @@ describe("/api/v1/demo/textbook", () => {
       ["FA-35", "/error-correction"],
       ["FA-36", "/accounting-policy-change"],
     ];
-    const first = -tail.length;
+    // FA-37 (D1304), a ledger sample, follows the calculators.
+    const first = -tail.length - 1;
     for (const [index, [id, route]] of tail.entries())
       expect(samples.at(first + index)).toMatchObject({ id, kind: "calculator", route, steps: 0 });
+    expect(samples.at(-1)).toMatchObject({ id: "FA-37", kind: "ledger", route: "/journals" });
   });
 
   it("after generation, strictly parses every sample in FAMA §2.1 order; FA-1's company lists FA-4 (S39)", async () => {
@@ -181,7 +183,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(68);
+    expect(catalogue.samples).toHaveLength(69);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -226,6 +228,7 @@ describe("/api/v1/demo/textbook", () => {
       ["FA", "持有待售的非流动资产、处置组和终止经营", ["FA-33"]],
       ["FA", "资产负债表日后事项", ["FA-34"]],
       ["FA", "会计政策、会计估计变更和差错更正", ["FA-35", "FA-36"]],
+      ["FA", "职工薪酬", ["FA-37"]],
       ["MA", "本量利分析", ["MA-1", "MA-22"]],
       ["MA", "标准成本法", ["MA-2", "MA-5"]],
       ["MA", "产品成本计算", ["MA-3", "MA-8", "MA-15", "MA-17", "MA-18"]],
@@ -254,7 +257,7 @@ describe("/api/v1/demo/textbook", () => {
         groups.length,
       ]),
     ).toEqual([
-      ["FA", 36, 26],
+      ["FA", 37, 27],
       ["MA", 32, 18],
     ]);
   }, 30_000);

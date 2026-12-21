@@ -20,12 +20,12 @@ it("derives hosts from posted refs: a pre-FAMA-09 company counts, a real company
   expect((await generate(base)).status).toBe(201);
   const { month: _, ...settings } = fa1.company;
   const legacy = { ...fa1.company, name: textbookCompanyName, sandbox: true };
-  await createSampleCompany(call, "TB04", { company: legacy, accounts: fa1.accounts });
-  await createSampleCompany(call, "TB05", fa1);
-  for (const code of ["TB04", "TB05"])
+  await createSampleCompany(call, "TB05", { company: legacy, accounts: fa1.accounts });
+  await createSampleCompany(call, "TB06", fa1);
+  for (const code of ["TB05", "TB06"])
     for (const step of fa1.steps) await postStep(call, code, step, `TEXTBOOK:FA-1:${step.id}`);
   expect(await hostsOf(call)).toEqual([
-    { company: "TB04", samples: fa1HostSamples, legacy: true },
+    { company: "TB05", samples: fa1HostSamples, legacy: true },
     ...hostsFrom(1),
   ]);
 

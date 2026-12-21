@@ -34,7 +34,7 @@ export const companyEn = {
     "Not saved: this company code already exists, or this ledger already uses the currency with a different number of decimals. Your input is kept.",
   "tb.title": "Teaching samples",
   "tb.description":
-    "Each click adds three sandbox companies (TB01–TB03, then TB04–TB06 …) with every sample; existing ones stay unchanged.",
+    "Each click adds the next sandbox TBnn companies, which together hold every sample; existing ones stay unchanged.",
   "tb.generate": "Generate a teaching-sample company",
   "tb.generating": "Generating…",
   "tb.generated":
@@ -97,8 +97,7 @@ export const companyZh = {
   "co.created": "已创建公司 {code}。",
   "co.conflict": "未保存：公司代码已存在，或本库已登记该币种但金额小数位不同。你的输入已保留。",
   "tb.title": "教学样例",
-  "tb.description":
-    "每点一次新建三家沙盒公司（TB01–TB03，再点是 TB04–TB06……），合起来含全部样例；已有公司不变。",
+  "tb.description": "每点一次按顺序新建一组沙盒公司（TBnn），合起来含全部样例；已有公司不变。",
   "tb.generate": "一键生成教学样例公司",
   "tb.generating": "正在生成…",
   "tb.generated": "已生成 {list}。当月未结账，留给你练习；MA-3 的费用分摊请在部门损益页完成。",

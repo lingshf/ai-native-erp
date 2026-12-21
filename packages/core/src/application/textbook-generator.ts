@@ -4,12 +4,18 @@ import {
   type TextbookHostSample,
   fa1ServiceCycle,
   fa2Merchandising,
+  fa37EmployeeCompensation,
   ma3Allocation,
   textbookCatalogue,
   textbooks,
 } from "@erp/core/textbook";
 import type { MasterDataStore, MasterDataRepository } from "./master-data.ts";
-import { postFa1, postMa3, type TextbookSegmentLedger } from "./textbook-generator-samples.ts";
+import {
+  postFa1,
+  postFa37,
+  postMa3,
+  type TextbookSegmentLedger,
+} from "./textbook-generator-samples.ts";
 import { postFa2, type TextbookTradeLedger } from "./textbook-generator-trade.ts";
 
 /** FAMA-02b (D842): the name of every generated company; FAMA-09 adds "：<sample company>". */
@@ -55,8 +61,17 @@ const hostSamples = {
   "FA-1": { company: fa1ServiceCycle.company, markers: refs("FA-1", fa1ServiceCycle.steps) },
   "FA-2": { company: fa2Merchandising.company, markers: refs("FA-2", [fa2Merchandising.opening]) },
   "MA-3": { company: ma3Allocation.company, markers: refs("MA-3", ma3Allocation.steps) },
+  "FA-37": {
+    company: fa37EmployeeCompensation.company,
+    markers: refs("FA-37", fa37EmployeeCompensation.steps),
+  },
 } as const;
 const hostOrder = Object.keys(hostSamples) as TextbookHostSample[];
+type HostLedger = TextbookSegmentLedger & TextbookTradeLedger;
+/** How each host company's samples are posted. */
+const posters: Readonly<
+  Record<TextbookHostSample, (ledger: HostLedger, company: string) => Promise<void>>
+> = { "FA-1": postFa1, "FA-2": postFa2, "MA-3": postMa3, "FA-37": postFa37 };
 const hostedBy = (host: TextbookHostSample) =>
   textbookCatalogue.filter((sample) => sample.host === host).map((sample) => sample.id);
 const companyName = (host: TextbookHostSample) =>
@@ -137,10 +152,7 @@ export class TextbookGeneratorService {
     const owner = await this.store.read((repo) => repo.company(company));
     const host = hostOrder.find((candidate) => owner?.name === companyName(candidate));
     if (!host) throw new DomainError("INVALID_INPUT");
-    const ledger = { ...this.deps, id: this.id };
-    if (host === "FA-1") await postFa1(ledger, company);
-    else if (host === "FA-2") await postFa2(ledger, company);
-    else await postMa3(ledger, company);
+    await posters[host]({ ...this.deps, id: this.id }, company);
     return { samples: hostedBy(host) };
   }
 }

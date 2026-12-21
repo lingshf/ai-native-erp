@@ -30,6 +30,10 @@ export function walkthroughSuite(suite: string) {
   const walkthrough = {
     address: "",
     hosts: undefined as unknown as Hosts,
+    /** The served database, for callers that guard writes themselves. */
+    get filename() {
+      return filename;
+    },
     options,
     /** A write guard closed when the test ends. */
     guard() {

@@ -15,7 +15,7 @@ import { type Blocked, useTextbookHost } from "./use-textbook-host.ts";
 /** The table's columns, which section and chapter headers span. */
 const COLUMNS = 5;
 
-/** "TB04（FA-1、FA-3、MA-4）、TB05（FA-2）、TB06（MA-3）" — what one generation created. */
+/** "TB05（FA-1、FA-3、MA-4、FA-4）、…、TB08（FA-37）" — what one generation created. */
 function generatedList({ companies }: TextbookGeneratedDto, t: CompanyText) {
   const separator = t("tb.separator");
   return companies
@@ -45,8 +45,8 @@ function noticeSentence(blocked: Blocked, code: string, t: CompanyText): string 
 }
 
 /**
- * FAMA-02b (D842), FAMA-09 (D880): one click creates the next three sandbox `TBnn` companies that
- * together hold all seven samples. The table lists every sample with the company holding it, the
+ * FAMA-02b (D842), FAMA-09 (D880): one click creates the next sandbox `TBnn` companies that
+ * together hold every posted sample. The table lists every sample with the company holding it, the
  * page it opens (a calculator prefilled) and "✦ Explain this example" (scope `scenario`).
  */
 export function TextbookSamples({

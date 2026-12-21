@@ -9,7 +9,7 @@ import type { Language } from "../../../web/src/ui/index.ts";
 import { button, type CaseOptions, runCase, type Theme, visible } from "./business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "./company-db-snapshot.ts";
 
-export type SampleId = "FA-1" | "FA-2" | "FA-3" | "MA-3" | "MA-4";
+export type SampleId = "FA-1" | "FA-2" | "FA-3" | "MA-3" | "MA-4" | "FA-37";
 /** The company generated for each sample, read from the success notice. */
 export type Hosts = Readonly<Record<SampleId, string>>;
 export type WriteGuard = ReturnType<typeof guardWrites>;
@@ -87,7 +87,7 @@ export function parseHosts(notice: string): Hosts {
   const hosts: Partial<Record<string, string>> = {};
   for (const [, code = "", samples = ""] of notice.matchAll(/([A-Z0-9]+)（([^）]+)）/gu))
     for (const id of samples.split("、")) hosts[id] = code;
-  for (const id of ["FA-1", "FA-2", "FA-3", "MA-3", "MA-4", "FA-4"])
+  for (const id of ["FA-1", "FA-2", "FA-3", "MA-3", "MA-4", "FA-4", "FA-37"])
     assert.ok(hosts[id], `the notice names the company of ${id}: ${notice}`);
   return hosts as Hosts;
 }

@@ -566,3 +566,4 @@ export {
 } from "./fa36-accounting-policy-change.ts";
 export { fa36Contrasts } from "./fa36-accounting-policy-change-contrasts.ts";
 export { fa36Figures } from "./figures-fa36.ts";
+export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

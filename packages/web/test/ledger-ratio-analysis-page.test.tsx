@@ -16,6 +16,7 @@ afterEach(() => {
 });
 
 const hosts = [
+  { company: "TB04", samples: ["FA-37"], legacy: false },
   { company: "TB03", samples: ["MA-3"], legacy: false },
   { company: "TB02", samples: ["FA-2", "FA-5"], legacy: false },
   { company: "TB01", samples: ["FA-1", "FA-3", "MA-4", "FA-4"], legacy: false },

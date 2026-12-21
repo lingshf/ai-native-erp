@@ -1,11 +1,11 @@
 // FAMA-02b AC2–AC3 (D842, D848): the companies page in real Chrome over a real demo-AI server.
 // A sandbox company created in the form opens with the resident banner, which follows it to other
-// pages; a repeated code shows the server's conflict. One click generates TB01–TB03 (FAMA-09,
-// D880), whose FA-1 row has "✦ 讲解这个例子": the scripted answer comes back for exactly the
+// pages; a repeated code shows the server's conflict. One click generates TB01–TB04 (FAMA-09,
+// D880; FA-37 adds the fourth, D1304), whose FA-1 row has "✦ 讲解这个例子": the scripted answer comes back for exactly the
 // scenario scope. FAMA-09: the list has all nine samples (MA-5 added by FAMA-12, MA-6 by FAMA-13), FA-2's explanation quotes its figures,
 // MA-1 and MA-2 open prefilled and calculated, and none of it writes (all-table hash and
-// PRAGMA data_version, D859; the generation is the positive control). Posting fails for TB08
-// after it was created (D856 ⑪): the page names TB08, which stays in the list. UI-21 (D1267):
+// PRAGMA data_version, D859; the generation is the positive control). Posting fails for TB12, the
+// third click's last company, after it was created (D856 ⑪): the page names it and it stays listed. UI-21 (D1267):
 // beside the open panel at 1440 px the ✦ column shows without a sideways scroll, in zh-red and
 // en-green; at 390 px the table scrolls inside its frame, with the fade hint. S73 ④a (a1): with the
 // textbook companies listed, the main company table's last column shows unscrolled at 1440 px with
@@ -25,6 +25,7 @@ import { type CompanyKey, companyEn, companyZh } from "../../../web/src/ui/compa
 import { expectInView, expectNoOverflow } from "../support/ai-interpret-layout.ts";
 import { button, type Phase, runCase, visible } from "../support/business-events-gui.ts";
 import { snapshotCompanyDb, watchCommits } from "../support/company-db-snapshot.ts";
+import { generatedFrom, tb } from "../support/textbook-generated.ts";
 import { migrateFile } from "../support/textbook-http.ts";
 import { diagnostics, guiPhase } from "../support/trade-gui/diagnostics.ts";
 import { type Server, closeAll, guiHarness, serveFile } from "../support/trade-gui/harness.ts";
@@ -40,6 +41,14 @@ const EXPLAIN = `✦ ${companyZh["tb.explain"]}`;
 let filename = "";
 let address = "";
 
+/** FA-37 (D1304): each click creates four companies, hosting FA-1, FA-2, MA-3 and FA-37 in turn. */
+const perClick = 4;
+const [FA1, FA2, MA3, FA37] = [0, 1, 2, 3];
+/** The first code number of this file's `click`-th generation (1-based). */
+const firstOf = (click: number) => (click - 1) * perClick + 1;
+/** The code of company `index` (`FA1` … `FA37`) created by the `click`-th generation. */
+const code = (click: number, index: number) => tb(firstOf(click) + index);
+
 beforeAll(async () => {
   const started = performance.now();
   filename = join(harness.directory, "companies.sqlite");
@@ -51,7 +60,7 @@ beforeAll(async () => {
     await store.close();
   }
   vi.stubEnv("AI_PROVIDER", "demo");
-  address = await (await serveFile(harness.webRoot, servers, filename, "TB08")).listen();
+  address = await (await serveFile(harness.webRoot, servers, filename, code(3, FA37))).listen();
   phase("database", started);
 }, 60_000);
 afterAll(async () => {
@@ -138,10 +147,11 @@ async function expectCompanyListFits(page: Page, labels: CompanyLabels, name: st
     );
 }
 const generatedText = (list: string) => companyZh["tb.generated"].replace("{list}", list);
-const generatedList = (first: number) => {
-  const code = (n: number) => `TB${String(n).padStart(2, "0")}`;
-  return `${code(first)}（FA-1、FA-3、MA-4、FA-4）、${code(first + 1)}（FA-2、FA-5）、${code(first + 2)}（MA-3）`;
-};
+const separator = companyZh["tb.separator"];
+const generatedList = (click: number) =>
+  generatedFrom(firstOf(click))
+    .map(({ code, samples }) => `${code}（${samples.join(separator)}）`)
+    .join(separator);
 
 /** Opens the ✦ panel for `row` and sends the demo request; returns the panel and the body sent. */
 async function explain(page: Page, row: Locator) {
@@ -183,16 +193,16 @@ test("a sandbox company opens with the banner on every page; a repeated code sho
   });
 }, 60_000);
 
-test("generate TB01–TB03, then AI explains FA-1 with the scenario scope in demo mode", async () => {
+test("generate TB01–TB04, then AI explains FA-1 with the scenario scope in demo mode", async () => {
   await runCase(zhRed("companies-textbook"), async (page) => {
     await page.goto(`${address}/#/companies`);
     await button(page, companyZh["tb.generate"]).click();
     await visible(page.getByRole("status").getByText(generatedText(generatedList(1))));
-    await visible(hostLink(page, "FA-1", "TB01"));
+    await visible(hostLink(page, "FA-1", code(1, FA1)));
     await visible(page.getByText(BANNER));
     const { answer, sent } = await explain(page, sampleRow(page, "FA-1"));
     assert.deepEqual(sent, {
-      company: "TB01",
+      company: code(1, FA1),
       month: "2026-01",
       scope: { kind: "scenario", sample: "FA-1" },
       teaching: false,
@@ -209,10 +219,10 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
     try {
       const state = () => ({ hash: snapshotCompanyDb(filename).hash, commits: commits.version() });
       await page.goto(`${address}/#/companies`);
-      await visible(hostLink(page, "MA-3", "TB03"));
+      await visible(hostLink(page, "MA-3", code(1, MA3)));
       const before = state();
       await button(page, companyZh["tb.generate"]).click();
-      await visible(page.getByRole("status").getByText(generatedText(generatedList(4))));
+      await visible(page.getByRole("status").getByText(generatedText(generatedList(2))));
       const generated = state();
       assert.notEqual(generated.hash, before.hash);
       assert.notEqual(generated.commits, before.commits);
@@ -225,36 +235,37 @@ test("FAMA-09: every catalogue sample is listed (calculator samples from FAMA-11
         href.replace(/^(#\/[^?]+\?)company=TB\d{2}&/u, "$1"),
         "#/management/joint-products?sample=MA-18",
       );
-      for (const [id, code] of [
-        ["FA-1", "TB04"],
-        ["FA-2", "TB05"],
-        ["FA-3", "TB04"],
-        ["MA-3", "TB06"],
-        ["MA-4", "TB04"],
-        ["FA-4", "TB04"],
-        ["FA-5", "TB05"],
+      for (const [id, host] of [
+        ["FA-1", code(2, FA1)],
+        ["FA-2", code(2, FA2)],
+        ["FA-3", code(2, FA1)],
+        ["MA-3", code(2, MA3)],
+        ["MA-4", code(2, FA1)],
+        ["FA-4", code(2, FA1)],
+        ["FA-5", code(2, FA2)],
+        ["FA-37", code(2, FA37)],
       ])
-        await visible(hostLink(page, id, code));
+        await visible(hostLink(page, id, host));
 
       const { panel, answer, sent } = await explain(page, sampleRow(page, "FA-2"));
       assert.deepEqual(sent.scope, { kind: "scenario", sample: "FA-2" });
-      assert.equal(sent.company, "TB05");
+      assert.equal(sent.company, code(2, FA2));
       await visible(answer.getByText(/1,120\.00/u).first());
       await expectStarColumnInView(samples(page), panel, "zh-red 1440 open");
       await button(panel, text.collapse).click();
       await expectFitsClosed(page, samples(page), "zh-red");
       await expectCompanyListFits(page, companyZh, "zh-red 1440 closed");
 
-      await page.goto(`${address}/#/companies?company=TB04`);
+      await page.goto(`${address}/#/companies?company=${code(2, FA1)}`);
       await sampleRow(page, "MA-1").getByRole("link", { name: "打开 MA-1" }).click();
       await visible(page.getByRole("table", { name: cvpZh["cvp.result"] }));
-      assert.match(page.url(), /#\/management\/cvp\?company=TB04$/u);
+      assert.ok(page.url().endsWith(`#/management/cvp?company=${code(2, FA1)}`), page.url());
       await expectInputs(page, "cvp", ma1Cvp.inputs);
 
-      await page.goto(`${address}/#/companies?company=TB04`);
+      await page.goto(`${address}/#/companies?company=${code(2, FA1)}`);
       await sampleRow(page, "MA-2").getByRole("link", { name: "打开 MA-2" }).click();
       await visible(page.getByRole("table", { name: varianceZh["variance.result"] }));
-      assert.match(page.url(), /#\/management\/variance\?company=TB04$/u);
+      assert.ok(page.url().endsWith(`#/management/variance?company=${code(2, FA1)}`), page.url());
       await expectInputs(page, "variance", ma2StandardCost.inputs);
       await page.reload();
       await visible(page.locator("#variance-units"));
@@ -281,7 +292,7 @@ test("UI-21: in en-green the ✦ column fits beside the open panel; at 390 px th
     },
     async (page) => {
       const en = interpretLabels.en;
-      await page.goto(`${address}/#/companies?company=TB04`);
+      await page.goto(`${address}/#/companies?company=${code(2, FA1)}`);
       const table = samples(page, companyEn);
       await button(sampleRow(page, "FA-1", companyEn), `✦ ${companyEn["tb.explain"]}`).click();
       const panel = page.getByRole("complementary", { name: en.title, exact: true });
@@ -297,20 +308,23 @@ test("UI-21: in en-green the ✦ column fits beside the open panel; at 390 px th
   );
 }, 60_000);
 
-test("a generation that fails after creating TB08 names it; the next click creates TB09", async () => {
+test("a generation that fails after creating TB12 names it; the next click creates TB13", async () => {
   await runCase(zhRed("companies-textbook-incomplete"), async (page) => {
     await page.goto(`${address}/#/companies`);
-    await visible(hostLink(page, "FA-1", "TB04"));
+    await visible(hostLink(page, "FA-1", code(2, FA1)));
     await button(page, companyZh["tb.generate"]).click();
     const incomplete =
-      companyZh["tb.incomplete"].replace("{code}", "TB08") +
-      companyZh["tb.completed"].replace("{list}", "TB07");
+      companyZh["tb.incomplete"].replace("{code}", code(3, FA37)) +
+      companyZh["tb.completed"].replace(
+        "{list}",
+        [FA1, FA2, MA3].map((index) => code(3, index)).join(separator),
+      );
     await visible(page.getByRole("alert").getByText(incomplete));
-    await visible(hostLink(page, "FA-1", "TB07"));
-    await visible(page.getByRole("table", { name: companyZh["co.list"] }).getByText("TB08"));
+    await visible(hostLink(page, "FA-1", code(3, FA1)));
+    await visible(page.getByRole("table", { name: companyZh["co.list"] }).getByText(code(3, FA37)));
     await button(page, companyZh["tb.generate"]).click();
-    await visible(page.getByRole("status").getByText(generatedText(generatedList(9))));
-    await visible(hostLink(page, "FA-1", "TB09"));
+    await visible(page.getByRole("status").getByText(generatedText(generatedList(4))));
+    await visible(hostLink(page, "FA-1", code(4, FA1)));
     assert.equal(await page.getByText(incomplete).count(), 0);
   });
 }, 60_000);
