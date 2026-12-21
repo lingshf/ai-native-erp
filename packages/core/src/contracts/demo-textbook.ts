@@ -117,6 +117,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/stock-valuation",
     // FAMA-73 (D1299): MA-32's page alone; appended after MA-31.
     "/management/enterprise-valuation",
+    // FAMA-76 (D1310): MA-33's page, in the short-term decisions group; appended after MA-32.
+    "/management/product-pricing",
     // FAMA-58 (D1217): FA-29's page alone; appended after MA-24.
     "/share-based-payment",
     // FAMA-59 (D1225): FA-30's page alone; appended after FA-29.

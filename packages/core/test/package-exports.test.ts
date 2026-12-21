@@ -189,6 +189,9 @@ const domainContracts = [
   "enterprise-valuation",
   "enterprise-valuation-claims",
   "enterprise-valuation-schema",
+  "product-pricing",
+  "product-pricing-claims",
+  "product-pricing-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

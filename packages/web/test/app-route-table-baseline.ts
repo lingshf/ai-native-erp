@@ -401,6 +401,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-76 (D1310): appended after enterprise-valuation.
+  [
+    "/management/product-pricing",
+    "/management/product-pricing",
+    "../src/product-pricing/ProductPricing.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-62 (D1240): appended after optimal-cash-balance.
   [
     "/nonmonetary-exchange",
@@ -889,6 +897,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.decisions",
     "shell.productMix",
     "/management/product-mix",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.decisions",
+    "shell.productPricing",
+    "/management/product-pricing",
     false,
   ],
   [

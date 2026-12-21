@@ -52,6 +52,7 @@ import { accountingPolicyChangeInstructions } from "./accounting-policy-change.t
 import { fundingNeedForecastInstructions } from "./funding-need-forecast.ts";
 import { bondValuationInstructions } from "./bond-valuation.ts";
 import { enterpriseValuationInstructions } from "./enterprise-valuation.ts";
+import { productPricingInstructions } from "./product-pricing.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -117,5 +118,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     bondValuation: joined(bondValuationInstructions),
     stockValuation: joined(stockValuationInstructions),
     enterpriseValuation: joined(enterpriseValuationInstructions),
+    productPricing: joined(productPricingInstructions),
   };
 }

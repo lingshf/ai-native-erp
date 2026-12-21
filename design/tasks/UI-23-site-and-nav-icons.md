@@ -153,8 +153,9 @@
 | 104 | 菜单项 | `/fx-rates` | 汇率 | Exchange rates | 两枚叠放的硬币 = 币种与汇率（D1296 保留现行图） | 20 |
 | 105 | 菜单项 | `/migration` | 迁移核对 | Migration reconciliation | 数据库 = 旧账迁移与核对 | 20 |
 | 106 | 菜单项 | `/management/enterprise-valuation` | 企业价值评估 | Enterprise valuation | 楼房与放大镜：评估整个企业的价值（FAMA-73 追加） | 20 |
+| 107 | 菜单项 | `/management/product-pricing` | 产品定价 | Product pricing | 价签加加号 = 在成本上加成定价（FAMA-76 追加） | 20 |
 
-计数：列表标题 2、菜单项 89、分组 7、小标题 8，共 106 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3）。
+计数：列表标题 2、菜单项 90、分组 7、小标题 8，共 107 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加）。
 
 ### 显示规则
 
@@ -254,7 +255,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| 1 | 106 个菜单条目（本书写成时为 105；FAMA-73 #1156 追加 1 项）各有一个图标，与上表逐项一致（`d` 逐字等于 json），无多余键 | t1、t2；PR 正文附 `navIcons` 与 json 的逐键比对输出 |
+| 1 | 107 个菜单条目（本书写成时为 105；FAMA-73 #1156、FAMA-76 各追加 1 项）各有一个图标，与上表逐项一致（`d` 逐字等于 json），无多余键 | t1、t2；PR 正文附 `navIcons` 与 json 的逐键比对输出 |
 | 2 | 尺寸：菜单项 20 px，分组 / 小标题 / 列表标题 16 px；描边 1.75 / 2；`currentColor`、圆头圆角 | t4；自查第 1 项 |
 | 3 | 颜色状态：默认 muted、悬停 text、当前页 primary，红绿两主题；对比度 ≥ 3 : 1 | 自查第 1 项截图；本书“显示规则”3 的计算 |
 | 4 | 可访问名、文字、折叠 `aria-label`、Tab 顺序不变；svg 均 `aria-hidden` + `focusable="false"` | t4、t5、t7；现有 `App.test.tsx` 与 `app-route-table.test.tsx` 断言不改且通过；自查第 4、6 项 |
@@ -368,7 +369,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 ### 测试（UI-23c）
 
-不新增用例：t1（键集合）、t2（两两不同、只含 path 命令）、t3（不含站点星）照旧守护；PR 正文附 `navIcons` 与 json 的逐键比对输出（106 键全等；本书写成时为 105，FAMA-73 #1156 追加 1 键）。
+不新增用例：t1（键集合）、t2（两两不同、只含 path 命令）、t3（不含站点星）照旧守护；PR 正文附 `navIcons` 与 json 的逐键比对输出（107 键全等；本书写成时为 105，FAMA-73 #1156、FAMA-76 各追加 1 键）。
 
 ### 首屏与 bundle（UI-23c）
 

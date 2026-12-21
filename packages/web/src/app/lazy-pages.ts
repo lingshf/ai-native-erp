@@ -168,6 +168,7 @@ export const StockValuation = lazy(() => import("../stock-valuation/StockValuati
 export const EnterpriseValuation = lazy(
   () => import("../enterprise-valuation/EnterpriseValuation.tsx"),
 );
+export const ProductPricing = lazy(() => import("../product-pricing/ProductPricing.tsx"));
 export const NonmonetaryExchange = lazy(
   () => import("../nonmonetary-exchange/NonmonetaryExchange.tsx"),
 );

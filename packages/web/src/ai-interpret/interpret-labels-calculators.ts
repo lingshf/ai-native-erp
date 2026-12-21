@@ -57,6 +57,7 @@ import { fundingNeedForecastInterpretLabels } from "./interpret-labels-funding-n
 import { bondValuationInterpretLabels } from "./interpret-labels-bond-valuation.ts";
 import { stockValuationInterpretLabels } from "./interpret-labels-stock-valuation.ts";
 import { enterpriseValuationInterpretLabels } from "./interpret-labels-enterprise-valuation.ts";
+import { productPricingInterpretLabels } from "./interpret-labels-product-pricing.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -126,6 +127,7 @@ export const calculatorInterpretLabels = {
     bondValuation: bondValuationInterpretLabels.zh,
     stockValuation: stockValuationInterpretLabels.zh,
     enterpriseValuation: enterpriseValuationInterpretLabels.zh,
+    productPricing: productPricingInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -194,6 +196,7 @@ export const calculatorInterpretLabels = {
     bondValuation: bondValuationInterpretLabels.en,
     stockValuation: stockValuationInterpretLabels.en,
     enterpriseValuation: enterpriseValuationInterpretLabels.en,
+    productPricing: productPricingInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

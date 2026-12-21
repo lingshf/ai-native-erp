@@ -164,6 +164,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/make-or-buy" },
           { to: "/management/keep-or-drop" },
           { to: "/management/product-mix" },
+          { to: "/management/product-pricing" },
         ],
       },
       {

@@ -1117,5 +1117,19 @@
   "packages/infra/test/demo-ai-enterprise-valuation.test.ts": 42,
   "packages/infra/test/http/ai-interpret-ma-s76-enterprise-valuation.test.ts": 3288,
   "packages/infra/test/scenarios/textbook/ma32-enterprise-valuation.test.ts": 196,
-  "packages/infra/test/http/textbook-sample-ma32-gui.slow.test.ts": 6512
+  "packages/infra/test/http/textbook-sample-ma32-gui.slow.test.ts": 6512,
+  "packages/web/test/product-pricing.test.tsx": 3405,
+  "packages/web/test/product-pricing-fields.test.tsx": 2358,
+  "packages/web/test/product-pricing-claims.test.tsx": 4255,
+  "packages/web/test/product-pricing-loading.test.tsx": 2443,
+  "packages/web/test/product-pricing-races.test.tsx": 4329,
+  "packages/web/test/product-pricing-state.test.tsx": 3377,
+  "packages/core/test/application/product-pricing.test.ts": 9,
+  "packages/core/test/application/product-pricing-fields.test.ts": 5,
+  "packages/core/test/application/product-pricing-interpret.test.ts": 12,
+  "packages/core/test/application/product-pricing-properties.test.ts": 1361,
+  "packages/infra/test/demo-ai-product-pricing.test.ts": 42,
+  "packages/infra/test/http/ai-interpret-ma-s77-product-pricing.test.ts": 3288,
+  "packages/infra/test/scenarios/textbook/ma33-product-pricing.test.ts": 196,
+  "packages/infra/test/http/textbook-sample-ma33-gui.slow.test.ts": 6512
 }

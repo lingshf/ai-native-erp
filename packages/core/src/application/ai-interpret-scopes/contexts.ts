@@ -102,3 +102,4 @@ export type { FundingNeedForecastContext } from "./funding-need-forecast.ts";
 export type { BondValuationContext } from "./bond-valuation.ts";
 export type { StockValuationContext } from "./stock-valuation.ts";
 export type { EnterpriseValuationContext } from "./enterprise-valuation.ts";
+export type { ProductPricingContext } from "./product-pricing.ts";
