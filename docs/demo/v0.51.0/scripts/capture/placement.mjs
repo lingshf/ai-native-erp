@@ -29,11 +29,11 @@ export async function mustBeOnScreen(page, locator, what, within) {
       if ((await data.count()) > 0) await mustBeOnScreen(page, data.first(), `${what} first data row`);
       return;
     }
-    box = await settleTop(page, target, plan.margin);
+    box = await target.boundingBox();
   }
   const problem = placementProblem(what, box, page.viewportSize(), within ? await within.boundingBox() : undefined);
   must(problem === null, problem);
-  // A revealed element is also probed 2 px below its top edge: the fixed top bar must not sit over the heading end of it.
+  // Every element outside a scroll container is also probed 2 px below its top edge: the fixed top bar must not sit over the heading end of it.
   const uncovered = await target.evaluate(
     (element, topEdge) => {
       const rect = element.getBoundingClientRect();
@@ -46,27 +46,35 @@ export async function mustBeOnScreen(page, locator, what, within) {
       }
       return "";
     },
-    plan !== null,
+    !within,
   );
   must(uncovered === "", `${what} is covered by another element (${uncovered})`);
 }
-
-/** Scrolls the element's top edge to `topMargin` (default REVEAL_MARGIN) px below the viewport top, so the heading above it shows with it (the opened sample lands scrolled past it). mustBeOnScreen still decides. */
-export async function revealTop(page, locator, topMargin = REVEAL_MARGIN) {
-  await locator.first().waitFor({ state: "visible" });
-  await locator.first().evaluate((element, margin) => {
-    element.style.scrollMarginTop = `${margin}px`;
+/**
+ * Scrolls the element's top edge to `topMargin` px below the viewport top, so the heading above it shows with it (the opened sample
+ * lands scrolled past it). Without `topMargin`, an element that fits the viewport gets min(REVEAL_MARGIN, viewport - height), so it also
+ * ends inside the viewport. mustBeOnScreen still decides.
+ */
+export async function revealTop(page, locator, topMargin) {
+  const target = locator.first();
+  await target.waitFor({ state: "visible" });
+  const viewport = page.viewportSize();
+  const box = await target.boundingBox();
+  const fits = box !== null && box.height <= viewport.height;
+  const margin = topMargin ?? (fits ? Math.max(0, Math.min(REVEAL_MARGIN, viewport.height - box.height)) : REVEAL_MARGIN);
+  await target.evaluate((element, offset) => {
+    element.style.scrollMarginTop = `${offset}px`;
     element.scrollIntoView({ block: "start", behavior: "instant" });
     element.style.scrollMarginTop = "";
-  }, topMargin);
+  }, margin);
   await page.waitForTimeout(200);
+  if (fits) await settleTop(page, target, margin);
 }
 
 /** The page keeps its own offset above a revealed element (v0.51.0 run 2: scroll-margin 120 landed MA-33 at y 168, 48 px lower); this moves the element to `top` so an element that fits is not cut below. It never loosens the check: an element the page cannot scroll that far still fails. */
 async function settleTop(page, locator, top) {
   const box = await locator.boundingBox();
-  if (box === null || Math.abs(box.y - top) <= 1) return box;
+  if (box === null || Math.abs(box.y - top) <= 1) return;
   await page.evaluate((delta) => window.scrollBy(0, delta), box.y - top);
   await page.waitForTimeout(200);
-  return locator.boundingBox();
 }

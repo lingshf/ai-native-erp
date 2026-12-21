@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { captureEntry, captureModules } from "./capture-source.mjs";
-import { mustBeOnScreen } from "./capture/placement.mjs";
+import { mustBeOnScreen, revealTop } from "./capture/placement.mjs";
 import { REVEAL_MARGIN, placementProblem, tableRevealPlan } from "./screen.mjs";
 
 const viewport = { width: 1440, height: 900 };
@@ -78,8 +78,9 @@ test("a table that fits but is cut below is scrolled with margin viewport - heig
   assert.deepEqual(state.margins, [92]);
 });
 
-test("a fitting DIV (the real MA-33 anchor, .pp-results-body) that the page lands 48 px below the margin is settled to the margin and passes (v0.51.0 run 2)", async () => {
+test("a fitting DIV (the real MA-33 anchor, .pp-results-body) that revealTop would land 48 px below the margin is settled to the margin and passes (v0.51.0 run 2)", async () => {
   const { page, table, state } = tableStub({ height: 808, top: 52, offset: 48, tag: "DIV" });
+  await revealTop(page, table);
   await mustBeOnScreen(page, table, "MA-33 result table");
   assert.deepEqual(state.margins, [92]);
   assert.deepEqual(state.scrolled, [48]);
@@ -88,7 +89,7 @@ test("a fitting DIV (the real MA-33 anchor, .pp-results-body) that the page land
 
 test("an element taller than the viewport that is not a table is not scrolled into a fallback and fails", async () => {
   const { page, table, state } = tableStub({ height: 1200, top: 400, tag: "DIV" });
-  await assert.rejects(mustBeOnScreen(page, table, "pricing result"), /pricing result is not inside the viewport/u);
+  await assert.rejects(mustBeOnScreen(page, table, "pricing result"), /pricing result is an element taller than the viewport/u);
   assert.deepEqual(state.margins, []);
 });
 
@@ -99,6 +100,7 @@ test("a fitting DIV that the page cannot scroll far enough still fails", async (
 
 test("a settled element whose top edge sits under the fixed top bar fails", async () => {
   const { page, table } = tableStub({ height: 808, top: 52, offset: 48, tag: "DIV", topCovered: true });
+  await revealTop(page, table);
   await assert.rejects(mustBeOnScreen(page, table, "MA-33 result table"), /MA-33 result table is covered by another element \(div "top bar"\)/u);
 });
 
