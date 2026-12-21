@@ -152,6 +152,7 @@ export * from "./stock-valuation.ts";
 export * from "./enterprise-valuation.ts";
 export * from "./product-pricing.ts";
 export * from "./lessor-lease.ts";
+export * from "./lease-or-buy.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

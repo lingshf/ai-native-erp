@@ -90,6 +90,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/fx-statement-translation", Page.FxStatementTranslation],
   ["/held-for-sale", Page.HeldForSale],
   ["/lessor-lease", Page.LessorLease],
+  ["/management/lease-or-buy", Page.LeaseOrBuy],
   ["/subsequent-events", Page.SubsequentEvents],
   ["/error-correction", Page.ErrorCorrection],
   ["/accounting-policy-change", Page.AccountingPolicyChange],

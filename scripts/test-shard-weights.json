@@ -1145,5 +1145,19 @@
   "packages/infra/test/demo-ai-lessor-lease.test.ts": 42,
   "packages/infra/test/http/ai-interpret-fa-s77-lessor-lease.test.ts": 3288,
   "packages/infra/test/scenarios/textbook/fa38-lessor-lease.test.ts": 196,
-  "packages/infra/test/http/textbook-sample-fa38-gui.slow.test.ts": 6512
+  "packages/infra/test/http/textbook-sample-fa38-gui.slow.test.ts": 6512,
+  "packages/web/test/lease-or-buy.test.tsx": 1692,
+  "packages/web/test/lease-or-buy-fields.test.tsx": 4022,
+  "packages/web/test/lease-or-buy-claims.test.tsx": 2413,
+  "packages/web/test/lease-or-buy-loading.test.tsx": 2731,
+  "packages/web/test/lease-or-buy-races.test.tsx": 2180,
+  "packages/web/test/lease-or-buy-state.test.tsx": 5513,
+  "packages/core/test/application/lease-or-buy.test.ts": 18,
+  "packages/core/test/application/lease-or-buy-fields.test.ts": 12,
+  "packages/core/test/application/lease-or-buy-interpret.test.ts": 10,
+  "packages/core/test/application/lease-or-buy-properties.test.ts": 2947,
+  "packages/infra/test/demo-ai-lease-or-buy.test.ts": 14,
+  "packages/infra/test/http/ai-interpret-ma-s78-lease-or-buy.test.ts": 2328,
+  "packages/infra/test/scenarios/textbook/ma34-lease-or-buy.test.ts": 199,
+  "packages/infra/test/http/textbook-sample-ma34-gui.slow.test.ts": 6512
 }

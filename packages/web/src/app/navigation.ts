@@ -154,6 +154,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/bond-valuation" },
           { to: "/management/stock-valuation" },
           { to: "/management/enterprise-valuation" },
+          { to: "/management/lease-or-buy" },
         ],
       },
       {

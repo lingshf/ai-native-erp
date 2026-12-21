@@ -192,6 +192,9 @@
     "./contracts/lessor-lease": "./src/contracts/lessor-lease.ts",
     "./contracts/lessor-lease-claims": "./src/contracts/lessor-lease-claims.ts",
     "./contracts/lessor-lease-schema": "./src/contracts/lessor-lease-schema.ts",
+    "./contracts/lease-or-buy": "./src/contracts/lease-or-buy.ts",
+    "./contracts/lease-or-buy-claims": "./src/contracts/lease-or-buy-claims.ts",
+    "./contracts/lease-or-buy-schema": "./src/contracts/lease-or-buy-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

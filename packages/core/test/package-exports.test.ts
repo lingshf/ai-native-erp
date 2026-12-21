@@ -195,6 +195,9 @@ const domainContracts = [
   "lessor-lease",
   "lessor-lease-claims",
   "lessor-lease-schema",
+  "lease-or-buy",
+  "lease-or-buy-claims",
+  "lease-or-buy-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",
