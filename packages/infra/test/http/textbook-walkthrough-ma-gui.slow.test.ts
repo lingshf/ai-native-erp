@@ -17,6 +17,7 @@
 // FAMA-76 (D1310): MA-33, the product pricing, by keyboard after MA-32; 390 px w1 zh green, w2 en red, n3 in both.
 // FAMA-77 (D1311): MA-34, the lease or buy, by keyboard in its own case walkthrough-ma-5 (D1134); 390 px w1 zh green, w3 en red, n3 in both.
 // FAMA-78 (D1312): MA-35, the option valuation, by keyboard in its own case walkthrough-ma-6 (D1134); 390 px w1 zh green, w2 en red, n3 in both.
+// FAMA-80 (D1316): MA-36, the sustainable growth rate, by keyboard in its own case walkthrough-ma-7 (D1134); 390 px w1 zh green, w2 en red, n3 in both.
 // It took the MA-13 case past 60 s, so (D1134) it splits again at MA-19 / MA-20.
 // MA-30 took the MA-20 case to 59 s, so (D1134) it splits again at MA-24 / MA-25.
 import assert from "node:assert/strict";
@@ -224,6 +225,10 @@ walkthroughCase("walkthrough-ma-5", "MA-34", async (page, writes) => {
 
 walkthroughCase("walkthrough-ma-6", "MA-35", async (page, writes) => {
   await samples.walkMa35(page, writes, companies());
+});
+
+walkthroughCase("walkthrough-ma-7", "MA-36", async (page, writes) => {
+  await samples.walkMa36(page, writes, companies());
 });
 
 test("teaching off: the MA-1 answer has no accounting principles (zh, red)", async () => {

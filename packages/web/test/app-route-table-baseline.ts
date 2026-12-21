@@ -377,6 +377,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-80 (D1316): appended after funding-need-forecast.
+  [
+    "/management/sustainable-growth",
+    "/management/sustainable-growth",
+    "../src/sustainable-growth/SustainableGrowth.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-71 (D1285): appended after funding-need-forecast.
   [
     "/management/bond-valuation",
@@ -871,6 +879,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.fundingNeedForecast",
     "/management/funding-need-forecast",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.sustainableGrowth",
+    "/management/sustainable-growth",
     false,
   ],
   [

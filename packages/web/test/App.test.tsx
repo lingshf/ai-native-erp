@@ -545,6 +545,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.financialLeverage",
             "shell.dividendPolicy",
             "shell.fundingNeedForecast",
+            "shell.sustainableGrowth",
             "shell.bondValuation",
             "shell.stockValuation",
             "shell.enterpriseValuation",

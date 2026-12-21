@@ -82,6 +82,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/management/financial-leverage", Page.FinancialLeverage],
   ["/management/dividend-policy", Page.DividendPolicy],
   ["/management/funding-need-forecast", Page.FundingNeedForecast],
+  ["/management/sustainable-growth", Page.SustainableGrowth],
   ["/management/bond-valuation", Page.BondValuation],
   ["/management/stock-valuation", Page.StockValuation],
   ["/management/enterprise-valuation", Page.EnterpriseValuation],
