@@ -899,6 +899,11 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.leaseOrBuy",
     "/management/lease-or-buy",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
     "shell.optionValuation",
     "/management/option-valuation",
     false,
