@@ -96,7 +96,7 @@ function expectPrivate(
   for (const text of serialized) for (const name of unsent) expect(text).not.toContain(name);
 }
 
-it("sustainableGrowth is the 98th interpret scope, right after optionValuation", () => {
+it("sustainableGrowth is the 99th interpret scope, right after businessCombination", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
   expect(kinds).toHaveLength(99);
   expect(kinds[98]).toBe("sustainableGrowth");

@@ -169,11 +169,11 @@ describe("MA-36 interpret scope (D1316)", () => {
 });
 
 describe("MA-36 request-scope wiring (D1316)", () => {
-  it("the registry's sustainableGrowth entry is this scope, right after optionValuation", () => {
+  it("the registry's sustainableGrowth entry is this scope, right after businessCombination", () => {
     expect(interpretScopes.sustainableGrowth).toBe(sustainableGrowthScope);
     expect(checkedInterpretRequest(request(ma36.inputs) as never)).toBe(sustainableGrowthScope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("sustainableGrowth")).toBe(kinds.indexOf("optionValuation") + 1);
+    expect(kinds.indexOf("sustainableGrowth")).toBe(kinds.indexOf("businessCombination") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
