@@ -4,7 +4,7 @@ import { SEV_ROUTE } from "./calculator-interpret.mjs";
 import { must, mustBeOnScreen, money, plain, resultFigures, revealTop, until } from "./checks.mjs";
 import { HEIGHT, WIDTH, log } from "./config.mjs";
 import { L, L72, L73 } from "./labels.mjs";
-import { generate, openSample } from "./navigation.mjs";
+import { generate, openSample, waitLoaded } from "./navigation.mjs";
 import { recordArrival } from "./interpret-trade-pages.mjs";
 import { askInterpretation, shoot, waitAnswer } from "./shots.mjs";
 import { staleAfterEdit } from "./ui-scenes.mjs";
@@ -197,6 +197,7 @@ export async function wrapup120Layout({ page, combo, tag }) {
   await generate(page, combo);
   await openSample(page, combo, "FA-26");
   const gg = page.locator("table.gg-table");
+  await waitLoaded(page, combo, gg, "FA-26 results table");
   await gg.waitFor();
   await revealTop(page, gg);
   const ggFits = async () => {

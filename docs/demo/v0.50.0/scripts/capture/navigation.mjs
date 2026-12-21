@@ -86,3 +86,13 @@ export async function openSample(page, combo, id) {
     await page.waitForTimeout(100);
   }
 }
+
+/** S75 run: the opened sample page itself can fall back to "not on the loaded pages" (company list refetch, D966); load pages until the awaited element shows, within the catalogue deadline. */
+export async function waitLoaded(page, combo, locator, what) {
+  const deadline = Date.now() + Number(process.env.ERP_CAPTURE_CATALOGUE_WAIT_MS ?? WAIT_MS * 2);
+  while (!(await locator.first().isVisible({ timeout: 500 }).catch(recoverable(false)))) {
+    must(Date.now() < deadline, `${combo.lang} ${what} never appeared (the company stayed unlisted)`);
+    if (await page.getByText(L.notLoaded[combo.lang]).count()) await loadNextPage(page, combo);
+    await page.waitForTimeout(100);
+  }
+}
