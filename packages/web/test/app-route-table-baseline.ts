@@ -465,6 +465,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-77 (D1311): appended after lessor-lease.
+  [
+    "/management/lease-or-buy",
+    "/management/lease-or-buy",
+    "../src/lease-or-buy/LeaseOrBuy.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -876,6 +884,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.enterpriseValuation",
     "/management/enterprise-valuation",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.leaseOrBuy",
+    "/management/lease-or-buy",
     false,
   ],
   ["shell.nav.management", "shell.nav.decisions", "shell.cvp", "/management/cvp", false],

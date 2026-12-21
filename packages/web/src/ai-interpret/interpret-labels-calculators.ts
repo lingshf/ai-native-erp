@@ -59,6 +59,7 @@ import { stockValuationInterpretLabels } from "./interpret-labels-stock-valuatio
 import { enterpriseValuationInterpretLabels } from "./interpret-labels-enterprise-valuation.ts";
 import { productPricingInterpretLabels } from "./interpret-labels-product-pricing.ts";
 import { lessorLeaseInterpretLabels } from "./interpret-labels-lessor-lease.ts";
+import { leaseOrBuyInterpretLabels } from "./interpret-labels-lease-or-buy.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -130,6 +131,7 @@ export const calculatorInterpretLabels = {
     enterpriseValuation: enterpriseValuationInterpretLabels.zh,
     productPricing: productPricingInterpretLabels.zh,
     lessorLease: lessorLeaseInterpretLabels.zh,
+    leaseOrBuy: leaseOrBuyInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -200,6 +202,7 @@ export const calculatorInterpretLabels = {
     enterpriseValuation: enterpriseValuationInterpretLabels.en,
     productPricing: productPricingInterpretLabels.en,
     lessorLease: lessorLeaseInterpretLabels.en,
+    leaseOrBuy: leaseOrBuyInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

@@ -404,6 +404,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("lessorLease"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-77 (D1311): MA-34's eight lease-or-buy inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("leaseOrBuy"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

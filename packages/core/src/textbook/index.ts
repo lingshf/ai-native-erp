@@ -481,6 +481,23 @@ export {
 } from "./ma33-product-pricing.ts";
 export { ma33Contrasts } from "./ma33-product-pricing-contrasts.ts";
 export { ma33Figures } from "./figures-ma33.ts";
+export type * from "./lease-or-buy-types.ts";
+export {
+  type Ma34Change,
+  type Ma34Claims,
+  type Ma34Factors,
+  type Ma34Figures,
+  ma34Contrast,
+  ma34Expectation,
+  ma34Factors,
+  ma34FieldErrors,
+  ma34Inputs,
+  ma34LeaseOrBuy,
+  ma34RuleBreaks,
+  withMa34,
+} from "./ma34-lease-or-buy.ts";
+export { ma34Contrasts } from "./ma34-lease-or-buy-contrasts.ts";
+export { ma34Figures } from "./figures-ma34.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

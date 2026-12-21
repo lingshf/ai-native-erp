@@ -83,6 +83,7 @@ import { demoBondValuation } from "./demo-ai-bond-valuation.ts";
 import { demoEnterpriseValuation } from "./demo-ai-enterprise-valuation.ts";
 import { demoProductPricing } from "./demo-ai-product-pricing.ts";
 import { demoLessorLease } from "./demo-ai-lessor-lease.ts";
+import { demoLeaseOrBuy } from "./demo-ai-lease-or-buy.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -214,6 +215,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "enterpriseValuation") return demoEnterpriseValuation(context);
   if (context.scope === "productPricing") return demoProductPricing(context);
   if (context.scope === "lessorLease") return demoLessorLease(context);
+  if (context.scope === "leaseOrBuy") return demoLeaseOrBuy(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

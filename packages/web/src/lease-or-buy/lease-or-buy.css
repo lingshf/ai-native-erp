@@ -1,0 +1,114 @@
+/* FAMA-77 (D1311): the lease-or-buy page. Shared looks live in components.css; this lays out the
+ * three groups of inputs and the three result tables, and keeps every figure on one line: each
+ * table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.lb,
+.lb-inputs,
+.lb-results,
+.lb-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.lb h3,
+.lb h4,
+.lb-note,
+.lb-scope,
+.lb-teaching,
+.lb-claim,
+.lb-notes {
+  margin: 0;
+}
+.lb-note,
+.lb-scope,
+.lb-teaching,
+.lb-notes {
+  color: var(--color-text-muted);
+}
+.lb-notes {
+  padding-inline-start: var(--space-5);
+}
+.lb-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.lb-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.lb-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.lb-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.lb-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A value up to −599,999,999.48 (15 characters) stays on one line (rule 28); a row's label wraps
+   instead, between words only and never narrower than 8rem: main's inherited overflow-wrap:
+   anywhere would otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in
+   its wrapper. */
+.lb-table th,
+.lb-table td {
+  white-space: nowrap;
+}
+.lb-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* The sign note spans both columns and wraps between words. */
+.lb-table thead .lb-sign-note {
+  white-space: normal;
+  overflow-wrap: normal;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.lb .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.lb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* A negative gain, tax on gain or net advantage carries its minus sign: the colour is never the
+   only signal. */
+.lb .lb-emphasis {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.lb-claim,
+.lb-stale {
+  font-weight: 600;
+}
+.lb-stale:empty {
+  display: none;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.lb-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.lb-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
