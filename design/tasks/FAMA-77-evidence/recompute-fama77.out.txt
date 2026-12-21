@@ -1,0 +1,42 @@
+列：税后借款利率 / 年金现值系数 / 复利现值系数 | D / S / PVS / BV / G / TG / RC / PVR / PC / LA / PVL / NAL
+== 样例 MA-34 ==
+样例: r 6.00% AF 4.9173 DF 0.5066 | 150,000.00 / 37,500.00 / 184,398.75 / 300,000.00 / −100,000.00 / −25,000.00 / 225,000.00 / 113,985.00 / 901,616.25 / 172,500.00 / 848,234.25 / 53,382.00 | leaseBetter；noGainTax
+== 对照用例 ==
+a L=245000: r 6.00% AF 4.9173 DF 0.5066 | 150,000.00 / 37,500.00 / 184,398.75 / 300,000.00 / −100,000.00 / −25,000.00 / 225,000.00 / 113,985.00 / 901,616.25 / 183,750.00 / 903,553.88 / −1,937.63 | leaseNotBetter；noGainTax
+b R=300000（恰为账面价值）: r 6.00% AF 4.9173 DF 0.5066 | 150,000.00 / 37,500.00 / 184,398.75 / 300,000.00 / 0.00 / 0.00 / 300,000.00 / 151,980.00 / 863,621.25 / 172,500.00 / 848,234.25 / 15,387.00 | leaseBetter；noGainTax
+c R=400000、L=220000: r 6.00% AF 4.9173 DF 0.5066 | 150,000.00 / 37,500.00 / 184,398.75 / 300,000.00 / 100,000.00 / 25,000.00 / 375,000.00 / 189,975.00 / 825,626.25 / 165,000.00 / 811,354.50 / 14,271.75 | leaseBetter；gainTaxed
+d R=400000: r 6.00% AF 4.9173 DF 0.5066 | 150,000.00 / 37,500.00 / 184,398.75 / 300,000.00 / 100,000.00 / 25,000.00 / 375,000.00 / 189,975.00 / 825,626.25 / 172,500.00 / 848,234.25 / −22,608.00 | leaseNotBetter；gainTaxed
+e n=T=8: r 6.00% AF 6.2098 DF 0.4039 | 150,000.00 / 37,500.00 / 232,867.50 / 0.00 / 200,000.00 / 50,000.00 / 150,000.00 / 60,585.00 / 906,547.50 / 172,500.00 / 1,071,190.50 / −164,643.00 | leaseNotBetter；gainTaxed
+f t=0: r 8.00% AF 4.6229 DF 0.5066 | 150,000.00 / 0.00 / 0.00 / 300,000.00 / −100,000.00 / 0.00 / 200,000.00 / 101,320.00 / 1,098,680.00 / 230,000.00 / 1,063,267.00 / 35,413.00 | leaseBetter；noGainTax
+g rd=0: r 0.00% AF 6.0000 DF 0.5066 | 150,000.00 / 37,500.00 / 225,000.00 / 300,000.00 / −100,000.00 / −25,000.00 / 225,000.00 / 113,985.00 / 861,015.00 / 172,500.00 / 1,035,000.00 / −173,985.00 | leaseNotBetter；noGainTax
+h 零：t=rd=rp=0、R=0、L=200000: r 0.00% AF 6.0000 DF 1.0000 | 150,000.00 / 0.00 / 0.00 / 300,000.00 / −300,000.00 / 0.00 / 0.00 / 0.00 / 1,200,000.00 / 200,000.00 / 1,200,000.00 / 0.00 | leaseNotBetter；noGainTax
+t1 P=0.03、T=2、n=1（折旧 0.015 → 0.02）: r 6.00% AF 0.9434 DF 0.8929 | 0.02 / 0.01 / 0.01 / 0.02 / −0.02 / −0.01 / 0.01 / 0.01 / 0.01 / 0.01 / 0.01 / 0.00 | leaseNotBetter；noGainTax
+w1 最宽（净租赁优势最负）: r 0.00% AF 50.0000 DF 1.0000 | 0.00 / 0.00 / 0.00 / 0.00 / 99,999,999.99 / 0.00 / 99,999,999.99 / 99,999,999.99 / −99,999,999.98 / 9,999,999.99 / 499,999,999.50 / −599,999,999.48 | leaseNotBetter；gainTaxed
+w2 最宽（净租赁优势最正）: r 0.00% AF 50.0000 DF 1.0000 | 2,000,000.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 99,999,999.99 / 0.01 / 0.50 / 99,999,999.49 | leaseBetter；noGainTax
+w3 高折现：rd=rp=100、n=T=50: r 75.00% AF 1.3333 DF 0.0000 | 24,000.00 / 6,000.00 / 7,999.80 / 0.00 / 200,000.00 / 50,000.00 / 150,000.00 / 0.00 / 1,192,000.20 / 172,500.00 / 229,994.25 / 962,005.95 | leaseBetter；gainTaxed
+x n=9 > T=8: outOfScope（租期长于税法折旧年限）
+  w1 最宽（净租赁优势最负）: NAL −599,999,999.48 15 字符；PVL 499,999,999.50
+  w2 最宽（净租赁优势最正）: NAL 99,999,999.49 13 字符；PVL 0.50
+== 随机段（种子 77，20,000 组）==
+  格 decision=leaseBetter residualTax=gainTaxed: 3484
+  格 decision=leaseBetter residualTax=noGainTax: 5191
+  格 decision=leaseNotBetter residualTax=gainTaxed: 7757
+  格 decision=leaseNotBetter residualTax=noGainTax: 1616
+  blocked rows (n > T): 1952
+  rows out of bounds: 0
+  rows wider than 15 characters: 0
+== D990 结构上界 ==
+  zh: 428（最宽格 decision=leaseNotBetter residualTax=gainTaxed）
+  zh + 原理: 585（最宽格 decision=leaseNotBetter residualTax=gainTaxed）
+  en: 752（最宽格 decision=leaseNotBetter residualTax=noGainTax）
+  en + 原理: 1171（最宽格 decision=leaseNotBetter residualTax=noGainTax）
+  余量: 29
+== 样例回答（zh + 原理，513 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。设备购置成本 1,200,000.00，税法折旧年限 8 年，租期 6 年，期末残值变现 200,000.00，每年年末租金 230,000.00；所得税税率 25.00%，税前借款利率 8.00%，残值折现率 12.00%。净租赁优势 53,382.00 为正：税后租金现值 848,234.25 低于购买的净成本现值 901,616.25，租赁更划算。期末残值变现 200,000.00 不高于账面价值 300,000.00，没有利得要交税（损失可抵税），税后残值现金流 225,000.00。折旧抵税现值 184,398.75，残值现值 113,985.00；税后借款利率 6.00%，年金现值系数 4.9173，复利现值系数 0.5066。
+
+管理会计原理：租赁或购买决策比较两种方式税后现金流出的现值：净租赁优势 = 购买的净成本现值 − 税后租金现值，为正时租赁更划算。租金和折旧抵税的风险与借款相当，用税后借款利率折现；期末残值风险较大，用项目要求的报酬率折现。残值变现高于账面价值的利得要交所得税，低于账面价值的损失可以抵税。本页只计算，不记账。
+== 样例回答（en + 原理，1119 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost 1,200,000.00, tax life 8 years, lease term 6 years, residual proceeds 200,000.00, year-end rent 230,000.00; tax rate 25.00%, pre-tax borrowing rate 8.00%, residual discount rate 12.00%. Net advantage of leasing 53,382.00 is positive: after-tax rent costs 848,234.25 in present value, less than the 901,616.25 net cost of buying. Residual proceeds 200,000.00 do not exceed book value 300,000.00, so no gain is taxed (a loss saves tax); after tax the residual brings 225,000.00. PV of tax shields 184,398.75; PV of residual 113,985.00; after-tax borrowing rate 6.00%, annuity factor 4.9173, discount factor 0.5066.
+
+Management accounting principles: Lease or buy compares the present value of after-tax outflows: net advantage of leasing = net cost of buying − PV of after-tax rent; lease if it is positive. Rent and tax shields are as risky as debt and use the after-tax borrowing rate; the residual is riskier and uses the project's required return. A gain over book value on disposal is taxed; a loss saves tax. Nothing is posted.
+ALL MATCH
