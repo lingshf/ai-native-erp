@@ -77,7 +77,7 @@ export async function ui19RoundTrip({ page, combo, tag }) {
   });
 }
 
-// Scene 110 (UI-20): the catalogue is grouped by FA / MA and by chapter. Two section titles carry the counts (36 FA, 31 MA; 29 MA before MA-30 and MA-31), chapter header rows follow, and the 65 sample rows are still the rows of scene 01.
+// Scene 110 (UI-20): the catalogue is grouped by FA / MA and by chapter. Two section titles carry the counts (36 FA, 31 MA; 29 MA before MA-30 and MA-31), chapter header rows follow, and the 67 sample rows are still the rows of scene 01.
 export async function ui20GroupedCatalogue({ page, combo, tag }) {
   const table = await generate(page, combo);
   const sections = page.locator("h4.textbook-section-title");
