@@ -254,7 +254,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| 1 | 105 个菜单条目各有一个图标，与上表逐项一致（`d` 逐字等于 json），无多余键 | t1、t2；PR 正文附 `navIcons` 与 json 的逐键比对输出 |
+| 1 | 106 个菜单条目（本书写成时为 105；FAMA-73 #1156 追加 1 项）各有一个图标，与上表逐项一致（`d` 逐字等于 json），无多余键 | t1、t2；PR 正文附 `navIcons` 与 json 的逐键比对输出 |
 | 2 | 尺寸：菜单项 20 px，分组 / 小标题 / 列表标题 16 px；描边 1.75 / 2；`currentColor`、圆头圆角 | t4；自查第 1 项 |
 | 3 | 颜色状态：默认 muted、悬停 text、当前页 primary，红绿两主题；对比度 ≥ 3 : 1 | 自查第 1 项截图；本书“显示规则”3 的计算 |
 | 4 | 可访问名、文字、折叠 `aria-label`、Tab 顺序不变；svg 均 `aria-hidden` + `focusable="false"` | t4、t5、t7；现有 `App.test.tsx` 与 `app-route-table.test.tsx` 断言不改且通过；自查第 4、6 项 |
@@ -368,7 +368,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 ### 测试（UI-23c）
 
-不新增用例：t1（键集合）、t2（两两不同、只含 path 命令）、t3（不含站点星）照旧守护；PR 正文附 `navIcons` 与 json 的逐键比对输出（105 键全等）。
+不新增用例：t1（键集合）、t2（两两不同、只含 path 命令）、t3（不含站点星）照旧守护；PR 正文附 `navIcons` 与 json 的逐键比对输出（106 键全等；本书写成时为 105，FAMA-73 #1156 追加 1 键）。
 
 ### 首屏与 bundle（UI-23c）
 
