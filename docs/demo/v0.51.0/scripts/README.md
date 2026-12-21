@@ -9,6 +9,8 @@
 - D1305 ② 场景 110 不再写死 36 / 31：分组标题里的数字必须等于其下数到的样例行数，两组之和必须等于 `CATALOGUE_ROWS`（71，期望 FA 38、MA 33）。目录行数的来源命令（在被测提交上、无浏览器）：`node --input-type=module -e "import('./packages/core/src/textbook/catalogue.ts').then(m=>console.log(m.textbookCatalogue.length))"`。
 - D1305 ③ `placementProblem`：元素高于视口时明说“element taller than the viewport … assert its title or first item”，不再报一个场景无法修复的“不在视口内”；新场景断言标题、首行或首个图标。
 - 选择器与文案来自 `packages/web/src`，门 2 前未经真实浏览器证明。D1305 ④–⑥（窗口脚本的 `@erp` 联接与预检、窗口请求列出常驻进程）见 `window-commands.ps1` 与 [../README.md](../README.md)。
+- 门 2 的三次失败修复了定位辅助（#1175、#1177、#1182，原因见 [../run-through.md](../run-through.md)）：不能完整放进视口的表，把表头滚到视口顶部，只断言表头和第一行数据；放得下的元素用 `min(120, 视口高 − 高)` 的边距并整体断言；高于视口的非表格元素断言首个子元素（标题）和第一行数据；`revealTop` 内部落位后再校验，并探测元素上沿 2 px 没有被固定顶栏遮住；`revealBottom`（`capture/placement.mjs`）用 `bottomRevealMargin` 按可用空间收紧下边距，顶栏高度取自 `html` 的 `scroll-padding-top`。
+- **排查模式 `ERP_CAPTURE_SURVEY=1`**：只用于 dry 排查，不是证据运行。某个场景失败时记录下来并继续，一次列出两种语言的全部失败场景，写 `survey-failures.json`（路径已换成占位），最后仍以失败退出；可与 `ERP_CAPTURE_SCENES` 合用。正式窗口运行不得设置它（也不得设置 `ERP_CAPTURE_SCENES`）。自测 `survey mode lists every failing scene …` 覆盖：失败场景在两种语言下都被列出、通过的场景仍被拍下、运行仍失败。
 ## v0.50.0 的增量（场景 121–124，app 树 7314448）
 
 - 场景 121 / 121b / 121c（MA-29 资金需要量预测：样例、改 F 后的失效提示、销售额超过 2 倍基期的越界输入使 ✦ 阻断；`capture/s74-scenes.mjs`）、122（UI-18 第 8 步：FA-6 银行对账无结果时 ✦ `aria-disabled`）、123 / 123b（D1280：FA-36 缺少字段与不合法字段的提示点名字段）、124 / 124b / 124c（D1279：应用栏在 390 / 679 px 为两行、680 px 为一行）。
