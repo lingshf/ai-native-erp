@@ -1,6 +1,6 @@
 import { HEIGHT, WAIT_MS, WIDTH } from "./config.mjs";
 import { L } from "./labels.mjs";
-import { REVEAL_MARGIN, placementProblem } from "../screen.mjs";
+import { REVEAL_MARGIN, placementProblem, tableNeedsTopView } from "../screen.mjs";
 
 export const rowCount = (page, selector) => page.locator(selector).count();
 
@@ -65,7 +65,14 @@ export function must(condition, message) {
 export async function mustBeOnScreen(page, locator, what, within) {
   const target = locator.first();
   await target.waitFor({ state: "visible" });
-  const box = await target.boundingBox();
+  let box = await target.boundingBox();
+  if (!within && (await target.evaluate((element) => element.tagName)) === "TABLE" && tableNeedsTopView(box, page.viewportSize())) {
+    await revealTop(page, target);
+    const rows = target.locator("tr");
+    await mustBeOnScreen(page, rows.nth(0), `${what} header row`);
+    if ((await rows.count()) > 1) await mustBeOnScreen(page, rows.nth(1), `${what} first row`);
+    return;
+  }
   const problem = placementProblem(what, box, page.viewportSize(), within ? await within.boundingBox() : undefined);
   must(problem === null, problem);
   const uncovered = await target.evaluate((element) => {

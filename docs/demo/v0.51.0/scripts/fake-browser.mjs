@@ -533,6 +533,8 @@ class Loc {
       return undefined;
     }
     if (source.includes("activeElement")) return true;
+    // mustBeOnScreen asks the tag so a table that is not fully in view is judged by its header and first rows; the fake page has no such table.
+    if (source.includes("element.tagName")) return "DIV";
     if (source.includes("clipPath")) return { name: "✦ 问 AI Ask AI", oneLine: true, hasSpan: true, hidden: false, spanRects: 1, spanInside: true, uncut: true, overflow: false };
     if (source.includes("textbook-section")) return [38, 33];
     if (source.includes("starColumnFit")) return { right: 900, cardRight: 1000, panelLeft: 1020, scrolls: Boolean(process.env.ERP_FAKE_STARSCROLL), scrollHint: true };

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { captureEntry, captureModules } from "./capture-source.mjs";
-import { REVEAL_MARGIN, placementProblem } from "./screen.mjs";
+import { REVEAL_MARGIN, placementProblem, tableNeedsTopView } from "./screen.mjs";
 
 const viewport = { width: 1440, height: 900 };
 
@@ -20,6 +20,14 @@ test("accepts the same table once its bottom sits REVEAL_MARGIN above the viewpo
 test("says so when the element is taller than the viewport (D1305 ③)", () => {
   const box = { x: 0, y: 0, width: 1040, height: 1200 };
   assert.match(placementProblem("catalogue", box, viewport), /taller than the viewport.*title or first item/u);
+});
+
+test("a table shorter than the viewport but past its bottom needs the top view (v0.51.0 gate 2)", () => {
+  assert.equal(tableNeedsTopView({ x: 280, y: 168, width: 1128, height: 808 }, viewport), true);
+  assert.equal(tableNeedsTopView({ x: 0, y: 0, width: 1040, height: 1200 }, viewport), true);
+  assert.equal(tableNeedsTopView({ x: 0, y: -40, width: 1040, height: 300 }, viewport), true);
+  assert.equal(tableNeedsTopView({ x: 280, y: 168, width: 1128, height: 600 }, viewport), false);
+  assert.equal(tableNeedsTopView(null, viewport), false);
 });
 
 test("rejects a box cut at any edge or without a box", () => {
