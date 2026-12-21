@@ -399,6 +399,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("productPricing"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-75 (D1309): FA-38's five lessor lease inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("lessorLease"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

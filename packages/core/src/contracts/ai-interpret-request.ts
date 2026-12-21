@@ -70,6 +70,7 @@ import { fundingNeedForecastInputSchema } from "./funding-need-forecast-schema.t
 import { bondValuationInputSchema } from "./bond-valuation-schema.ts";
 import { enterpriseValuationInputSchema } from "./enterprise-valuation-schema.ts";
 import { productPricingInputSchema } from "./product-pricing-schema.ts";
+import { lessorLeaseInputSchema } from "./lessor-lease-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
@@ -209,6 +210,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-72 (D1290) swaps `stockValuation`.
 // FAMA-73 (D1299) swaps `enterpriseValuation`.
 // FAMA-76 (D1310) swaps `productPricing`.
+// FAMA-75 (D1309) swaps `lessorLease`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -354,6 +356,7 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("stockValuation"), input: stockValuationInputSchema }),
   z.strictObject({ kind: z.literal("enterpriseValuation"), input: enterpriseValuationInputSchema }),
   z.strictObject({ kind: z.literal("productPricing"), input: productPricingInputSchema }),
+  z.strictObject({ kind: z.literal("lessorLease"), input: lessorLeaseInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

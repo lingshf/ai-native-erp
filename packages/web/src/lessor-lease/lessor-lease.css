@@ -1,0 +1,111 @@
+/* FAMA-75 (D1309): the lessor-lease page. Shared looks live in components.css; this lays out the
+ * two groups of inputs, the result tables and the finance-income schedule, and keeps every figure
+ * on one line: each table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.ll,
+.ll-inputs,
+.ll-results,
+.ll-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ll h3,
+.ll h4,
+.ll-note,
+.ll-claim {
+  margin: 0;
+}
+.ll-note {
+  color: var(--color-text-muted);
+}
+.ll-assumptions {
+  padding-inline-start: var(--space-5);
+}
+.ll-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.ll-group legend {
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.ll-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ll-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ll-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 60,999,999,999.39 stays on one line (rule 28); a row's label wraps instead,
+   between words only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would
+   otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.ll-table th,
+.ll-table td,
+.ll-schedule-table th,
+.ll-schedule-table td {
+  white-space: nowrap;
+}
+.ll-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* As FA-14's schedule: at 390 px it scrolls in its own frame with the period column held in view. */
+.ll-schedule > .ll-schedule-table {
+  min-inline-size: 32rem;
+}
+.ll-total {
+  font-weight: 600;
+}
+.ll .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ll-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ll-claim,
+.ll-stale {
+  font-weight: 600;
+}
+.ll-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ll-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.ll-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+@media (max-width: 599px) {
+  .ll-schedule-table tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-bg);
+  }
+}

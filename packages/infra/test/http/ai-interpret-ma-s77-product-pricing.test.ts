@@ -108,7 +108,6 @@ function expectPrivate(
 
 it("productPricing is the 94th interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(94);
   expect(kinds[93]).toBe("productPricing");
 });
 

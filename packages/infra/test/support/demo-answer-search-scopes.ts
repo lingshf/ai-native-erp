@@ -134,6 +134,9 @@ import {
   type ProductPricingInput,
   calculateProductPricing,
   productPricingContextResult,
+  type LessorLeaseInput,
+  calculateLessorLease,
+  lessorLeaseContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -291,6 +294,12 @@ const enterpriseValuationClaims = (input: EnterpriseValuationInput) => {
 /** MA-33's two enum claims, decided inside the calculation (FAMA-76, D1310). */
 const productPricingClaims = (input: ProductPricingInput) => {
   const calculated = calculateProductPricing(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-38's two enum claims, decided inside the calculation (FAMA-75, D1309). */
+const lessorLeaseClaims = (input: LessorLeaseInput) => {
+  const calculated = calculateLessorLease(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -513,6 +522,10 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("productPricing", "input", calculateProductPricing, productPricingContextResult),
     claim: productPricingClaims,
   },
+  {
+    ...reshaped("lessorLease", "input", calculateLessorLease, lessorLeaseContextResult),
+    claim: lessorLeaseClaims,
+  },
 ];
 
 /**
@@ -537,7 +550,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73 and FAMA-76 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73, FAMA-76 and FAMA-75 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -561,6 +574,7 @@ export const splitSearchScopes = {
     "stockValuation",
     "enterpriseValuation",
     "productPricing",
+    "lessorLease",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

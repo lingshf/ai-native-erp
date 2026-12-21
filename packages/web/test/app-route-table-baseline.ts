@@ -457,6 +457,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-75 (D1309): appended after accounting-policy-change.
+  [
+    "/lessor-lease",
+    "/lessor-lease",
+    "../src/lessor-lease/LessorLease.tsx",
+    "default",
+    "preferences",
+  ],
   // GL-COST-01 (D1049): appended after transfer-pricing.
   [
     "/costing-postings/*",
@@ -641,6 +649,7 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     false,
   ],
   ["shell.nav.topics", "shell.nav.assets", "shell.heldForSale", "/held-for-sale", false],
+  ["shell.nav.topics", "shell.nav.assets", "shell.lessorLease", "/lessor-lease", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.debtInvestment", "/debt-investment", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.fvociDebt", "/fvoci-debt", false],
   [

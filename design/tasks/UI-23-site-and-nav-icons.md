@@ -154,8 +154,9 @@
 | 105 | 菜单项 | `/migration` | 迁移核对 | Migration reconciliation | 数据库 = 旧账迁移与核对 | 20 |
 | 106 | 菜单项 | `/management/enterprise-valuation` | 企业价值评估 | Enterprise valuation | 楼房与放大镜：评估整个企业的价值（FAMA-73 追加） | 20 |
 | 107 | 菜单项 | `/management/product-pricing` | 产品定价 | Product pricing | 价签加加号 = 在成本上加成定价（FAMA-76 追加） | 20 |
+| 108 | 菜单项 | `/lessor-lease` | 出租人租赁 | Lessor lease | 钥匙加向外箭头 = 出租人把资产租出去（FAMA-75 追加） | 20 |
 
-计数：列表标题 2、菜单项 90、分组 7、小标题 8，共 107 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加）。
+计数：列表标题 2、菜单项 91、分组 7、小标题 8，共 108 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加）。
 
 ### 显示规则
 

@@ -189,6 +189,9 @@
     "./contracts/product-pricing": "./src/contracts/product-pricing.ts",
     "./contracts/product-pricing-claims": "./src/contracts/product-pricing-claims.ts",
     "./contracts/product-pricing-schema": "./src/contracts/product-pricing-schema.ts",
+    "./contracts/lessor-lease": "./src/contracts/lessor-lease.ts",
+    "./contracts/lessor-lease-claims": "./src/contracts/lessor-lease-claims.ts",
+    "./contracts/lessor-lease-schema": "./src/contracts/lessor-lease-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
