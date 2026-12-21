@@ -140,7 +140,7 @@ export async function icons128({ page, combo, tag }) {
   must(favicon.ok && favicon.svg && favicon.href.endsWith(".svg"), `${tag} the tab icon is not an SVG file: ${JSON.stringify(favicon)}`);
   log.push({ step: `${tag} icons`, links: wide.links, sizes: wide.sizes, favicon: favicon.href });
   const sidebarShown = async () => {
-    await mustBeOnScreen(page, nav, `${tag} sidebar`);
+    await mustBeOnScreen(page, nav.locator("a > svg"), `${tag} first sidebar icon`);
     await checkIcons("1440 px");
   };
   await shoot(page, combo, `128-menu-and-site-icons-${tag}`, { badgeOptional: true, check: sidebarShown });
