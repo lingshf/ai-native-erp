@@ -1,0 +1,39 @@
+列：VMC / FOHu / UMC / P1 / P2 / TP / TPr / TC / gap
+== 样例 MA-33 ==
+样例: 100.00 / 40.00 / 140.00 / 182.00 / 170.00 / 175.00 / 43.75 / 131.25 / 8.75 | gap aboveTarget；fullPrice aboveMarket
+== 对照用例 ==
+a m1=20: 100.00 / 40.00 / 140.00 / 168.00 / 170.00 / 175.00 / 43.75 / 131.25 / 8.75 | gap aboveTarget；fullPrice notAboveMarket
+b tm=20（gap 恰为 0）: 100.00 / 40.00 / 140.00 / 182.00 / 170.00 / 175.00 / 35.00 / 140.00 / 0.00 | gap withinTarget；fullPrice aboveMarket
+c tm=20、m1=25（P1 恰等于 TP）: 100.00 / 40.00 / 140.00 / 175.00 / 170.00 / 175.00 / 35.00 / 140.00 / 0.00 | gap withinTarget；fullPrice notAboveMarket
+d Q=8000: 100.00 / 50.00 / 150.00 / 195.00 / 170.00 / 175.00 / 43.75 / 131.25 / 18.75 | gap aboveTarget；fullPrice aboveMarket
+e FOH=0: 100.00 / 0.00 / 100.00 / 130.00 / 170.00 / 175.00 / 43.75 / 131.25 / -31.25 | gap withinTarget；fullPrice notAboveMarket
+t1 FOH=0.01、Q=2（单位固定费用 0.005 → 0.01）: 100.00 / 0.01 / 100.01 / 130.01 / 170.00 / 175.00 / 43.75 / 131.25 / -31.24 | gap withinTarget；fullPrice notAboveMarket
+t2 DM=0.10、DL=VOH=0、FOH=0、m1=5、m2=5（0.105 → 0.11）: 0.10 / 0.00 / 0.10 / 0.11 / 0.11 / 175.00 / 43.75 / 131.25 / -131.15 | gap withinTarget；fullPrice notAboveMarket
+t3 TP=0.10、tm=5（目标利润 0.005 → 0.01）: 100.00 / 40.00 / 140.00 / 182.00 / 170.00 / 0.10 / 0.01 / 0.09 / 139.91 | gap aboveTarget；fullPrice aboveMarket
+w1 最宽: 2,999,999.97 / 999,999,999.99 / 1,002,999,999.96 / 6,017,999,999.76 / 32,999,999.67 / 9,999,999.99 / 0.00 / 9,999,999.99 / 992,999,999.97 | gap aboveTarget；fullPrice aboveMarket
+w2 最负差距: 0.01 / 0.00 / 0.01 / 0.01 / 0.01 / 9,999,999.99 / 0.00 / 9,999,999.99 / -9,999,999.98 | gap withinTarget；fullPrice notAboveMarket
+w3 tm=99.99: 100.00 / 40.00 / 140.00 / 182.00 / 170.00 / 175.00 / 174.98 / 0.02 / 139.98 | gap aboveTarget；fullPrice aboveMarket
+  w1 最宽值: 6,017,999,999.76 16 字符
+== 随机段（种子 75，100,000 组）==
+  格 gap=aboveTarget fullPrice=aboveMarket: 59555
+  格 gap=aboveTarget fullPrice=notAboveMarket: 5317
+  格 gap=withinTarget fullPrice=aboveMarket: 4407
+  格 gap=withinTarget fullPrice=notAboveMarket: 30721
+  rows out of bounds: 0
+  target cost 0.00 rows: 4004
+  rows wider than 16 characters: 0
+== D990 结构上界 ==
+  zh: 349（最宽格 gap=aboveTarget fullPrice=notAboveMarket）
+  zh + 原理: 501（最宽格 gap=aboveTarget fullPrice=notAboveMarket）
+  en: 648（最宽格 gap=aboveTarget fullPrice=notAboveMarket）
+  en + 原理: 1112（最宽格 gap=aboveTarget fullPrice=notAboveMarket）
+  余量: 88
+== 样例回答（zh + 原理，412 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。单位直接材料 60.00、直接人工 30.00、变动制造费用 10.00，固定制造费用 400,000.00，产量 10,000 件；完全成本加成率 30.00%，变动成本加成率 70.00%；目标价格 175.00，目标利润率 25.00%。单位制造成本 140.00 高于目标成本 131.25，要降低 8.75 才能达到目标利润。完全成本加成价格 182.00 高于目标价格 175.00。单位变动成本 100.00，变动成本加成价格 170.00。
+
+管理会计原理：完全成本加成法以单位制造成本为基数加成定价，加成要弥补销售和管理费用并提供利润。变动成本加成法以单位变动成本为基数加成定价，加成要弥补全部固定成本并提供利润。目标成本法从市场可接受的目标价格出发，减去目标利润得到目标成本，单位成本高于目标成本的部分就是要降低的成本。本页只计算，不记账。
+== 样例回答（en + 原理，1020 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Unit direct materials 60.00, direct labour 30.00, variable overhead 10.00; fixed overhead 400,000.00 for 10,000 units; full-cost markup 30.00%, variable-cost markup 70.00%; target price 175.00, target margin 25.00%. The unit manufacturing cost of 140.00 is above the target cost of 131.25, so it must fall by 8.75 to reach the target profit. The full-cost-plus price of 182.00 is above the target price of 175.00. Unit variable cost 100.00; variable-cost-plus price 170.00.
+
+Management accounting principles: Full-cost-plus pricing adds a markup to unit manufacturing cost; the markup must cover selling and administrative costs and give a profit. Variable-cost-plus pricing adds a markup to unit variable cost; the markup must cover all fixed costs and give a profit. Target costing starts from the price the market will accept and deducts the target profit to get the target cost; any unit cost above it must be cut. Nothing is posted.
+ALL MATCH
