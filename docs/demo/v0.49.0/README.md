@@ -1,6 +1,6 @@
-# v0.49.0 Demo（候选，尚未运行）
+# v0.49.0 Demo（已运行）
 
-脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**本 RC 只含脚本与文档，Demo 尚未运行**：没有 `logs/`、`shots/`、哈希与 run-through；运行证据由后续证据 PR 补充（同 v0.48.0 的做法）。
+脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**Demo 已运行**（2026-12-20，第 7 次运行通过）：证据在本目录——[run-through.md](run-through.md)（过程、偏差、命令）、`logs/`（脱敏日志）、`shots/`（402 张截图 + `capture-log.json`）、[evidence-sha256.txt](evidence-sha256.txt)（git 对象字节的 sha256）。应用树 `35306010dcd01c44c6b1d1b2d6f1ad7e6ae0a875`（#1134，packages 与 `ec52483` 相同），工具树 `df36927f6318fc58969a152e6cf10547f9b5bc29`。
 
 - 流程图见 [funding-need-forecast](../../flows/funding-need-forecast-flow.md)。
 - 应用树 `ec52483`（#1132，S75 ①；S74 产品终点是 #1126）；运行时用临时演示账套、不同于 4173 的端口，输出在仓库之外；不连 4173 账套、不碰真实旧账与 `.bak`。
