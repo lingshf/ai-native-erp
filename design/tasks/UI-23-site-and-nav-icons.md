@@ -54,7 +54,7 @@
 | 5 | 菜单项 | `/journals` | 凭证 | Journals | 单据里画 T 字账 = 记账凭证（借 &#124; 贷） | 20 |
 | 6 | 菜单项 | `/events` | 业务事件 | Business events | 闪电 = 业务一发生就自动生成凭证 | 20 |
 | 7 | 菜单项 | `/bank-statements` | 银行对账单 | Bank statements | 银行大楼 = 银行对账单 | 20 |
-| 8 | 菜单项 | `/bank-reconciliation` | 银行存款余额调节表 | Bank reconciliation | 银行大楼加对勾 = 银行与账面核对相符（D1294） | 20 |
+| 8 | 菜单项 | `/bank-reconciliation` | 银行存款余额调节表 | Bank reconciliation | 逐行打勾 = 银行与账面逐笔勾对（D1296 保留现行图） | 20 |
 | 9 | 分组 | `shell.nav.purchasing` | 采购与销售 | Purchasing and sales | 购物车 = 采购与销售 | 16 |
 | 10 | 菜单项 | `/trade-quotes` | 销售报价单 | Sales quotes | 价签 = 报价 | 20 |
 | 11 | 菜单项 | `/trade-orders` | 采购 / 销售订单 | Purchase and sales orders | 订单夹板 = 采购 / 销售订单 | 20 |
@@ -85,17 +85,17 @@
 | 36 | 菜单项 | `/borrowing-costs` | 借款费用 | Borrowing costs | 硬币里的百分号 = 借款利息 | 20 |
 | 37 | 菜单项 | `/government-grants` | 政府补助 | Government grants | 礼盒 = 政府无偿给予的补助 | 20 |
 | 38 | 菜单项 | `/nonmonetary-exchange` | 非货币性资产交换 | Non-monetary asset exchange | 两件资产互换 = 非货币性资产交换 | 20 |
-| 39 | 菜单项 | `/held-for-sale` | 持有待售资产 | Assets held for sale | 资产挂上价签 = 持有待售（准备出售的资产）（D1294） | 20 |
+| 39 | 菜单项 | `/held-for-sale` | 持有待售资产 | Assets held for sale | 挂牌 = 持有待售（D1296 保留现行图） | 20 |
 | 40 | 小标题 | `shell.nav.instruments` | 金融工具与长期投资 | Financial instruments and investments | K 线 = 金融工具与投资 | 16 |
 | 41 | 菜单项 | `/debt-investment` | 债权投资（摊余成本） | Debt investment (amortised cost) | 带印章的债券 = 债权投资 | 20 |
-| 42 | 菜单项 | `/fvoci-debt` | 其他债权投资（FVOCI） | Debt investment at FVOCI | 债券加上下箭头 = 按公允价值计量的债权（D1294） | 20 |
-| 43 | 菜单项 | `/fair-value-investment` | 交易性金融资产与 FVOCI 权益 | Equity investments: FVTPL vs FVOCI | 一根 K 线（股票）加上下箭头 = 按公允价值计量的股票投资（D1294） | 20 |
+| 42 | 菜单项 | `/fvoci-debt` | 其他债权投资（FVOCI） | Debt investment at FVOCI | 债券里的波浪 = 按公允价值计量的债权（D1296 保留现行图） | 20 |
+| 43 | 菜单项 | `/fair-value-investment` | 交易性金融资产与 FVOCI 权益 | Equity investments: FVTPL vs FVOCI | 行情走势 = 按公允价值计量的股票投资（D1296 保留现行图） | 20 |
 | 44 | 菜单项 | `/expected-credit-loss` | 债权投资减值（三阶段） | Debt investment impairment: three stages | 三灯信号 = 预期信用损失三阶段 | 20 |
 | 45 | 菜单项 | `/bond-payable` | 可转换公司债券（发行方） | Convertible bonds: issuer | 债券加转换箭头 = 可转换债券 | 20 |
 | 46 | 菜单项 | `/equity-method` | 长期股权投资（权益法） | Equity method investment | 两圆相交 = 对联营企业有重大影响（权益法） | 20 |
 | 47 | 菜单项 | `/consolidation-elimination` | 合并抵销（工作底稿） | Consolidation eliminations | 母子公司结构 = 合并报表抵销 | 20 |
 | 48 | 菜单项 | `/fx-statement-translation` | 外币报表折算 | Foreign-currency statement translation | 地球 = 境外子公司报表折算 | 20 |
-| 49 | 小标题 | `shell.nav.liabilities` | 负债与权益 | Liabilities and equity | 签了名的借据 = 负债与权益（企业欠人的与股东投入的）（D1294） | 16 |
+| 49 | 小标题 | `shell.nav.liabilities` | 负债与权益 | Liabilities and equity | 左右两栏 = 资产负债表右方：负债与权益（D1296 保留现行图） | 16 |
 | 50 | 菜单项 | `/lease-liability` | 租赁负债（承租人） | Lease liability (lessee) | 钥匙 = 租入资产（承租人） | 20 |
 | 51 | 菜单项 | `/provisions` | 预计负债 | Provisions | 雨伞 = 为可能的损失预先计提 | 20 |
 | 52 | 菜单项 | `/profit-appropriation` | 利润分配与留存收益 | Profit appropriation and retained earnings | 切开的饼 = 利润分配 | 20 |
@@ -108,7 +108,7 @@
 | 59 | 小标题 | `shell.nav.revenueTax` | 收入、所得税与坏账 | Revenue, income tax and bad debts | 一摞硬币 = 收入、所得税与坏账 | 16 |
 | 60 | 菜单项 | `/revenue-recognition` | 收入确认五步法 | Revenue recognition | 五级台阶 = 收入确认五步法 | 20 |
 | 61 | 菜单项 | `/deferred-tax` | 所得税费用与递延所得税 | Income tax expense and deferred tax | 日历里的百分号 = 递延到以后期间的所得税 | 20 |
-| 62 | 菜单项 | `/bad-debt-allowance` | 坏账准备（账龄分析法） | Bad debt allowance (aging method) | 应收发票加向下箭头 = 应收款减值（坏账准备）（D1294） | 20 |
+| 62 | 菜单项 | `/bad-debt-allowance` | 坏账准备（账龄分析法） | Bad debt allowance (aging method) | 打叉的信用卡 = 收不回的应收款（D1296 保留现行图） | 20 |
 | 63 | 分组 | `shell.nav.management` | 管理会计 | Management accounting | 公文包 = 管理会计（为经营决策服务） | 16 |
 | 64 | 小标题 | `shell.nav.costing` | 成本计算 | Costing | 工厂 = 成本计算 | 16 |
 | 65 | 菜单项 | `/management/activity-costing` | 作业成本法 | Activity-based costing | 脉冲线 = 按作业动因分配成本 | 20 |
@@ -150,7 +150,7 @@
 | 101 | 菜单项 | `/accounts` | 科目表 | Chart of accounts | 缩进的树形清单 = 科目表 | 20 |
 | 102 | 菜单项 | `/dimensions` | 财务维度 | Financial dimensions | 三条坐标轴 = 财务维度（部门、项目等） | 20 |
 | 103 | 菜单项 | `/trade` | 贸易主数据 | Trade master data | 名片 = 客户、供应商等贸易伙伴 | 20 |
-| 104 | 菜单项 | `/fx-rates` | 汇率 | Exchange rates | ¥ 与 $ 之间一对兑换箭头 = 币种与汇率（D1294） | 20 |
+| 104 | 菜单项 | `/fx-rates` | 汇率 | Exchange rates | 两枚叠放的硬币 = 币种与汇率（D1296 保留现行图） | 20 |
 | 105 | 菜单项 | `/migration` | 迁移核对 | Migration reconciliation | 数据库 = 旧账迁移与核对 | 20 |
 
 计数：列表标题 2、菜单项 88、分组 7、小标题 8，共 105 项，路径两两不同。
@@ -327,12 +327,14 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 
 预览（旧图、新图与邻近图标在浅深两色 20 / 16 px 下的对照）已交 TL；不入库。
 
-## UI-23c：七个图标重绘（D1294，main `1acd3f0`）
+## UI-23c：七个图标重绘（D1294，main `1acd3f0`；D1296 已关闭，不实施）
+
+> **D1296**：#1148 未过组内盲认（新图 0/4，旧图 3/6），已关闭；7 个现行图标保留。映射表与 json 已恢复为现行代码的路径与含义，下面两张表只作设计记录，**不再与 json 一致，也不进代码**。
 
 - 来源：#1145（23b）独立 QA 盲认（[评论](https://github.com/lingshf/ai-native-erp/pull/1145#issuecomment-7892323496)）严格计分第二组 3/10、两组合计 12–15/20，未达验收 #11 的 ≥ 8/10。TL 裁定 D1294：重画认错的 4 个与只说到“接近”的 3 个，并新增“未看过映射表的人盲认”验收。
 - 依据 D1292 ③，先改映射表与 json（本 PR），代码随 23c 改。其余 98 个图标不动。
 
-| # | 键 | 旧图 | QA 盲认 | 新图 = 含义（与 json 逐字一致） | 为什么这样画 |
+| # | 键 | 旧图 | QA 盲认 | 新图 = 含义（D1294 当时写入 json，D1296 已恢复） | 为什么这样画 |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `/bad-debt-allowance`（表第 62 行） | 打叉的信用卡 | 被认成“作废 / 冲销单据” | 应收发票加向下箭头 = 应收款减值（坏账准备） | 应收账款就是发票，减值用全书“X 加向下箭头 = 减值”同一句式（存货跌价、资产组减值）；底形是发票不是卡片，与“信用政策”（卡片）分开 |
 | 2 | `/fx-rates`（表第 104 行） | 两枚叠放的硬币 | 被认成“合并 / 内部往来” | ¥ 与 $ 之间一对兑换箭头 = 币种与汇率 | 直接画两种币符 ¥ 与 $ 和一对兑换箭头；与“外币重估”（硬币 + 循环箭头）、“报表折算”（地球）分开 |
@@ -342,7 +344,7 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | 6 | `shell.nav.liabilities`（表第 49 行） | 左右两栏 | 接近，但被说成“试算平衡表” | 签了名的借据 = 负债与权益（企业欠人的与股东投入的） | 签了名的借据：企业对外的义务；与“试算平衡”（天平）、“发票”（锯齿票据）分开 |
 | 7 | `/fair-value-investment`（表第 43 行） | 行情走势 | 接近，但被说成“财务分析” | 一根 K 线（股票）加上下箭头 = 按公允价值计量的股票投资 | 一根 K 线（股票）+ 上下箭头，与 fvoci-debt 同用“↕ = 公允价值”；与分组“金融工具”（两根 K 线）、“估算股票价值”（行情线 + 放大镜）分开 |
 
-新路径（与 json 逐字一致；均在 24 px 网格 2.5–21.5 内，单条 path，与其余 104 条两两不同，不含 ✦ 与四角星）：
+新路径（D1294 当时与 json 逐字一致，D1296 后只作记录；均在 24 px 网格 2.5–21.5 内，单条 path，与其余 104 条两两不同，不含 ✦ 与四角星）：
 
 | 键 | `d` |
 | --- | --- |
@@ -386,16 +388,19 @@ export function SiteMark({ size }: { size: number }) { … }                   /
 | c2 | 20 px 与 16 px 下浅色、深色各截一张展开后的完整侧栏，7 个新图标无截断、与文字首行居中 | 开发自查截图（真实 Windows Chrome，中文绿、英文红各一遍） |
 | c3 | 按“首屏与 bundle（UI-23c）”的 `budgets` 运行 `Bundle measure`，作业成功 | run 链接 |
 | c4 | 请求评审前最终 head 的 CI 与手动 Full 全绿，或写明仍在跑的项（D1223 ④） | run 链接；PR 正文 |
-| c5 | **组内盲认（D1295，覆盖 D1294 ② 的判定方法）**：<br>**测试者**：未看过本书映射表、json、预览与此前盲认回执的测试者（不是本项的开发、PO，也不是做过 #1143 / #1145 / #1148 盲认的同一测试者）。<br>**抽样**：seed 取开始时刻（ISO 时间串，写进回执），按 sha256(seed + 键) 升序；先从本节 7 个新图中取前 4 个，再从其余已渲染的键中取前 6 个（“收藏”为空时不渲染，不参加）；10 个的出示顺序按 sha256("o" + seed + 键) 升序。<br>**材料**：每个图标给两张截图——侧栏原尺寸（菜单项 20 px、分组 / 小标题 16 px）与 3 倍放大，均不含文字；另给该图标**所在分组**的候选名单：同组全部菜单项名，加与该图标同一层级的分组或小标题名，顺序打乱。分组与小标题图标的候选为与它同层的分组或小标题名。不给 105 个全名单。<br>**判定**：测试者为每个图标从其候选名单中选一个名字；选中该图标自己的名字记 1 分，其余（含“接近”）记 0 分。**≥ 8/10 通过**，10 个中至少 4 个是新图（抽样已保证）。<br>**回执**：逐条写抽到的键、候选名单、测试者的选择与判定；答错的列给 PO。<br>**参考值（不计通过与否）**：D1294 的自由盲认（只看图标、从 105 个全名单中选）照旧做并写进回执，作为可识别度的参考；#1148 的结果为 1/10（[QA 回执](https://github.com/lingshf/ai-native-erp/pull/1148#issuecomment-7892703982)，AI 子代理，2 倍像素比下的 20 / 16 px 截图） | QA 回执 |
+| c5 | **组内盲认（D1295，覆盖 D1294 ② 的判定方法）**：<br>**测试者**：未看过本书映射表、json、预览与此前盲认回执的测试者（不是本项的开发、PO，也不是做过 #1143 / #1145 / #1148 盲认的同一测试者）。<br>**抽样**：seed 取开始时刻（ISO 时间串，写进回执），按 sha256(seed + 键) 升序；先从本节 7 个新图中取前 4 个，再从其余已渲染的键中取前 6 个（“收藏”为空时不渲染，不参加）；10 个的出示顺序按 sha256("o" + seed + 键) 升序。<br>**材料**：每个图标给两张截图——侧栏原尺寸（菜单项 20 px、分组 / 小标题 16 px）与 3 倍放大，均不含文字；另给该图标的候选名单，顺序打乱（范围按 #1149 评审 N1 写明，D1296 ②）：**菜单项**的候选为它所在**顶层分组**的全部菜单项名，加该分组内全部小标题名；**分组**图标的候选为全部 7 个分组名；**小标题**图标的候选为全部 8 个小标题名；“收藏”“最近使用”两个列表标题互为候选。不给 105 个全名单。<br>**判定**：测试者为每个图标从其候选名单中选一个名字；选中该图标自己的名字记 1 分，其余（含“接近”）记 0 分。**≥ 8/10 通过**，10 个中至少 4 个是新图（抽样已保证）。<br>**回执**：逐条写抽到的键、候选名单与**候选数 n**、测试者的选择与判定；答错的列给 PO。回执另写**随机猜测的期望得分** Σ 1/n（10 个图标各自 1/n 之和），与实得分并列（#1149 评审 N2，D1296 ②）。<br>**参考值（不计通过与否）**：D1294 的自由盲认（只看图标、从 105 个全名单中选）照旧做并写进回执，作为可识别度的参考；#1148 的结果为 1/10（[QA 回执](https://github.com/lingshf/ai-native-erp/pull/1148#issuecomment-7892703982)，AI 子代理，2 倍像素比下的 20 / 16 px 截图） | QA 回执 |
 
 不过 c5：PO 按回执再改图（回到本节流程），不改阈值。
 
 **为什么改成组内盲认（D1295）**：真实使用中图标总是紧挨着文字，用户在一个已展开的分组里扫读；图标的作用是在组内帮人更快地分辨、记住位置，而不是脱离文字独自说出抽象的会计概念。从 105 个全名单里认抽象会计图标与真实使用不符——#1148 中 6 个旧图标也全错，其中钱包、银行卡、货车 3 个物体认对了，却连到别的菜单。组内盲认检验的正是图标在真实场景里该做到的事；自由盲认结果保留为参考值，抽象财务图标本身的可识别度改进记为 S75 Backlog 28。
 
+**结果（D1296）**：#1148 按组内盲认复测，新图 0/4，低于旧图在同一轮的 3/6，#1148 关闭不合并；UI-23c 的 7 个旧图标保留，本节的新路径不进代码。进一步改进归 S75 Backlog 28，改为用真实用户测试（[S76](S76.md) 仍列 P3）。
+
 ## 决定
 
 | 编号 | 决定 | 类别 | 依据 |
 | --- | --- | --- | --- |
+| D1296 | UI-23c 结论（TL 裁定，PO 记录）：<br>① #1148 关闭：组内盲认中新图 0/4，低于旧图的 3/6；现有图标保留，UI-23c 的新路径不进代码；映射表与 `nav-icons.json` 中这 7 项恢复为现行代码（`packages/web/src/app/icons.tsx`）的路径与含义，注明“D1296 保留现行图”，105 个键与代码逐字一致；UI-23c 节的新图只作记录；<br>② 记入 #1149 评审 N1、N2：c5 候选名单的范围逐类写明（菜单项 = 所在顶层分组的全部菜单项名 + 该分组的小标题名；分组 = 全部分组名；小标题 = 全部小标题名），回执逐条写候选数 n 与随机猜测的期望得分 Σ 1/n；<br>③ 进一步改进归 S75 Backlog 28（P3），用真实用户测试，不再以 AI 子代理盲认作为改图依据 | 界面 | TL 裁定（TL 转达）；#1148（关闭）；#1149 [评审](https://github.com/lingshf/ai-native-erp/pull/1149#pullrequestreview-6431961769) N1、N2；[S76](S76.md) |
 | D1295 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分组的菜单名与同层分组 / 小标题名，以及 20 / 16 px 原尺寸和 3 倍放大的图标截图，为每个图标选一个名字；≥ 8/10 通过，10 个中至少 4 个新图，“接近”记 0 分；覆盖 D1294 ② 的判定方法，阈值不变；<br>② D1294 的自由盲认（105 个全名单）保留为参考值，不作为通过条件；#1148 的结果为 1/10；<br>③ 抽象财务图标的可识别度改进登记为 S75 Backlog 28（P3） | 界面 | TL 裁定（TL 转达）；#1148 [QA 回执](https://github.com/lingshf/ai-native-erp/pull/1148#issuecomment-7892703982)；本文验收 c5；`S75.md` Backlog 28 |
 | D1294 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowance`、`/fx-rates`、`/fvoci-debt`、`/held-for-sale`（盲认说错）与 `/bank-reconciliation`、`shell.nav.liabilities`、`/fair-value-investment`（只说到接近），新图见本书 UI-23c 节与 json；<br>② 新增验收：未看过映射表的测试者随机盲认 10 个（至少含 4 个新图），≥ 8 个说对才通过，“接近”不算；<br>③ 23c 只换路径与注释，首屏 ≤ +350 B，CSS +0，其余 ±0；<br>④ 跨图同义标记：向下箭头 = 减值，上下箭头 = 按公允价值计量 | 界面 | TL 裁定（TL 转达）；#1145 QA [盲认回执](https://github.com/lingshf/ai-native-erp/pull/1145#issuecomment-7892323496)；本文 UI-23c 节 |
 | D1293 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+400**：双色站标的 JSX 与路径已无法再压，head `f5764ea` 实测 +373（run 50662760063）；`assets/index.css` 仍 +0，其余仍 ±0；覆盖 D1292 ⑦ 中 23b 首屏一项；<br>② favicon 按 Biome a11y（`noSvgWithoutTitle`）加 `<title>ai-native-erp</title>`；证据文件同步加入，验收 #7 要求逐字一致；<br>③ favicon 在 Chrome 深色标签栏上底板不可分（见 S75 Backlog 27），不阻塞 23b | 界面 | TL 裁定（TL 转达）；run 50662760063；本文“首屏与 bundle”、验收 #7；`S75.md` Backlog 27 |
