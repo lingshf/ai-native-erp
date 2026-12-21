@@ -2,13 +2,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { captureEntry, captureModules } from "./capture-source.mjs";
+import { mustBeOnScreen } from "./capture/placement.mjs";
 import { REVEAL_MARGIN, placementProblem, tableRevealPlan } from "./screen.mjs";
-
-// capture/config.mjs loads Playwright unless a fake browser is named; this file needs only checks.mjs, so name the fake before importing it.
-process.env.ERP_CAPTURE_FAKE_BROWSER ??= fileURLToPath(new URL("./fake-browser.mjs", import.meta.url));
-const { mustBeOnScreen } = await import("./capture/checks.mjs");
 
 const viewport = { width: 1440, height: 900 };
 
