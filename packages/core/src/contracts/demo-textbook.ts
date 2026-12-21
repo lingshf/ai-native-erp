@@ -5,7 +5,7 @@ import { companySchema } from "./master-data.ts";
 // and the first screen. The web app cannot import `@erp/core/textbook`, so GET serves the
 // catalogue it shows; POST creates one new sandbox company with every sample posted.
 // FAMA-09 (D880): all seven samples, each with its kind and page; the catalogue also says which
-// sandbox `TBnn` companies host which samples; POST creates three companies.
+// sandbox `TBnn` companies host which samples; POST creates three companies (four from FA-37, D1304).
 const sampleId = z.string().regex(/^[A-Z]{2,4}-\d{1,2}$/u);
 export const textbookSampleSchema = z.strictObject({
   id: sampleId,
@@ -159,7 +159,7 @@ export const textbookGenerateSchema = z.strictObject({});
 export const textbookGeneratedSchema = z.strictObject({
   companies: z
     .array(z.strictObject({ company: companySchema, samples: z.array(sampleId).min(1).max(20) }))
-    .length(3),
+    .length(4),
 });
 export type TextbookHostDto = z.infer<typeof textbookHostSchema>;
 export type TextbookSampleDto = z.infer<typeof textbookSampleSchema>;

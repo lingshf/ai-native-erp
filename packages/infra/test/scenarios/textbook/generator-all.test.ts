@@ -1,12 +1,13 @@
 // FAMA-09 (D880) acceptance 1, 2, 4 and 5 through the public HTTP API: one click creates TB01
-// (FA-1, FA-3, MA-4), TB02 (FA-2) and TB03 (MA-3); a second click TB04–TB06 without touching the
-// first three. Results are checked with the existing sample assertions against the sample files'
-// hand-calculated constants (FAMA §4), never against values read back. Hosts and the source scan
-// are in generator-hosts.test.ts.
+// (FA-1, FA-3, MA-4), TB02 (FA-2), TB03 (MA-3) and TB04 (FA-37, D1304); a second click TB05–TB08
+// without touching the first four. Results are checked with the existing sample assertions against
+// the sample files' hand-calculated constants (FAMA §4), never against values read back. Hosts and
+// the source scan are in generator-hosts.test.ts.
 import { expect, it } from "vitest";
 import {
   fa1ServiceCycle as fa1,
   fa2Merchandising as fa2,
+  fa37EmployeeCompensation as fa37,
   ma3Allocation as ma3,
   ma4Budget as ma4,
   type SegmentReport,
@@ -63,19 +64,19 @@ const segmentAmounts = (body: Body): SegmentReport => ({
 const budgetActual = (call: Call, company: string) =>
   call("GET", `/api/v1/ma/budget-actual?company=${company}&month=${ma4.month}`);
 
-it("generates TB01–TB03 in host order, then TB04–TB06 leaving the first three unchanged", async () => {
+it("generates TB01–TB04 in host order, then TB05–TB08 leaving the first four unchanged", async () => {
   const { call, base, filename } = await startTextbookApiAt();
   const first = await generate(base);
   expect(first.status).toBe(201);
   expect(generated(first.body)).toEqual(generatedFrom(1));
-  const codes = [tb(1), tb(2), tb(3)];
+  const codes = [tb(1), tb(2), tb(3), tb(4)];
   const before = codes.map((code) => companyRowsHash(filename, code));
 
   const second = await generate(base);
   expect(second.status).toBe(201);
-  expect(generated(second.body)).toEqual(generatedFrom(4));
+  expect(generated(second.body)).toEqual(generatedFrom(5));
   expect(codes.map((code) => companyRowsHash(filename, code))).toEqual(before);
-  expect(await hostsOf(call)).toEqual([...hostsFrom(4), ...hostsFrom(1)]);
+  expect(await hostsOf(call)).toEqual([...hostsFrom(5), ...hostsFrom(1)]);
 
   // Acceptance 5: every MA-3 journal carries its step's ref; FA-2's opening journal marks the
   // host and its trade documents carry `TEXTBOOK:FA-2:<step>` as the external invoice (D883).
@@ -108,6 +109,8 @@ it("each generated company matches its samples' hand-calculated results", async 
   const candidate = await call("POST", "/api/v1/ma/allocation", ma3AllocationRequest("TB03"));
   await postDraft(call, "TB03", candidate);
   expect(segmentAmounts(await call("GET", segmentsUrl("TB03")))).toEqual(ma3.expected.after);
+
+  await expectCycleResults(call, "TB04", fa37);
 }, 60_000);
 
 it("names the second company when its posting fails, keeps the first whole and stops", async () => {

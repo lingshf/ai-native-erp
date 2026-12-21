@@ -4,6 +4,7 @@ import { textbookCompanyName } from "@erp/core/application";
 import {
   fa1ServiceCycle as fa1,
   fa2Merchandising as fa2,
+  fa37EmployeeCompensation as fa37,
   ma3Allocation as ma3,
 } from "@erp/core/textbook";
 import type { Body, Call } from "./textbook-http.ts";
@@ -15,11 +16,12 @@ const named = (company: { name: string }) => `${textbookCompanyName}：${company
 export const fa1HostSamples = ["FA-1", "FA-3", "MA-4", "FA-4"];
 /** The samples the FA-2 company hosts: FA-5 reads its January statements (FAMA-14, D922). */
 export const fa2HostSamples = ["FA-2", "FA-5"];
-/** The three companies one click creates from `TB<first>`, as the D880 table lists them. */
+/** The companies one click creates from `TB<first>`, as the D880 table lists them (FA-37 adds the fourth, D1304). */
 export const generatedFrom = (first: number) => [
   { code: tb(first), name: named(fa1.company), sandbox: true, samples: fa1HostSamples },
   { code: tb(first + 1), name: named(fa2.company), sandbox: true, samples: fa2HostSamples },
   { code: tb(first + 2), name: named(ma3.company), sandbox: true, samples: ["MA-3"] },
+  { code: tb(first + 3), name: named(fa37.company), sandbox: true, samples: ["FA-37"] },
 ];
 
 /** The catalogue's hosts for those companies: highest code first. */

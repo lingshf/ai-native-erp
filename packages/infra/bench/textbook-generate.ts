@@ -1,7 +1,7 @@
 // FAMA-02b (D842), FAMA-09 (D880): one-click teaching-sample generation at the PG-05 public
 // boundary (loopback HTTP, full body read and client contract parse), 4 warmups + 24 samples:
-// each `POST /api/v1/demo/textbook` creates the next three sandbox companies (FA-1, FA-2, MA-3)
-// with every sample posted; p95 ≤ 5,000 ms. Then `GET /api/v1/demo/textbook` with 200 sandbox
+// each `POST /api/v1/demo/textbook` creates the next four sandbox companies (FA-1, FA-2, MA-3,
+// FA-37; D1304) with every sample posted; p95 ≤ 5,000 ms. Then `GET /api/v1/demo/textbook` with 200 sandbox
 // hosts (the generated ones plus empty `TBnn` sandboxes), 4 warmups + 24 samples, p95 ≤ 200 ms.
 // Both budgets are recorded (FAMA-09), not a CI gate. No model call.
 //   node packages/infra/bench/textbook-generate.ts OUTPUT.json
@@ -20,6 +20,8 @@ import { SqliteExecutor } from "../src/workers/executor.ts";
 const warmups = 4;
 const samples = 24;
 const hostCount = 200;
+/** Companies one click creates (FA-37 added the fourth, D1304). */
+const perClick = 4;
 const path = "/api/v1/demo/textbook";
 type Services = ReturnType<SqliteExecutor["services"]>;
 
@@ -49,12 +51,14 @@ async function request(base: string, body?: unknown) {
   return JSON.parse(text) as unknown;
 }
 
-/** One click: the three new codes must follow the previous click's. */
+/** One click: the `perClick` new codes must follow the previous click's. */
 async function generate(base: string, iteration: number) {
   const parsed = textbookGeneratedSchema.safeParse(await request(base, {}));
   if (!parsed.success) throw new Error("Invalid generate benchmark response contract");
   const codes = parsed.data.companies.map(({ company }) => company.code).join();
-  const expected = [1, 2, 3].map((index) => tb(iteration * 3 + index)).join();
+  const expected = Array.from({ length: perClick }, (_, index) =>
+    tb(iteration * perClick + index + 1),
+  ).join();
   if (codes !== expected) throw new Error(`Textbook benchmark created ${codes}, not ${expected}`);
 }
 
@@ -85,7 +89,7 @@ export async function textbookGenerateBenchmark() {
     api = await createApi({ environment: { ERP_PORT: "0" }, allowPortZero: true, ...services });
     const base = await api.listen();
     const post = await sample((iteration) => generate(base, iteration), 5_000);
-    await topUpHosts(services, (warmups + samples) * 3);
+    await topUpHosts(services, (warmups + samples) * perClick);
     const catalogue = await sample(() => readCatalogue(base), 200);
     return {
       kind: "loopback-http",
@@ -94,9 +98,9 @@ export async function textbookGenerateBenchmark() {
       release: release(),
       cpu: cpus()[0]?.model,
       readWorkers: executor.readers,
-      generate: { route: `POST ${path}`, companies: 3, ...post },
+      generate: { route: `POST ${path}`, companies: perClick, ...post },
       catalogue: { route: `GET ${path}`, hosts: hostCount, ...catalogue },
-      note: "Fresh migrated database. Hot loopback HTTP timed from request through full body read and client contract parse (PG-05). Each POST creates three sandbox companies and posts every teaching sample through the production writer worker; the GET then lists 200 sandbox hosts (84 generated, 116 empty). Budgets are recorded, not enforced in CI.",
+      note: "Fresh migrated database. Hot loopback HTTP timed from request through full body read and client contract parse (PG-05). Each POST creates four sandbox companies and posts every teaching sample through the production writer worker; the GET then lists 200 sandbox hosts (112 generated, 88 empty). Budgets are recorded, not enforced in CI.",
     };
   } finally {
     try {

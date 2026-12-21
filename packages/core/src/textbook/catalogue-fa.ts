@@ -38,6 +38,7 @@ import { fa33HeldForSale as fa33 } from "./fa33-held-for-sale.ts";
 import { fa34SubsequentEvents as fa34 } from "./fa34-subsequent-events.ts";
 import { fa35ErrorCorrection as fa35 } from "./fa35-error-correction.ts";
 import { fa36AccountingPolicyChange as fa36 } from "./fa36-accounting-policy-change.ts";
+import { fa37EmployeeCompensation as fa37 } from "./fa37-employee-compensation.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
 import { fa11Figures } from "./figures-fa11.ts";
@@ -251,5 +252,14 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/accounting-policy-change",
     figures: fa36Figures(fa36),
+  },
+  {
+    ...about(fa37),
+    month: fa37.company.month,
+    kind: "ledger",
+    route: "/journals",
+    host: "FA-37",
+    steps: summaries(fa37.steps),
+    figures: fa1Figures(fa37),
   },
 ];

@@ -10,8 +10,8 @@ import { httpError, withErrorParams } from "./errors.ts";
 
 /**
  * FAMA-02b (D842), FAMA-09 (D880): `GET /api/v1/demo/textbook` lists the teaching samples and the
- * sandbox companies hosting them; `POST` creates three sandbox companies `TBnn` (FA-1, FA-2, MA-3)
- * in turn, each posted through the normal services. When posting fails after a company was
+ * sandbox companies hosting them; `POST` creates four sandbox companies `TBnn` (FA-1, FA-2, MA-3,
+ * FA-37; D1304) in turn, each posted through the normal services. When posting fails after a company was
  * committed, the error names it (`params.incompleteCompany`, D856 ⑪) and the companies already
  * complete (`params.completedCompanies`, comma-separated, possibly empty; D885); they are kept.
  */
