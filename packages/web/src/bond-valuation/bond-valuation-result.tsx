@@ -34,7 +34,7 @@ function ValuationTable({
 }: Omit<Shown, "result"> & { amounts: Record<Row, string> }) {
   return (
     <div className="card grid-wrap scroll-hint">
-      <table className="grid bv-table" aria-label={t("bv.valuation")}>
+      <table className="grid bv-table" aria-label={t("bv.valuationTable")}>
         <thead>
           <tr>
             <th scope="col">{t("bv.item")}</th>
@@ -78,7 +78,7 @@ export function BondValuationResult({ input, ...shown }: Shown & { input: BondVa
   );
   return (
     <div className="bv-results-body">
-      <h4>{t("bv.valuation")}</h4>
+      <h4>{t("bv.valuationTable")}</h4>
       <ValuationTable amounts={{ ...result, price }} language={language} t={t} />
       {sentences.map((sentence) => (
         <p key={sentence} className="bv-claim">

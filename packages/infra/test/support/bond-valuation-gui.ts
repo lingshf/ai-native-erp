@@ -28,7 +28,7 @@ export const field = (page: Page, name: Ma30Field) => page.locator(`#bv-${name}`
 export const opener = (page: Page, language: Language) =>
   button(page, bvTexts[language]["bv.explain"]);
 export const valuationTable = (page: Page, language: Language) =>
-  page.getByRole("table", { name: bvTexts[language]["bv.valuation"], exact: true });
+  page.getByRole("table", { name: bvTexts[language]["bv.valuationTable"], exact: true });
 
 /** Types the five inputs in Tab order. */
 export async function fillMa30(page: Page, inputs: BondValuationSampleInputs) {

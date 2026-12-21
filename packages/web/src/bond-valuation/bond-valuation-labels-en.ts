@@ -35,7 +35,7 @@ export const bondValuationEn = {
   "bv.issue.invalid": "Enter a number with at most 2 decimal places and 20 characters.",
   "bv.issue.years": "Enter a whole number of years.",
   "bv.issue.range": "Must be between {min} and {max}.",
-  "bv.valuation": "Bond valuation",
+  "bv.valuationTable": "Valuation details",
   "bv.item": "Item",
   "bv.amount": "Amount",
   "bv.signNote": "Negative: the value is below the price.",

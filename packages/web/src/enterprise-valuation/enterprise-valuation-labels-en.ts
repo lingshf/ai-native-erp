@@ -42,7 +42,7 @@ export const enterpriseValuationEn = {
   "ev.issue.range": "Must be between {min} and {max}.",
   "ev.rule.growth_not_below_wacc":
     "The growth rate is not below the cost of capital, so the perpetual-growth model does not apply",
-  "ev.valuation": "Enterprise valuation",
+  "ev.valuationTable": "Valuation details",
   "ev.item": "Item",
   "ev.amount": "Amount",
   "ev.signNote": "Negative amounts carry a minus sign.",
