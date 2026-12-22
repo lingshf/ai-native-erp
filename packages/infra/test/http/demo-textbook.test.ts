@@ -72,7 +72,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 MA-33 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-38 MA-34 MA-35 FA-39 MA-36 MA-37 FA-40 FA-37";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 MA-33 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-38 MA-34 MA-35 FA-39 MA-36 MA-37 FA-40 MA-38 FA-37";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -176,6 +176,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-36", "/management/sustainable-growth"],
       ["MA-37", "/management/short-term-financing"],
       ["FA-40", "/fair-value-measurement"],
+      ["MA-38", "/management/portfolio-risk"],
     ];
     // FA-37 (D1304), a ledger sample, follows the calculators.
     const first = -tail.length - 1;
@@ -191,7 +192,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(77);
+    expect(catalogue.samples).toHaveLength(78);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -259,6 +260,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA", "企业价值评估", ["MA-32"]],
       ["MA", "长期筹资", ["MA-34"]],
       ["MA", "期权价值评估", ["MA-35"]],
+      ["MA", "价值评估基础", ["MA-38"]],
     ]);
     const grouped = groups.flatMap(({ samples }) => samples.map(({ id }) => id));
     expect([...grouped].sort()).toEqual(textbookCatalogue.map(({ id }) => id).sort());
@@ -270,7 +272,7 @@ describe("/api/v1/demo/textbook", () => {
       ]),
     ).toEqual([
       ["FA", 40, 29],
-      ["MA", 37, 20],
+      ["MA", 38, 21],
     ]);
   }, 30_000);
 
@@ -496,6 +498,7 @@ describe("/api/v1/demo/textbook", () => {
     ["MA-36", "/management/sustainable-growth", "/management/sustainable", "FAMA-80"],
     ["MA-37", "/management/short-term-financing", "/management/short", "FAMA-81"],
     ["FA-40", "/fair-value-measurement", "/fair", "FAMA-82"],
+    ["MA-38", "/management/portfolio-risk", "/management/portfolio", "FAMA-83"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>

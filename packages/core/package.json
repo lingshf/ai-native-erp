@@ -210,6 +210,9 @@
     "./contracts/fair-value-measurement": "./src/contracts/fair-value-measurement.ts",
     "./contracts/fair-value-measurement-claims": "./src/contracts/fair-value-measurement-claims.ts",
     "./contracts/fair-value-measurement-schema": "./src/contracts/fair-value-measurement-schema.ts",
+    "./contracts/portfolio-risk": "./src/contracts/portfolio-risk.ts",
+    "./contracts/portfolio-risk-claims": "./src/contracts/portfolio-risk-claims.ts",
+    "./contracts/portfolio-risk-schema": "./src/contracts/portfolio-risk-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

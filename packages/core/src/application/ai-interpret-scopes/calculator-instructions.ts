@@ -60,6 +60,7 @@ import { businessCombinationInstructions } from "./business-combination.ts";
 import { sustainableGrowthInstructions } from "./sustainable-growth.ts";
 import { shortTermFinancingInstructions } from "./short-term-financing.ts";
 import { fairValueMeasurementInstructions } from "./fair-value-measurement.ts";
+import { portfolioRiskInstructions } from "./portfolio-risk.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -133,5 +134,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     sustainableGrowth: joined(sustainableGrowthInstructions),
     shortTermFinancing: joined(shortTermFinancingInstructions),
     fairValueMeasurement: joined(fairValueMeasurementInstructions),
+    portfolioRisk: joined(portfolioRiskInstructions),
   };
 }

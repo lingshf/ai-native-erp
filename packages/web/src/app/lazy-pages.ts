@@ -183,6 +183,7 @@ export const BusinessCombination = lazy(
   () => import("../business-combination/BusinessCombination.tsx"),
 );
 export const SustainableGrowth = lazy(() => import("../sustainable-growth/SustainableGrowth.tsx"));
+export const PortfolioRisk = lazy(() => import("../portfolio-risk/PortfolioRisk.tsx"));
 export const ShortTermFinancing = lazy(
   () => import("../short-term-financing/ShortTermFinancing.tsx"),
 );

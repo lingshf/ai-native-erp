@@ -542,6 +542,19 @@ export {
 } from "./ma37-short-term-financing.ts";
 export { ma37Contrasts } from "./ma37-short-term-financing-contrasts.ts";
 export { ma37Figures } from "./figures-ma37.ts";
+export type * from "./portfolio-risk-types.ts";
+export {
+  type Ma38Change,
+  type Ma38Figures,
+  ma38Contrast,
+  ma38Expectation,
+  ma38FieldErrors,
+  ma38Inputs,
+  ma38PortfolioRisk,
+  withMa38,
+} from "./ma38-portfolio-risk.ts";
+export { ma38Contrasts } from "./ma38-portfolio-risk-contrasts.ts";
+export { ma38Figures } from "./figures-ma38.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

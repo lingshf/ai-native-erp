@@ -434,6 +434,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("fairValueMeasurement"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-83 (D1322): MA-38's six portfolio inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("portfolioRisk"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

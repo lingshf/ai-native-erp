@@ -409,6 +409,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-83 (D1322): appended after sustainable-growth.
+  [
+    "/management/portfolio-risk",
+    "/management/portfolio-risk",
+    "../src/portfolio-risk/PortfolioRisk.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-71 (D1285): appended after funding-need-forecast.
   [
     "/management/bond-valuation",
@@ -931,6 +939,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.sustainableGrowth",
     "/management/sustainable-growth",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.portfolioRisk",
+    "/management/portfolio-risk",
     false,
   ],
   [
