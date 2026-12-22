@@ -124,7 +124,7 @@ const MA34_ANSWER = "演示解读：净租赁优势 53382.00 元，税后租金�
 const MA35_ANSWER = "演示解读：上行股价 75.00、下行股价 48.00，看涨期权价值 6.45，看跌期权价值 6.65。 Demo template: up price 75.00, down price 48.00, call 6.45, put 6.65.";
 const MA36_ANSWER = "演示解读：权益净利率 20.00%，可持续增长率 8.70%。 Demo template: return on equity 20.00%, sustainable growth 8.70%.";
 const FA39_ANSWER = "演示解读：合并成本 9000000.00，份额 8000000.00，少数股东权益 2000000.00，商誉 1000000.00。 Demo template: cost 9000000.00, share 8000000.00, non-controlling interest 2000000.00, goodwill 1000000.00.";
-const MA37_ANSWER = "演示解读：放弃折扣成本 36.73%，短期借款实际利率 15.00%。 Demo template: cost of giving up the discount 36.73%, effective loan rate 15.00%.";
+const MA37_ANSWER = "演示解读：放弃折扣成本 36.73%，短期借款实际利率 15.00%。 Demo template: cost of forgoing the discount 36.73%, effective loan rate 15.00%.";
 const FA38_ANSWER = "演示解读：租赁投资净额 436181.54 元，未实现融资收益 83818.46 元，租赁收款额现值 421236.38 元。 Demo template: net investment 436181.54, unearned finance income 83818.46, present value 421236.38.";
 const MA31_ANSWER = "演示解读：下一年股利 2.10 元，每股价值 42.00 元，高于市场价格 2.00 元，值得购买。 Demo template: next dividend 2.10, share value 42.00, 2.00 above the price, worth buying.";
 const MA29_ANSWER = "演示解读：销售增加 2,000,000.00 元，追加资金需要量 800,000.00，留存收益增加 360,000.00，外部融资需求 340,000.00。 Demo template: the additional funding need is 800,000.00, retained earnings add 360,000.00, external financing is 340,000.00.";
@@ -477,11 +477,11 @@ class Loc {
       if (/#\/management\/enterprise-valuation/u.test(hash)) return MA32_ANSWER;
       if (/#\/management\/product-pricing/u.test(hash)) return MA33_ANSWER;
       if (/#\/lessor-lease/u.test(hash)) return FA38_ANSWER;
-  if (/#\/management\/lease-or-buy/u.test(hash)) return MA34_ANSWER;
-  if (/#\/management\/option-valuation/u.test(hash)) return MA35_ANSWER;
-  if (/#\/management\/sustainable-growth/u.test(hash)) return MA36_ANSWER;
-  if (/#\/business-combination/u.test(hash)) return FA39_ANSWER;
-  if (/#\/management\/short-term-financing/u.test(hash)) return MA37_ANSWER;
+      if (/#\/management\/lease-or-buy/u.test(hash)) return MA34_ANSWER;
+      if (/#\/management\/option-valuation/u.test(hash)) return MA35_ANSWER;
+      if (/#\/management\/sustainable-growth/u.test(hash)) return MA36_ANSWER;
+      if (/#\/business-combination/u.test(hash)) return FA39_ANSWER;
+      if (/#\/management\/short-term-financing/u.test(hash)) return MA37_ANSWER;
       if (/#\/bank-statements/u.test(hash)) return BANK_ANSWER;
     }
     if (/css\(\.cf-claims\)/u.test(d)) {
