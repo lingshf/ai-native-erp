@@ -52,7 +52,7 @@ function run(extra = {}) {
   return { result, dir };
 }
 
-test("walks all 169 scenes in both languages and records every shot", () => {
+test("walks all 182 scenes in both languages and records every shot", () => {
   const { result, dir } = run();
   try {
     assert.equal(result.status, 0, result.stderr + result.stdout);
