@@ -1,0 +1,59 @@
+== 样例 MA-38（A 10%/12%，B 18%/20%，各投一半，相关系数 0.20）==
+样例: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 50.00% ρ 0.20 | B 50.00% Rp 14.00% σp 12.65% σ̄ 16.00% -> belowWeightedAverage
+  Vp = 160（%²），σp = √160 = 12.65 （两位）
+== 对照用例 ==
+a  ρ 1.00: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 50.00% ρ 1.00 | B 50.00% Rp 14.00% σp 16.00% σ̄ 16.00% -> noReduction
+b  ρ −1.00: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 50.00% ρ -1.00 | B 50.00% Rp 14.00% σp 4.00% σ̄ 16.00% -> belowLowerAsset
+c  ρ 0: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 50.00% ρ 0.00 | B 50.00% Rp 14.00% σp 11.66% σ̄ 16.00% -> belowLowerAsset
+d  w 100（只投 A）: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 100.00% ρ 0.20 | B 0.00% Rp 10.00% σp 12.00% σ̄ 12.00% -> noReduction
+e  w 0（只投 B）: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 0.00% ρ 0.20 | B 100.00% Rp 18.00% σp 20.00% σ̄ 20.00% -> noReduction
+g  σA 0（A 无风险）: RA 10.00% sA 0.00% RB 18.00% sB 20.00% w 50.00% ρ 0.20 | B 50.00% Rp 14.00% σp 10.00% σ̄ 10.00% -> noReduction
+f  w 1，ρ 0.99（显示 σp = σ̄，精确 σp 更低）: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 1.00% ρ 0.99 | B 99.00% Rp 17.92% σp 19.92% σ̄ 19.92% -> belowWeightedAverage
+f' w 56，ρ 0.18（显示 σp = σA，精确 σp 更低）: RA 10.00% sA 12.00% RB 18.00% sB 20.00% w 56.00% ρ 0.18 | B 44.00% Rp 13.52% σp 12.00% σ̄ 15.52% -> belowLowerAsset
+  f 精确：σp² × 10^10 = 39675888000000000；σ̄² × 10^10 = 39680640000000000；min(σA, σB)² × 10^10 = 14400000000000000
+  f' 精确：σp² × 10^10 = 14388736000000000；σ̄² × 10^10 = 24087040000000000；min(σA, σB)² × 10^10 = 14400000000000000
+== 宽度 ==
+w1 全部 100%，ρ 1.00: RA 100.00% sA 100.00% RB 100.00% sB 100.00% w 50.00% ρ 1.00 | B 50.00% Rp 100.00% σp 100.00% σ̄ 100.00% -> noReduction
+w2 σ 都是 100%，ρ −1.00，各一半（σp 降到 0）: RA 100.00% sA 100.00% RB 100.00% sB 100.00% w 50.00% ρ -1.00 | B 50.00% Rp 100.00% σp 0.00% σ̄ 100.00% -> belowLowerAsset
+  值列最宽 6 字符（100.00）；相关系数最宽 5 字符（-1.00）
+  整数比较最大值 1000000000000000000 > 2^53 = 9007199254740992 → 必须用 bigint
+== 随机段（种子 83，20,000 组）==
+  diversification=noReduction: 5386
+  diversification=belowLowerAsset: 3818
+  diversification=belowWeightedAverage: 10796
+  Vp < 0、σp 显示大于 σ̄ 显示或宽于 6 字符（应为 0）: 0
+  随机段整数比较最大值 1000000000000000000 （> 2^53: True ）
+== D990 结构上界 ==
+  zh: 425（最宽格 choice=belowWeightedAverage）
+  zh + 原理: 574（最宽格 choice=belowWeightedAverage）
+  en: 704（最宽格 choice=belowWeightedAverage）
+  en + 原理: 1135（最宽格 choice=belowWeightedAverage）
+  余量: 65
+  NEVER 清单在 3 个取值 × 中英全文中 0 处
+== 样例 回答（zh + 原理，545 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。证券 A 预期报酬率 10.00%、标准差 12.00%，证券 B 预期报酬率 18.00%、标准差 20.00%，投资于 A 的比例 50.00%，相关系数 0.20。组合预期报酬率 = 50.00% × 10.00% + 50.00% × 18.00% = 14.00%；组合标准差 = √（50.00%² × 12.00%² + 50.00%² × 20.00%² + 2 × 50.00% × 50.00% × 0.20 × 12.00% × 20.00%）= 12.65%；加权平均标准差 = 50.00% × 12.00% + 50.00% × 20.00% = 16.00%。组合标准差 12.65% 低于加权平均标准差 16.00%，但不低于两种证券中较低的标准差 12.00%，按本页口径组合分散了一部分风险。
+
+管理会计原理：组合的预期报酬率是两种证券预期报酬率按投资比例的加权平均。两种证券都有风险、各投一部分时，组合标准差只在相关系数为 1 时等于两种证券标准差的加权平均，相关系数小于 1 时低于加权平均。相关系数越小，组合标准差越低；相关系数为 −1 时组合标准差可以降到 0。本页只计算，不记账。
+== 样例 回答（en + 原理，1106 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. A: expected return 10.00%, standard deviation 12.00%; B: expected return 18.00%, standard deviation 20.00%; share in A 50.00%, correlation 0.20. Portfolio return = 50.00% × 10.00% + 50.00% × 18.00% = 14.00%; portfolio standard deviation = √(50.00%² × 12.00%² + 50.00%² × 20.00%² + 2 × 50.00% × 50.00% × 0.20 × 12.00% × 20.00%) = 12.65%; weighted average standard deviation = 50.00% × 12.00% + 50.00% × 20.00% = 16.00%. The 12.65% portfolio standard deviation is below the 16.00% weighted average but not below 12.00%, the lower of the two, so on this page's basis it spreads part of the risk.
+
+Management accounting principles: The portfolio's expected return is the average of the two, weighted by the shares invested. When both securities are risky and both are held, its standard deviation equals the weighted average of the two only when the correlation is 1, and is lower when the correlation is below 1. The lower the correlation, the lower the portfolio standard deviation; at −1 it can fall to 0. Nothing is posted.
+== a 回答（zh + 原理，522 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。证券 A 预期报酬率 10.00%、标准差 12.00%，证券 B 预期报酬率 18.00%、标准差 20.00%，投资于 A 的比例 50.00%，相关系数 1.00。组合预期报酬率 = 50.00% × 10.00% + 50.00% × 18.00% = 14.00%；组合标准差 = √（50.00%² × 12.00%² + 50.00%² × 20.00%² + 2 × 50.00% × 50.00% × 1.00 × 12.00% × 20.00%）= 16.00%；加权平均标准差 = 50.00% × 12.00% + 50.00% × 20.00% = 16.00%。组合标准差 16.00% 等于加权平均标准差 16.00%，按本页口径这一组合没有分散风险。
+
+管理会计原理：组合的预期报酬率是两种证券预期报酬率按投资比例的加权平均。两种证券都有风险、各投一部分时，组合标准差只在相关系数为 1 时等于两种证券标准差的加权平均，相关系数小于 1 时低于加权平均。相关系数越小，组合标准差越低；相关系数为 −1 时组合标准差可以降到 0。本页只计算，不记账。
+== a 回答（en + 原理，1063 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. A: expected return 10.00%, standard deviation 12.00%; B: expected return 18.00%, standard deviation 20.00%; share in A 50.00%, correlation 1.00. Portfolio return = 50.00% × 10.00% + 50.00% × 18.00% = 14.00%; portfolio standard deviation = √(50.00%² × 12.00%² + 50.00%² × 20.00%² + 2 × 50.00% × 50.00% × 1.00 × 12.00% × 20.00%) = 16.00%; weighted average standard deviation = 50.00% × 12.00% + 50.00% × 20.00% = 16.00%. The 16.00% portfolio standard deviation equals the 16.00% weighted average, so on this page's basis the portfolio spreads no risk.
+
+Management accounting principles: The portfolio's expected return is the average of the two, weighted by the shares invested. When both securities are risky and both are held, its standard deviation equals the weighted average of the two only when the correlation is 1, and is lower when the correlation is below 1. The lower the correlation, the lower the portfolio standard deviation; at −1 it can fall to 0. Nothing is posted.
+== b 回答（zh + 原理，533 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。证券 A 预期报酬率 10.00%、标准差 12.00%，证券 B 预期报酬率 18.00%、标准差 20.00%，投资于 A 的比例 50.00%，相关系数 -1.00。组合预期报酬率 = 50.00% × 10.00% + 50.00% × 18.00% = 14.00%；组合标准差 = √（50.00%² × 12.00%² + 50.00%² × 20.00%² + 2 × 50.00% × 50.00% × -1.00 × 12.00% × 20.00%）= 4.00%；加权平均标准差 = 50.00% × 12.00% + 50.00% × 20.00% = 16.00%。组合标准差 4.00% 低于两种证券中较低的标准差 12.00%，按本页口径组合的波动比单独持有任一种证券都小。
+
+管理会计原理：组合的预期报酬率是两种证券预期报酬率按投资比例的加权平均。两种证券都有风险、各投一部分时，组合标准差只在相关系数为 1 时等于两种证券标准差的加权平均，相关系数小于 1 时低于加权平均。相关系数越小，组合标准差越低；相关系数为 −1 时组合标准差可以降到 0。本页只计算，不记账。
+== b 回答（en + 原理，1090 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. A: expected return 10.00%, standard deviation 12.00%; B: expected return 18.00%, standard deviation 20.00%; share in A 50.00%, correlation -1.00. Portfolio return = 50.00% × 10.00% + 50.00% × 18.00% = 14.00%; portfolio standard deviation = √(50.00%² × 12.00%² + 50.00%² × 20.00%² + 2 × 50.00% × 50.00% × -1.00 × 12.00% × 20.00%) = 4.00%; weighted average standard deviation = 50.00% × 12.00% + 50.00% × 20.00% = 16.00%. The 4.00% portfolio standard deviation is below 12.00%, the lower of the two securities', so on this page's basis it varies less than either security alone.
+
+Management accounting principles: The portfolio's expected return is the average of the two, weighted by the shares invested. When both securities are risky and both are held, its standard deviation equals the weighted average of the two only when the correlation is 1, and is lower when the correlation is below 1. The lower the correlation, the lower the portfolio standard deviation; at −1 it can fall to 0. Nothing is posted.
+== 图标路径 ==
+  M3 9c3-4 6-4 9 0s6 4 9 0M3 9c3 4 6 4 9 0s6-4 9 0M3 19h18 56 字符
+ALL MATCH
