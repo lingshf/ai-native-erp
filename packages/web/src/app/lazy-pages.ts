@@ -183,6 +183,9 @@ export const BusinessCombination = lazy(
   () => import("../business-combination/BusinessCombination.tsx"),
 );
 export const SustainableGrowth = lazy(() => import("../sustainable-growth/SustainableGrowth.tsx"));
+export const ShortTermFinancing = lazy(
+  () => import("../short-term-financing/ShortTermFinancing.tsx"),
+);
 export const SubsequentEvents = lazy(() => import("../subsequent-events/SubsequentEvents.tsx"));
 export const ErrorCorrection = lazy(() => import("../error-correction/ErrorCorrection.tsx"));
 export const AccountingPolicyChange = lazy(

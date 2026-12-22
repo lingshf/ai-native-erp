@@ -207,6 +207,9 @@ const domainContracts = [
   "sustainable-growth",
   "sustainable-growth-claims",
   "sustainable-growth-schema",
+  "short-term-financing",
+  "short-term-financing-claims",
+  "short-term-financing-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

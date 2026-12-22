@@ -361,6 +361,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-81 (D1319): appended after optimal-cash-balance.
+  [
+    "/management/short-term-financing",
+    "/management/short-term-financing",
+    "../src/short-term-financing/ShortTermFinancing.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-65 (D1258): appended after optimal-cash-balance.
   [
     "/management/financial-leverage",
@@ -873,6 +881,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.optimalCashBalance",
     "/management/optimal-cash-balance",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.shortTermFinancing",
+    "/management/short-term-financing",
     false,
   ],
   [

@@ -126,6 +126,7 @@ import { leaseOrBuyScope } from "./lease-or-buy.ts";
 import { optionValuationScope } from "./option-valuation.ts";
 import { businessCombinationScope } from "./business-combination.ts";
 import { sustainableGrowthScope } from "./sustainable-growth.ts";
+import { shortTermFinancingScope } from "./short-term-financing.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -343,4 +344,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   optionValuation: optionValuationScope,
   businessCombination: businessCombinationScope,
   sustainableGrowth: sustainableGrowthScope,
+  shortTermFinancing: shortTermFinancingScope,
 };
