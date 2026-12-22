@@ -674,4 +674,18 @@ export {
 } from "./fa39-business-combination.ts";
 export { fa39Contrasts } from "./fa39-business-combination-contrasts.ts";
 export { fa39Figures } from "./figures-fa39.ts";
+export type * from "./fair-value-measurement-types.ts";
+export {
+  type Fa40Amounts,
+  type Fa40Change,
+  fa40Contrast,
+  fa40Expectation,
+  fa40FairValueMeasurement,
+  fa40FieldErrors,
+  fa40Inputs,
+  fa40RuleBreaks,
+  withFa40,
+} from "./fa40-fair-value-measurement.ts";
+export { fa40Contrasts } from "./fa40-fair-value-measurement-contrasts.ts";
+export { fa40Figures } from "./figures-fa40.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

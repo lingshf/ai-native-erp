@@ -47,6 +47,7 @@ export { walkFa35 } from "./textbook-walkthrough-fa35.ts";
 export { walkFa36 } from "./textbook-walkthrough-fa36.ts";
 export { walkFa38 } from "./textbook-walkthrough-fa38.ts";
 export { walkFa39 } from "./textbook-walkthrough-fa39.ts";
+export { walkFa40 } from "./textbook-walkthrough-fa40.ts";
 export { walkMa18 } from "./textbook-walkthrough-ma18.ts";
 export { walkMa19 } from "./textbook-walkthrough-ma19.ts";
 export { walkMa20 } from "./textbook-walkthrough-ma20.ts";

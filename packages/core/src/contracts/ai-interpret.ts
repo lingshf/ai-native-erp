@@ -429,6 +429,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("shortTermFinancing"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-82 (D1321): FA-40's seven fair value inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("fairValueMeasurement"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

@@ -139,7 +139,9 @@ export type TextbookRoute =
   // FAMA-78 (D1312): MA-35 opens the option valuation group; appended after MA-34.
   | "/management/option-valuation"
   // FAMA-79 (D1315): FA-39 opens the business combination group.
-  | "/business-combination";
+  | "/business-combination"
+  // FAMA-82 (D1321): FA-40 opens the fair value measurement group.
+  | "/fair-value-measurement";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -239,6 +241,7 @@ const order = [
   "FA-39",
   "MA-36",
   "MA-37",
+  "FA-40",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

@@ -210,6 +210,9 @@ const domainContracts = [
   "short-term-financing",
   "short-term-financing-claims",
   "short-term-financing-schema",
+  "fair-value-measurement",
+  "fair-value-measurement-claims",
+  "fair-value-measurement-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

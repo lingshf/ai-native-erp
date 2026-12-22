@@ -1222,5 +1222,20 @@
   "packages/web/test/short-term-financing-races.test.tsx": 2180,
   "packages/web/test/short-term-financing-state.test.tsx": 3813,
   "packages/web/test/short-term-financing-claim-list.test.tsx": 1400,
-  "packages/web/test/short-term-financing-state-paths.test.tsx": 1700
+  "packages/web/test/short-term-financing-state-paths.test.tsx": 1700,
+  "packages/core/test/application/fair-value-measurement.test.ts": 9,
+  "packages/core/test/application/fair-value-measurement-fields.test.ts": 5,
+  "packages/core/test/application/fair-value-measurement-interpret.test.ts": 12,
+  "packages/core/test/application/fair-value-measurement-properties.test.ts": 1361,
+  "packages/infra/test/demo-ai-fair-value-measurement.test.ts": 42,
+  "packages/infra/test/http/ai-interpret-fa-s80-fair-value-measurement.test.ts": 3288,
+  "packages/infra/test/scenarios/textbook/fa40-fair-value-measurement.test.ts": 196,
+  "packages/infra/test/http/textbook-sample-fa40-gui.slow.test.ts": 8142,
+  "packages/web/test/fair-value-measurement.test.tsx": 3405,
+  "packages/web/test/fair-value-measurement-fields.test.tsx": 2358,
+  "packages/web/test/fair-value-measurement-claims.test.tsx": 4255,
+  "packages/web/test/fair-value-measurement-loading.test.tsx": 2443,
+  "packages/web/test/fair-value-measurement-races.test.tsx": 4329,
+  "packages/web/test/fair-value-measurement-state.test.tsx": 3377,
+  "packages/web/test/fair-value-measurement-state-paths.test.tsx": 1700
 }

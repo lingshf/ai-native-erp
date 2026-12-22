@@ -143,4 +143,5 @@ export type AiInterpretScope =
   | { readonly kind: "optionValuation"; readonly input: unknown }
   | { readonly kind: "businessCombination"; readonly input: unknown }
   | { readonly kind: "sustainableGrowth"; readonly input: unknown }
-  | { readonly kind: "shortTermFinancing"; readonly input: unknown };
+  | { readonly kind: "shortTermFinancing"; readonly input: unknown }
+  | { readonly kind: "fairValueMeasurement"; readonly input: unknown };

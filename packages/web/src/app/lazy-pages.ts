@@ -186,6 +186,9 @@ export const SustainableGrowth = lazy(() => import("../sustainable-growth/Sustai
 export const ShortTermFinancing = lazy(
   () => import("../short-term-financing/ShortTermFinancing.tsx"),
 );
+export const FairValueMeasurement = lazy(
+  () => import("../fair-value-measurement/FairValueMeasurement.tsx"),
+);
 export const SubsequentEvents = lazy(() => import("../subsequent-events/SubsequentEvents.tsx"));
 export const ErrorCorrection = lazy(() => import("../error-correction/ErrorCorrection.tsx"));
 export const AccountingPolicyChange = lazy(

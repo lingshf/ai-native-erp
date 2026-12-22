@@ -90,6 +90,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/debt-investment" },
           { to: "/fvoci-debt" },
           { to: "/fair-value-investment" },
+          { to: "/fair-value-measurement" },
           { to: "/expected-credit-loss" },
           { to: "/bond-payable" },
           { to: "/equity-method" },

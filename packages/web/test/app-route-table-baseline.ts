@@ -159,6 +159,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-82 (D1321): appended after fair-value-investment.
+  [
+    "/fair-value-measurement",
+    "/fair-value-measurement",
+    "../src/fair-value-measurement/FairValueMeasurement.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-36 (D1070): appended after fair-value-investment.
   [
     "/expected-credit-loss",
@@ -697,6 +705,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.instruments",
     "shell.fairValueInvestment",
     "/fair-value-investment",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.fairValueMeasurement",
+    "/fair-value-measurement",
     false,
   ],
   [

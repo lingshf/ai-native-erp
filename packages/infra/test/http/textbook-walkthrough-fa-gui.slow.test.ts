@@ -23,6 +23,8 @@
 // FAMA-75 (D1134): the fifth case took 56,981 ms in Full run 50822258647 before FA-38, which would
 // take it past 60 s, so it splits at FA-30 / FA-31 into a sixth case ending with FA-38 and FA-2.
 // FAMA-79 (D1315): FA-39 follows FA-38, before FA-2.
+// FAMA-82 (D1321): FA-40 follows FA-39, before FA-2. With it the sixth case ran about 90 s
+// locally, so it splits at FA-36 / FA-38 into a seventh case: FA-38, FA-39, FA-40 and FA-2.
 import type { Page } from "playwright";
 import { test } from "vitest";
 import { runCase, type T } from "../support/business-events-gui.ts";
@@ -136,8 +138,8 @@ walkthroughCase(
 
 walkthroughCase(
   "walkthrough-fa-6",
-  "FA-31, FA-32, FA-33, FA-34, FA-35, FA-36, FA-38, FA-39, FA-2",
-  async (page, t, writes) => {
+  "FA-31, FA-32, FA-33, FA-34, FA-35, FA-36",
+  async (page, _t, writes) => {
     const { address, hosts } = suite;
     const onFa2Host = { address, host: hosts["FA-2"] };
     await samples.walkFa31(page, writes, onFa2Host);
@@ -147,8 +149,15 @@ walkthroughCase(
     await samples.walkFa34(page, writes, onFa2Host);
     await samples.walkFa35(page, writes, onFa2Host);
     await samples.walkFa36(page, writes, onFa2Host);
-    await samples.walkFa38(page, writes, onFa2Host);
-    await samples.walkFa39(page, writes, onFa2Host);
-    await fillFa2(page, t, writes, hosts["FA-2"]);
   },
 );
+
+walkthroughCase("walkthrough-fa-7", "FA-38, FA-39, FA-40, FA-2", async (page, t, writes) => {
+  const { address, hosts } = suite;
+  const onFa2Host = { address, host: hosts["FA-2"] };
+  await samples.walkFa38(page, writes, onFa2Host);
+  await expectTheme(page, "red");
+  await samples.walkFa39(page, writes, onFa2Host);
+  await samples.walkFa40(page, writes, onFa2Host);
+  await fillFa2(page, t, writes, hosts["FA-2"]);
+});
