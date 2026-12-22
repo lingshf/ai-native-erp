@@ -6,7 +6,52 @@
 
 ## [Unreleased]
 
-`f11deef9`（[#1169](https://github.com/lingshf/ai-native-erp/pull/1169)）之后尚无新的产品合并。
+`87af2e4e`（[#1187](https://github.com/lingshf/ai-native-erp/pull/1187)）之后尚无新的产品合并。
+
+## [0.52.0] - 2026-12-22
+
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 尚未运行**（RC 合并后经 TL 开窗再跑，证据另行提交）。产品终点是 [#1187](https://github.com/lingshf/ai-native-erp/pull/1187)（`87af2e4ec44825a37eb26f2b696d2fa8cfd5acc3`）；**tag 目标是本 RC PR 的合并提交**，合并后在此补写其 SHA，并核对其 `packages` 与 `87af2e4e` 无差异。tag 与 Release 须用户授权；v0.40.0 至 v0.51.0 也尚未打 tag（v0.51.0 目标 `76051f09`）。
+>
+> **版本号**：minor（0.51.0 → 0.52.0）：0.x 阶段，有新的用户可见功能（MA-34、MA-35、MA-36、MA-37、FA-39），**没有数据库迁移**。
+>
+> **范围**：自 v0.51.0 tag 目标 `76051f09` 到 `87af2e4e`：`git log --first-parent --oneline 76051f09..87af2e4e` 共 16 个提交。产品与测试支持提交如下；其余只改文档或 Demo 工具（[#1175](https://github.com/lingshf/ai-native-erp/pull/1175)、[#1176](https://github.com/lingshf/ai-native-erp/pull/1176)、[#1177](https://github.com/lingshf/ai-native-erp/pull/1177)、[#1178](https://github.com/lingshf/ai-native-erp/pull/1178)、[#1182](https://github.com/lingshf/ai-native-erp/pull/1182)、[#1183](https://github.com/lingshf/ai-native-erp/pull/1183)、[#1184](https://github.com/lingshf/ai-native-erp/pull/1184)、[#1186](https://github.com/lingshf/ai-native-erp/pull/1186)），没有用户可见变化。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1173](https://github.com/lingshf/ai-native-erp/pull/1173) | FAMA-77 MA-34 租赁或购买决策（D1311） | `8ec9af68` |
+> | [#1172](https://github.com/lingshf/ai-native-erp/pull/1172) | B30 计算器结果区标题改为“计算结果”（D1313） | `10d22fa8` |
+> | [#1174](https://github.com/lingshf/ai-native-erp/pull/1174) | FAMA-78 MA-35 期权价值评估（D1312） | `45dab9cc` |
+> | [#1179](https://github.com/lingshf/ai-native-erp/pull/1179) | B31 估值明细小标题（D1314） | `30aad299` |
+> | [#1180](https://github.com/lingshf/ai-native-erp/pull/1180) | FAMA-80 MA-36 可持续增长率（D1316） | `09e84a2d` |
+> | [#1181](https://github.com/lingshf/ai-native-erp/pull/1181) | FAMA-79 FA-39 企业合并（D1315） | `626bb678` |
+> | [#1185](https://github.com/lingshf/ai-native-erp/pull/1185) | CI：分片权重全表重标（D1317，仅 CI 工具） | `8d829df4` |
+> | [#1187](https://github.com/lingshf/ai-native-erp/pull/1187) | FAMA-81 MA-37 短期筹资决策（D1319） | `87af2e4e` |
+>
+> **迁移与依赖**：**没有数据库迁移**（核对：`git diff --name-only 76051f09 87af2e4e -- packages/infra/migrations package.json package-lock.json` 无输出）。
+
+### Added（用户可见）
+
+- **租赁或购买决策 MA-34**（FAMA-77，[#1173](https://github.com/lingshf/ai-native-erp/pull/1173)，D1311）：管理会计 → 预算与规划（`#/management/lease-or-buy`）。输入购置成本、税法折旧年限、租期、每年年末租金、期末残值变现、所得税率、借款税前利率、残值折现率；三张结果表（折现参数、购买方案、租赁方案）加决策、残值税务、明细三句论断。租期长于税法折旧年限时只显示“先修改输入”，✦ 阻断。✦ 范围 `leaseOrBuy`。样例 MA-34：净租赁优势 53,382.00，税后租金现值 848,234.25，购买净成本现值 901,616.25，租赁更划算。
+- **期权价值评估 MA-35**（FAMA-78，[#1174](https://github.com/lingshf/ai-native-erp/pull/1174)，D1312）：管理会计 → 预算与规划（`#/management/option-valuation`），单期二叉树。输入 S0、u%、d%、K、r%；结果含 Su、Sd、Cu、Cd、套期保值比率、借款、看涨与看跌期权价值、风险中性概率、内在价值与时间价值；r 不低于 u 时报错。只在浏览器里算；✦ 范围 `optionValuation`。样例 MA-35：Su 75.00、Sd 48.00、Cu 13.00、Cd 0.00、H 0.4815、B 22.44、C 6.45、p 0.5111、P 6.65、IV 0.00、TV 6.45。
+- **可持续增长率 MA-36**（FAMA-80，[#1180](https://github.com/lingshf/ai-native-erp/pull/1180)，D1316）：管理会计 → 预算与规划（`#/management/sustainable-growth`）。输入销售净利率、期末总资产周转次数、期末权益乘数、利润留存率、计划增长率；结果给出权益净利率、可持续增长率与所需留存率，并判定三种情形（不超过；提高留存即可；只提高留存做不到）。ROE × b ≥ 100% 时只显示“不在本页范围，先修改输入”。✦ 范围 `sustainableGrowth`。样例引用 20.00、8.70、53.57。
+- **短期筹资决策 MA-37**（FAMA-81，[#1187](https://github.com/lingshf/ai-native-erp/pull/1187)，D1319）：管理会计 → 预算与规划（`#/management/short-term-financing`），在最佳现金持有量之后。输入现金折扣率、折扣期、信用期、短期借款名义年利率、补偿性余额比例；比较放弃现金折扣的成本与短期借款实际利率（收款法），判定借款、放弃折扣或相同。信用期不晚于折扣期时只显示“先修改输入”。✦ 范围 `shortTermFinancing`。样例引用 36.73 和 15.00。
+- **企业合并 FA-39**（FAMA-79，[#1181](https://github.com/lingshf/ai-native-erp/pull/1181)，D1315）：金融工具与长期投资（`#/business-combination`），在长期股权投资（权益法）之后。6 个字段：合并类型（非同一控制或同一控制）、对价、取得股权比例、被合并方账面净资产、可辨认净资产公允价值、合并方资本公积；结果为合并成本与商誉（或初始投资成本与差额）、合并日分录（只显示，不过账）与两句论断。只在浏览器里算；✦ 范围 `businessCombination`。样例引用 9,000,000.00、8,000,000.00、1,000,000.00、2,000,000.00。
+- **计数**：教学样例目录 71 → 76 行；✦ 范围 95 → 100；导航 91 → 96；MA 节 37 个样例、20 组；FA 组 28。数字来自 PR 正文（[#1173](https://github.com/lingshf/ai-native-erp/pull/1173)、[#1174](https://github.com/lingshf/ai-native-erp/pull/1174)、[#1180](https://github.com/lingshf/ai-native-erp/pull/1180)、[#1181](https://github.com/lingshf/ai-native-erp/pull/1181)、[#1187](https://github.com/lingshf/ai-native-erp/pull/1187)），不是我方重新测量。
+
+### Changed
+
+- **结果区标题**（B30，[#1172](https://github.com/lingshf/ai-native-erp/pull/1172)，D1313）：26 个计算器页面的结果区三级标题由页面名改为“计算结果” / “Results”，读屏按标题跳转时页面名不再出现两次；数值与行为不变。
+- **估值明细**（B31，[#1179](https://github.com/lingshf/ai-native-erp/pull/1179)，D1314）：债券、企业、股票价值评估三页结果表的小标题和表格读屏名称改为“估值明细” / “Valuation details”。
+
+### 流程（无用户可见变化）
+
+- [#1185](https://github.com/lingshf/ai-native-erp/pull/1185)（D1317）按两次 main Full 的均值重标 `scripts/test-shard-weights.json`：键不增不减，改写 190 个键。
+- Demo 工具修复（[#1175](https://github.com/lingshf/ai-native-erp/pull/1175)、[#1177](https://github.com/lingshf/ai-native-erp/pull/1177)、[#1182](https://github.com/lingshf/ai-native-erp/pull/1182)）与 v0.51.0 Demo 证据（[#1183](https://github.com/lingshf/ai-native-erp/pull/1183)、[#1184](https://github.com/lingshf/ai-native-erp/pull/1184)）已并入 main；其余为 S78 评审与回顾（[#1176](https://github.com/lingshf/ai-native-erp/pull/1176)）、S79 任务书（[#1178](https://github.com/lingshf/ai-native-erp/pull/1178)、[#1186](https://github.com/lingshf/ai-native-erp/pull/1186)）。
+
+### 已知限制
+
+- MA-35、MA-36、MA-37、FA-39 和 MA-34 只在浏览器里计算，不读账簿、不生成凭证。
+- MA-37 不含贴现法、加息法、周转信贷与承诺费；FA-39 只算控股合并在合并日的初始计量。
 
 ## [0.51.0] - 2026-12-21
 
