@@ -18,8 +18,8 @@ export interface ShortTermFinancingClaims {
   readonly financing: ShortTermFinancingChoice;
 }
 
-const ONE = 10_000n;
-const DAYS_IN_YEAR = 360n;
+export const ONE = 10_000n;
+export const DAYS_IN_YEAR = 360n;
 
 /**
  * S63 rule 27: MA-37's only claim gate, for input that keeps the whole-set rule (N > D). C > E

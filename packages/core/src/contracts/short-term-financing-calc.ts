@@ -1,5 +1,7 @@
 import { fixed, roundedUnits } from "./exact-decimal.ts";
 import {
+  DAYS_IN_YEAR,
+  ONE,
   type ShortTermFinancingClaims,
   shortTermFinancingClaims,
 } from "./short-term-financing-claims.ts";
@@ -27,9 +29,6 @@ export type ShortTermFinancingRow = (typeof shortTermFinancingRows)[number];
 export type ShortTermFinancingFigures = { readonly status: "calculated" } & Readonly<
   Record<ShortTermFinancingRow, string>
 > & { readonly claims: ShortTermFinancingClaims };
-
-const ONE = 10_000n;
-const DAYS_IN_YEAR = 360n;
 
 /** A credit period not after the discount period gains no days by forgoing: no formula. */
 export function shortTermFinancingRuleCodes(
