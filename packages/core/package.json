@@ -204,6 +204,9 @@
     "./contracts/sustainable-growth": "./src/contracts/sustainable-growth.ts",
     "./contracts/sustainable-growth-claims": "./src/contracts/sustainable-growth-claims.ts",
     "./contracts/sustainable-growth-schema": "./src/contracts/sustainable-growth-schema.ts",
+    "./contracts/short-term-financing": "./src/contracts/short-term-financing.ts",
+    "./contracts/short-term-financing-claims": "./src/contracts/short-term-financing-claims.ts",
+    "./contracts/short-term-financing-schema": "./src/contracts/short-term-financing-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

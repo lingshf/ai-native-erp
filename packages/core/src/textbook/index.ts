@@ -528,6 +528,20 @@ export {
 } from "./ma36-sustainable-growth.ts";
 export { ma36Contrasts } from "./ma36-sustainable-growth-contrasts.ts";
 export { ma36Figures } from "./figures-ma36.ts";
+export type * from "./short-term-financing-types.ts";
+export {
+  type Ma37Change,
+  type Ma37Rates,
+  ma37Contrast,
+  ma37Expectation,
+  ma37FieldErrors,
+  ma37Inputs,
+  ma37RuleBreaks,
+  ma37ShortTermFinancing,
+  withMa37,
+} from "./ma37-short-term-financing.ts";
+export { ma37Contrasts } from "./ma37-short-term-financing-contrasts.ts";
+export { ma37Figures } from "./figures-ma37.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

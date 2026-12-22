@@ -424,6 +424,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("sustainableGrowth"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-81 (D1319): MA-37's five short-term financing inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("shortTermFinancing"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

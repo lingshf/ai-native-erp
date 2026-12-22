@@ -159,8 +159,9 @@
 | 110 | 菜单项 | `/management/option-valuation` | 期权价值评估 | Option valuation | 单期二叉树 = 一期后股价上行或下行（FAMA-78 追加） | 20 |
 | 111 | 菜单项 | `/management/sustainable-growth` | 可持续增长率 | Sustainable growth rate | 稳步上升的折线 = 不增发新股时能维持的增长（FAMA-80 追加） | 20 |
 | 112 | 菜单项 | `/business-combination` | 企业合并 | Business combination | 两家并入一家 = 企业合并取得控制（FAMA-79 追加） | 20 |
+| 113 | 菜单项 | `/management/short-term-financing` | 短期筹资决策 | Short-term financing | 付款时间轴上两个付款日，箭头指向折扣期末 = 提前付款享受折扣还是到期再付（FAMA-81 追加） | 20 |
 
-计数：列表标题 2、菜单项 95、分组 7、小标题 8，共 112 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加；第 109 行为 FAMA-77 追加；第 110 行为 FAMA-78 追加；第 111 行为 FAMA-80 追加；第 112 行为 FAMA-79 追加）。
+计数：列表标题 2、菜单项 96、分组 7、小标题 8，共 113 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加；第 109 行为 FAMA-77 追加；第 110 行为 FAMA-78 追加；第 111 行为 FAMA-80 追加；第 112 行为 FAMA-79 追加；第 113 行为 FAMA-81 追加）。
 
 ### 显示规则
 

@@ -108,3 +108,4 @@ export type { LeaseOrBuyContext } from "./lease-or-buy.ts";
 export type { OptionValuationContext } from "./option-valuation.ts";
 export type { BusinessCombinationContext } from "./business-combination.ts";
 export type { SustainableGrowthContext } from "./sustainable-growth.ts";
+export type { ShortTermFinancingContext } from "./short-term-financing.ts";
