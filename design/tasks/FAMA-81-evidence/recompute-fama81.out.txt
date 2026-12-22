@@ -1,0 +1,55 @@
+== 样例 MA-37（2/10，n/30；名义 12%，补偿性余额 20%）==
+样例: d 2.00% D 10 N 30 r 12.00% k 20.00% | C 36.73% U 80.00% E 15.00% -> borrowToTakeDiscount
+== 对照用例 ==
+a  1/10，n/60（放弃）: d 1.00% D 10 N 60 r 12.00% k 20.00% | C 7.27% U 80.00% E 15.00% -> forgoDiscount
+b  1/10，n/30；r 10% k 45%（相等）: d 1.00% D 10 N 30 r 10.00% k 45.00% | C 18.18% U 55.00% E 18.18% -> indifferent
+b' 1/10，n/30；r 18.18% k 0（显示相等，精确 C 更高）: d 1.00% D 10 N 30 r 18.18% k 0.00% | C 18.18% U 100.00% E 18.18% -> borrowToTakeDiscount
+c  折扣期 0 天: d 2.00% D 0 N 30 r 12.00% k 20.00% | C 24.49% U 80.00% E 15.00% -> borrowToTakeDiscount
+d  无补偿性余额 k 0: d 2.00% D 10 N 30 r 12.00% k 0.00% | C 36.73% U 100.00% E 12.00% -> borrowToTakeDiscount
+e  整组规则 N = D: d 2.00% D 10 N 10 r 12.00% k 20.00% | 整组规则 credit_not_after_discount
+e' N = D + 1: d 2.00% D 10 N 11 r 12.00% k 20.00% | C 734.69% U 80.00% E 15.00% -> borrowToTakeDiscount
+== 宽度 ==
+w1 C 最大（d 99.99%，N − D = 1）: d 99.99% D 0 N 1 r 0.01% k 0.00% | C 359,964,000.00% U 100.00% E 0.01% -> borrowToTakeDiscount
+w2 E 最大、U 最小（r 100%，k 99.99%）: d 0.01% D 0 N 365 r 100.00% k 99.99% | C 0.01% U 0.01% E 1,000,000.00% -> forgoDiscount
+  C 文本 359,964,000.00 14 字符；E 文本 1,000,000.00 12 字符；U 最小 0.01
+  交叉相乘最大值 36500000000 < 2^53 = 9007199254740992
+== 随机段（种子 81，20,000 组）==
+  choice=borrowToTakeDiscount: 6076
+  choice=forgoDiscount: 4039
+  choice=indifferent: 0
+  整组规则（不计算）: 9885
+  越界宽度或非正（应为 0）: 0
+  注：随机段几乎抽不到 indifferent，该取值由固定用例 b 见证。
+== D990 结构上界 ==
+  zh: 290（最宽格 choice=borrowToTakeDiscount）
+  zh + 原理: 463（最宽格 choice=borrowToTakeDiscount）
+  en: 573（最宽格 choice=forgoDiscount）
+  en + 原理: 1111（最宽格 choice=forgoDiscount）
+  余量: 89
+== 样例 回答（zh + 原理，422 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。现金折扣率 2.00%，折扣期 10 天，信用期 30 天，短期借款名义年利率 12.00%，补偿性余额比例 20.00%。放弃现金折扣的成本 = 2.00% ÷（1 − 2.00%）× 360 ÷（30 − 10）= 36.73%；短期借款实际利率 = 12.00% ÷（1 − 20.00%）= 15.00%。放弃现金折扣的成本 36.73% 高于短期借款实际利率 15.00%，按本页口径应借入短期借款，在折扣期内付款享受折扣。
+
+管理会计原理：放弃现金折扣，等于为多占用（信用期 − 折扣期）天的货款付出折扣金额的代价，折成年利率就是放弃折扣的成本。银行要求补偿性余额时，企业只能动用借款的（1 − 补偿性余额比例），实际利率 = 名义利率 ÷（1 − 补偿性余额比例）。放弃折扣的成本高于借款实际利率时，借款享受折扣；低于时放弃折扣，在信用期末付款。本页只计算，不记账。
+== 样例 回答（en + 原理，1053 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cash discount 2.00%, discount period 10 days, credit period 30 days, nominal loan rate 12.00% a year, compensating balance 20.00%. Cost of forgoing the discount = 2.00% ÷ (1 − 2.00%) × 360 ÷ (30 − 10) = 36.73%; effective loan rate = 12.00% ÷ (1 − 20.00%) = 15.00%. The 36.73% cost of forgoing the discount is above the 15.00% effective loan rate, so on this page's basis the company should borrow and pay within the discount period.
+
+Management accounting principles: Forgoing a cash discount means paying the discount to keep the money for the extra days between the discount and credit periods; as a yearly rate this is the cost of forgoing it. When the bank requires a compensating balance, the company can use only (1 − that ratio) of the loan, so the effective rate is the nominal rate ÷ (1 − the ratio). If forgoing costs more than the effective loan rate, borrow and take the discount; if less, forgo it and pay at the end of the credit period. Nothing is posted.
+== a 回答（zh + 原理，414 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。现金折扣率 1.00%，折扣期 10 天，信用期 60 天，短期借款名义年利率 12.00%，补偿性余额比例 20.00%。放弃现金折扣的成本 = 1.00% ÷（1 − 1.00%）× 360 ÷（60 − 10）= 7.27%；短期借款实际利率 = 12.00% ÷（1 − 20.00%）= 15.00%。放弃现金折扣的成本 7.27% 低于短期借款实际利率 15.00%，按本页口径应放弃折扣，在信用期末付款。
+
+管理会计原理：放弃现金折扣，等于为多占用（信用期 − 折扣期）天的货款付出折扣金额的代价，折成年利率就是放弃折扣的成本。银行要求补偿性余额时，企业只能动用借款的（1 − 补偿性余额比例），实际利率 = 名义利率 ÷（1 − 补偿性余额比例）。放弃折扣的成本高于借款实际利率时，借款享受折扣；低于时放弃折扣，在信用期末付款。本页只计算，不记账。
+== a 回答（en + 原理，1068 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cash discount 1.00%, discount period 10 days, credit period 60 days, nominal loan rate 12.00% a year, compensating balance 20.00%. Cost of forgoing the discount = 1.00% ÷ (1 − 1.00%) × 360 ÷ (60 − 10) = 7.27%; effective loan rate = 12.00% ÷ (1 − 20.00%) = 15.00%. The 7.27% cost of forgoing the discount is below the 15.00% effective loan rate, so on this page's basis the company should forgo the discount and pay at the end of the credit period.
+
+Management accounting principles: Forgoing a cash discount means paying the discount to keep the money for the extra days between the discount and credit periods; as a yearly rate this is the cost of forgoing it. When the bank requires a compensating balance, the company can use only (1 − that ratio) of the loan, so the effective rate is the nominal rate ÷ (1 − the ratio). If forgoing costs more than the effective loan rate, borrow and take the discount; if less, forgo it and pay at the end of the credit period. Nothing is posted.
+== b 回答（zh + 原理，407 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。现金折扣率 1.00%，折扣期 10 天，信用期 30 天，短期借款名义年利率 10.00%，补偿性余额比例 45.00%。放弃现金折扣的成本 = 1.00% ÷（1 − 1.00%）× 360 ÷（30 − 10）= 18.18%；短期借款实际利率 = 10.00% ÷（1 − 45.00%）= 18.18%。放弃现金折扣的成本与短期借款实际利率相等，都是 18.18%，按本页口径两种做法成本相同。
+
+管理会计原理：放弃现金折扣，等于为多占用（信用期 − 折扣期）天的货款付出折扣金额的代价，折成年利率就是放弃折扣的成本。银行要求补偿性余额时，企业只能动用借款的（1 − 补偿性余额比例），实际利率 = 名义利率 ÷（1 − 补偿性余额比例）。放弃折扣的成本高于借款实际利率时，借款享受折扣；低于时放弃折扣，在信用期末付款。本页只计算，不记账。
+== b 回答（en + 原理，1013 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cash discount 1.00%, discount period 10 days, credit period 30 days, nominal loan rate 10.00% a year, compensating balance 45.00%. Cost of forgoing the discount = 1.00% ÷ (1 − 1.00%) × 360 ÷ (30 − 10) = 18.18%; effective loan rate = 10.00% ÷ (1 − 45.00%) = 18.18%. The cost of forgoing the discount equals the effective loan rate at 18.18%, so on this page's basis both choices cost the same.
+
+Management accounting principles: Forgoing a cash discount means paying the discount to keep the money for the extra days between the discount and credit periods; as a yearly rate this is the cost of forgoing it. When the bank requires a compensating balance, the company can use only (1 − that ratio) of the loan, so the effective rate is the nominal rate ÷ (1 − the ratio). If forgoing costs more than the effective loan rate, borrow and take the discount; if less, forgo it and pay at the end of the credit period. Nothing is posted.
+== 图标路径 ==
+  M3 16h18M7 13v6M17 13v6M7 4v6M4.5 7.5L7 10l2.5-2.5 50 字符
+ALL MATCH
