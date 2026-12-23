@@ -175,11 +175,11 @@ describe("MA-39 interpret scope (D1327)", () => {
 });
 
 describe("MA-39 request-scope wiring (D1327)", () => {
-  it("the registry's convertibleBond entry is this scope, right after portfolioRisk", () => {
+  it("the registry's convertibleBond entry is this scope, right after definedBenefitPlan", () => {
     expect(interpretScopes.convertibleBond).toBe(convertibleBondScope);
     expect(checkedInterpretRequest(request(ma39.inputs) as never)).toBe(convertibleBondScope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("convertibleBond")).toBe(kinds.indexOf("portfolioRisk") + 1);
+    expect(kinds.indexOf("convertibleBond")).toBe(kinds.indexOf("definedBenefitPlan") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
