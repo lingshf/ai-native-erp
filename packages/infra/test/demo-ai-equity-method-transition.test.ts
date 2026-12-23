@@ -207,6 +207,7 @@ describe("demoEquityMethodTransition teaching and D990 bounds", () => {
         expect(text.length).toBeLessThanOrEqual(aiInterpretLimits.answer);
     const bounds: Record<string, number> = {};
     const widest: Record<string, string[]> = {};
+    const measured: Record<string, number> = {};
     for (const language of ["zh", "en"] as const)
       for (const teaching of [true, false]) {
         const key = `${language}${teaching ? "+principles" : ""}`;
@@ -215,10 +216,11 @@ describe("demoEquityMethodTransition teaching and D990 bounds", () => {
         );
         bounds[key] = Math.max(...lengths);
         widest[key] = combinations.filter((_, at) => lengths[at] === bounds[key]);
+        measured[key] = Math.max(
+          ...named.map(([, input]) => answer(language, input, teaching).length),
+        );
+        expect(measured[key]).toBeLessThanOrEqual(bounds[key]);
       }
-    const measured = Math.max(
-      ...named.flatMap(([, input]) => everyAnswer(input).map((t) => t.length)),
-    );
     console.info("FA-42 structural bounds", bounds, "measured max", measured);
     // The task book's bounds (recompute-fama86.py); zh ties bargain/gain with bargain/loss.
     expect(bounds).toEqual({ "zh+principles": 727, zh: 544, "en+principles": 1141, en: 744 });

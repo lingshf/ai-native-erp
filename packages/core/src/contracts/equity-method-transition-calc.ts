@@ -8,8 +8,8 @@ import { fixed, roundedUnits } from "./exact-decimal.ts";
 // FAMA-86 (D1331 ③④): FA-42's exact layer. Amounts are whole cents and percentages whole
 // hundredths of a percent, all BigInt. Six figures round, each once and half away from zero:
 // DC (cost × sold ÷ held) and the five `share`s RS, SP, SC, SO and SR; the rest add and subtract
-// cents. Three
-// whole-set rules come first, only for input without field issues, the first broken one reported.
+// cents. Three whole-set rules come first, only for input without field issues, the first broken
+// one reported.
 
 export type EquityMethodTransitionRuleCode =
   | "remaining_still_control"
