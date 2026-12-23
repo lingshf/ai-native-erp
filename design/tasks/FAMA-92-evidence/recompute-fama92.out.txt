@@ -1,0 +1,110 @@
+== 样例 FA-45 ==
+  样例: 积分单独售价 9,500.00，合计 109,500.00；商品 91,324.20（91.32%），积分 8,675.80（8.68%）；累计 4,109.59，以前 0.00，本期 4,109.59，合同负债 4,566.21；discounted / partial
+  精确值：商品 91324.200913242 积分 8675.79908675799 累计 4109.58904109589 负债 4566.2100456621
+== 第二期（教材式续题：期末累计兑换 8,500，预计兑换总数改为 9,700，以前期间已确认 4,109.59）==
+  t: 积分单独售价 9,500.00，合计 109,500.00；商品 91,324.20（91.32%），积分 8,675.80（8.68%）；累计 7,602.50，以前 4,109.59，本期 3,492.91，合同负债 1,073.29；discounted / partial
+== 论断见证（3 × 3 个组合，样例为 discounted / partial；只改所列字段）==
+  a: 积分单独售价 9,500.00，合计 109,500.00；商品 91,324.20（91.32%），积分 8,675.80（8.68%）；累计 0.00，以前 0.00，本期 0.00，合同负债 8,675.80；discounted / none
+  b: 积分单独售价 9,500.00，合计 109,500.00；商品 91,324.20（91.32%），积分 8,675.80（8.68%）；累计 8,675.80，以前 0.00，本期 8,675.80，合同负债 0.00；discounted / complete
+  c: 积分单独售价 9,500.00，合计 109,500.00；商品 100,000.00（91.32%），积分 9,500.00（8.68%）；累计 4,500.00，以前 0.00，本期 4,500.00，合同负债 5,000.00；atStandalone / partial
+  d: 积分单独售价 9,500.00，合计 109,500.00；商品 100,000.00（91.32%），积分 9,500.00（8.68%）；累计 0.00，以前 0.00，本期 0.00，合同负债 9,500.00；atStandalone / none
+  e: 积分单独售价 9,500.00，合计 109,500.00；商品 100,000.00（91.32%），积分 9,500.00（8.68%）；累计 9,500.00，以前 0.00，本期 9,500.00，合同负债 0.00；atStandalone / complete
+  f: 积分单独售价 9,500.00，合计 109,500.00；商品 109,589.04（91.32%），积分 10,410.96（8.68%）；累计 4,931.51，以前 0.00，本期 4,931.51，合同负债 5,479.45；premium / partial
+  g: 积分单独售价 9,500.00，合计 109,500.00；商品 109,589.04（91.32%），积分 10,410.96（8.68%）；累计 0.00，以前 0.00，本期 0.00，合同负债 10,410.96；premium / none
+  h: 积分单独售价 9,500.00，合计 109,500.00；商品 109,589.04（91.32%），积分 10,410.96（8.68%）；累计 10,410.96，以前 0.00，本期 10,410.96，合同负债 0.00；premium / complete
+== 对照用例（边界与舍入）==
+  q（以前期间已确认额恰等于精确累计额 4,500.00）: 积分单独售价 9,500.00，合计 109,500.00；商品 100,000.00（91.32%），积分 9,500.00（8.68%）；累计 4,500.00，以前 4,500.00，本期 0.00，合同负债 5,000.00；atStandalone / partial
+  r1（两行各 0.005 → 0.01；合同负债 0.00）: 积分单独售价 9,500.00，合计 19,000.00；商品 0.01（50.00%），积分 0.01（50.00%）；累计 0.00，以前 0.00，本期 0.00，合同负债 0.00；discounted / partial
+  r2（比例 12.345% 与 87.655% 各进位，合计 100.01）: 积分单独售价 87,655.00，合计 100,000.00；商品 12,345.00（12.35%），积分 87,655.00（87.66%）；累计 41,520.79，以前 0.00，本期 41,520.79，合同负债 46,134.21；atStandalone / partial
+  u（下界：10,000 × 0.01 × 0.01% = 0.01）: 积分单独售价 0.01，合计 100,000.01；商品 99,999.99（100.00%），积分 0.01（0.00%）；累计 0.00，以前 0.00，本期 0.00，合同负债 0.01；discounted / partial
+== 整组规则（依次判定）==
+  1 expected_exceeds_granted：期末预计兑换积分总数 > 授予积分数
+  2 redeemed_exceeds_expected：截至期末累计已兑换积分 > 期末预计兑换积分总数
+  3 prior_exceeds_cumulative：以前期间已确认的积分收入 > 显示的累计应确认积分收入（本页不处理冲回）
+  x1（预计兑换 10,001 > 授予 10,000） → expected_exceeds_granted
+  x1′（预计兑换 10,000 = 授予） → None
+  x2（已兑换 9,501 > 预计 9,500） → redeemed_exceeds_expected
+  x3（以前期间 4,109.59 > 精确累计 4,109.589…，等于显示的累计额也阻断） → prior_exceeds_cumulative
+  x3′（以前期间 4,109.58 < 精确累计） → None
+  x3″（尚无兑换，以前期间 0.01） → prior_exceeds_cumulative
+  q′（同 q，以前期间 4,500.01） → prior_exceeds_cumulative
+  x1+x2（预计 10,001、已兑换 10,002，只报第一条） → expected_exceeds_granted
+  x2+x3（已兑换 9,501、以前期间 999,999，只报第二条） → redeemed_exceeds_expected
+  x1′: 积分单独售价 9,500.00，合计 109,500.00；商品 91,324.20（91.32%），积分 8,675.80（8.68%）；累计 3,904.11，以前 0.00，本期 3,904.11，合同负债 4,771.69；discounted / partial
+  x3′: 积分单独售价 9,500.00，合计 109,500.00；商品 91,324.20（91.32%），积分 8,675.80（8.68%）；累计 4,109.59，以前 4,109.58，本期 0.01，合同负债 4,566.21；discounted / partial
+== 字段错误 ==
+  n1 contractPrice = '' → required
+  n2 goodsStandalonePrice = '   ' → required
+  n3 pointsGranted = '10000.5' → invalid
+  n4 pointValue = '-0' → invalid
+  n5 expectedRedemptionRate = '1e3' → invalid
+  n6 contractPrice = '111111111111111111111' → invalid
+  n7 expectedRedemptionRate = '100.01' → out_of_range
+  n8 expectedTotalRedemption = '0' → out_of_range
+  n9 pointsGranted = '10000000' → out_of_range
+  n10 pointValue = '0' → out_of_range
+== 宽度 ==
+  w: 积分单独售价 999,899,900.01，合计 1,999,899,900.00；商品 500,025,026.24（50.00%），积分 499,974,973.75（50.00%）；累计 499,974,973.75，以前 0.00，本期 499,974,973.75，合同负债 0.00；discounted / complete
+  上界 {'money': 16, 'amount': 14, 'ratio': 6, 'points': 9} w 实测 {'money': 16, 'amount': 14, 'ratio': 6, 'points': 9}
+  样例、t 与见证金额最宽 10
+== 舍入差上界 ==
+  分摊表两行各舍入一次，精确和等于合同价款，只在两行都恰为半分时多 0.01（r1）；比例同理（r2）；
+  合同负债由精确值舍入，与“分摊至积分 − 累计收入”的显示值之差至多 0.01（r1）；本期收入 = 显示的累计额 − 以前期间，无差
+== 随机段（种子 92，4,000 组）==
+  allocation=discounted redemption=none: 281
+  allocation=discounted redemption=partial: 364
+  allocation=discounted redemption=complete: 232
+  allocation=atStandalone redemption=none: 46
+  allocation=atStandalone redemption=partial: 66
+  allocation=atStandalone redemption=complete: 57
+  allocation=premium redemption=none: 217
+  allocation=premium redemption=partial: 313
+  allocation=premium redemption=complete: 173
+  阻断 expected_exceeds_granted: 999
+  阻断 redeemed_exceeds_expected: 582
+  阻断 prior_exceeds_cumulative: 670
+  分摊表显示差分布: {0: 1749}
+  比例显示差分布: {0: 1749}
+  合同负债显示差分布: {-1: 44, 0: 1654, 1: 51}
+  超出宽度上界（应为 0）: 0
+== D990 结构上界 ==
+  各占位最宽：金额 14、单独售价之和 16、积分数 9、每分单独售价 5、兑换率 6 字符
+  zh: 413（最宽格 allocation=premium redemption=partial）
+  zh + 原理: 546（最宽格 allocation=premium redemption=partial）
+  en: 717（最宽格 allocation=discounted redemption=complete）
+  en + 原理: 1167（最宽格 allocation=discounted redemption=complete）
+  余量: 33
+  NEVER 清单（15 项）在 9 个组合 × 中英 × 回答全文（开头句、事实句、方法句、两句论断与原理段）中 0 处
+== 样例 回答（zh + 原理，462 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。合同价款 100,000.00；商品单独售价 100,000.00；授予积分 10,000 分，每分单独售价 1.00，预计兑换率 95.00%；截至期末已兑换 4,500 分，预计兑换总数 9,500 分；以前期间已确认积分收入 0.00。积分的单独售价为 9,500.00。合同价款 100,000.00 低于商品与积分的单独售价之和 109,500.00，折扣按单独售价比例分摊：商品分得 91,324.20，积分分得 8,675.80。按已兑换 4,500 分占预计兑换总数 9,500 分的比例确认收入：累计 4,109.59，本期 4,109.59，合同负债余额 4,566.21。
+
+会计原理：授予客户的奖励积分向客户提供了一项重大权利，构成单项履约义务。交易价格按商品与积分单独售价的相对比例分摊；积分的单独售价考虑了预计兑换的可能性。分摊至积分的金额先确认为合同负债，在积分兑换时按已兑换积分占预计兑换总数的比例确认收入。本页只计算，不记账。
+== 样例 回答（en + 原理，1081 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Contract price 100,000.00; goods stand-alone price 100,000.00; 10,000 points granted at 1.00 each, expected redemption 95.00%; 4,500 redeemed of 9,500 expected in total; points revenue recognised before 0.00. The points' stand-alone price is 9,500.00. The contract price 100,000.00 is below the total stand-alone price 109,500.00, so the discount is shared in proportion: goods get 91,324.20, points get 8,675.80. Revenue follows 4,500 redeemed of 9,500 expected points: 4,109.59 to date, 4,109.59 this period, and a contract liability of 4,566.21.
+
+Accounting principles: Loyalty points give the customer a material right, which is a separate performance obligation. The transaction price is allocated by the relative stand-alone prices of the goods and the points; the points' price reflects the likelihood of redemption. The amount allocated to the points is a contract liability, recognised as revenue in proportion to the points redeemed over the total expected redemptions. Nothing is posted.
+== t 回答（zh + 原理，466 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。合同价款 100,000.00；商品单独售价 100,000.00；授予积分 10,000 分，每分单独售价 1.00，预计兑换率 95.00%；截至期末已兑换 8,500 分，预计兑换总数 9,700 分；以前期间已确认积分收入 4,109.59。积分的单独售价为 9,500.00。合同价款 100,000.00 低于商品与积分的单独售价之和 109,500.00，折扣按单独售价比例分摊：商品分得 91,324.20，积分分得 8,675.80。按已兑换 8,500 分占预计兑换总数 9,700 分的比例确认收入：累计 7,602.50，本期 3,492.91，合同负债余额 1,073.29。
+
+会计原理：授予客户的奖励积分向客户提供了一项重大权利，构成单项履约义务。交易价格按商品与积分单独售价的相对比例分摊；积分的单独售价考虑了预计兑换的可能性。分摊至积分的金额先确认为合同负债，在积分兑换时按已兑换积分占预计兑换总数的比例确认收入。本页只计算，不记账。
+== t 回答（en + 原理，1085 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Contract price 100,000.00; goods stand-alone price 100,000.00; 10,000 points granted at 1.00 each, expected redemption 95.00%; 8,500 redeemed of 9,700 expected in total; points revenue recognised before 4,109.59. The points' stand-alone price is 9,500.00. The contract price 100,000.00 is below the total stand-alone price 109,500.00, so the discount is shared in proportion: goods get 91,324.20, points get 8,675.80. Revenue follows 8,500 redeemed of 9,700 expected points: 7,602.50 to date, 3,492.91 this period, and a contract liability of 1,073.29.
+
+Accounting principles: Loyalty points give the customer a material right, which is a separate performance obligation. The transaction price is allocated by the relative stand-alone prices of the goods and the points; the points' price reflects the likelihood of redemption. The amount allocated to the points is a contract liability, recognised as revenue in proportion to the points redeemed over the total expected redemptions. Nothing is posted.
+== c 回答（zh + 原理，459 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。合同价款 109,500.00；商品单独售价 100,000.00；授予积分 10,000 分，每分单独售价 1.00，预计兑换率 95.00%；截至期末已兑换 4,500 分，预计兑换总数 9,500 分；以前期间已确认积分收入 0.00。积分的单独售价为 9,500.00。合同价款 109,500.00 等于商品与积分的单独售价之和 109,500.00：商品分得 100,000.00，积分分得 9,500.00，各为其单独售价。按已兑换 4,500 分占预计兑换总数 9,500 分的比例确认收入：累计 4,500.00，本期 4,500.00，合同负债余额 5,000.00。
+
+会计原理：授予客户的奖励积分向客户提供了一项重大权利，构成单项履约义务。交易价格按商品与积分单独售价的相对比例分摊；积分的单独售价考虑了预计兑换的可能性。分摊至积分的金额先确认为合同负债，在积分兑换时按已兑换积分占预计兑换总数的比例确认收入。本页只计算，不记账。
+== c 回答（en + 原理，1074 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Contract price 109,500.00; goods stand-alone price 100,000.00; 10,000 points granted at 1.00 each, expected redemption 95.00%; 4,500 redeemed of 9,500 expected in total; points revenue recognised before 0.00. The points' stand-alone price is 9,500.00. The contract price 109,500.00 equals the total stand-alone price 109,500.00: goods get 100,000.00 and points get 9,500.00, each its own stand-alone price. Revenue follows 4,500 redeemed of 9,500 expected points: 4,500.00 to date, 4,500.00 this period, and a contract liability of 5,000.00.
+
+Accounting principles: Loyalty points give the customer a material right, which is a separate performance obligation. The transaction price is allocated by the relative stand-alone prices of the goods and the points; the points' price reflects the likelihood of redemption. The amount allocated to the points is a contract liability, recognised as revenue in proportion to the points redeemed over the total expected redemptions. Nothing is posted.
+== h 回答（zh + 原理，452 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。合同价款 120,000.00；商品单独售价 100,000.00；授予积分 10,000 分，每分单独售价 1.00，预计兑换率 95.00%；截至期末已兑换 9,500 分，预计兑换总数 9,500 分；以前期间已确认积分收入 0.00。积分的单独售价为 9,500.00。合同价款 120,000.00 高于商品与积分的单独售价之和 109,500.00，溢价按单独售价比例分摊：商品分得 109,589.04，积分分得 10,410.96。预计兑换的积分已全部兑换：分摊至积分的 10,410.96 全部确认为收入，本期 10,410.96，合同负债余额 0.00。
+
+会计原理：授予客户的奖励积分向客户提供了一项重大权利，构成单项履约义务。交易价格按商品与积分单独售价的相对比例分摊；积分的单独售价考虑了预计兑换的可能性。分摊至积分的金额先确认为合同负债，在积分兑换时按已兑换积分占预计兑换总数的比例确认收入。本页只计算，不记账。
+== h 回答（en + 原理，1099 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Contract price 120,000.00; goods stand-alone price 100,000.00; 10,000 points granted at 1.00 each, expected redemption 95.00%; 9,500 redeemed of 9,500 expected in total; points revenue recognised before 0.00. The points' stand-alone price is 9,500.00. The contract price 120,000.00 exceeds the total stand-alone price 109,500.00, so the premium is shared in proportion: goods get 109,589.04, points get 10,410.96. All expected points have been redeemed: the 10,410.96 allocated to the points is all revenue, 10,410.96 this period, and the contract liability is 0.00.
+
+Accounting principles: Loyalty points give the customer a material right, which is a separate performance obligation. The transaction price is allocated by the relative stand-alone prices of the goods and the points; the points' price reflects the likelihood of redemption. The amount allocated to the points is a contract liability, recognised as revenue in proportion to the points redeemed over the total expected redemptions. Nothing is posted.
+ALL MATCH
