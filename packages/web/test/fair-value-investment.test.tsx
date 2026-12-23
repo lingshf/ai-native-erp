@@ -89,7 +89,8 @@ describe("FVTPL vs FVOCI equity page: results (FAMA-35)", () => {
     expect(rows(table(zh, "fvtplJournal"))).toHaveLength(11);
     expect(rows(table(zh, "fvociJournal"))).toHaveLength(12);
     expect(screen.getByText(zh["fairValueInvestment.noJournal"])).toBeTruthy();
-    expect(window.location.hash).toBe("#/fair-value-investment");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/fair-value-investment"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

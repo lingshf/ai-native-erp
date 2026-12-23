@@ -72,7 +72,8 @@ describe("bank reconciliation page (FAMA-16)", () => {
     for (const key of ["noJournal", "intro", "principlesChuji", "principlesOpenStax"] as const)
       expect(screen.getByText(zh[`bankReconciliation.${key}`])).toBeTruthy();
     expect(screen.getByRole("heading", { name: "会计原理" })).toBeTruthy();
-    expect(window.location.hash).toBe("#/bank-reconciliation");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/bank-reconciliation"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

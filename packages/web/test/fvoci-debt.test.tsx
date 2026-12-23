@@ -82,7 +82,8 @@ describe("FVOCI debt page: results (FAMA-34)", () => {
     expect(
       screen.getByText(`${zh["fvociDebt.previewOnly"]} ${zh["fvociDebt.otherPeriods"]}`),
     ).toBeTruthy();
-    expect(window.location.hash).toBe("#/fvoci-debt");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/fvoci-debt"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

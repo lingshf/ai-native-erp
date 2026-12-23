@@ -86,7 +86,8 @@ describe("transfer-pricing page: the MA-14 sample (FAMA-27)", () => {
     expect(sampleZh[1]?.[3]).not.toContain("增加");
     for (const key of ["description", "noJournal", "assumptions", "principlesMethods"] as const)
       expect(screen.getByText(zh[`transfer.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/transfer-pricing");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/transfer-pricing"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

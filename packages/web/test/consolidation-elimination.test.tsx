@@ -69,7 +69,8 @@ describe("consolidation page: results (FAMA-31)", () => {
     ]);
     for (const key of ["description", "noJournal", "previewOnly", "principlesUnrealized"] as const)
       expect(screen.getByText(zh[`consolidation.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/consolidation-elimination");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/consolidation-elimination"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

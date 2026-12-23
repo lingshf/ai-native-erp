@@ -742,7 +742,8 @@ export const splitSearchScopes = {
   ],
   // Backlog 39 (D1170, rule 37): the former `slow` list, split four ways by each scope's CI
   // search time so each file takes about 7.5 s. A new scope joins the file that takes the
-  // least time; a file past 12 s is reported before anything else joins it.
+  // least time; a file past 12 s is reported before anything else joins it. Those times count
+  // only samples from ci.yml's `test shards` jobs that D1179 accepts as valid.
   /** `demo-ai-answer-search-slow-1.test.ts`. */
   slow1: [
     "assetGroupImpairment",

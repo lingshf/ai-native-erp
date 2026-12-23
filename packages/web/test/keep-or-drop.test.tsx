@@ -61,7 +61,8 @@ describe("keep-or-drop page: results (FAMA-23)", () => {
     ] as const)
       expect(screen.getByText(zh[`keepOrDrop.${key}`])).toBeTruthy();
     expect(screen.queryByText(zh["keepOrDrop.decisionNote.indifferent"])).toBeNull();
-    expect(window.location.hash).toBe("#/management/keep-or-drop");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/keep-or-drop"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

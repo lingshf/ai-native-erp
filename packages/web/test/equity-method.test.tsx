@@ -63,7 +63,8 @@ describe("equity-method page: results (FAMA-30)", () => {
     expect(summaries()[1]?.[1]).toBe("▲ 负商誉 600,000.00：计入营业外收入，成本调为份额");
     for (const key of ["description", "noJournal", "previewOnly", "principlesDividends"] as const)
       expect(screen.getByText(zh[`equityMethod.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/equity-method");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/equity-method"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

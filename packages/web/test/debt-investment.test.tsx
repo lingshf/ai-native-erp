@@ -68,7 +68,8 @@ describe("debt-investment page: results (FAMA-33)", () => {
     expect(schedule[4]?.at(-1)).toBe("1,250,000.00");
     for (const key of ["description", "noJournal", "previewOnly", "principlesAnchor"] as const)
       expect(screen.getByText(zh[`debtInvestment.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/debt-investment");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/debt-investment"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

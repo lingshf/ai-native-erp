@@ -99,7 +99,8 @@ describe("investment-centre page: results (FAMA-26)", () => {
     expect(screen.getByText(/高于公司要求 15.00 %，对公司有利/u)).toBeTruthy();
     for (const key of ["description", "noJournal", "assumptions", "principlesRoi"] as const)
       expect(screen.getByText(zh[`center.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/investment-center");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/investment-center"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),
