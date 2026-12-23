@@ -1,0 +1,109 @@
+/* FAMA-93 (D1348): the safety stock page. Shared looks live in components.css; this lays out
+ * the orders and costs, the five-row distribution and the two result tables, and keeps every
+ * figure on one line: each table sits in its own .grid-wrap.scroll-hint (D1343, D1344) and, its
+ * cells padded 4 px as on MA-42, fits 390 px with the sample. */
+.ss,
+.ss-inputs,
+.ss-results,
+.ss-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ss h3,
+.ss h4,
+.ss-note,
+.ss-note p,
+.ss-claim,
+.ss .ui-error-text {
+  margin: 0;
+}
+.ss-note {
+  color: var(--color-text-muted);
+}
+.ss-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.ss-group {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ss-group legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.ss-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+/* Each distribution row is one demand level beside its probability, even at 390 px. */
+.ss-levels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ss-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ss-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
+   narrower than 8rem (D1253 ①). RowName's hyphenated word ("lead-time") stays whole too: Chrome
+   may break after a hyphen. */
+.ss-table :is(th, td),
+.ss-unbroken {
+  white-space: nowrap;
+}
+.grid.ss-table :is(th, td) {
+  padding-inline: var(--space-1);
+}
+.ss-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.ss .ui-error-text {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ss-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* The total cost, the lowest-cost table's last row, is bold as in the sample table. */
+.ss-claim,
+.ss-stale,
+.ss-lowest tbody tr:last-child :is(th, td) {
+  font-weight: 600;
+}
+.ss-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ss-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.ss-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
