@@ -1,0 +1,100 @@
+== 样例 FA-44 ==
+  样例: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 130,000.00，计入 100,000.00，未计入 30,000.00，交易价格 1,100,000.00，差 70,000.00；binding / mostLikelyHigher
+== 论断见证（每个组合一例，只改所列字段）==
+  a: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 130,000.00，计入 130,000.00，未计入 0.00，交易价格 1,130,000.00，差 70,000.00；notBinding / mostLikelyHigher
+  b: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 200,000.00，计入 200,000.00，未计入 0.00，交易价格 1,200,000.00，差 70,000.00；notBinding / mostLikelyHigher
+  c: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 200,000.00，计入 100,000.00，未计入 100,000.00，交易价格 1,100,000.00，差 70,000.00；binding / mostLikelyHigher
+  d: E 70,000.00（三行 0.00 + 30,000.00 + 40,000.00 = 70,000.00），M 0.00，估计 70,000.00，计入 70,000.00，未计入 0.00，交易价格 1,070,000.00，差 70,000.00；notBinding / expectedHigher
+  e: E 70,000.00（三行 0.00 + 30,000.00 + 40,000.00 = 70,000.00），M 0.00，估计 70,000.00，计入 50,000.00，未计入 20,000.00，交易价格 1,050,000.00，差 70,000.00；binding / expectedHigher
+  f: E 200,000.00（三行 0.00 + 0.00 + 200,000.00 = 200,000.00），M 200,000.00，估计 200,000.00，计入 100,000.00，未计入 100,000.00，交易价格 1,100,000.00，差 0.00；binding / equal
+  g: E 200,000.00（三行 0.00 + 0.00 + 200,000.00 = 200,000.00），M 200,000.00，估计 200,000.00，计入 200,000.00，未计入 0.00，交易价格 1,200,000.00，差 0.00；notBinding / equal
+== 对照用例（边界）==
+  h（限制上限恰等于估计额）: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 130,000.00，计入 130,000.00，未计入 0.00，交易价格 1,130,000.00，差 70,000.00；notBinding / mostLikelyHigher
+  k（限制上限 0）: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 130,000.00，计入 0.00，未计入 130,000.00，交易价格 1,000,000.00，差 70,000.00；binding / mostLikelyHigher
+  z′（估计额精确 130,000.003，显示 130,000.00）: E 130,000.00（三行 0.00 + 30,000.00 + 100,000.00 = 130,000.00），M 200,000.00，估计 130,000.00，计入 130,000.00，未计入 0.00，交易价格 1,130,000.00，差 70,000.00；binding / mostLikelyHigher
+  r（两行各 0.005 → 0.01，期望值 0.01）: E 0.01（三行 0.01 + 0.01 + 0.00 = 0.02），M 0.01，估计 0.01，计入 0.01，未计入 0.00，交易价格 1,000,000.01，差 0.00；notBinding / equal
+  l（概率并列最大但金额相同，不阻断）: E 160,000.00（三行 0.00 + 80,000.00 + 80,000.00 = 160,000.00），M 200,000.00，估计 200,000.00，计入 200,000.00，未计入 0.00，交易价格 1,200,000.00，差 40,000.00；notBinding / mostLikelyHigher
+  o（全部金额为 0，下限）: E 0.00（三行 0.00 + 0.00 + 0.00 = 0.00），M 0.00，估计 0.00，计入 0.00，未计入 0.00，交易价格 0.00，差 0.00；notBinding / equal
+== 整组规则（依次判定）==
+  1 probability_sum：三个概率之和 ≠ 100.00%
+  2 most_likely_tie：概率最大的结果不止一个且金额不同（不论所选方法：页面总要显示唯一的最可能发生金额）
+  x1（概率合计 99.99%） → probability_sum
+  x1′（19.99 + 30 + 50.01 = 100） → None
+  x2（最可能法，40% 并列，金额 100,000 与 200,000） → most_likely_tie
+  x2′（同 x2 但期望值法，同样阻断） → most_likely_tie
+  x2″（最可能法，概率 100 / 0 / 0） → None
+  x1+x2（合计 110% 且并列，只报第一条） → probability_sum
+  x1′: E 130,020.00（三行 0.00 + 30,000.00 + 100,020.00 = 130,020.00），M 200,000.00，估计 130,020.00，计入 100,000.00，未计入 30,020.00，交易价格 1,100,000.00，差 69,980.00；binding / mostLikelyHigher
+  x2″: E 0.00（三行 0.00 + 0.00 + 0.00 = 0.00），M 0.00，估计 0.00，计入 0.00，未计入 0.00，交易价格 1,000,000.00，差 0.00；notBinding / equal
+== 字段错误 ==
+  n1 fixedConsideration = '' → required
+  n2 amount1 = '   ' → required
+  n3 amount2 = '-1' → invalid
+  n4 probability1 = '12.345' → invalid
+  n5 constraintAmount = '1e3' → invalid
+  n6 amount3 = '111111111111111111111' → invalid
+  n7 probability2 = '100.01' → out_of_range
+  n8 fixedConsideration = '1000000000' → out_of_range
+  n9 method = 'median' → invalid
+  n10 method = '' → required
+== 宽度 ==
+  w: E 999,999,999.99（三行 999,999,999.99 + 0.00 + 0.00 = 999,999,999.99），M 999,999,999.99，估计 999,999,999.99，计入 999,999,999.99，未计入 0.00，交易价格 1,999,999,999.98，差 0.00；notBinding / equal
+  上界 {'amount': 16, 'prob': 6} w 实测 {'amount': 16, 'prob': 6}
+  样例与见证金额最宽 12
+== 舍入差上界 ==
+  结果表三行各舍入一次，误差各 ≤ 0.005 元，与显示的期望值最多差 0.01（r 为见证）；摘要表其余各值精确相减，无差
+== 随机段（种子 90，4,000 组）==
+  constraint=binding methodGap=expectedHigher: 893
+  constraint=binding methodGap=mostLikelyHigher: 649
+  constraint=binding methodGap=equal: 1
+  constraint=notBinding methodGap=expectedHigher: 1201
+  constraint=notBinding methodGap=mostLikelyHigher: 713
+  constraint=notBinding methodGap=equal: 7
+  阻断 probability_sum: 410
+  阻断 most_likely_tie: 126
+  结果表显示差分布: {-1: 500, 0: 2369, 1: 595}
+  超出宽度上界（应为 0）: 0
+  RANDOM [(('binding', 'equal'), 1), (('binding', 'expectedHigher'), 893), (('binding', 'mostLikelyHigher'), 649), (('notBinding', 'equal'), 7), (('notBinding', 'expectedHigher'), 1201), (('notBinding', 'mostLikelyHigher'), 713)] [('most_likely_tie', 126), ('probability_sum', 410)] [(-1, 500), (0, 2369), (1, 595)]
+== D990 结构上界 ==
+  各占位最宽：金额 14、交易价格 16、概率 6 字符；方法名取较长者
+  zh: 379（最宽格 method=mostLikely constraint=binding methodGap=mostLikelyHigher）
+  zh + 原理: 533（最宽格 method=mostLikely constraint=binding methodGap=mostLikelyHigher）
+  en: 650（最宽格 method=mostLikely constraint=binding methodGap=equal）
+  en + 原理: 1169（最宽格 method=mostLikely constraint=binding methodGap=equal）
+  BOUNDS {('zh', False): 379, ('zh', True): 533, ('en', False): 650, ('en', True): 1169}
+  余量: 31
+  NEVER 清单在 2 种方法 × 6 个组合 × 中英全文中 0 处
+== 样例 回答（zh + 原理，464 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。固定对价 1,000,000.00；可能结果 0.00（20.00%）、100,000.00（30.00%）、200,000.00（50.00%）；方法：期望值法；限制上限 100,000.00。期望值 130,000.00，最可能发生金额 200,000.00，按所选方法估计的可变对价为 130,000.00。估计额 130,000.00 高于限制上限 100,000.00：只把 100,000.00 计入交易价格，30,000.00 暂不计入，交易价格为 1,100,000.00。最可能发生金额高于期望值，两种方法的估计相差 70,000.00。
+
+会计原理：合同中的奖励、折扣、罚款等使对价金额不确定时，企业按期望值或最可能发生金额估计可变对价。期望值是各可能结果按概率加权的合计，适用于类似合同较多的情形；最可能发生金额适用于可能结果只有两种的情形。计入交易价格的可变对价，以极可能不会发生重大转回的金额为限，这一判断由企业作出。本页只计算，不记账。
+== 样例 回答（en + 原理，1079 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Fixed consideration 1,000,000.00; outcomes 0.00 (20.00%), 100,000.00 (30.00%), 200,000.00 (50.00%); method: expected value; constraint limit 100,000.00. Expected value 130,000.00; most likely amount 200,000.00; the chosen method estimates 130,000.00. The estimate 130,000.00 exceeds the constraint limit 100,000.00: only 100,000.00 enters the transaction price, 30,000.00 stays out, and the price is 1,100,000.00. The most likely amount exceeds the expected value by 70,000.00.
+
+Accounting principles: When bonuses, discounts or penalties make the amount uncertain, variable consideration is estimated by the expected value or the most likely amount. The expected value weights each outcome by its probability and suits many similar contracts; the most likely amount suits a contract with only two possible outcomes. Variable consideration enters the transaction price only up to the amount that is highly probable not to reverse significantly; the entity makes that judgement. Nothing is posted.
+== c 回答（zh + 原理，469 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。固定对价 1,000,000.00；可能结果 0.00（20.00%）、100,000.00（30.00%）、200,000.00（50.00%）；方法：最可能发生金额法；限制上限 100,000.00。期望值 130,000.00，最可能发生金额 200,000.00，按所选方法估计的可变对价为 200,000.00。估计额 200,000.00 高于限制上限 100,000.00：只把 100,000.00 计入交易价格，100,000.00 暂不计入，交易价格为 1,100,000.00。最可能发生金额高于期望值，两种方法的估计相差 70,000.00。
+
+会计原理：合同中的奖励、折扣、罚款等使对价金额不确定时，企业按期望值或最可能发生金额估计可变对价。期望值是各可能结果按概率加权的合计，适用于类似合同较多的情形；最可能发生金额适用于可能结果只有两种的情形。计入交易价格的可变对价，以极可能不会发生重大转回的金额为限，这一判断由企业作出。本页只计算，不记账。
+== c 回答（en + 原理，1084 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Fixed consideration 1,000,000.00; outcomes 0.00 (20.00%), 100,000.00 (30.00%), 200,000.00 (50.00%); method: most likely amount; constraint limit 100,000.00. Expected value 130,000.00; most likely amount 200,000.00; the chosen method estimates 200,000.00. The estimate 200,000.00 exceeds the constraint limit 100,000.00: only 100,000.00 enters the transaction price, 100,000.00 stays out, and the price is 1,100,000.00. The most likely amount exceeds the expected value by 70,000.00.
+
+Accounting principles: When bonuses, discounts or penalties make the amount uncertain, variable consideration is estimated by the expected value or the most likely amount. The expected value weights each outcome by its probability and suits many similar contracts; the most likely amount suits a contract with only two possible outcomes. Variable consideration enters the transaction price only up to the amount that is highly probable not to reverse significantly; the entity makes that judgement. Nothing is posted.
+== d 回答（zh + 原理，429 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。固定对价 1,000,000.00；可能结果 0.00（50.00%）、100,000.00（30.00%）、200,000.00（20.00%）；方法：期望值法；限制上限 100,000.00。期望值 70,000.00，最可能发生金额 0.00，按所选方法估计的可变对价为 70,000.00。估计额 70,000.00 不高于限制上限 100,000.00：全部计入交易价格，交易价格为 1,070,000.00。期望值高于最可能发生金额，两种方法的估计相差 70,000.00。
+
+会计原理：合同中的奖励、折扣、罚款等使对价金额不确定时，企业按期望值或最可能发生金额估计可变对价。期望值是各可能结果按概率加权的合计，适用于类似合同较多的情形；最可能发生金额适用于可能结果只有两种的情形。计入交易价格的可变对价，以极可能不会发生重大转回的金额为限，这一判断由企业作出。本页只计算，不记账。
+== d 回答（en + 原理，1037 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Fixed consideration 1,000,000.00; outcomes 0.00 (50.00%), 100,000.00 (30.00%), 200,000.00 (20.00%); method: expected value; constraint limit 100,000.00. Expected value 70,000.00; most likely amount 0.00; the chosen method estimates 70,000.00. The estimate 70,000.00 is within the constraint limit 100,000.00: all of it enters the transaction price, which is 1,070,000.00. The expected value exceeds the most likely amount by 70,000.00.
+
+Accounting principles: When bonuses, discounts or penalties make the amount uncertain, variable consideration is estimated by the expected value or the most likely amount. The expected value weights each outcome by its probability and suits many similar contracts; the most likely amount suits a contract with only two possible outcomes. Variable consideration enters the transaction price only up to the amount that is highly probable not to reverse significantly; the entity makes that judgement. Nothing is posted.
+== g 回答（zh + 原理，428 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。固定对价 1,000,000.00；可能结果 0.00（0.00%）、100,000.00（0.00%）、200,000.00（100.00%）；方法：期望值法；限制上限 200,000.00。期望值 200,000.00，最可能发生金额 200,000.00，按所选方法估计的可变对价为 200,000.00。估计额 200,000.00 不高于限制上限 200,000.00：全部计入交易价格，交易价格为 1,200,000.00。期望值与最可能发生金额相等，两种方法的估计相同。
+
+会计原理：合同中的奖励、折扣、罚款等使对价金额不确定时，企业按期望值或最可能发生金额估计可变对价。期望值是各可能结果按概率加权的合计，适用于类似合同较多的情形；最可能发生金额适用于可能结果只有两种的情形。计入交易价格的可变对价，以极可能不会发生重大转回的金额为限，这一判断由企业作出。本页只计算，不记账。
+== g 回答（en + 原理，1071 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Fixed consideration 1,000,000.00; outcomes 0.00 (0.00%), 100,000.00 (0.00%), 200,000.00 (100.00%); method: expected value; constraint limit 200,000.00. Expected value 200,000.00; most likely amount 200,000.00; the chosen method estimates 200,000.00. The estimate 200,000.00 is within the constraint limit 200,000.00: all of it enters the transaction price, which is 1,200,000.00. The expected value equals the most likely amount, so both methods give the same estimate.
+
+Accounting principles: When bonuses, discounts or penalties make the amount uncertain, variable consideration is estimated by the expected value or the most likely amount. The expected value weights each outcome by its probability and suits many similar contracts; the most likely amount suits a contract with only two possible outcomes. Variable consideration enters the transaction price only up to the amount that is highly probable not to reverse significantly; the entity makes that judgement. Nothing is posted.
+  LENS {('样例', 'zh'): 464, ('样例', 'en'): 1079, ('c', 'zh'): 469, ('c', 'en'): 1084, ('d', 'zh'): 429, ('d', 'en'): 1037, ('g', 'zh'): 428, ('g', 'en'): 1071}
+ALL MATCH
