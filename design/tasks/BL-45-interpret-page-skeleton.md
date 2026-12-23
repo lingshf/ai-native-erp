@@ -56,8 +56,8 @@
 
 ### 3. 分组函数
 
-- `packages/core/src/contracts/managerial-statement-analysis-claim-text.ts:118-123` `managerialStatementAnalysisGrouped`：处理 ASCII `-`；整数部分为空时补 `"0"`。它是 `:129` `format` 参数的默认值，桶文件 `managerial-statement-analysis.ts:54` 再导出了它。
-- `packages/core/src/contracts/working-capital-financing-claim-text.ts:118-122` `workingCapitalFinancingGrouped`：不处理负号；整数部分为空时给 `""`。它是 `:128` 的默认值。
+- `packages/core/src/contracts/managerial-statement-analysis-claim-text.ts:118-123` `managerialStatementAnalysisGrouped`：显式拆出 ASCII `-`；`whole = "0"` 的默认值实际从不生效（`split` 的第 0 项总是字符串），整数部分为空时输出仍为空，如 `".5"` → `".5"`。它是 `:129` `format` 参数的默认值，桶文件 `managerial-statement-analysis.ts:54` 再导出了它。
+- `packages/core/src/contracts/working-capital-financing-claim-text.ts:118-122` `workingCapitalFinancingGrouped`：不单独处理负号，但 `\B` 不会在 `-` 与首位数字之间匹配，所以负数结果与 MSA 版相同；整数部分为空时给 `""`。两版对所有输入等价。它是 `:128` 的默认值。
 - 两者用同一正则 `/\B(?=(\d{3})+$)/gu`。全仓再无别处引用这两个名字（`git grep -n "Grouped(" cc4bd654 -- packages scripts`）。web 结果组件传入自己的 `format`（`managerial-statement-analysis-result.tsx:36`、`working-capital-financing-result.tsx:32`），但默认值仍会打进这两页的 chunk。
 - 测试支持代码与 infra 演示里另有几份 `grouped`（如 `packages/core/test/support/financial-leverage.ts:58`、`packages/infra/src/demo-ai-trade.ts:20`），语义不同（bigint、U+2212），不在本项范围。
 
@@ -127,7 +127,7 @@ export function CalculatorResults<P extends string, I>(props: {
 
 ### 3. core 分组函数：`packages/core/src/contracts/grouped-decimal.ts`
 
-- 新模块只导出 `groupedDecimal(value: string): string`，语义取 MSA 版（`managerial-statement-analysis-claim-text.ts:118-123`：ASCII `-`，整数部分为空时补 `"0"`）。文件头写明 Backlog 45 与 #1228 nit 2，体例同 `gcd.ts:1-2`。
+- 新模块只导出 `groupedDecimal(value: string): string`，语义与两版原函数相同（两版等价：ASCII `-` 保留在最前，整数部分为空时输出仍为空，如 `".5"` → `".5"`；写法取较短的 WCF 版）。文件头写明 Backlog 45 与 #1228 nit 2，体例同 `gcd.ts:1-2`。
 - 两个 claim-text 改为 import 它，作 `format` 的默认值；删除 `managerialStatementAnalysisGrouped`、`workingCapitalFinancingGrouped` 和桶文件 `managerial-statement-analysis.ts:54` 的再导出。
 - WCF 回答不变：WCF 的值从不为负，整数部分也从不为空，所以两种语义在 WCF 的取值上结果相同。由现有 WCF claim 测试与回答原文测试证明（断言不改）。
 

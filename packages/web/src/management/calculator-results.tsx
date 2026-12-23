@@ -50,21 +50,24 @@ export function calculatorBlockedReason<P extends string, F extends string>(
   return firstFieldReason(state, t, prefix);
 }
 
-type KeyOf<I, C> = {
-  businessKey: (company: string, input: I, codes: C) => string;
-  fieldCodes: (input: I) => C;
-};
+type BusinessKey<I, C> = (company: string, input: I, codes: C) => string;
+type FieldCodes<I, C> = (input: I) => C;
 
 /** The answered input's business key; the panel reports the target it sent (D1106). */
-function answeredKey<I, C>(panel: PanelState, kind: Scope["kind"], key: KeyOf<I, C>) {
+function answeredKey<I, C>(
+  panel: PanelState,
+  kind: Scope["kind"],
+  businessKey: BusinessKey<I, C>,
+  fieldCodes: FieldCodes<I, C>,
+) {
   const scope = panel.answered?.scope;
   if (!panel.answered || scope?.kind !== kind) return undefined;
   // The panel captured this page's own target, so the input has the core's wire shape.
   const { input } = scope as unknown as { input: I };
-  return key.businessKey(panel.answered.company, input, key.fieldCodes(input));
+  return businessKey(panel.answered.company, input, fieldCodes(input));
 }
 
-type CalculatorResultsProps<P extends string, F extends string, I, C> = KeyOf<I, C> & {
+type CalculatorResultsProps<P extends string, F extends string, I, C> = {
   /** The page's prefix, e.g. "slb": its class names, heading id and text keys. */
   prefix: P;
   company: string;
@@ -73,6 +76,8 @@ type CalculatorResultsProps<P extends string, F extends string, I, C> = KeyOf<I,
   /** What ✦ sends: the page's own kind and its form, as written by the page. */
   scope: Scope;
   state: FieldState<F> & { form: I; codes: C & ReadonlyMap<F, unknown> };
+  businessKey: BusinessKey<I, C>;
+  fieldCodes: FieldCodes<I, C>;
   /** The page's whole-set rules and its result. */
   children: ReactNode;
 };
@@ -83,15 +88,22 @@ type CalculatorResultsProps<P extends string, F extends string, I, C> = KeyOf<I,
  * marks its answer stale; an invalid or whole-set change closes it (D1273 ②); another company
  * starts with no panel. The current key keeps the form's codes (D1280 ③).
  */
-export function CalculatorResults<P extends string, F extends string, I, C>(
-  props: CalculatorResultsProps<P, F, I, C>,
-) {
-  const { prefix, company, preferences, t, scope, state, children } = props;
+export function CalculatorResults<P extends string, F extends string, I, C>({
+  prefix,
+  company,
+  preferences,
+  t,
+  scope,
+  state,
+  businessKey,
+  fieldCodes,
+  children,
+}: CalculatorResultsProps<P, F, I, C>) {
   const { language, teaching } = preferences;
   const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
-  const answered = answeredKey(panel, scope.kind, props);
+  const answered = answeredKey(panel, scope.kind, businessKey, fieldCodes);
   const stale =
-    answered !== undefined && answered !== props.businessKey(company, state.form, state.codes);
+    answered !== undefined && answered !== businessKey(company, state.form, state.codes);
   const blocked = calculatorBlockedReason(state, panel.pending, t, prefix);
   const heading = `${prefix}-results`;
   const explain = t(`${prefix}.explain`);
