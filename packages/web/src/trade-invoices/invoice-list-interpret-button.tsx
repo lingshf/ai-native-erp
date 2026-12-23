@@ -3,6 +3,7 @@
 // inputs, and only the keys that are set.
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { Language } from "../ui/index.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import type { InvoiceFilter } from "./invoice-link.ts";
 
 const labels = { zh: "AI 解读当前列表", en: "Interpret this list" } as const;
@@ -15,8 +16,7 @@ type Props = {
 };
 
 /** The protocol month: the filter's last month, otherwise this month. */
-const listMonth = (filter: InvoiceFilter) =>
-  (filter.to || new Date().toISOString().slice(0, 10)).slice(0, 7);
+const listMonth = (filter: InvoiceFilter) => (filter.to ? filter.to.slice(0, 7) : thisMonth());
 
 export default function InvoiceListInterpretButton({ company, filter, teaching, language }: Props) {
   const scope = {

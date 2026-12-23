@@ -12,6 +12,7 @@ import { ledgerT } from "../ledger-reports/types.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
+import { localToday } from "../ui/this-month.ts";
 import { type ChosenAccounts, VarianceAccountsCard } from "./variance-accounts.tsx";
 import { ma2Inputs, VarianceInputsCard } from "./variance-inputs.tsx";
 import { varianceIssues } from "./variance-issues.ts";
@@ -61,8 +62,6 @@ export function Variance({ preferences }: { preferences: Preferences }) {
   );
 }
 
-const today = () => new Date().toLocaleDateString("sv-SE");
-
 function VarianceWorkspace({
   company,
   preferences,
@@ -77,7 +76,7 @@ function VarianceWorkspace({
   const calculation = useVarianceCalculation();
   const entry = useVarianceCalculation();
   const [inputs, setInputs] = useState<VarianceInputsDto>(ma2Inputs);
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => localToday());
   const [chosen, choose] = useState<ChosenAccounts>({});
   const result = calculation.data;
   const calculated = calculation.variables?.inputs;

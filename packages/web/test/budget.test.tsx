@@ -10,9 +10,10 @@ import {
   saveRows,
   savedDraft,
 } from "../src/management/budget-model.ts";
-import { thisMonth } from "../src/ui/this-month.ts";
+import { localToday, thisMonth } from "../src/ui/this-month.ts";
 import { ma4View, notBudgetAccount, puts, serveBudget } from "./budget-stub.ts";
 import { prefer } from "./cvp-stub.ts";
+import { atLocalTime, inZone } from "./support/local-clock.ts";
 
 const zh = budgetZh;
 beforeEach(() =>
@@ -147,24 +148,12 @@ describe("budget vs actual page (FAMA-08)", () => {
   });
 });
 
-// Web tests share one process (isolate: false), so the time zone is always put back.
-async function inZone<T>(zone: string, run: () => T | Promise<T>): Promise<T> {
-  const saved = process.env.TZ;
-  process.env.TZ = zone;
-  try {
-    return await run();
-  } finally {
-    if (saved === undefined) delete process.env.TZ;
-    else process.env.TZ = saved;
-  }
-}
-
+// Each zone's first moment is where the UTC writing was wrong. A date-time without an offset is
+// read as local time.
 describe("this month by the local date (D1323)", () => {
   // The month before D1323: UTC, a month off near the boundary in most zones.
   const utcMonth = (at: Date) => at.toISOString().slice(0, 7);
 
-  // Each zone's first moment is where `utcMonth` was wrong. A date-time without an offset is
-  // read as local time.
   it.each([
     ["Asia/Shanghai", "2026-02-01T00:30", "2026-02", "2026-01-31T23:30", "2026-01"],
     ["America/Los_Angeles", "2026-01-31T23:30", "2026-01", "2026-02-01T00:30", "2026-02"],
@@ -177,22 +166,30 @@ describe("this month by the local date (D1323)", () => {
   );
 
   it("opens the budget page on the local month at the start of a month", () =>
-    inZone("Asia/Shanghai", async () => {
-      vi.useFakeTimers({ toFake: ["Date"] });
-      try {
-        vi.setSystemTime(new Date("2026-02-01T00:30"));
-        expect(utcMonth(new Date())).toBe("2026-01");
-        window.history.replaceState(null, "", "/#/management/budget?company=DEFAULT");
-        serveBudget();
-        render(<App />);
-        await screen.findByRole("table");
-        expect((screen.getByLabelText(zh["budget.month"]) as HTMLInputElement).value).toBe(
-          "2026-02",
-        );
-      } finally {
-        vi.useRealTimers();
-      }
+    atLocalTime("Asia/Shanghai", "2026-02-01T00:30", async () => {
+      expect(utcMonth(new Date())).toBe("2026-01");
+      window.history.replaceState(null, "", "/#/management/budget?company=DEFAULT");
+      serveBudget();
+      render(<App />);
+      await screen.findByRole("table");
+      expect((screen.getByLabelText(zh["budget.month"]) as HTMLInputElement).value).toBe("2026-02");
     }));
+});
+
+describe("today by the local date (D1329)", () => {
+  // Every default "today" before D1329: UTC, a day off near midnight in most zones.
+  const utcDay = (at: Date) => at.toISOString().slice(0, 10);
+
+  it.each([
+    ["Asia/Shanghai", "2026-02-01T00:30", "2026-02-01", "2026-01-31T23:30", "2026-01-31"],
+    ["America/Los_Angeles", "2026-01-31T23:30", "2026-01-31", "2026-02-01T00:30", "2026-02-01"],
+  ])("%s", (zone, wrongInUtc, expected, other, otherExpected) =>
+    inZone(zone, () => {
+      expect(utcDay(new Date(wrongInUtc))).not.toBe(expected);
+      expect(localToday(new Date(wrongInUtc))).toBe(expected);
+      expect(localToday(new Date(other))).toBe(otherExpected);
+    }),
+  );
 });
 
 describe("budget model (FAMA-08)", () => {

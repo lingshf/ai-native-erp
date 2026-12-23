@@ -3,6 +3,7 @@
 // minified export for every other importer.
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { Language } from "../ui/index.ts";
+import { localToday } from "../ui/this-month.ts";
 
 const labels = { zh: "AI 解读这项存货", en: "Interpret this item" } as const;
 
@@ -22,7 +23,7 @@ export default function InventoryInterpretButton({
   teaching,
   language,
 }: Props) {
-  const day = asOf || new Date().toISOString().slice(0, 10);
+  const day = asOf || localToday();
   const scope = asOf
     ? { kind: "inventoryItem" as const, product, asOf }
     : { kind: "inventoryItem" as const, product };

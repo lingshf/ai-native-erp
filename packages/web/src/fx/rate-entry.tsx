@@ -2,13 +2,13 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import type { FxRateDto } from "@erp/core/contracts/fx";
 import { MessageBar } from "../ui/components/index.tsx";
 import type { FxText } from "../ui/fx-labels.ts";
+import { localToday } from "../ui/this-month.ts";
 import { postRate } from "./fx-api.ts";
 import type { RateType } from "./fx-address.ts";
 import { Failure, Field, fieldError, useProblem, useWrite } from "./fx-parts.tsx";
 
 /** The page only hints at empty or non-decimal text; range and places are the server's (FX-01). */
 const decimalText = /^\d*\.?\d*$/u;
-const today = () => new Date().toISOString().slice(0, 10);
 
 type EntryProps = {
   t: FxText;
@@ -21,7 +21,7 @@ type EntryProps = {
 
 /** Records a rate as typed; a second save on the same day becomes the next version (§4.4). */
 export function RateEntry({ t, company, type, currency, onSaved, onAddCurrency }: EntryProps) {
-  const [validFrom, setValidFrom] = useState(today);
+  const [validFrom, setValidFrom] = useState(() => localToday());
   const [rate, setRate] = useState("");
   const [factor, setFactor] = useState("1");
   const [note, setNote] = useState("");

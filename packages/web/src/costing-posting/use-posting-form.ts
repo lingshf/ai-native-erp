@@ -21,6 +21,7 @@ import {
   refusalOf,
   refusalOfError,
 } from "./costing-api.ts";
+import { localToday } from "../ui/this-month.ts";
 
 /** The inputs block's current inputs, tagged with the source type whose block reported them. */
 export type SourceInputs =
@@ -36,7 +37,6 @@ const inputsKeys: Partial<Record<CostingSourceType, Refusal["key"]>> = {
 };
 type Issue = Extract<Preview, { status: "invalid" }>["issues"][number];
 
-const today = () => new Date().toLocaleDateString("sv-SE");
 const accountsOf = <Role extends CostingLineRole>(roles: readonly Role[], accounts: Accounts) =>
   Object.fromEntries(roles.map((role) => [role, accounts[role] ?? ""])) as Record<Role, string>;
 
@@ -98,7 +98,7 @@ export function usePostingForm(company: string) {
   const client = useQueryClient();
   const [sourceType, setSourceType] = useState<CostingSourceType>("jobCosting");
   const [sourceRef, setSourceRef] = useState("");
-  const [accountingDate, setAccountingDate] = useState(today);
+  const [accountingDate, setAccountingDate] = useState(() => localToday());
   const [source, setSource] = useState<SourceInputs | null>(null);
   const [method, setMethod] = useState<ProcessCostingMethod | null>(null);
   const [accounts, setAccounts] = useState<Accounts>({});

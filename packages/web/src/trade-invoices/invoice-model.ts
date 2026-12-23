@@ -4,6 +4,7 @@ import type {
 } from "@erp/core/contracts/trade-documents";
 import type { LabelKey } from "../ui/index.ts";
 import { tradeEn } from "../ui/trade-labels.ts";
+import { localToday } from "../ui/this-month.ts";
 import { MasterDataFailure } from "../master-data-client.ts";
 import { fxProblem, type FxProblem } from "../trade-fx/fx-lazy.tsx";
 import { inventoryRejection, type InventoryRejection } from "./inventory-rejection.ts";
@@ -57,7 +58,6 @@ export type Pending = {
 export type Saved = { draft: Draft; documentId: string; dirty: boolean; pending: Pending | null };
 export type Guard = { busy: boolean; unsaved: boolean };
 export const idleGuard: Guard = { busy: false, unsaved: false };
-const today = () => new Date().toISOString().slice(0, 10);
 export const blankLine = (n: number): LineDraft => ({
   lineId: `L${n}`,
   product: "",
@@ -69,7 +69,7 @@ export const blankLine = (n: number): LineDraft => ({
   orderLineId: "",
 });
 export const blankDraft = (): Draft => {
-  const day = today();
+  const day = localToday();
   return {
     side: "AP",
     party: "",

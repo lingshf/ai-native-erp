@@ -6,6 +6,7 @@ import { CurrencyScaleFailure } from "./fx/currency-scale-failure.tsx";
 import { useTradeMoney } from "./trade-money.ts";
 import { PageHeader, TeachingTip } from "./ui/components/index.tsx";
 import type { Preferences } from "./ui/index.ts";
+import { localToday } from "./ui/this-month.ts";
 import { type FxRevaluationText, fxRevaluationText } from "./ui/fx-revaluation-labels.ts";
 import { CashSection } from "./fx-revaluation/cash-section.tsx";
 import { HistorySection } from "./fx-revaluation/history-section.tsx";
@@ -15,12 +16,6 @@ import { RunSection, scopes } from "./fx-revaluation/run-section.tsx";
 import { SettingsSection } from "./fx-revaluation/settings-section.tsx";
 import { CompanySwitcher, activeCompany } from "./companies/company-switcher.tsx";
 
-/** The local calendar day: "today" for the settings in effect and the default revaluation date. */
-function localToday() {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
 const isScope = (value: string | null): value is Scope => scopes.some((scope) => scope === value);
 
 /** One company's settings, cash accounts, run and history; remounted per company (D821 16). */
