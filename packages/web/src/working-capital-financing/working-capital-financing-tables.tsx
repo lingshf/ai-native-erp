@@ -37,7 +37,10 @@ function RowName({ label }: { label: string }) {
   );
 }
 
-/** A table with a header row; the first cell of each row heads the row; the last row is a total. */
+/**
+ * A table with a header row; the first cell of each row heads the row. Only the sources table's
+ * last row is a total.
+ */
 export function Table({
   title,
   head,

@@ -1,7 +1,7 @@
 // FAMA-91 (D1341) AC 4 and 5: the interpret scope's whitelist (four keys: longTermSources, trough,
 // peak and claims — no status, the six inputs only in `input`), the whole-set rules x1, x2 and
 // x1+x2 refused before the model is asked (200 with invalid, no model call), the request-scope
-// wiring (registry right after `managerialStatementAnalysis`, server schema, request check), the
+// wiring (registry right after `variableConsideration`, server schema, request check), the
 // claims instruction carrying the method and claim sentences, and each claim value's words against
 // the 三端措辞 table — what it says and what it never says, over every fixed case, teaching included.
 import {
@@ -177,14 +177,14 @@ describe("MA-42 interpret scope (D1341)", () => {
 });
 
 describe("MA-42 request-scope wiring (D1341)", () => {
-  it("the registry's workingCapitalFinancing entry is this scope, right after managerialStatementAnalysis", () => {
+  it("the registry's workingCapitalFinancing entry is this scope, right after variableConsideration", () => {
     expect(interpretScopes.workingCapitalFinancing).toBe(workingCapitalFinancingScope);
     expect(checkedInterpretRequest(request(ma42.inputs) as never)).toBe(
       workingCapitalFinancingScope,
     );
     const kinds = Object.keys(interpretScopes);
     expect(kinds.indexOf("workingCapitalFinancing")).toBe(
-      kinds.indexOf("managerialStatementAnalysis") + 1,
+      kinds.indexOf("variableConsideration") + 1,
     );
   });
 

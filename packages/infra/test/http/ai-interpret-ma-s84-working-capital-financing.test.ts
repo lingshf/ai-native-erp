@@ -112,10 +112,10 @@ function expectPrivate(
   for (const text of serialized) for (const name of unsent) expect(text).not.toContain(name);
 }
 
-it("workingCapitalFinancing is the interpret scope right after managerialStatementAnalysis", () => {
+it("workingCapitalFinancing is the interpret scope right after variableConsideration", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
   const at = kinds.indexOf("workingCapitalFinancing");
-  expect(kinds[at - 1]).toBe("managerialStatementAnalysis");
+  expect(kinds[at - 1]).toBe("variableConsideration");
 });
 
 for (const mode of ["demo", "copilot"] as const)
