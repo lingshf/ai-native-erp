@@ -16,7 +16,8 @@
 .wcf h4,
 .wcf-note,
 .wcf-note p,
-.wcf-claim {
+.wcf-claim,
+.wcf .ui-error-text {
   margin: 0;
 }
 .wcf-note {
@@ -55,9 +56,10 @@
   text-align: end;
 }
 /* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
-   narrower than 8rem (D1253 ①). */
-.wcf-table th,
-.wcf-table td {
+   narrower than 8rem (D1253 ①). RowName's hyphenated word ("Long-term") stays whole too: Chrome
+   may break after a hyphen. */
+.wcf-table :is(th, td),
+.wcf-unbroken {
   white-space: nowrap;
 }
 .grid.wcf-table :is(th, td) {
@@ -68,17 +70,8 @@
   white-space: normal;
   overflow-wrap: normal;
 }
-/* RowName's hyphenated word ("Long-term"): Chrome may break after a hyphen, so it stays whole. */
-.wcf-unbroken {
-  white-space: nowrap;
-}
-/* The total long-term sources, the sources table's last row, is bold as in the sample table. */
-.wcf-sources-table tbody tr:last-child :is(th, td) {
-  font-weight: 600;
-}
 .wcf .ui-error-text {
   display: block;
-  margin: 0;
   font-size: var(--text-xs);
   color: var(--color-danger);
 }
@@ -88,8 +81,10 @@
   align-items: center;
   gap: var(--space-3);
 }
+/* The total long-term sources, the sources table's last row, is bold as in the sample table. */
 .wcf-claim,
-.wcf-stale {
+.wcf-stale,
+.wcf-sources tbody tr:last-child :is(th, td) {
   font-weight: 600;
 }
 .wcf-stale:empty {

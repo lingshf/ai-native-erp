@@ -38,7 +38,7 @@ export function WorkingCapitalFinancingResult(shown: Shown) {
         title={t("wcf.sourcesTable")}
         head={[t("wcf.item"), t("wcf.amount")]}
         rows={sourceRows(shown)}
-        className="wcf-sources-table"
+        className="wcf-sources"
       />
       <Table
         title={t("wcf.pointsTable")}
