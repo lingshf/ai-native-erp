@@ -1,0 +1,166 @@
+{
+  "radio": {
+    "equal": true,
+    "changed": true,
+    "tables": 3
+  },
+  "cold": {
+    "pressed": {
+      "expanded": "true",
+      "disabled": null,
+      "title": null,
+      "panel": 0,
+      "chunkSeen": true
+    },
+    "cleared": {
+      "tables": 0,
+      "r": ""
+    },
+    "onB": {
+      "hash": "#/sale-leaseback?company=B",
+      "rendered": 1
+    },
+    "back": {
+      "r": "",
+      "tables": 0,
+      "expanded": "false",
+      "disabled": "true",
+      "title": "还缺“年租金（每年年末支付）”，填完全部输入即显示结果。"
+    },
+    "released": {
+      "expanded": "false",
+      "disabled": "true",
+      "title": "还缺“年租金（每年年末支付）”，填完全部输入即显示结果。"
+    },
+    "panelAfter": 0,
+    "interpretRequests": 0
+  },
+  "loaded": {
+    "back": {
+      "r": "",
+      "tables": 0,
+      "expanded": "false",
+      "disabled": "true",
+      "title": "还缺“年租金（每年年末支付）”，填完全部输入即显示结果。",
+      "panel": 0
+    },
+    "panelAfter": 0,
+    "newRequests": 0
+  },
+  "narrow-w-zh": {
+    "rem": 14,
+    "itemNarrowest": 129.5,
+    "journalNarrowest": 129.5,
+    "wraps": [
+      "normal"
+    ],
+    "broken": [],
+    "wide": {
+      "text": "1,999,900,009.98",
+      "chars": 16,
+      "rects": 1,
+      "fits": true
+    },
+    "pageScrollWidth": 390,
+    "radios": [
+      {
+        "text": "属于销售",
+        "lines": 1,
+        "clipped": false
+      },
+      {
+        "text": "不属于销售",
+        "lines": 1,
+        "clipped": false
+      }
+    ],
+    "aiTitle": null,
+    "note": [
+      "发送给 AI：发送转让是否属于销售、资产账面价值与公允价值、转让价格、年租金、租回期与折现率，以及本页计算结果。不发公司名称、科目余额、凭证、台账数据与样例编号。",
+      "本页口径：卖方（承租人）将自有资产转让给买方（出租人），再从买方租回。转让是否属于销售，按收入准则中控制权是否转移判断，由用户选择，本页不判断。不属于销售：卖方继续确认被转让资产，账面价值不变；收到的转让价款确认为金融负债（长期应付款）。不确认使用权资产与处置利得。属于销售：租回期内每年年末等额支付租金，按折现率折现，得到租赁付款额现值 L。年金现值系数按公式精确计算，页面显示四位小数；L 用精确系数计算，按分四舍五入，因此可能与“查表系数 × 租金”相差几分到几十元。转让价格高于公允价值的部分是出租人提供的额外融资，确认为金融负债；低于公允价值的部分是预付租金，计入使用权资产。由此得到按市场条款计算的租回付款额现值 M（高于时 L 减差额，低于时 L 加差额，相等时 M = L）。使用权资产 = 资产账面价值 × M ÷ 公允价值，按分四舍五入。处置利得总额 = 公允价值 − 账面价值，其中只确认转让给出租人的权利有关的部分（资产处置损益），其余属于租回保留的部分，不确认。租赁负债：高于公允价值时为 M，额外融资另列为长期应付款；其余情形为 L。金额以分计；舍入只有 L 与使用权资产两处，都为半分远离零（金额非负，即四舍五入）。确认的资产处置损益取分录的平衡数，因此分录借贷精确相等。只算转让日的初始确认。后续的使用权资产折旧、租赁负债利息、金融负债按实际利率摊销都不在本页。不涉及买方（出租人）的会计处理、期初付款、可变租赁付款额、资产减值与所得税影响。"
+    ]
+  },
+  "narrow-w-en": {
+    "rem": 14,
+    "itemNarrowest": 129.5,
+    "journalNarrowest": 129.5,
+    "wraps": [
+      "normal"
+    ],
+    "broken": [],
+    "wide": {
+      "text": "1,999,900,009.98",
+      "chars": 16,
+      "rects": 1,
+      "fits": true
+    },
+    "pageScrollWidth": 390,
+    "radios": [
+      {
+        "text": "Is a sale",
+        "lines": 1,
+        "clipped": false
+      },
+      {
+        "text": "Is not a sale",
+        "lines": 1,
+        "clipped": false
+      }
+    ],
+    "aiTitle": null,
+    "note": [
+      "Sent to AI: whether the transfer is a sale, the asset's carrying amount and fair value, the sale price, the annual rent, the leaseback term and the discount rate, and this page's results. No company name, ledger balances, journals, register data or sample id.",
+      "How this page calculates:The seller (lessee) transfers its own asset to the buyer (lessor) and leases it back. Whether the transfer is a sale follows the revenue standard's test of whether control passes; you choose it, this page does not judge it.Not a sale: the seller keeps recognising the asset at an unchanged carrying amount, and the price received is a financial liability (long-term payable). No right-of-use asset and no gain on disposal is recognised.A sale: equal rent is paid at each year-end of the term and discounted at the rate, giving the present value of lease payments L. The annuity factor is exact, shown to four places; L uses the exact factor, rounded to the cent, so it may differ from “table factor × rent” by cents to tens of yuan. A price above fair value is extra financing from the lessor, a financial liability; a price below it is prepaid rent, added to the right-of-use asset. This gives the leaseback value at market terms M (L less the difference above, L plus it below, M = L when equal). Right-of-use asset = carrying amount × M ÷ fair value, rounded to the cent. Total gain = fair value − carrying amount; only the part for the rights passed to the lessor is recognised (gain on asset disposal), the rest is kept by the leaseback and not recognised. Lease liability: M above fair value, with the extra financing shown as a long-term payable; otherwise L.Amounts are in cents; only L and the right-of-use asset are rounded, each half away from zero (amounts are non-negative, so half up). The gain recognised balances the entry, so its debits equal its credits exactly.Only the initial recognition on the transfer date. Later depreciation of the right-of-use asset, interest on the lease liability and the financial liability's effective-rate amortisation are not on this page.The buyer's (lessor's) accounting, payments in advance, variable lease payments, impairment and income tax are left out."
+    ]
+  },
+  "narrow-n6-zh": {
+    "rem": 14,
+    "itemNarrowest": null,
+    "journalNarrowest": null,
+    "wraps": [],
+    "broken": [],
+    "pageScrollWidth": 390,
+    "radios": [
+      {
+        "text": "属于销售",
+        "lines": 1,
+        "clipped": false
+      },
+      {
+        "text": "不属于销售",
+        "lines": 1,
+        "clipped": false
+      }
+    ],
+    "aiTitle": "先修正“转让价格”。",
+    "note": [
+      "先修正“转让价格”。",
+      "发送给 AI：发送转让是否属于销售、资产账面价值与公允价值、转让价格、年租金、租回期与折现率，以及本页计算结果。不发公司名称、科目余额、凭证、台账数据与样例编号。"
+    ]
+  },
+  "narrow-n6-en": {
+    "rem": 14,
+    "itemNarrowest": null,
+    "journalNarrowest": null,
+    "wraps": [],
+    "broken": [],
+    "pageScrollWidth": 390,
+    "radios": [
+      {
+        "text": "Is a sale",
+        "lines": 1,
+        "clipped": false
+      },
+      {
+        "text": "Is not a sale",
+        "lines": 1,
+        "clipped": false
+      }
+    ],
+    "aiTitle": "Fix “Sale price” first.",
+    "note": [
+      "Fix “Sale price” first.",
+      "Sent to AI: whether the transfer is a sale, the asset's carrying amount and fair value, the sale price, the annual rent, the leaseback term and the discount rate, and this page's results. No company name, ledger balances, journals, register data or sample id."
+    ]
+  }
+}
