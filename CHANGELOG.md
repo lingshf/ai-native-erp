@@ -6,7 +6,58 @@
 
 ## [Unreleased]
 
-`034e6464`（[#1191](https://github.com/lingshf/ai-native-erp/pull/1191)）之后尚无新的产品合并。
+`fb1ceef1`（[#1220](https://github.com/lingshf/ai-native-erp/pull/1220)）之后尚无新的产品合并。
+
+## [0.54.0] - 待定
+
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已通过**（窗口 D1253 第二次运行，端口 4412，工具树 `88022ba9`，`failed=none`）：browser-dry 与 slot-run 各 488 张，0 FAILED，含新场景 140–145b 的 24 张。第一次运行的 slot-run 因环境故障（ERR_NO_BUFFER_SPACE，ma29 zh-red-1440）未通过，按规则未立即重试，经 TL 裁定后在新窗口重跑，第二次未再出现。截图证据尚未入库，未经 QA 目检。 三个 selftest 通过（136 个用例）。产品终点是 [#1220](https://github.com/lingshf/ai-native-erp/pull/1220)（`fb1ceef18432913064f014ee18ee6c85d63491b2`，开本 RC PR 时的 main）；**tag 目标应为本 RC PR 的合并提交**（合并后核对其 `packages/*/src` 与 `fb1ceef1` 相同；不能把 tag 打在 main 最新提交上）。tag 与 Release 须用户授权；v0.40.0 至 v0.53.0 也尚未打 tag（v0.53.0 目标 `ff20fc8f`）。
+>
+> **版本号**：minor（0.53.0 → 0.54.0）：0.x 阶段，有新的用户可见功能（FA-41、FA-42、FA-43、MA-39、MA-40、MA-41）和一处用户可见修复（默认日期），**没有数据库迁移**。
+>
+> **范围**：自 v0.53.0 tag 目标 `ff20fc8f` 到 `fb1ceef1`：`git log --first-parent --oneline ff20fc8f..fb1ceef1` 共 23 个提交（Sprint S81–S83）。产品提交如下；[#1214](https://github.com/lingshf/ai-native-erp/pull/1214)、[#1215](https://github.com/lingshf/ai-native-erp/pull/1215)、[#1217](https://github.com/lingshf/ai-native-erp/pull/1217)、[#1218](https://github.com/lingshf/ai-native-erp/pull/1218) 是测试或内部重构，[#1203](https://github.com/lingshf/ai-native-erp/pull/1203) 是 Demo 工具（v0.53.0 已记录），其余只改文档或任务书，都没有用户可见变化。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1201](https://github.com/lingshf/ai-native-erp/pull/1201) | FAMA-84 FA-41 设定受益计划（D1326） | `f954711f` |
+> | [#1199](https://github.com/lingshf/ai-native-erp/pull/1199) | FAMA-85 MA-39 可转换债券筹资（D1327） | `6fd2da4f` |
+> | [#1202](https://github.com/lingshf/ai-native-erp/pull/1202) | “本月”与面板关闭态各只定义一次（Backlog 34，D1323） | `c287ae1e` |
+> | [#1205](https://github.com/lingshf/ai-native-erp/pull/1205) | 默认日期按本地日期取今天（D1329） | `0dbdeb65` |
+> | [#1206](https://github.com/lingshf/ai-native-erp/pull/1206) | 结果表可读性（Backlog 36、37） | `4275c599` |
+> | [#1207](https://github.com/lingshf/ai-native-erp/pull/1207) | FAMA-87 MA-40 投资项目敏感分析（D1332） | `c662f7c3` |
+> | [#1208](https://github.com/lingshf/ai-native-erp/pull/1208) | FAMA-86 FA-42 成本法转为权益法（D1331） | `1baf03ba` |
+> | [#1220](https://github.com/lingshf/ai-native-erp/pull/1220) | FAMA-88 FA-43 售后租回（D1336） | `fb1ceef1` |
+> | [#1221](https://github.com/lingshf/ai-native-erp/pull/1221) | FAMA-89 MA-41 管理用财务报表分析（D1337） | `982cb79c` |
+>
+> **迁移与依赖**：**没有数据库迁移**（仍是 039；核对：`git diff --name-only ff20fc8f fb1ceef1 -- packages/infra/migrations package.json package-lock.json` 无输出）。
+
+### Added（用户可见）
+
+六个新页面都只在浏览器里计算，不读账簿、不生成凭证；每页有 ✦ 解读（阻断态下不调用模型）和教学样例，改输入后提示“输入已更改”。字段与样例数字见用户文档，数字来自 PR 正文，不是本 RC 重新测量。
+
+- **设定受益计划 FA-41**（[#1201](https://github.com/lingshf/ai-native-erp/pull/1201)，D1326）：财务会计专题 → 负债与权益（`#/defined-benefit-plan`），在股份支付之后。三张表，2 条整组规则；样例引用 130.00、10.00、50.00、40.00、280.00。
+- **可转换债券筹资 MA-39**（[#1199](https://github.com/lingshf/ai-native-erp/pull/1199)，D1327）：管理会计 → 预算与规划（`#/management/convertible-bond`）。12 个输入、4 条整组规则；样例引用 1,402.59、13.14、20.00。
+- **投资项目敏感分析 MA-40**（[#1207](https://github.com/lingshf/ai-native-erp/pull/1207)，D1332）：管理会计（`#/management/project-sensitivity`）。8 个输入、3 张表；样例净现值 82,341.62，单价临界值 97.10、敏感系数 34.53。
+- **成本法转为权益法 FA-42**（[#1208](https://github.com/lingshf/ai-native-erp/pull/1208)，D1331）：财务会计专题（`#/equity-method-transition`）。4 组共 10 个输入、4 张表、3 条整组规则；样例引用 600,000.00、4,760,000.00、800,000.00。
+- **售后租回 FA-43**（[#1220](https://github.com/lingshf/ai-native-erp/pull/1220)，D1336）：财务会计专题 → 负债与权益（`#/sale-leaseback`），在租赁负债（承租人）之后、预计负债之前。7 个输入（含“属于销售 / 不属于销售”单选）、3 条整组规则、分录表；样例引用 3,706,432.77、1,983,859.66、677,426.89。
+- **管理用财务报表分析 MA-41**（[#1221](https://github.com/lingshf/ai-native-erp/pull/1221)，D1337）：管理会计 → 预算与规划（`#/management/managerial-statement-analysis`），在可持续增长率之后。10 个输入、3 张表；样例 ROE 19.50 / 19.60，各因素影响 −1.50 / −0.50 / 2.10。
+- **教学样例与计数**（来自 PR 正文）：样例 78 → 84（FA 43、MA 41），✦ 范围 102 → 108，导航 98 → 104，UI-23 图标映射表 121 行。
+- **用户文档与流程图**：[财务会计总账](docs/user/ledger.md)、[管理会计](docs/user/management-accounting.md)、[教学样例](docs/user/teaching-samples.md)、[界面指南](docs/user/ui-guide.md)、[AI 功能](docs/user/ai.md)已随各 PR 更新；新增流程图[总览](docs/flows/s81-s83-calculators-overview.md)、[财务会计三页](docs/flows/s81-s83-fa-calculators-flow.md)、[管理会计三页](docs/flows/s81-s83-ma-calculators-flow.md)。
+
+### Fixed
+
+- **默认日期按本地日期**（[#1205](https://github.com/lingshf/ai-native-erp/pull/1205)，D1329）：新建单据、汇率与库存/发票/订单 ✦ 的默认日期原先按 UTC 取“今天”，在晚上或凌晨会差一天，现改为本地日期。
+- **结果表可读性**（[#1206](https://github.com/lingshf/ai-native-erp/pull/1206)）：FA-41 结果行加“加：/减：”前缀；MA-39 表头按词换行。
+
+### 流程与内部（无用户可见变化）
+
+- [#1202](https://github.com/lingshf/ai-native-erp/pull/1202)（“本月”与面板关闭态只定义一次）、[#1214](https://github.com/lingshf/ai-native-erp/pull/1214)、[#1215](https://github.com/lingshf/ai-native-erp/pull/1215)、[#1217](https://github.com/lingshf/ai-native-erp/pull/1217)、[#1218](https://github.com/lingshf/ai-native-erp/pull/1218)：测试拆分、等待条件、范围命名、公约数只定义一次。
+- 文档与任务书：[#1204](https://github.com/lingshf/ai-native-erp/pull/1204)、[#1209](https://github.com/lingshf/ai-native-erp/pull/1209)、[#1210](https://github.com/lingshf/ai-native-erp/pull/1210)、[#1212](https://github.com/lingshf/ai-native-erp/pull/1212)、[#1213](https://github.com/lingshf/ai-native-erp/pull/1213)、[#1216](https://github.com/lingshf/ai-native-erp/pull/1216)、[#1219](https://github.com/lingshf/ai-native-erp/pull/1219)（MA-41 勘误 x2′）、[#1222](https://github.com/lingshf/ai-native-erp/pull/1222)。
+
+### 已知限制
+
+- 六个新页面只在浏览器里计算，不读账簿、不生成凭证。
+- **Demo**：第二次窗口 dry 与 slot-run 均通过（488 张，0 FAILED）；第一次的 slot-run 失败属环境故障（ERR_NO_BUFFER_SPACE）。截图证据未入库，未经 QA 目检。
+- 独立 QA（AC 15）：FA-41（[#1201](https://github.com/lingshf/ai-native-erp/pull/1201) 评论）、MA-39（[#1199](https://github.com/lingshf/ai-native-erp/pull/1199) 评论）、FA-43（[#1220](https://github.com/lingshf/ai-native-erp/pull/1220) 评审）、MA-41（[#1221](https://github.com/lingshf/ai-native-erp/pull/1221) 评审）已有通过记录；MA-40（[#1207 评论](https://github.com/lingshf/ai-native-erp/pull/1207#issuecomment-8005342235)）与 FA-42（[#1208 评论](https://github.com/lingshf/ai-native-erp/pull/1208#issuecomment-8005342913)）的浏览器 QA 也已通过。
 
 ## [0.53.0] - 2026-12-23
 

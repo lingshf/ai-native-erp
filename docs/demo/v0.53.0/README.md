@@ -3,6 +3,7 @@
 脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。运行记录、截图与日志：[run-through.md](run-through.md)、`shots/`、`logs/`、`evidence-sha256.txt`。上一版的运行记录见 [v0.52.0 run-through](../v0.52.0/run-through.md)。
 
 **tag 目标**：RC [#1194](https://github.com/lingshf/ai-native-erp/pull/1194) 的合并提交 `ff20fc8f94f0b9e9cd092976d296d7027b795b91`；其 `packages/*/src` 与产品终点 `034e6464` 相同（`packages/` 下只多测试文件 `packages/infra/test/tooling/bundle-compare.test.ts`，来自 [#1197](https://github.com/lingshf/ai-native-erp/pull/1197)）。
+
 ## 范围
 
 - 全部场景（186 个场景函数、两种语言）重拍：基线 456 张 + 新场景 138–139b 共 8 张 = **464 张**（假浏览器自测的预期数；真 Chrome 实跑 dry 与 slot 各 464 张，须与之相等；运行后核对两种组合的张数）。

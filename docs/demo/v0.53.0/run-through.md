@@ -53,7 +53,7 @@ runner 日志：`runner start head=ff20fc8f… status=[]`、`tooling head=f9c169
 
 ### 目检抽查（桌面截图）
 
-- 138b（en-green-1440）：“Market A 价格”为 5、交易成本 3.00、运输成本 2.00，净额为 0；“Results”区只有“Interpret…”按钮和“Outside this page; change the inputs first”，没有结果表。即**整组规则触发了阻断**，不需要把触发条件改成清空必填字段（README 曾担心的风险没有发生）。
+- 138b（en-green-1440）：“Price in market A”为 5、交易成本 3.00、运输成本 2.00，净额为 0；“Results”区只有“Interpret…”按钮和“Outside this page; change the inputs first”，没有结果表。即**整组规则触发了阻断**，不需要把触发条件改成清空必填字段（README 曾担心的风险没有发生）。
 - 139b（zh-red-1440）：“相关系数”为空，页面只显示“还缺‘相关系数’，填完全部输入即显示结果。”，不出结果。
 - 138、139 的桌面截图我没有逐张看；关键数字（FA-40：21.00、22.00、23.00；MA-38：14.00、12.65、16.00）由脚本的选择器与断言证明。
 
