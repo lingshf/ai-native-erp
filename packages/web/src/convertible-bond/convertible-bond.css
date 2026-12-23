@@ -54,6 +54,17 @@
   white-space: normal;
   overflow-wrap: normal;
 }
+/* Backlog 36: a column heading wraps between words (or after a hyphen) so the year table fits
+   390 px; overflow-wrap: normal keeps a word whole. */
+.cvb-table thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* D1333: the year table's row heading is a year number, not an item's name, so it takes only
+   its own width and the table fits 390 px. */
+.cvb-table.cvb-years tbody th {
+  min-inline-size: auto;
+}
 .cvb .ui-error-text {
   display: block;
   margin: 0;

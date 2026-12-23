@@ -141,10 +141,15 @@ export const tables = (t: Text = zh) => [obligation(t), assets(t), netLiability(
 type RowKey = Extract<keyof Text, `dbp.row.${string}`>;
 /** Each table's row keys, in the page's order. */
 const rowKeys = [
-  "openingObligation currentServiceCost interestCost benefitsPaid expectedClosing closingObligation actuarialLoss",
-  "openingAssets interestIncome contributions benefitsPaid expectedClosing closingAssets returnExcludingInterest",
+  "openingObligation addCurrentServiceCost interestCost benefitsPaid expectedClosing closingObligation actuarialLoss",
+  "openingAssets interestIncome addContributions benefitsPaid expectedClosing closingAssets returnExcludingInterest",
   "openingNetLiability currentServiceCost netInterest profitOrLoss otherComprehensiveIncome contributions closingNetLiability",
 ].map((names) => names.split(" ").map((name) => `dbp.row.${name}` as RowKey));
+/** The "加：" rows of the first two tables (FAMA-84 sample table) and the input each one shows. */
+const addedInput: Partial<Record<string, DefinedBenefitPlanField>> = {
+  addCurrentServiceCost: "currentServiceCost",
+  addContributions: "contributions",
+};
 type Amounts = readonly [readonly string[], readonly string[], readonly string[]];
 /** The three tables' rows with these amounts (as shown), in the tables' order. */
 export const tablesOf = (amounts: Amounts, t: Text = zh) =>
@@ -169,8 +174,9 @@ export function amountsOf(
   const shownAmount = (value: string) => decimalText(value, language);
   const amount = (key: string, at: number) => {
     const name = key.replace("dbp.row.", "");
-    if (name in inputs)
-      return shownAmount(definedBenefitPlanFieldText(inputs[name as DefinedBenefitPlanField]));
+    const field = addedInput[name] ?? name;
+    if (field in inputs)
+      return shownAmount(definedBenefitPlanFieldText(inputs[field as DefinedBenefitPlanField]));
     if (name === "expectedClosing")
       return shownAmount(at === 0 ? expected.expectedObligation : expected.expectedAssets);
     return shownAmount(expected[name as keyof typeof expected] as string);

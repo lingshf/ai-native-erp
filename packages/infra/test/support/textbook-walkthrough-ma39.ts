@@ -3,12 +3,14 @@
 // leaves no `sample` in the address; year 8's PB 966.20, CV and FV 1,402.59, Ic 100.00, IRR 13.14
 // and kp 20.00. In Chinese, ✦ opened by Enter quotes FV, IRR, kp and the three sentences; Esc
 // returns focus to ✦. g → 2 (b) is redeemed below the range; from the sample, R 80 (c) converts
-// above it; from the sample, k 10 (k10) has eleven year rows; from the sample, n 5 (r1) leaves
-// only the rule's text and blocks ✦ as out of scope; from the sample, R cleared blocks ✦ naming the
-// conversion ratio. At 390 px, wC in Chinese (green), wC and k10 in English (red): every figure whole,
-// the item column at least 8rem with no word broken inside it (D1253 ①), both tables scrolling
-// inside themselves, nothing overflowing, and ✦ open covering the page; then n3 (c "10%") in each
-// language. Nothing is written.
+// above it; from the sample, k 10 (k10) has eleven year rows; from the sample, n 5 (r1) leaves only
+// the rule's text and blocks ✦ as out of scope; from the sample, R cleared blocks ✦ naming the
+// conversion ratio. At 390 px, the sample first with its year table shown whole (S82 ④, B36:
+// headers wrap between words, nothing to scroll sideways); then wC in Chinese (green), wC and k10
+// in English (red): every figure whole, the financing table's item column at least 8rem with no
+// word broken inside it (D1253 ①; the year table's year numbers are exempt, D1333), both tables
+// scrolling inside themselves, nothing overflowing, and ✦ open covering the page; then n3 (c "10%")
+// in each language. Nothing is written.
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import {
@@ -18,7 +20,7 @@ import {
 } from "@erp/core/textbook";
 import { companyEn } from "../../../web/src/ui/company-labels.ts";
 import type { Language } from "../../../web/src/ui/index.ts";
-import { expectNoOverflow, expectOverlay } from "./ai-interpret-layout.ts";
+import { expectNoOverflow, expectOverlay, expectTableContained } from "./ai-interpret-layout.ts";
 import {
   claimSentences,
   cvbTexts,
@@ -34,11 +36,13 @@ import {
 import { type Theme, visible } from "./business-events-gui.ts";
 import { convertibleBondResult, wC } from "./demo-answer-cases-convertible-bond.ts";
 import { activate, interpretStatements } from "./textbook-walkthrough-keys.ts";
+import { brokenWords, expectTableFits } from "./textbook-walkthrough-layout.ts";
 import { expectTheme, money, type WriteGuard } from "./textbook-walkthrough.ts";
 import { expectItemLayout } from "./textbook-walkthrough-ma27-layout.ts";
 
 const NARROW = 390;
-const TABLE = ".cvb-table";
+const YEARS = ".cvb-years";
+const FINANCING = `.cvb-table:not(${YEARS})`;
 const sample = ma39ConvertibleBond;
 const { inputs, expected } = sample;
 const years = [...sample.years];
@@ -78,6 +82,17 @@ async function expectNarrowInvalid(page: Page, language: Language) {
   await expectNoOverflow(page, at);
 }
 
+/**
+ * D1333: the item column (D1253 ①) only in the financing table; the year table, headed by year
+ * numbers, keeps its figures and header words whole and stays inside itself.
+ */
+async function expectTablesLayout(page: Page, at: string) {
+  await expectItemLayout(page, FINANCING, 1, at);
+  const years = await brokenWords(page, YEARS);
+  assert.deepEqual(years, { tables: 1, broken: [] }, `${at}: year table words kept on one line`);
+  await expectTableContained(page, page.locator(YEARS), at);
+}
+
 type Witness = [name: string, contrast: ConvertibleBondContrast];
 
 /** One witness at 390 px: every figure whole, the item column laid out, nothing overflowing. */
@@ -85,12 +100,24 @@ async function expectWitnessLayout(page: Page, language: Language, [name, witnes
   const at = `MA-39 ${name} ${language}`;
   await fillMa39(page, witness.inputs);
   await expectResult(page, language, { contrast: witness }, at);
-  await expectItemLayout(page, TABLE, 2, at);
+  await expectTablesLayout(page, at);
   await expectNoOverflow(page, `${at} at 390 px`);
   return at;
 }
 
-/** At 390 px, each witness in the page's language; ✦ open on the last covers the page; then n3. */
+/** At 390 px, the sample laid out like a witness, its year table fitting without a scroll. */
+async function expectSampleFits(page: Page, language: Language) {
+  const at = `MA-39 sample ${language} at 390 px`;
+  await fillMa39(page, inputs);
+  await expectResult(page, language, { contrast: sample, years }, at);
+  await expectTablesLayout(page, at);
+  await expectTableFits(page.locator(YEARS), `${at} year table`);
+}
+
+/**
+ * At 390 px, the sample, then each witness in the page's language; ✦ open on the last covers the
+ * page; then n3.
+ */
 async function expectNarrow(
   page: Page,
   writes: WriteGuard,
@@ -100,6 +127,7 @@ async function expectNarrow(
   const viewport = page.viewportSize();
   await page.setViewportSize({ width: NARROW, height: 844 });
   try {
+    await expectSampleFits(page, language);
     let at = "";
     for (const witness of witnesses) at = await expectWitnessLayout(page, language, witness);
     await withPanel(page, writes, { language, at: `${at} with ✦` }, (panel) =>
