@@ -194,9 +194,7 @@ describe("MA-41 request-scope wiring (D1337)", () => {
       managerialStatementAnalysisScope,
     );
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("managerialStatementAnalysis")).toBe(
-      kinds.indexOf("projectSensitivity") + 1,
-    );
+    expect(kinds.indexOf("managerialStatementAnalysis")).toBe(kinds.indexOf("saleLeaseback") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
