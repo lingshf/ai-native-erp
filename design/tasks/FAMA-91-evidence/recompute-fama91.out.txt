@@ -1,0 +1,91 @@
+== 样例 MA-42 ==
+  样例: 长期资金 7,500,000.00；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 500,000.00 易变现率 1.25；高峰 资产 10,000,000.00 临时性负债 2,500,000.00 闲置 0.00 易变现率 0.50；conservative / some
+== 论断见证（每个可达组合一例，只改所列字段）==
+  a: 长期资金 7,000,000.00；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 0.00 易变现率 1.00；高峰 资产 10,000,000.00 临时性负债 3,000,000.00 闲置 0.00 易变现率 0.40；matching / some
+  b: 长期资金 6,500,000.00；低谷 资产 7,000,000.00 临时性负债 500,000.00 闲置 0.00 易变现率 0.75；高峰 资产 10,000,000.00 临时性负债 3,500,000.00 闲置 0.00 易变现率 0.30；aggressive / some
+  c: 长期资金 7,500,000.00；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 500,000.00 易变现率 1.25；高峰 资产 7,500,000.00 临时性负债 0.00 闲置 0.00 易变现率 1.00；conservative / none
+  d: 长期资金 7,000,000.00；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 0.00 易变现率 1.00；高峰 资产 7,000,000.00 临时性负债 0.00 闲置 0.00 易变现率 1.00；matching / none
+  aggressive × none 不可达：低谷易变现率 < 1 ⇒ 长期资金 < 长期资产 + 稳定性流动资产 ≤ 高峰资产合计，高峰临时性负债 > 0
+== 对照用例（边界）==
+  e（高峰资产合计比长期资金多 0.01）: 长期资金 7,500,000.00；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 500,000.00 易变现率 1.25；高峰 资产 7,500,000.01 临时性负债 0.01 闲置 0.00 易变现率 1.00；conservative / some
+  z′（低谷易变现率显示 1.00 但精确高于 1）: 长期资金 7,000,000.01；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 0.01 易变现率 1.00；高峰 资产 10,000,000.00 临时性负债 2,999,999.99 闲置 0.00 易变现率 0.40；conservative / some
+  z″（低谷易变现率显示 1.00 但精确低于 1）: 长期资金 6,999,999.99；低谷 资产 7,000,000.00 临时性负债 0.01 闲置 0.00 易变现率 1.00；高峰 资产 10,000,000.00 临时性负债 3,000,000.01 闲置 0.00 易变现率 0.40；aggressive / some
+  r（高峰易变现率 2.5 ÷ 3.5 有舍入）: 长期资金 7,500,000.00；低谷 资产 7,000,000.00 临时性负债 0.00 闲置 500,000.00 易变现率 1.25；高峰 资产 8,500,000.00 临时性负债 1,000,000.00 闲置 0.00 易变现率 0.71；conservative / some
+  g′（长期资金恰等于长期资产，易变现率 0）: 长期资金 7,500,000.00；低谷 资产 9,500,000.00 临时性负债 2,000,000.00 闲置 0.00 易变现率 0.00；高峰 资产 12,500,000.00 临时性负债 5,000,000.00 闲置 0.00 易变现率 0.00；aggressive / some
+  o（长期资产与长期资金都为 0，下限）: 长期资金 0.00；低谷 资产 2,000,000.00 临时性负债 2,000,000.00 闲置 0.00 易变现率 0.00；高峰 资产 5,000,000.00 临时性负债 5,000,000.00 闲置 0.00 易变现率 0.00；aggressive / some
+== 整组规则（依次判定）==
+  1 long_term_assets_not_covered：股东权益 + 长期债务 + 经营性流动负债 < 长期资产（易变现率为负，超出本页口径）
+  2 ratio_over_hundred：低谷易变现率高于 100
+  x1（长期资产比长期资金多 0.01） → long_term_assets_not_covered
+  x2（稳定性流动资产 24,999.99，易变现率略高于 100） → ratio_over_hundred
+  x2′（稳定性流动资产 25,000，易变现率恰为 100） → None
+  x1+x2（同时违反，只报第一条） → long_term_assets_not_covered
+  x2′: 长期资金 7,500,000.00；低谷 资产 5,025,000.00 临时性负债 0.00 闲置 2,475,000.00 易变现率 100.00；高峰 资产 8,025,000.00 临时性负债 525,000.00 闲置 0.00 易变现率 0.83；conservative / some
+== 字段错误 ==
+  n1 longTermAssets = '' → required
+  n2 equity = '   ' → required
+  n3 longTermDebt = '-1' → invalid
+  n4 volatileCurrentAssets = '1.234' → invalid
+  n5 operatingCurrentLiabilities = '1e3' → invalid
+  n6 equity = '111111111111111111111' → invalid
+  n7 stableCurrentAssets = '0' → out_of_range
+  n8 longTermAssets = '1000000000' → out_of_range
+== 宽度 ==
+  w: 长期资金 2,999,999,999.97；低谷 资产 999,999,999.99 临时性负债 0.00 闲置 1,999,999,999.98 易变现率 3.00；高峰 资产 1,999,999,999.98 临时性负债 0.00 闲置 999,999,999.99 易变现率 1.50；conservative / none
+  w2: 长期资金 999,999,999.99；低谷 资产 1,999,999,999.98 临时性负债 999,999,999.99 闲置 0.00 易变现率 0.00；高峰 资产 2,999,999,999.97 临时性负债 1,999,999,999.98 闲置 0.00 易变现率 0.00；aggressive / some
+  上界 {'amount': 16, 'ratio': 6} w 实测 {'amount': 16, 'ratio': 4} w2 实测 {'amount': 16, 'ratio': 4} x2′ 实测 {'amount': 12, 'ratio': 6}
+  样例与见证金额最宽 13
+== 随机段（种子 91，4,000 组）==
+  strategy=matching peakBorrowing=some: 1039
+  strategy=matching peakBorrowing=none: 165
+  strategy=conservative peakBorrowing=some: 608
+  strategy=conservative peakBorrowing=none: 759
+  strategy=aggressive peakBorrowing=some: 1118
+  strategy=aggressive peakBorrowing=none: 0
+  阻断 long_term_assets_not_covered: 147
+  阻断 ratio_over_hundred: 164
+  超出宽度上界（应为 0）: 0
+  RANDOM [(('aggressive', 'some'), 1118), (('conservative', 'none'), 759), (('conservative', 'some'), 608), (('matching', 'none'), 165), (('matching', 'some'), 1039)] [('long_term_assets_not_covered', 147), ('ratio_over_hundred', 164)]
+== D990 结构上界 ==
+  各占位最宽：输入 14、长期资金 16、低谷闲置与高峰临时性负债 16、低谷临时性负债 14、易变现率 6 字符
+  zh: 330（最宽格 strategy=conservative peakBorrowing=some）
+  zh + 原理: 481（最宽格 strategy=conservative peakBorrowing=some）
+  en: 696（最宽格 strategy=conservative peakBorrowing=some）
+  en + 原理: 1109（最宽格 strategy=conservative peakBorrowing=some）
+  BOUNDS {('zh', False): 330, ('zh', True): 481, ('en', False): 696, ('en', True): 1109}
+  余量: 91
+  NEVER 清单在 5 个组合 × 中英全文中 0 处
+== 样例 回答（zh + 原理，449 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。长期资产 5,000,000.00，稳定性流动资产 2,000,000.00，波动性流动资产（高峰）3,000,000.00；股东权益 4,000,000.00，长期债务 2,500,000.00，经营性流动负债 1,000,000.00。长期资金来源 7,500,000.00；低谷易变现率 1.25，高峰易变现率 0.50。低谷易变现率 1.25 大于 1：长期资金还支持了部分波动性流动资产，低谷时闲置资金 500,000.00，属于保守型筹资策略。高峰时经营性资产超出长期资金的 2,500,000.00 靠临时性负债支持。
+
+管理会计原理：流动资产按需求是否随季节变化分为稳定性流动资产与波动性流动资产，资金来源分为长期资金与临时性负债。易变现率 =（股东权益 + 长期债务 + 经营性流动负债 − 长期资产）÷ 经营性流动资产。低谷时易变现率等于 1 为配合型，大于 1 为保守型，小于 1 为激进型。本页只计算，不记账。
+== 样例 回答（en + 原理，1077 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Long-term assets 5,000,000.00, permanent current assets 2,000,000.00, temporary current assets at the peak 3,000,000.00; equity 4,000,000.00, long-term debt 2,500,000.00, spontaneous current liabilities 1,000,000.00. Long-term sources 7,500,000.00; the long-term funding ratio is 1.25 at the trough and 0.50 at the peak. The trough ratio 1.25 is above 1: long-term sources also fund part of the temporary current assets, leaving 500,000.00 idle at the trough, a conservative strategy. At the peak, temporary debt funds the 2,500,000.00 of operating assets beyond long-term sources.
+
+Management accounting principles: Current assets split into permanent and seasonal (temporary) parts; funding splits into long-term sources and temporary debt. Long-term funding ratio = (equity + long-term debt + spontaneous current liabilities − long-term assets) ÷ operating current assets. At the trough, a ratio of 1 means a matching strategy, above 1 conservative and below 1 aggressive. Nothing is posted.
+== a 回答（zh + 原理，427 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。长期资产 5,000,000.00，稳定性流动资产 2,000,000.00，波动性流动资产（高峰）3,000,000.00；股东权益 3,500,000.00，长期债务 2,500,000.00，经营性流动负债 1,000,000.00。长期资金来源 7,000,000.00；低谷易变现率 1.00，高峰易变现率 0.40。低谷易变现率等于 1：长期资金恰好支持长期资产与稳定性流动资产，属于配合型筹资策略。高峰时经营性资产超出长期资金的 3,000,000.00 靠临时性负债支持。
+
+管理会计原理：流动资产按需求是否随季节变化分为稳定性流动资产与波动性流动资产，资金来源分为长期资金与临时性负债。易变现率 =（股东权益 + 长期债务 + 经营性流动负债 − 长期资产）÷ 经营性流动资产。低谷时易变现率等于 1 为配合型，大于 1 为保守型，小于 1 为激进型。本页只计算，不记账。
+== a 回答（en + 原理，1035 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Long-term assets 5,000,000.00, permanent current assets 2,000,000.00, temporary current assets at the peak 3,000,000.00; equity 3,500,000.00, long-term debt 2,500,000.00, spontaneous current liabilities 1,000,000.00. Long-term sources 7,000,000.00; the long-term funding ratio is 1.00 at the trough and 0.40 at the peak. The trough ratio is 1: long-term sources exactly fund long-term assets and permanent current assets, a matching strategy. At the peak, temporary debt funds the 3,000,000.00 of operating assets beyond long-term sources.
+
+Management accounting principles: Current assets split into permanent and seasonal (temporary) parts; funding splits into long-term sources and temporary debt. Long-term funding ratio = (equity + long-term debt + spontaneous current liabilities − long-term assets) ÷ operating current assets. At the trough, a ratio of 1 means a matching strategy, above 1 conservative and below 1 aggressive. Nothing is posted.
+== b 回答（zh + 原理，450 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。长期资产 5,000,000.00，稳定性流动资产 2,000,000.00，波动性流动资产（高峰）3,000,000.00；股东权益 3,000,000.00，长期债务 2,500,000.00，经营性流动负债 1,000,000.00。长期资金来源 6,500,000.00；低谷易变现率 0.75，高峰易变现率 0.30。低谷易变现率 0.75 小于 1：部分稳定性流动资产靠临时性负债支持，低谷时临时性负债 500,000.00，属于激进型筹资策略。高峰时经营性资产超出长期资金的 3,500,000.00 靠临时性负债支持。
+
+管理会计原理：流动资产按需求是否随季节变化分为稳定性流动资产与波动性流动资产，资金来源分为长期资金与临时性负债。易变现率 =（股东权益 + 长期债务 + 经营性流动负债 − 长期资产）÷ 经营性流动资产。低谷时易变现率等于 1 为配合型，大于 1 为保守型，小于 1 为激进型。本页只计算，不记账。
+== b 回答（en + 原理，1067 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Long-term assets 5,000,000.00, permanent current assets 2,000,000.00, temporary current assets at the peak 3,000,000.00; equity 3,000,000.00, long-term debt 2,500,000.00, spontaneous current liabilities 1,000,000.00. Long-term sources 6,500,000.00; the long-term funding ratio is 0.75 at the trough and 0.30 at the peak. The trough ratio 0.75 is below 1: temporary debt funds part of the permanent current assets, with 500,000.00 of it at the trough, an aggressive strategy. At the peak, temporary debt funds the 3,500,000.00 of operating assets beyond long-term sources.
+
+Management accounting principles: Current assets split into permanent and seasonal (temporary) parts; funding splits into long-term sources and temporary debt. Long-term funding ratio = (equity + long-term debt + spontaneous current liabilities − long-term assets) ÷ operating current assets. At the trough, a ratio of 1 means a matching strategy, above 1 conservative and below 1 aggressive. Nothing is posted.
+== c 回答（zh + 原理，438 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。长期资产 5,000,000.00，稳定性流动资产 2,000,000.00，波动性流动资产（高峰）500,000.00；股东权益 4,000,000.00，长期债务 2,500,000.00，经营性流动负债 1,000,000.00。长期资金来源 7,500,000.00；低谷易变现率 1.25，高峰易变现率 1.00。低谷易变现率 1.25 大于 1：长期资金还支持了部分波动性流动资产，低谷时闲置资金 500,000.00，属于保守型筹资策略。高峰时长期资金仍足以支持全部经营性资产，不需要临时性负债。
+
+管理会计原理：流动资产按需求是否随季节变化分为稳定性流动资产与波动性流动资产，资金来源分为长期资金与临时性负债。易变现率 =（股东权益 + 长期债务 + 经营性流动负债 − 长期资产）÷ 经营性流动资产。低谷时易变现率等于 1 为配合型，大于 1 为保守型，小于 1 为激进型。本页只计算，不记账。
+== c 回答（en + 原理，1073 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Long-term assets 5,000,000.00, permanent current assets 2,000,000.00, temporary current assets at the peak 500,000.00; equity 4,000,000.00, long-term debt 2,500,000.00, spontaneous current liabilities 1,000,000.00. Long-term sources 7,500,000.00; the long-term funding ratio is 1.25 at the trough and 1.00 at the peak. The trough ratio 1.25 is above 1: long-term sources also fund part of the temporary current assets, leaving 500,000.00 idle at the trough, a conservative strategy. Even at the peak, long-term sources fund all operating assets, so no temporary debt is needed.
+
+Management accounting principles: Current assets split into permanent and seasonal (temporary) parts; funding splits into long-term sources and temporary debt. Long-term funding ratio = (equity + long-term debt + spontaneous current liabilities − long-term assets) ÷ operating current assets. At the trough, a ratio of 1 means a matching strategy, above 1 conservative and below 1 aggressive. Nothing is posted.
+  LENS {('样例', 'zh'): 449, ('样例', 'en'): 1077, ('a', 'zh'): 427, ('a', 'en'): 1035, ('b', 'zh'): 450, ('b', 'en'): 1067, ('c', 'zh'): 438, ('c', 'en'): 1073}
+ALL MATCH
