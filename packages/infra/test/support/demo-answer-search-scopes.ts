@@ -436,6 +436,9 @@ const managerialStatementAnalysisClaims = (input: ManagerialStatementAnalysisInp
 /** FA-44's two enum claims, decided inside the calculation (FAMA-90, D1340). */
 const variableConsiderationClaims = (input: VariableConsiderationInput) => {
   const calculated = calculateVariableConsideration(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
 /** MA-42's two enum claims, decided inside the calculation (FAMA-91, D1341). */
 const workingCapitalFinancingClaims = (input: WorkingCapitalFinancingInput) => {
   const calculated = calculateWorkingCapitalFinancing(input);
@@ -770,6 +773,9 @@ export const searchEntries: readonly SearchEntry[] = [
       variableConsiderationContextResult,
     ),
     claim: variableConsiderationClaims,
+  },
+  {
+    ...reshaped(
       "workingCapitalFinancing",
       "input",
       calculateWorkingCapitalFinancing,
