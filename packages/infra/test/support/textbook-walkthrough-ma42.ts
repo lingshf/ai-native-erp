@@ -7,7 +7,8 @@
 // peak borrowing; from the sample, LA 7500000.01 (x1) leaves only the rule's text and blocks ✦ as
 // out of scope; from the sample, EQ cleared blocks ✦ naming it. At 390 px, w and the sample in
 // Chinese (green), w2 and the sample in English (red): every figure whole, the item column at least
-// 8rem with no word broken inside it (D1253 ①), neither table scrolling, nothing overflowing, and
+// 8rem with no word broken inside it (D1253 ①), the sample's tables unscrolled and w's and w2's
+// scrolling only inside their scroll-hint frames (D1344), the page never overflowing, and
 // ✦ open covering the page; then n4 (VCA "1.234") in each language. Nothing is written.
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
@@ -24,7 +25,7 @@ import {
   expectBlockedReason,
   expectResult,
   expectRuleBreak,
-  expectTablesUnscrolled,
+  expectTableFrames,
   fieldReason,
   fillMa42,
   type Ma42Case,
@@ -66,15 +67,19 @@ async function expectNarrowInvalid(page: Page, language: Language) {
   await expectNoOverflow(page, n4);
 }
 
-type Witness = [name: string, contrast: Ma42Case];
+type Witness = [name: string, contrast: Ma42Case, extremes: boolean];
 
 /** One witness at 390 px: every figure whole, the item column laid out, nothing overflowing. */
-async function expectWitnessLayout(page: Page, language: Language, [name, witness]: Witness) {
+async function expectWitnessLayout(
+  page: Page,
+  language: Language,
+  [name, witness, extremes]: Witness,
+) {
   const at = `MA-42 ${name} ${language}`;
   await fillMa42(page, witness.inputs);
   await expectResult(page, language, witness, at);
   await expectItemLayout(page, TABLE, 2, at);
-  await expectTablesUnscrolled(page, at);
+  await expectTableFrames(page, at, extremes);
   await expectNoOverflow(page, `${at} at 390 px`);
   return at;
 }
@@ -133,14 +138,14 @@ export async function walkMa42(page: Page, writes: WriteGuard, list: string) {
     await interpretStatements(page, writes, "MA-42", quotes, wcfTexts.zh["wcf.explain"]);
     await expectContrasts(page);
     await expectNarrow(page, writes, "zh", [
-      ["w", ma42Contrasts.widest],
-      ["sample", sample],
+      ["w", ma42Contrasts.widest, true],
+      ["sample", sample, false],
     ]);
   } finally {
     await dress(page, "en", "red");
   }
   await expectNarrow(page, writes, "en", [
-    ["w2", ma42Contrasts.widestDebt],
-    ["sample", sample],
+    ["w2", ma42Contrasts.widestDebt, true],
+    ["sample", sample, false],
   ]);
 }

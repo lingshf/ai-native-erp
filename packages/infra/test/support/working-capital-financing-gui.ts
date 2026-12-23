@@ -123,8 +123,11 @@ export async function expectResult(page: Page, language: Language, contrast: Ma4
   await visible(page.locator("p.wcf-note").getByText(t["wcf.rounding"], { exact: true }));
 }
 
-/** D1341: at 390 px neither table scrolls sideways inside its frame. */
-export async function expectTablesUnscrolled(page: Page, at: string) {
+/**
+ * D1344, at 390 px: with the sample neither table scrolls sideways inside its frame; with the
+ * extreme inputs w and w2 (`extremes`) a table may, but only inside its scroll-hint frame.
+ */
+export async function expectTableFrames(page: Page, at: string, extremes: boolean) {
   const frames = await page.locator(".wcf-table").evaluateAll((tables) =>
     tables.map((table) => {
       const wrap = table.closest(".grid-wrap") as HTMLElement;
@@ -132,12 +135,17 @@ export async function expectTablesUnscrolled(page: Page, at: string) {
         table: table.getAttribute("aria-label"),
         scroll: wrap.scrollWidth,
         client: wrap.clientWidth,
+        hint: wrap.classList.contains("scroll-hint"),
+        overflowX: getComputedStyle(wrap).overflowX,
       };
     }),
   );
   assert.equal(frames.length, tableKeys.length, `${at}: the two table frames`);
-  for (const frame of frames)
-    assert.ok(frame.scroll <= frame.client, `${at}: a table scrolls ${JSON.stringify(frame)}`);
+  for (const frame of frames) {
+    const shown = JSON.stringify(frame);
+    if (!extremes) assert.ok(frame.scroll <= frame.client, `${at}: a table scrolls ${shown}`);
+    else assert.ok(frame.hint && /auto|scroll/.test(frame.overflowX), `${at}: a frame ${shown}`);
+  }
 }
 
 /** ✦'s blocked reason naming `name`: the first marked field (`fix`) or the first empty one. */
