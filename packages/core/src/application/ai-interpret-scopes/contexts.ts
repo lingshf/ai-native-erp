@@ -119,3 +119,4 @@ export type { SaleLeasebackContext } from "./sale-leaseback.ts";
 export type { ManagerialStatementAnalysisContext } from "./managerial-statement-analysis.ts";
 export type { VariableConsiderationContext } from "./variable-consideration.ts";
 export type { WorkingCapitalFinancingContext } from "./working-capital-financing.ts";
+export type { SafetyStockContext } from "./safety-stock.ts";

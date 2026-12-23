@@ -40,6 +40,16 @@ export {
   safetyStockRuleCodes,
 } from "./safety-stock-calc.ts";
 export {
+  type ClaimLanguage,
+  type SafetyStockClaimFigures,
+  type SafetyStockClaimSource,
+  safetyStockClaimFigures,
+  safetyStockClaimText,
+  safetyStockFactsText,
+  safetyStockMethodText,
+  safetyStockTeaching,
+} from "./safety-stock-claim-text.ts";
+export {
   type SafetyStockClaims,
   type SafetyStockLevel,
   type SafetyStockStockout,
