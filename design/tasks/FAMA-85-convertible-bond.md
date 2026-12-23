@@ -392,17 +392,20 @@ PR 正文附 `git grep -n -e "calculateConvertibleBond(" -e "convertibleBondClai
   | 新路由 chunk | ≤ +10,240 B | MA-38 +6,208 × 1.05 ≈ 6,600，PO 预留到 10 KiB（同上） |
   | 页面 CSS chunk | ≤ +700 B | MA-38 +446 × 1.05 ≈ 500，PO 为逐年表样式预留 |
   | 公司页 `Companies.tsx` | ≤ +16 B | 目录一行；MA-38 +13 |
-  | 面板 `interpret-panel.tsx` | ≤ +210 B | 标签登记一行；MA-38 +198 |
+  | 面板 `interpret-panel.tsx`（route、chunk 各一） | ≤ +230 B | 标签登记一行；MA-38 +198；读键 run 51226837890 实测 +216，D1328 放宽 |
+  | 共享 chunk `_capital-budgeting-irr.js`（新） | ≤ +770 B | MA-6 内含报酬率模块被第二个路由引用后 Vite 拆出；实测 +727，D1328 |
+  | MA-6 `CapitalBudgeting.tsx` route | ≤ +250 B | 同上；实测 +234，D1328 |
+  | MA-6 `CapitalBudgeting.tsx` chunk | `+0`（只许缩小） | 模块移入共享 chunk；实测 −493，D1328 |
   | nav-search | ±0 | 不加别名 |
   | 其他 | ±0 | 未列出的 route 与 chunk 一律 ±0（`scripts/measure/README.md:87`） |
 
 - **预算串**（③ 合并前）：
 
   ```text
-  --first-screen +200 --route src/convertible-bond/ConvertibleBond.tsx=+56000 --chunk src/convertible-bond/ConvertibleBond.tsx=+10240 --chunk assets/ConvertibleBond.css=+700 --route src/companies/Companies.tsx=+16 --chunk src/companies/Companies.tsx=+16 --route src/ai-interpret/interpret-panel.tsx=+210 --chunk src/ai-interpret/interpret-panel.tsx=+210
+  --first-screen +200 --route src/convertible-bond/ConvertibleBond.tsx=+56000 --chunk src/convertible-bond/ConvertibleBond.tsx=+10240 --chunk assets/ConvertibleBond.css=+700 --route src/companies/Companies.tsx=+16 --chunk src/companies/Companies.tsx=+16 --route src/ai-interpret/interpret-panel.tsx=+230 --chunk src/ai-interpret/interpret-panel.tsx=+230 --chunk _capital-budgeting-irr.js=+770 --route src/management/CapitalBudgeting.tsx=+250 --chunk src/management/CapitalBudgeting.tsx=+0
   ```
 
-  ③ 合并后，预算串在 `--first-screen +200` 之后紧接着加 `--first-screen-raw +600`。先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。①② 并行时各自对自己的 base 取证，后合并者 rebase 后重跑。
+  共享 chunk 的键以读键 run 报告为准；若报告里的键与 `_capital-budgeting-irr.js` 写法不同，照报告写，额度不变。③ 合并后，预算串在 `--first-screen +200` 之后紧接着加 `--first-screen-raw +600`。先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。①② 并行时各自对自己的 base 取证，后合并者 rebase 后重跑。
 - **风险（已知，未验证）**：本页比 MA-38 多 6 个字段、一张逐年表与 4 条规则文案，并引入 MA-6 的 `capital-budgeting-irr.ts`、`capital-budgeting-exact.ts`（`exact-decimal.ts:1`–`:2` 说明舍入模块单独成文件，是为了不把 MA-6 其余代码拉进别的路由；这两个模块是否已在共享 chunk 中，本书未测）。route 与 chunk 若只按 ×1.05 **很可能不够**，PO 已在上表预留；共享 chunk 图若因此变化，未列出的 chunk 也会非零。**实测超过任一项即停下报 PO**，由 PO 按实测改预算（同 D1324 的做法），不压缩路径、不删图标、不复制 MA-6 代码来绕开。
 - **基线命令**（本地，开工与提交前；Demo 窗口内只跑非 Vitest 项）：`npm run typecheck`、`node scripts/slot/preflight.mjs --root .`、`npm run check`、`node scripts/gen-decisions-index.mjs --check`；测试用 `npm run test:changed`；新测试文件在 `scripts/test-shard-weights.json` 末尾登记（`node scripts/ci.ts weights-check`，Demo 窗口内改由 CI 取证）。
 - **R3**：需要。**迁移**：无。
@@ -428,3 +431,4 @@ PO 用 Python `fractions.Fraction`（金额为分、百分比为万分之一的�
 | 决定 | 内容 | 类别 | 依据 |
 | --- | --- | --- | --- |
 | D1327 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号；题目与设计由 PO 决定，随本书 PR 评审）：<br>① **范围**：站在投资者现金流上求可转换债券逐年的纯债券价值、转换价值与底线价值，赎回年份投资者转换或接受赎回，税前筹资成本（内含报酬率）与可接受区间（普通债券利率 < 税前筹资成本 < 税前股权成本）；原拟的每股收益无差别点因 MA-27 已覆盖而不选；路由 `/management/convertible-bond`，文案键前缀 `cvb.`，导航在“预算与规划”子组财务杠杆与无差别点之后，侧栏名“可转换债券筹资”，图标“债券凭证经箭头变为上涨股价线”（87 字符，D1292 ③）；样例 MA-39（F 1,000、平价、c 10%、n 10、R 40、S0 22、g 6%、k 8、C 1,050、rd 12%、T 25%、ke 15%；CV_8 1,402.59、IRR 13.14%、kp 20.00%，`convert` / `within`），加入 MA 节已有组“长期筹资”，MA 组数仍为 21；只有本项合并时样例 79、范围 103、导航 99，与 S81 ① 都合并后 80 / 104 / 100；不加迁移；<br>② **字段**：12 个，均必填，都不带符号；金额 4 个 0.01–999,999.99；百分比 5 个（c、g、T 0.00–99.99，rd、ke 0.01–99.99）；整数 3 个（n、k 1–10，R 1–10,000）；<br>③ **计算**：金额以分、百分比以万分之一的 bigint 精确计算，每个显示值只舍入一次（半分远离零）；转换判定与现金流用舍入到分的 CV_k，相等视为赎回；内含报酬率调用 MA-6 的 `internalRateOfReturn`（[−99%, 1,000%] 二分，宽度 10^-8，至多 31 次对半，半分点精确判定）；<br>④ **整组规则**：call_after_term → range_empty → irr_not_positive → irr_out_of_range，命中即 200 与 `invalid`，模型调用 0 次；✦ 原因 `cvb.outOfScope`；<br>⑤ **论断**：`conversion`（`convert` / `redeem`）与 `range`（`within` / `tooLow` / `tooHigh`，按精确净现值符号、顺序固定判定，显示值相等不代表相等），6 个组合各有见证；<br>⑥ **登记顺序** `portfolioRisk` → `definedBenefitPlan`（S81 ①）→ `convertibleBond`；目录顺序 “… FA-40 MA-38 FA-41 MA-39 FA-37”；类型前缀 `ConvertibleBondFinancing`，不得新建 `ConvertibleBondInput`；后合并者 rebase 并改写计数；<br>⑦ **✦ 阻断顺序** pending → 有结果无原因 → 整组规则 → 点名第一个字段；只用 `calculator-page.ts` 的共享 helper（D1298）；结果区标题用 `cvb.results`，`id="cvb-results"`（D1313 ②）；<br>⑧ **D990**：结构上界 中 428 / 中 + 原理 530 / 英 791 / 英 + 原理 1,121，余量 79；开头句同 MA-38；<br>⑨ **预算**（D1324）：首屏 gzip ≤ +200 B 且原始 ≤ +600 B；route ≤ +56,000 B、chunk ≤ +10,240 B、`assets/ConvertibleBond.css` ≤ +700 B、Companies ≤ +16 B、interpret-panel ≤ +210 B，其余 ±0；超出即停下报 PO；<br>⑩ 独立 QA 需要；D1253 ①② 都适用；可见 ✦ 入口与 AI 解读写入验收（#9）；教学样例 E2E 中英各一；走查新建 `walkthrough-ma-10`（D1134）；权重新键按 D821 追加在末尾；不做发行方核算、稀释每股收益、提前转换与回售、发行费用；不改 FA-19、FA-23、MA-6、MA-27、MA-30、MA-34 | 场景 | 本书；`FAMA-85-evidence/`；[S81](S81.md) ②、D1324、D1325；FAMA-81（D1319）；FAMA-83（D1322）；FAMA-13（D904 ③，MA-6 内含报酬率）；D1280 ①②③；D1298；D1292 ③；D1313；D990；D1253；D1134；D821 |
+| D1328 | FAMA-85 MA-39 预算放宽（S81 ②，#1199）（TL 代定）：<br>① **放宽项**：`interpret-panel.tsx` 的 route 与 chunk 各 ≤ +230 B（原 +210）；新共享 chunk `_capital-budgeting-irr.js` ≤ +770 B；MA-6 `src/management/CapitalBudgeting.tsx` route ≤ +250 B，chunk 记 −493 B（预算 `+0`，只许缩小）；<br>② **原因**：MA-6 的内含报酬率模块被第二个路由复用后，Vite 拆出共享 chunk，MA-6 路由随之变化；新增一个 ✦ 范围使解读面板多一行登记；读键 run 51226837890 实测 +216 / +216、+727、+234 / −493；<br>③ **不变**：首屏仍按 D1324（gzip ≤ +200 B 且原始 ≤ +600 B；154,700 B 硬上限与 D1076 ④ 不变）；其余未列出项 ±0 | 性能 | 本书“性能·预算”；[#1199](https://github.com/lingshf/ai-native-erp/pull/1199)；D1324；D1327 |
