@@ -1,0 +1,142 @@
+== sample and contrasts
+sample: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=480,000.00 n=10 r=5.00
+  -> A 7.7217 L 3,706,432.77 E 400,000.00 M 3,306,432.77; ROU 1,983,859.66 K 2,000,000.00 FV-M 1,693,567.23 CA-ROU 1,016,140.34 G 677,426.89 RT 1,322,573.11; LL 3,306,432.77 LP 400,000.00; entry Dr 7,383,859.66 = Cr 7,383,859.66; aboveFair / mostDeferred
+a R 200,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=200,000.00 n=10 r=5.00
+  -> A 7.7217 L 1,544,346.99 E 400,000.00 M 1,144,346.99; ROU 686,608.19 K 2,000,000.00 FV-M 3,855,653.01 CA-ROU 2,313,391.81 G 1,542,261.20 RT 457,738.80; LL 1,144,346.99 LP 400,000.00; entry Dr 6,086,608.19 = Cr 6,086,608.19; aboveFair / mostRecognized
+b n 1, R 3,045,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=3,045,000.00 n=1 r=5.00
+  -> A 0.9524 L 2,900,000.00 E 400,000.00 M 2,500,000.00; ROU 1,500,000.00 K 2,000,000.00 FV-M 2,500,000.00 CA-ROU 1,500,000.00 G 1,000,000.00 RT 1,000,000.00; LL 2,500,000.00 LP 400,000.00; entry Dr 6,900,000.00 = Cr 6,900,000.00; aboveFair / even
+c P 4,600,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=4,600,000.00 R=480,000.00 n=10 r=5.00
+  -> A 7.7217 L 3,706,432.77 E 400,000.00 M 4,106,432.77; ROU 2,463,859.66 K 2,000,000.00 FV-M 893,567.23 CA-ROU 536,140.34 G 357,426.89 RT 1,642,573.11; LL 3,706,432.77 LP 0.00; entry Dr 7,063,859.66 = Cr 7,063,859.66; belowFair / mostDeferred
+d P 4,600,000, R 200,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=4,600,000.00 R=200,000.00 n=10 r=5.00
+  -> A 7.7217 L 1,544,346.99 E 400,000.00 M 1,944,346.99; ROU 1,166,608.19 K 2,000,000.00 FV-M 3,055,653.01 CA-ROU 1,833,391.81 G 1,222,261.20 RT 777,738.80; LL 1,544,346.99 LP 0.00; entry Dr 5,766,608.19 = Cr 5,766,608.19; belowFair / mostRecognized
+e P 4,600,000, n 1, R 2,205,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=4,600,000.00 R=2,205,000.00 n=1 r=5.00
+  -> A 0.9524 L 2,100,000.00 E 400,000.00 M 2,500,000.00; ROU 1,500,000.00 K 2,000,000.00 FV-M 2,500,000.00 CA-ROU 1,500,000.00 G 1,000,000.00 RT 1,000,000.00; LL 2,100,000.00 LP 0.00; entry Dr 6,100,000.00 = Cr 6,100,000.00; belowFair / even
+f P 5,000,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,000,000.00 R=480,000.00 n=10 r=5.00
+  -> A 7.7217 L 3,706,432.77 E 0.00 M 3,706,432.77; ROU 2,223,859.66 K 2,000,000.00 FV-M 1,293,567.23 CA-ROU 776,140.34 G 517,426.89 RT 1,482,573.11; LL 3,706,432.77 LP 0.00; entry Dr 7,223,859.66 = Cr 7,223,859.66; atFair / mostDeferred
+g P 5,000,000, R 200,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,000,000.00 R=200,000.00 n=10 r=5.00
+  -> A 7.7217 L 1,544,346.99 E 0.00 M 1,544,346.99; ROU 926,608.19 K 2,000,000.00 FV-M 3,455,653.01 CA-ROU 2,073,391.81 G 1,382,261.20 RT 617,738.80; LL 1,544,346.99 LP 0.00; entry Dr 5,926,608.19 = Cr 5,926,608.19; atFair / mostRecognized
+h P 5,000,000, n 1, R 2,625,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,000,000.00 R=2,625,000.00 n=1 r=5.00
+  -> A 0.9524 L 2,500,000.00 E 0.00 M 2,500,000.00; ROU 1,500,000.00 K 2,000,000.00 FV-M 2,500,000.00 CA-ROU 1,500,000.00 G 1,000,000.00 RT 1,000,000.00; LL 2,500,000.00 LP 0.00; entry Dr 6,500,000.00 = Cr 6,500,000.00; atFair / even
+i not a sale: transfer=notSale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=480,000.00 n=10 r=5.00
+  -> not a sale: asset 3,000,000.00; financial liability 5,400,000.00; entry Dr 5,400,000.00 = Cr 5,400,000.00
+j CA 0: transfer=sale CA=0.00 FV=5,000,000.00 P=5,400,000.00 R=480,000.00 n=10 r=5.00
+  -> A 7.7217 L 3,706,432.77 E 400,000.00 M 3,306,432.77; ROU 0.00 K 5,000,000.00 FV-M 1,693,567.23 CA-ROU 0.00 G 1,693,567.23 RT 3,306,432.77; LL 3,306,432.77 LP 400,000.00; entry Dr 5,400,000.00 = Cr 5,400,000.00; aboveFair / mostDeferred
+k CA 0.01, FV 1,000,000, P 1,000,000, n 1, R 525,000: transfer=sale CA=0.01 FV=1,000,000.00 P=1,000,000.00 R=525,000.00 n=1 r=5.00
+  -> A 0.9524 L 500,000.00 E 0.00 M 500,000.00; ROU 0.01 K 999,999.99 FV-M 500,000.00 CA-ROU 0.00 G 500,000.00 RT 499,999.99; LL 500,000.00 LP 0.00; entry Dr 1,000,000.01 = Cr 1,000,000.01; atFair / even
+r1 FV 2,999,999.99: transfer=sale CA=3,000,000.00 FV=2,999,999.99 P=5,400,000.00 R=480,000.00 n=10 r=5.00
+  -> invalid fair_value_below_carrying
+r1' FV 3,000,000: transfer=sale CA=3,000,000.00 FV=3,000,000.00 P=5,400,000.00 R=480,000.00 n=10 r=5.00
+  -> A 7.7217 L 3,706,432.77 E 2,400,000.00 M 1,306,432.77; ROU 1,306,432.77 K 0.00 FV-M 1,693,567.23 CA-ROU 1,693,567.23 G 0.00 RT 0.00; LL 1,306,432.77 LP 2,400,000.00; entry Dr 6,706,432.77 = Cr 6,706,432.77; aboveFair / mostRecognized
+r1s not a sale, FV 2,999,999.99: transfer=notSale CA=3,000,000.00 FV=2,999,999.99 P=5,400,000.00 R=480,000.00 n=10 r=5.00
+  -> invalid fair_value_below_carrying
+r2 n 1, R 1,050,000, P 6,000,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=6,000,000.00 R=1,050,000.00 n=1 r=5.00
+  -> invalid leaseback_not_positive
+r2' n 1, R 1,050,000, P 5,999,999.99: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,999,999.99 R=1,050,000.00 n=1 r=5.00
+  -> A 0.9524 L 1,000,000.00 E 999,999.99 M 0.01; ROU 0.01 K 2,000,000.00 FV-M 4,999,999.99 CA-ROU 2,999,999.99 G 2,000,000.00 RT 0.00; LL 0.01 LP 999,999.99; entry Dr 6,000,000.00 = Cr 6,000,000.00; aboveFair / mostRecognized
+r3 R 750,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=750,000.00 n=10 r=5.00
+  -> invalid leaseback_whole_asset
+r3' n 1, R 5,670,000: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=5,670,000.00 n=1 r=5.00
+  -> invalid leaseback_whole_asset
+r3'' n 1, R 5,669,999.99: transfer=sale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=5,669,999.99 n=1 r=5.00
+  -> A 0.9524 L 5,399,999.99 E 400,000.00 M 4,999,999.99; ROU 2,999,999.99 K 2,000,000.00 FV-M 0.01 CA-ROU 0.01 G 0.00 RT 2,000,000.00; LL 4,999,999.99 LP 400,000.00; entry Dr 8,399,999.99 = Cr 8,399,999.99; aboveFair / mostDeferred
+r3s not a sale, R 750,000: transfer=notSale CA=3,000,000.00 FV=5,000,000.00 P=5,400,000.00 R=750,000.00 n=10 r=5.00
+  -> not a sale: asset 3,000,000.00; financial liability 5,400,000.00; entry Dr 5,400,000.00 = Cr 5,400,000.00
+r13 FV 2,999,999.99, R 750,000: transfer=sale CA=3,000,000.00 FV=2,999,999.99 P=5,400,000.00 R=750,000.00 n=10 r=5.00
+  -> invalid fair_value_below_carrying
+w CA = FV = P = R = 999,999,999.99, n 1, r 0.01: transfer=sale CA=999,999,999.99 FV=999,999,999.99 P=999,999,999.99 R=999,999,999.99 n=1 r=0.01
+  -> A 0.9999 L 999,900,009.99 E 0.00 M 999,900,009.99; ROU 999,900,009.99 K 0.00 FV-M 99,990.00 CA-ROU 99,990.00 G 0.00 RT 0.00; LL 999,900,009.99 LP 0.00; entry Dr 1,999,900,009.98 = Cr 1,999,900,009.98; atFair / mostDeferred
+== x (out of scope): rent paid at the start of each year
+x: the sample's rent in advance would be worth 3,891,754.40, not 3,706,432.77; the page only takes rent in arrears
+== ten claim combinations
+aboveFair / mostDeferred: sample
+aboveFair / mostRecognized: a R 200,000
+aboveFair / even: b n 1, R 3,045,000
+belowFair / mostDeferred: c P 4,600,000
+belowFair / mostRecognized: d P 4,600,000, R 200,000
+belowFair / even: e P 4,600,000, n 1, R 2,205,000
+atFair / mostDeferred: f P 5,000,000
+atFair / mostRecognized: g P 5,000,000, R 200,000
+atFair / even: h P 5,000,000, n 1, R 2,625,000
+notSale / notSale: i not a sale
+== field checks (n1-n9)
+n1 term 0: range
+n2 term 2.5: invalid
+n3 discountRate 0: range
+n4 discountRate 100.00: range
+n5 carryingAmount -0: invalid
+n6 price 5,400,000: invalid
+n7 annualRent empty: required
+n8 fairValue 21 characters: invalid
+n9 annualRent ' 480000.00 ': ok
+== widest legal values (grid of extremes)
+valid grid rows: 66; blocked: {'leaseback_whole_asset': 160, 'leaseback_not_positive': 44, 'fair_value_below_carrying': 54}
+l: 14 chars, e.g. 999,900,009.99
+e: 4 chars, e.g. 0.00
+m: 14 chars, e.g. 999,900,009.99
+rou: 14 chars, e.g. 999,900,009.99
+k: 14 chars, e.g. 999,999,999.99
+tf: 14 chars, e.g. 999,999,999.98
+tc: 14 chars, e.g. 999,999,999.98
+g: 14 chars, e.g. 999,999,999.98
+rt: 14 chars, e.g. 999,900,009.99
+ll: 14 chars, e.g. 999,900,009.99
+lp: 4 chars, e.g. 0.00
+dr: 16 chars, e.g. 1,000,000,000.00
+cr: 16 chars, e.g. 1,000,000,000.00
+largest annuity factor (r 0.01, n 30): 29.9535; widest factor text 7 chars
+w: Dr = Cr = 1,999,900,009.98 (16 chars)
+widest legal value in the grid: 16 chars
+== random (seed 88, 20,000 rows)
+aboveFair/mostRecognized: 2,623
+aboveFair/even: 976
+aboveFair/mostDeferred: 2,539
+belowFair/mostRecognized: 2,280
+belowFair/even: 512
+belowFair/mostDeferred: 1,879
+atFair/mostRecognized: 2,316
+atFair/even: 276
+atFair/mostDeferred: 1,859
+notSale/notSale: 1,910
+fair_value_below_carrying: 1,029
+leaseback_not_positive: 504
+leaseback_whole_asset: 1,297
+G differs from rnd(K x (FV - M) / FV): 0
+widest random value: 16 chars
+== D990 structural bound
+zh: 462 (aboveFair/mostRecognized)
+zh+: 644 (aboveFair/mostRecognized)
+en: 721 (belowFair/mostDeferred)
+en+: 1150 (belowFair/mostDeferred)
+limit 1200, margin 50
+== answers
+-- sample zh + principles: 601 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。转让属于销售；资产账面价值 3,000,000.00、公允价值 5,000,000.00，转让价格 5,400,000.00；租回 10 年，每年年末支付租金 480,000.00，折现率 5.00%。年金现值系数 7.7217，租赁付款额现值 3,706,432.77；使用权资产 1,983,859.66，租赁负债 3,306,432.77，确认的资产处置损益 677,426.89。转让价格 5,400,000.00 高于资产公允价值，高出的 400,000.00 作为出租人提供的额外融资，确认为金融负债；按市场条款计算的租回付款额现值为 3,306,432.77。租回部分 3,306,432.77 高于公允价值的一半，保留的权利占多数：处置利得总额 2,000,000.00 中只确认 677,426.89，其余 1,322,573.11 属于保留部分，不确认。
+
+会计原理：售后租回中，转让是否属于销售按收入准则中控制权是否转移判断；不属于销售的，卖方继续确认该资产，收到的款项确认为金融负债。属于销售的，卖方按原账面价值中与租回获得的使用权有关的部分计量使用权资产，只确认转让给出租人的权利有关的利得。转让价格高于公允价值的部分作为额外融资，低于公允价值的部分作为预付租金，均先按市场条款调整后再计量。本页只计算，不记账。
+-- sample en + principles: 1105 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. The transfer is a sale; carrying amount 3,000,000.00, fair value 5,000,000.00, price 5,400,000.00; 10-year leaseback, 480,000.00 a year in arrears at 5.00%. Annuity factor 7.7217, present value 3,706,432.77; right-of-use asset 1,983,859.66, lease liability 3,306,432.77, gain recognised 677,426.89. Price 5,400,000.00 exceeds fair value: the 400,000.00 excess is extra financing, a financial liability; market-terms lease value 3,306,432.77. Leaseback 3,306,432.77 is over half of fair value, so most rights stay: of the 2,000,000.00 gain, only 677,426.89 is recognised, 1,322,573.11 retained.
+
+Accounting principles: The sale test is the revenue standard's control test; if it fails, the seller keeps the asset and books the cash as a financial liability. If it is a sale, the right-of-use asset is the retained share of the carrying amount; only the gain on rights passed to the lessor is recognised. A price off fair value is adjusted first: any excess is extra financing, any shortfall prepaid rent. Nothing is posted.
+-- c P 4,600,000 zh + principles: 594 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。转让属于销售；资产账面价值 3,000,000.00、公允价值 5,000,000.00，转让价格 4,600,000.00；租回 10 年，每年年末支付租金 480,000.00，折现率 5.00%。年金现值系数 7.7217，租赁付款额现值 3,706,432.77；使用权资产 2,463,859.66，租赁负债 3,706,432.77，确认的资产处置损益 357,426.89。转让价格 4,600,000.00 低于资产公允价值，差额 400,000.00 作为预付租金，计入使用权资产；按市场条款计算的租回付款额现值为 4,106,432.77。租回部分 4,106,432.77 高于公允价值的一半，保留的权利占多数：处置利得总额 2,000,000.00 中只确认 357,426.89，其余 1,642,573.11 属于保留部分，不确认。
+
+会计原理：售后租回中，转让是否属于销售按收入准则中控制权是否转移判断；不属于销售的，卖方继续确认该资产，收到的款项确认为金融负债。属于销售的，卖方按原账面价值中与租回获得的使用权有关的部分计量使用权资产，只确认转让给出租人的权利有关的利得。转让价格高于公允价值的部分作为额外融资，低于公允价值的部分作为预付租金，均先按市场条款调整后再计量。本页只计算，不记账。
+-- c P 4,600,000 en + principles: 1110 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. The transfer is a sale; carrying amount 3,000,000.00, fair value 5,000,000.00, price 4,600,000.00; 10-year leaseback, 480,000.00 a year in arrears at 5.00%. Annuity factor 7.7217, present value 3,706,432.77; right-of-use asset 2,463,859.66, lease liability 3,706,432.77, gain recognised 357,426.89. Price 4,600,000.00 is below fair value: the 400,000.00 gap is prepaid rent, added to the right-of-use asset; market-terms lease value 4,106,432.77. Leaseback 4,106,432.77 is over half of fair value, so most rights stay: of the 2,000,000.00 gain, only 357,426.89 is recognised, 1,642,573.11 retained.
+
+Accounting principles: The sale test is the revenue standard's control test; if it fails, the seller keeps the asset and books the cash as a financial liability. If it is a sale, the right-of-use asset is the retained share of the carrying amount; only the gain on rights passed to the lessor is recognised. A price off fair value is adjusted first: any excess is extra financing, any shortfall prepaid rent. Nothing is posted.
+-- i not a sale zh + principles: 423 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。转让不属于销售；资产账面价值 3,000,000.00、公允价值 5,000,000.00，转让价格 5,400,000.00；租回 10 年，每年年末支付租金 480,000.00，折现率 5.00%。本次不计算租赁付款额现值与使用权资产。转让不属于销售：继续确认该资产，账面价值 3,000,000.00 不变；收到的 5,400,000.00 确认为金融负债。不终止确认资产，不确认使用权资产，也不确认处置利得。
+
+会计原理：售后租回中，转让是否属于销售按收入准则中控制权是否转移判断；不属于销售的，卖方继续确认该资产，收到的款项确认为金融负债。属于销售的，卖方按原账面价值中与租回获得的使用权有关的部分计量使用权资产，只确认转让给出租人的权利有关的利得。转让价格高于公允价值的部分作为额外融资，低于公允价值的部分作为预付租金，均先按市场条款调整后再计量。本页只计算，不记账。
+-- i not a sale en + principles: 893 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. The transfer is not a sale; carrying amount 3,000,000.00, fair value 5,000,000.00, price 5,400,000.00; 10-year leaseback, 480,000.00 a year in arrears at 5.00%. No lease present value or right-of-use asset is computed. The transfer is not a sale: the asset stays at 3,000,000.00; the 5,400,000.00 received is a financial liability. No derecognition, no right-of-use asset, no gain.
+
+Accounting principles: The sale test is the revenue standard's control test; if it fails, the seller keeps the asset and books the cash as a financial liability. If it is a sale, the right-of-use asset is the retained share of the carrying amount; only the gain on rights passed to the lessor is recognised. A price off fair value is adjusted first: any excess is extra financing, any shortfall prepaid rent. Nothing is posted.
+NEVER words in 10 combinations x zh/en x teaching off/on: 0
+== icon
+M3 11L8 7L13 11V20H3ZM13 9h4a3.5 3.5 0 0 1 0 7h-4M15 14l-2 2l2 2
+64 chars
+git grep on f5aafcd8: 0 lines
+== book figures
+ALL MATCH
