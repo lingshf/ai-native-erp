@@ -1,6 +1,6 @@
 # FAMA-93 保险储备：缺货成本与储存成本的权衡（MA-43）
 
-- 来源：[S84](S84.md) 评审与回顾的“S85 候选”MA-43 候选 A（`design/tasks/S84.md:198`）与 S85 范围决定 D1346 ②（`design/tasks/S84.md:116`；两处行号按 #1234 分支 `docs-s84-review-retro`，S84.md 的这一版不在 `cc4bd654` 上）；设计决定 **D1348**（TL 分配编号；题目由 TL 代 PO 在 D1346 定下，设计由 PO 决定，随本书 PR 评审）。样例号 MA-43；任务书号 FAMA-93。题目：CPA《财务成本管理》“营运资本管理”章存货管理的**保险储备**：交货期内需求量不确定、按概率分布给出时，以交货期平均需求及高于它的各需求量依次作再订货点，比较每个方案的年缺货成本（单位缺货成本 × 每次期望缺货量 × 年订货次数）与保险储备的年储存成本（保险储备 × 单位年储存变动成本），取两项合计最低的保险储备。
+- 来源：[S84](S84.md) 评审与回顾的“S85 候选”MA-43 候选 A（`design/tasks/S84.md:198`）与 S85 范围决定 D1346 ②（`design/tasks/S84.md:116`；S84.md 随 #1234 合并入 main）；设计决定 **D1348**（TL 分配编号；题目由 TL 代 PO 在 D1346 定下，设计由 PO 决定，随本书 PR 评审）。样例号 MA-43；任务书号 FAMA-93。题目：CPA《财务成本管理》“营运资本管理”章存货管理的**保险储备**：交货期内需求量不确定、按概率分布给出时，以交货期平均需求及高于它的各需求量依次作再订货点，比较每个方案的年缺货成本（单位缺货成本 × 每次期望缺货量 × 年订货次数）与保险储备的年储存成本（保险储备 × 单位年储存变动成本），取两项合计最低的保险储备。
 - **接着 MA-20 做**：MA-20 经济订货量的任务书把“按服务水平与需求分布计算安全库存”明确列为不在范围（`design/tasks/FAMA-49-economic-order-quantity.md:193`），MA-20 的安全库存是用户输入的件数（字段 `safetyStock`，`packages/core/src/contracts/economic-order-quantity.ts:34`；中文标签“安全库存（件）”，`packages/web/src/management/economic-order-quantity-labels.ts:28`），再订货点 = 交货期需求 + 安全库存（`design/tasks/FAMA-49-economic-order-quantity.md:51`）。本页由需求分布**求出**总成本最低的保险储备，不算批量，不改 MA-20。
 - **排期**：S85 槽位 ②，一个开发位；与 ①（FAMA-92，FA-45 奖励积分，D1347，范围 `customerLoyaltyPoints`）**并行**；③ Backlog 45（抽出 ✦ 解读页共用骨架，任务书 `design/tasks/BL-45-interpret-page-skeleton.md`）**先合并**，①② 在 ③ 合并后才开工（D1346 ③，`design/tasks/S84.md:116`；S84 行动项 4，`:183`）。后合并者 rebase 并按实际值改写计数（见“冲突域”）。
 - 基线：main `cc4bd654`（S84 ①② 都已合并：FA-44 #1227、MA-42 #1228；样例 86、✦ 范围 110、导航 106、迁移 039，`design/tasks/S84.md:134`）。凡描述现有代码的句子都附该基线上核对过的 `path:line`（规则 18）。**开工与 rebase 时须在实际 base（③ 合并后）上重核全部行号**；不符时停下报 PO。
@@ -445,7 +445,7 @@ PR 正文附 `git grep -n -e "calculateSafetyStock(" -e "safetyStockClaims(" <he
 ## 性能·预算
 
 - **性能**：纯计算；至多 5 个候选 × 5 档的分数加减乘；解读请求服务端 < 50 ms（不含 AI）。
-- **预算**：按 D1324，每个页面项首屏 gzip Δ ≤ +200 B **且**原始 Δ ≤ +600 B；154,700 B 硬上限与 D1076 ④ 不变。其余各项以 MA-42 实测为基础（#1228：首屏 +130 / 原始 +461；route +45,270、chunk +7,008、CSS +540、interpret-panel +273、Companies +10；`design/tasks/S84.md:125`、`:130`）。**MA-42 的 route 含从 FA-43 复制的骨架；BL-45 合并后骨架移到共享模块，本页的 route 与 chunk 会变小，但共享模块的去处（首屏、某个共享 chunk 或 `copyPerImporter`）由 BL-45 决定**。所以下表是开工前的预算，**开工时在 BL-45 合并后的实际 base 上先跑一次不带预算的 bundle 报告重读各键**，若 BL-45 改变了计量方式或键名，按新键换算后在 PR 写明，额度不放宽：
+- **预算**：按 D1324，每个页面项首屏 gzip Δ ≤ +200 B **且**原始 Δ ≤ +600 B；154,700 B 硬上限与 D1076 ④ 不变。其余各项以 MA-42 实测为基础（#1228：首屏 +130 / 原始 +461；route +45,270、chunk +7,008、CSS +540、interpret-panel +273、Companies +10；`design/tasks/S84.md:125`、`:130`）。**MA-42 的 route 含从 FA-43 复制的骨架；BL-45 把共享骨架放进 `copyPerImporter`（BL-45“设计 4”），骨架复制进本页 route，下表预算已含**。所以下表是开工前的预算，**开工时在 BL-45 合并后的实际 base 上先跑一次不带预算的 bundle 报告重读各键**，若 BL-45 改变了计量方式或键名，按新键换算后在 PR 写明，额度不放宽：
 
   | 项 | 预算 | 说明 |
   | --- | --- | --- |
@@ -457,7 +457,6 @@ PR 正文附 `git grep -n -e "calculateSafetyStock(" -e "safetyStockClaims(" <he
   | 公司页 `Companies.tsx`（route、chunk 各一） | ≤ +16 B | 目录一行；MA-42 实测 +10 |
   | 面板 `interpret-panel.tsx`（route、chunk 各一） | ≤ +300 B | 标签登记一行与本范围 ✦ 披露原文；先例 MA-42 实测 +273。**超出即停下报 TL** |
   | MA-20、MA-42 路由 | **±0** | 本页不导入它们的模块 |
-  | BL-45 共享骨架所在的 chunk | **±0** | 本页只导入，不改 |
   | nav-search | ±0 | 不加别名 |
   | 其他 | ±0 | 未列出的 route 与 chunk 一律 ±0（`scripts/measure/README.md:73`） |
 
@@ -468,7 +467,7 @@ PR 正文附 `git grep -n -e "calculateSafetyStock(" -e "safetyStockClaims(" <he
   ```
 
   键以读键 run 报告为准；额度不变。先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。①② 并行时各自对自己的 base 取证，后合并者 rebase 后重跑。
-- **风险与停下条件**：本页导入的 `exact-decimal.ts`（`roundedUnits`、`fixed`）等共用模块已被多个路由导入，预测不产生新的共享 chunk。**实测超过任一项、MA-20 / MA-42 路由或 BL-45 骨架 chunk 非零、或出现任何未列出的新 chunk，即停下报 PO**（interpret-panel 一项报 TL），报告实测值，由 PO / TL 按实测改预算；**不缩短用户可见文字、不压缩图标路径、不删图标**来凑预算。
+- **风险与停下条件**：本页导入的 `exact-decimal.ts`（`roundedUnits`、`fixed`）等共用模块已被多个路由导入，预测不产生新的共享 chunk。**实测超过任一项、MA-20 / MA-42 路由非零、或出现任何未列出的新 chunk，即停下报 PO**（interpret-panel 一项报 TL），报告实测值，由 PO / TL 按实测改预算；**不缩短用户可见文字、不压缩图标路径、不删图标**来凑预算。
 - **基线命令**：（本地，开工与提交前；Demo 窗口内只跑非 Vitest 项）`npm run typecheck`、`node scripts/slot/preflight.mjs --root .`、`npm run check`、`node scripts/gen-decisions-index.mjs --check`；测试用 `npm run test:changed`；新测试文件在 `scripts/test-shard-weights.json` 末尾登记（`node scripts/ci.ts weights-check`，Demo 窗口内改由 CI 取证）。
 - **R3**：需要。**迁移**：无。
 

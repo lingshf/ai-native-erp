@@ -49,7 +49,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D17 | 无 | | |
 | D18 | 提及 | | [design/reviews/M1.md](reviews/M1.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/tasks/M1-R3-trade-report-capacity.md](tasks/M1-R3-trade-report-capacity.md) 等 7 处 |
 | D19 | 无 | | |
-| D20 | 提及 | SemVer，tag 写作 `vX.Y.Z`，修复用 Z 位；“按里程碑划分 Sprint”已由 D555 取代（同页第 5 行） | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/reviews/S25-review.md](reviews/S25-review.md) 等 6 处 |
+| D20 | 提及 | SemVer，tag 写作 `vX.Y.Z`，修复用 Z 位；“按里程碑划分 Sprint”已由 D555 取代（同页第 5 行） | [docs/release/README.md](../docs/release/README.md)；[design/reviews/S25-retro.md](reviews/S25-retro.md)；[design/reviews/S25-review.md](reviews/S25-review.md) 等 7 处 |
 | D21 | 条目 |  | [design/tasks/S43.md:118](tasks/S43.md) |
 | D22 | 无 | | |
 | D23 | 无 | | |
@@ -1376,5 +1376,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1344 | 表 | 修订 D1341 ⑦ 中 MA-42 在 390 px 下的宽度（TL 代定），与 D1343 是同一条通用规则，D13… | [design/tasks/S84.md:114](tasks/S84.md) |
 | D1345 | 表 | v0.54.0 的 tag 目标（TL 代 PO 决定）：为 #1230 head `102d7f41c9edaead5`… | [design/tasks/S84.md:115](tasks/S84.md) |
 | D1346 | 表 | S85 范围（TL 代 PO 决定，依据本文“S85 候选”）：① FA-45 客户额外购买选择权（奖励积分）的交易价格… | [design/tasks/S84.md:116](tasks/S84.md) |
-| D1347 | 表 | FAMA-92 FA-45 客户额外购买选择权（奖励积分）：交易价格分摊与积分收入（S85 ①）（TL 分配编号 | [design/tasks/FAMA-92-customer-loyalty-points.md:482](tasks/FAMA-92-customer-loyalty-points.md) |
-| D1348 | 表 | FAMA-93 MA-43 保险储备：缺货成本与储存成本的权衡（S85 ②）（TL 分配编号 | [design/tasks/FAMA-93-safety-stock.md:496](tasks/FAMA-93-safety-stock.md) |
+| D1347 | 表 | FAMA-92 FA-45 客户额外购买选择权（奖励积分）：交易价格分摊与积分收入（S85 ①）（TL 分配编号 | [design/tasks/FAMA-92-customer-loyalty-points.md:481](tasks/FAMA-92-customer-loyalty-points.md) |
+| D1348 | 表 | FAMA-93 MA-43 保险储备：缺货成本与储存成本的权衡（S85 ②）（TL 分配编号 | [design/tasks/FAMA-93-safety-stock.md:495](tasks/FAMA-93-safety-stock.md) |

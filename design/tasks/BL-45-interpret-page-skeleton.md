@@ -1,9 +1,9 @@
 # Backlog 45：抽出 ✦ 解读页共用骨架（S85 ③）
 
-- **来源**：#1231 评审（FA-44 可读性）：`Workspace` / `blockedReason` / `answeredKey` 几乎逐字重复 FA-43 的页面骨架，“已是第 3 份以上复制，值得开 Backlog”；#1228 评审 nit 2：`working-capital-financing-claim-text.ts:118-122` 的 `workingCapitalFinancingGrouped` 与 `managerial-statement-analysis-claim-text.ts:118` 逐字重复。S84.md（#1234，`origin/docs-s84-review-retro`）Backlog 表第 157 行登记为 Backlog 45（P2）。
+- **来源**：#1231 评审（FA-44 可读性）：`Workspace` / `blockedReason` / `answeredKey` 几乎逐字重复 FA-43 的页面骨架，“已是第 3 份以上复制，值得开 Backlog”；#1228 评审 nit 2：`working-capital-financing-claim-text.ts:118-122` 的 `workingCapitalFinancingGrouped` 与 `managerial-statement-analysis-claim-text.ts:118` 逐字重复。main 上 `design/tasks/S84.md:157`（Backlog 表）登记为 Backlog 45（P2）。
 - **排期**：S85 第三个槽位（S84.md:116 D1346 ③）。清扫项，不占决定号。**先于** S85 ① FA-45（FAMA-92，`customerLoyaltyPoints`）与 ② MA-43（FAMA-93，`safetyStock`）合并。这两页的任务书写“按 BL-45 合并后的实际导出”，所以本项合并后 helper 的导出名（下文“设计 1”）就是这两份任务书引用的契约；改名要在 PR 描述里写明。
 - **基线**：`origin/main` cc4bd654。下文所有 path:line 都按这个提交核对。开工前 rebase 到最新 main，按规则 18 重新核对行号；行号偏了就改用新行号，结构变了先报 PO。
-- **开工条件**：S84.md（#1234）已合并或内容不再变动；无其他前置。
+- **开工条件**：本书 PR 已合并；无其他前置。
 - **性质**：只重构。页面行为、DOM、id、aria、CSS 类名、✦ 请求与回答原文都不变；现有测试断言一条不改（只许改 import 与下文“测试 2”说明的取数方式）。不需要独立 QA，由评审对截图（见“可读性”）。
 
 ## 现状
@@ -110,7 +110,7 @@ export function CalculatorResults<P extends string, I>(props: {
 2. ✦ 请求体与回答原文不变（`scope.kind` 与 `input` 照旧）。
 3. 拦截顺序不变：pending → result → rules → 第一个字段。
 4. 换公司时关面板、改输入时标过期，行为不变。
-5. 新代码不引入 `any`、`!` 非空断言，也不加新的 `as`；全仓只有 helper 里那一处 `as unknown as`。
+5. 新代码不引入 `any`、`!` 非空断言，也不加新的 `as`；迁移页内 `as unknown as` 为 0 处，helper 里 1 处（全仓计数见“计数”表：53 → 39）。
 
 ### 2. 迁移范围
 
@@ -235,6 +235,6 @@ export function CalculatorResults<P extends string, I>(props: {
 
 ## PO 已定
 
-1. D1298 ②（S76）当时写明不抽 `blockedReason` / `answeredKey`；这一条由 D1346 ③（S85 范围选定 Backlog 45）取代，D1298 其余内容不变。清扫项不占新决定号，S85 评审记录中写明这一取代关系。
+1. D1298 ②（S76）当时写明“其余 53 页不迁移，`blockedReason`、`answeredKey` 不抽”。其中“不抽”一句，以及其余 53 页中本书所列 15 页“不迁移”的部分，已由 D1346 ③ 取代（TL 决定照 D20 先例，在 D1298 原行加注，D1346 ③ 原文补“取代 D1298 ②”，不新开决定号）；D1298 ② 的其余部分（StockValuation 等未列页不迁移）与 ①③④⑤ 不变。
 2. StockValuation 不随本项迁移：迁移就要改 `calculator-page.test.tsx:47-52` 的断言，与“既有断言不改”的不变量冲突。
 3. B 类 6 页（无规则分支）不随本项迁移，helper 不为它们加“无规则”用法。2、3 两项在 S85 评审时作为新 Backlog 候选登记，由 PO 排序。
