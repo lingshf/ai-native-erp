@@ -715,4 +715,21 @@ export {
 } from "./fa40-fair-value-measurement.ts";
 export { fa40Contrasts } from "./fa40-fair-value-measurement-contrasts.ts";
 export { fa40Figures } from "./figures-fa40.ts";
+export type * from "./defined-benefit-plan-types.ts";
+export {
+  type Fa41Change,
+  type Fa41NetLiability,
+  type Fa41ProfitOrLoss,
+  type Fa41Remeasurement,
+  fa41Contrast,
+  fa41DefinedBenefitPlan,
+  fa41Expectation,
+  fa41FieldErrors,
+  fa41Inputs,
+  fa41RuleBreaks,
+  fa41SampleProfitOrLoss,
+  withFa41,
+} from "./fa41-defined-benefit-plan.ts";
+export { fa41Contrasts } from "./fa41-defined-benefit-plan-contrasts.ts";
+export { fa41Figures } from "./figures-fa41.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

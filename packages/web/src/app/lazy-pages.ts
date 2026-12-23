@@ -191,6 +191,9 @@ export const ConvertibleBond = lazy(() => import("../convertible-bond/Convertibl
 export const FairValueMeasurement = lazy(
   () => import("../fair-value-measurement/FairValueMeasurement.tsx"),
 );
+export const DefinedBenefitPlan = lazy(
+  () => import("../defined-benefit-plan/DefinedBenefitPlan.tsx"),
+);
 export const SubsequentEvents = lazy(() => import("../subsequent-events/SubsequentEvents.tsx"));
 export const ErrorCorrection = lazy(() => import("../error-correction/ErrorCorrection.tsx"));
 export const AccountingPolicyChange = lazy(

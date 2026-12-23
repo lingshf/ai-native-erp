@@ -131,6 +131,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/product-pricing",
     // FAMA-58 (D1217): FA-29's page alone; appended after MA-24.
     "/share-based-payment",
+    // FAMA-84 (D1326): FA-41's page, in the employee compensation group.
+    "/defined-benefit-plan",
     // FAMA-59 (D1225): FA-30's page alone; appended after FA-29.
     "/debt-restructuring",
     // FAMA-62 (D1240): FA-31's page alone; appended after FA-30.

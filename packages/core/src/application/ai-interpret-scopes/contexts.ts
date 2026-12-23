@@ -111,4 +111,5 @@ export type { SustainableGrowthContext } from "./sustainable-growth.ts";
 export type { ShortTermFinancingContext } from "./short-term-financing.ts";
 export type { FairValueMeasurementContext } from "./fair-value-measurement.ts";
 export type { PortfolioRiskContext } from "./portfolio-risk.ts";
+export type { DefinedBenefitPlanContext } from "./defined-benefit-plan.ts";
 export type { ConvertibleBondContext } from "./convertible-bond.ts";

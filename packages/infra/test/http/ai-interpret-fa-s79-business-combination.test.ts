@@ -115,7 +115,7 @@ function expectPrivate(
 
 it("businessCombination is the 98th interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(103);
+  expect(kinds).toHaveLength(104);
   expect(kinds[97]).toBe("businessCombination");
 });
 

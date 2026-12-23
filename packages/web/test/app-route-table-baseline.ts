@@ -345,6 +345,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-84 (D1326): appended after share-based-payment.
+  [
+    "/defined-benefit-plan",
+    "/defined-benefit-plan",
+    "../src/defined-benefit-plan/DefinedBenefitPlan.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-59 (D1225): appended after share-based-payment.
   [
     "/debt-restructuring",
@@ -781,6 +789,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.liabilities",
     "shell.shareBasedPayment",
     "/share-based-payment",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.liabilities",
+    "shell.definedBenefitPlan",
+    "/defined-benefit-plan",
     false,
   ],
   [

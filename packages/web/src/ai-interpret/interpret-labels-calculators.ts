@@ -66,6 +66,7 @@ import { sustainableGrowthInterpretLabels } from "./interpret-labels-sustainable
 import { shortTermFinancingInterpretLabels } from "./interpret-labels-short-term-financing.ts";
 import { fairValueMeasurementInterpretLabels } from "./interpret-labels-fair-value-measurement.ts";
 import { portfolioRiskInterpretLabels } from "./interpret-labels-portfolio-risk.ts";
+import { definedBenefitPlanInterpretLabels } from "./interpret-labels-defined-benefit-plan.ts";
 import { convertibleBondInterpretLabels } from "./interpret-labels-convertible-bond.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
@@ -145,6 +146,7 @@ export const calculatorInterpretLabels = {
     shortTermFinancing: shortTermFinancingInterpretLabels.zh,
     fairValueMeasurement: fairValueMeasurementInterpretLabels.zh,
     portfolioRisk: portfolioRiskInterpretLabels.zh,
+    definedBenefitPlan: definedBenefitPlanInterpretLabels.zh,
     convertibleBond: convertibleBondInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
@@ -223,6 +225,7 @@ export const calculatorInterpretLabels = {
     shortTermFinancing: shortTermFinancingInterpretLabels.en,
     fairValueMeasurement: fairValueMeasurementInterpretLabels.en,
     portfolioRisk: portfolioRiskInterpretLabels.en,
+    definedBenefitPlan: definedBenefitPlanInterpretLabels.en,
     convertibleBond: convertibleBondInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,

@@ -41,6 +41,7 @@ import { fa36AccountingPolicyChange as fa36 } from "./fa36-accounting-policy-cha
 import { fa38LessorLease as fa38 } from "./fa38-lessor-lease.ts";
 import { fa39BusinessCombination as fa39 } from "./fa39-business-combination.ts";
 import { fa40FairValueMeasurement as fa40 } from "./fa40-fair-value-measurement.ts";
+import { fa41DefinedBenefitPlan as fa41 } from "./fa41-defined-benefit-plan.ts";
 import { fa37EmployeeCompensation as fa37 } from "./fa37-employee-compensation.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
@@ -73,6 +74,7 @@ import { fa36Figures } from "./figures-fa36.ts";
 import { fa38Figures } from "./figures-fa38.ts";
 import { fa39Figures } from "./figures-fa39.ts";
 import { fa40Figures } from "./figures-fa40.ts";
+import { fa41Figures } from "./figures-fa41.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -276,6 +278,12 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/fair-value-measurement",
     figures: fa40Figures(fa40),
+  },
+  {
+    ...about(fa41),
+    ...calculator,
+    route: "/defined-benefit-plan",
+    figures: fa41Figures(fa41),
   },
   {
     ...about(fa37),

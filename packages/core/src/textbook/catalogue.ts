@@ -145,7 +145,9 @@ export type TextbookRoute =
   // FAMA-79 (D1315): FA-39 opens the business combination group.
   | "/business-combination"
   // FAMA-82 (D1321): FA-40 opens the fair value measurement group.
-  | "/fair-value-measurement";
+  | "/fair-value-measurement"
+  // FAMA-84 (D1326): FA-41 joins the employee compensation group.
+  | "/defined-benefit-plan";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -247,6 +249,7 @@ const order = [
   "MA-37",
   "FA-40",
   "MA-38",
+  "FA-41",
   "MA-39",
   "FA-37",
 ];
