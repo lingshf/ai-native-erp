@@ -9,7 +9,7 @@
 - **本地测试**：只用 `npm run test:local` 或 `test:changed`；Demo 窗口内不在本地跑任何 Vitest（规则 16）。
 - **改动性质**：只改度量工具。不改业务代码、页面、契约、迁移、`docs/demo/**`。
 - **独立 QA**：不需要（无用户可见变化）；评审按下文验收逐条核对。
-- **排序**：S81 中**先于页面项合并**（TL 裁定）。它合并之前，页面项在 PR 正文人工核对原始增量；它合并之后，后续页面项的预算串加 `--first-screen-raw +600`。
+- **排序**：S81 中**先于页面项合并**（TL 裁定）。它合并之前，页面项在 PR 正文人工核对原始增量；它合并之后，后续页面项的预算串在 `--first-screen +200` 之后紧接着加 `--first-screen-raw +600`。
 
 ## 来由
 
@@ -19,9 +19,9 @@
 
 ## 做法
 
-1. **新旗标** `--first-screen-raw <limit>`：limit 语法同其他旗标（`parseLimit`，`bundle-budgets.mjs:62`–`:68`）。
+1. **新旗标** `--first-screen-raw <limit>`：limit 语法同其他旗标（`parseLimit`，`bundle-budgets.mjs:61`–`:66`）。
 2. **新判定项**：只在写了本旗标时，`budgetItems` 的结果多一行 `kind: "first-screen-raw"`、`key: "first-screen-raw"`，其 `base`/`head` 取首屏一行的 `rawBase`/`rawHead`（`:43`–`:44`、`:54`），`rawBase`/`rawHead` 同值。没写本旗标时**不出这一行**，现有预算串与报告逐字不变。
-3. **判定**：照 `checkBudgets`（`:71`–`:82`），默认额度不适用（只在写了旗标时才有这一行）。`--d454` 的豁免只作用于 `kind === "first-screen"`（`:80`），原始一项**不豁免**；D454 本身要求原始 ±0（`scripts/measure/README.md:115`），两者不冲突。
+3. **判定**：照 `checkBudgets`（`:69`–`:83`），默认额度不适用（只在写了旗标时才有这一行）。`--d454` 的豁免只作用于 `kind === "first-screen"`（`:80`），原始一项**不豁免**；D454 本身要求原始 ±0（`scripts/measure/README.md:115`），两者不冲突。
 4. **解析与白名单**：
    - `BUDGET_FLAGS` 加一项（`bundle-budgets.mjs:85`–`:93`），`parseBudgetArgs` 的 `budgets` 加 `"first-screen-raw": new Map()`（`:139`–`:145`，照 `:142`）；
    - `--budget-input` 路径：`budgetInputItem` 对无键旗标直接返回旗标本身（`:112`），本旗标照 `--first-screen` 处理；重复给出仍报“given twice”（`:131`）。

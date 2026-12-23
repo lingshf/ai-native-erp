@@ -387,7 +387,7 @@ PR 正文附 `git grep -n -e "calculateDefinedBenefitPlan(" -e "definedBenefitPl
   --first-screen +200 --route src/defined-benefit-plan/DefinedBenefitPlan.tsx=+48128 --chunk src/defined-benefit-plan/DefinedBenefitPlan.tsx=+20480 --chunk assets/DefinedBenefitPlan.css=+20480 --route src/companies/Companies.tsx=+128 --chunk src/companies/Companies.tsx=+128 --route src/ai-interpret/interpret-panel.tsx=+450 --chunk src/ai-interpret/interpret-panel.tsx=+450
   ```
 
-  - **原始增量**：③（[S81-first-screen-raw-budget.md](S81-first-screen-raw-budget.md)，`--first-screen-raw`）合并之前，PR 正文须从 Bundle measure 报告抄录首屏一行的原始列（base、head、Δ），并写明原始 Δ ≤ +600；③ 合并之后，预算串末尾加 `--first-screen-raw +600`，由工具判定。以开工时 main 上是否已有该旗标为准。
+  - **原始增量**：③（[S81-first-screen-raw-budget.md](S81-first-screen-raw-budget.md)，`--first-screen-raw`）合并之前，PR 正文须从 Bundle measure 报告抄录首屏一行的原始列（base、head、Δ），并写明原始 Δ ≤ +600；③ 合并之后，预算串在 `--first-screen +200` 之后紧接着加 `--first-screen-raw +600`，由工具判定。以开工时 main 上是否已有该旗标为准。
   - 先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。实测超过任一项即停下报 PO，不压缩路径、不删图标、不调预算。② 先合并时首屏基线随之变化，仍按 +200 / +600 计本项增量。
 - **R3**：需要。**迁移**：无。
 

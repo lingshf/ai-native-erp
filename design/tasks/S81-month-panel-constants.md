@@ -52,7 +52,7 @@
 
 - 首屏：±0 或减少（`--first-screen +0`）。若新文件被首屏模块导入，首屏可能有几十字节变化：先查原因，不得超过 +0。
 - 所有改动的路由 chunk 列 `--route <key>=+0` 与 `--chunk <key>=+0`（未列项须 ±0，`scripts/measure/README.md:87`）；新出现的共用 chunk 按实测列出，PR 正文说明它是什么。
-- 若 S81 ③ 已合并，预算串加 `--first-screen-raw +0`。
+- 若 S81 ③ 已合并，预算串在 `--first-screen …` 之后紧接着加 `--first-screen-raw +0`。
 
 ## 验收
 
@@ -65,7 +65,7 @@
 | 5 | 预算页月初用例通过 | CI |
 | 6 | 现有测试只改 4 处 UTC 写法的来源，断言不改 | diff |
 | 7 | 打包预算全过 | Bundle measure run 链接 |
-| 8 | QA 在 UTC+8 本机把系统时间调到某月 1 日 00:30，预算页默认本月；报价单 ✦ 解读的月份是本月 | QA 截图（`design/tasks/S81-month-evidence/`，不放 `docs/demo/**`） |
+| 8 | QA **不改共享主机的系统时钟**：在浏览器里用 CDP `Emulation.setTimezoneOverride`（`timezoneId: "Asia/Shanghai"`）覆盖时区，再用固定时钟（Playwright `page.clock.setFixedTime`，写法照 `packages/infra/test/http/fx-revaluation-gui.slow.test.ts:82`）定到上海时间某月 1 日 00:30（即 UTC 上月最后一天 16:30）。此时预算页默认本月，报价单 ✦ 解读的月份也是本月 | QA 截图（`design/tasks/S81-month-evidence/`，不放 `docs/demo/**`） |
 | 9 | `npm run check`、`npm run typecheck`、`node scripts/slot/preflight.mjs --root .` 通过 | CI |
 
 ## 冲突域

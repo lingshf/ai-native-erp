@@ -402,7 +402,7 @@ PR 正文附 `git grep -n -e "calculateConvertibleBond(" -e "convertibleBondClai
   --first-screen +200 --route src/convertible-bond/ConvertibleBond.tsx=+56000 --chunk src/convertible-bond/ConvertibleBond.tsx=+10240 --chunk assets/ConvertibleBond.css=+700 --route src/companies/Companies.tsx=+16 --chunk src/companies/Companies.tsx=+16 --route src/ai-interpret/interpret-panel.tsx=+210 --chunk src/ai-interpret/interpret-panel.tsx=+210
   ```
 
-  ③ 合并后在串首 `--first-screen +200` 之后加 `--first-screen-raw +600`。先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。①② 并行时各自对自己的 base 取证，后合并者 rebase 后重跑。
+  ③ 合并后，预算串在 `--first-screen +200` 之后紧接着加 `--first-screen-raw +600`。先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。①② 并行时各自对自己的 base 取证，后合并者 rebase 后重跑。
 - **风险（已知，未验证）**：本页比 MA-38 多 6 个字段、一张逐年表与 4 条规则文案，并引入 MA-6 的 `capital-budgeting-irr.ts`、`capital-budgeting-exact.ts`（`exact-decimal.ts:1`–`:2` 说明舍入模块单独成文件，是为了不把 MA-6 其余代码拉进别的路由；这两个模块是否已在共享 chunk 中，本书未测）。route 与 chunk 若只按 ×1.05 **很可能不够**，PO 已在上表预留；共享 chunk 图若因此变化，未列出的 chunk 也会非零。**实测超过任一项即停下报 PO**，由 PO 按实测改预算（同 D1324 的做法），不压缩路径、不删图标、不复制 MA-6 代码来绕开。
 - **基线命令**（本地，开工与提交前；Demo 窗口内只跑非 Vitest 项）：`npm run typecheck`、`node scripts/slot/preflight.mjs --root .`、`npm run check`、`node scripts/gen-decisions-index.mjs --check`；测试用 `npm run test:changed`；新测试文件在 `scripts/test-shard-weights.json` 末尾登记（`node scripts/ci.ts weights-check`，Demo 窗口内改由 CI 取证）。
 - **R3**：需要。**迁移**：无。
