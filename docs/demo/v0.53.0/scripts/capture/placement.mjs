@@ -6,6 +6,9 @@ export function must(condition, message) {
   if (!condition) throw new Error(`assertion failed: ${message}`);
 }
 
+/** The fixed top bar's height, which the page also sets as its scroll-padding-top. */
+const topBarHeight = (page) => page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
+
 /** Probe for mustBeOnScreen; the fake browser recognises it by the marker comment. */
 export const isTable = (element /* table-probe */) => element.tagName === "TABLE";
 
@@ -17,7 +20,7 @@ export async function mustBeOnScreen(page, locator, what, within) {
   const target = locator.first();
   await target.waitFor({ state: "visible" });
   let box = await target.boundingBox();
-  let plan = within ? null : tableRevealPlan(box, page.viewportSize());
+  let plan = within ? null : tableRevealPlan(box, page.viewportSize(), await topBarHeight(page));
   if (plan) {
     await revealTop(page, target, plan.margin);
     if (plan.kind === "tall") {
@@ -59,9 +62,11 @@ export async function revealTop(page, locator, topMargin) {
   const target = locator.first();
   await target.waitFor({ state: "visible" });
   const viewport = page.viewportSize();
+  const bar = await topBarHeight(page);
   const box = await target.boundingBox();
-  const fits = box !== null && box.height <= viewport.height;
-  const margin = topMargin ?? (fits ? Math.max(0, Math.min(REVEAL_MARGIN, viewport.height - box.height)) : REVEAL_MARGIN);
+  // An element that cannot fit below the top bar (the page's scroll-padding-top) is not settled to a top under it.
+  const fits = box !== null && box.height <= viewport.height - bar;
+  const margin = topMargin ?? (fits ? Math.max(bar, Math.min(REVEAL_MARGIN, viewport.height - box.height)) : REVEAL_MARGIN);
   await target.evaluate((element, offset) => {
     element.style.scrollMarginTop = `${offset}px`;
     element.scrollIntoView({ block: "start", behavior: "instant" });

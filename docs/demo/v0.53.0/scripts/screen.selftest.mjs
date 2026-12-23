@@ -121,6 +121,17 @@ test("a result block taller than the viewport that is not a table (FA-38, 1082 p
   assert.deepEqual(state.margins, [REVEAL_MARGIN]);
 });
 
+test("FA-40 of v0.53.0 run 5 (a 856 px DIV at y 44 in a 900 px viewport under the 48 px bar) cannot fit below the bar: it is scrolled to REVEAL_MARGIN, not settled under the bar, and passes on its title", async () => {
+  assert.deepEqual(tableRevealPlan({ x: 280, y: 44, width: 708, height: 856 }, viewport, 48), { kind: "tall", margin: REVEAL_MARGIN });
+  assert.deepEqual(tableRevealPlan({ x: 280, y: 48, width: 708, height: 852 }, viewport, 48), null);
+  const { page, table, state } = tableStub({ height: 856, top: 44, offset: 48, tag: "DIV" });
+  await revealTop(page, table);
+  await mustBeOnScreen(page, table, "FA-40 result");
+  assert.deepEqual(state.margins, [REVEAL_MARGIN, REVEAL_MARGIN]);
+  assert.deepEqual(state.scrolled, []);
+  assert.equal(state.top, REVEAL_MARGIN + 48);
+});
+
 test("a result block taller than the viewport fails when its title is covered", async () => {
   const { page, table } = tableStub({ height: 1082, top: 168, tag: "DIV", coveredRows: [0] });
   await assert.rejects(mustBeOnScreen(page, table, "FA-38 result"), /FA-38 result title is covered by another element/u);
