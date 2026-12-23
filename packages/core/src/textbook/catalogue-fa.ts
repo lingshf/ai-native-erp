@@ -44,6 +44,7 @@ import { fa40FairValueMeasurement as fa40 } from "./fa40-fair-value-measurement.
 import { fa41DefinedBenefitPlan as fa41 } from "./fa41-defined-benefit-plan.ts";
 import { fa42EquityMethodTransition as fa42 } from "./fa42-equity-method-transition.ts";
 import { fa43SaleLeaseback as fa43 } from "./fa43-sale-leaseback.ts";
+import { fa44VariableConsideration as fa44 } from "./fa44-variable-consideration.ts";
 import { fa37EmployeeCompensation as fa37 } from "./fa37-employee-compensation.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
@@ -79,6 +80,7 @@ import { fa40Figures } from "./figures-fa40.ts";
 import { fa41Figures } from "./figures-fa41.ts";
 import { fa42Figures } from "./figures-fa42.ts";
 import { fa43Figures } from "./figures-fa43.ts";
+import { fa44Figures } from "./figures-fa44.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -300,6 +302,12 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/sale-leaseback",
     figures: fa43Figures(fa43),
+  },
+  {
+    ...about(fa44),
+    ...calculator,
+    route: "/variable-consideration",
+    figures: fa44Figures(fa44),
   },
   {
     ...about(fa37),

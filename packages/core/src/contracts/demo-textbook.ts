@@ -157,6 +157,8 @@ export const textbookSampleSchema = z.strictObject({
     "/lessor-lease",
     // FAMA-88 (D1336): FA-43's page, in the lease group with FA-14 and FA-38.
     "/sale-leaseback",
+    // FAMA-90 (D1340): FA-44's page, in FA-21's group 收入.
+    "/variable-consideration",
     // FAMA-77 (D1311): MA-34's page, opening the long-term financing group; appended after FA-38.
     "/management/lease-or-buy",
     // FAMA-85 (D1327): MA-39's page, in MA-34's long-term financing group; after MA-34's page.

@@ -120,7 +120,7 @@ function expectPrivate(
 
 it("managerialStatementAnalysis is the 108th interpret scope, right after saleLeaseback", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(108);
+  expect(kinds).toHaveLength(109);
   expect(kinds[107]).toBe("managerialStatementAnalysis");
   expect(kinds[106]).toBe("saleLeaseback");
 });

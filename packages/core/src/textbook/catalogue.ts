@@ -155,7 +155,9 @@ export type TextbookRoute =
   // FAMA-86 (D1331): FA-42 joins the long-term equity investment group with FA-12.
   | "/equity-method-transition"
   // FAMA-88 (D1336): FA-43 joins the lease group with FA-14 and FA-38.
-  | "/sale-leaseback";
+  | "/sale-leaseback"
+  // FAMA-90 (D1340): FA-44 joins FA-21's group 收入.
+  | "/variable-consideration";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -263,6 +265,7 @@ const order = [
   "MA-40",
   "FA-43",
   "MA-41",
+  "FA-44",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

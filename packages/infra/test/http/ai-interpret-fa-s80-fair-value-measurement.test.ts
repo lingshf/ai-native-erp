@@ -120,7 +120,7 @@ function expectPrivate(
 
 it("fairValueMeasurement is the 101st interpret scope, right after shortTermFinancing", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(108);
+  expect(kinds).toHaveLength(109);
   expect(kinds[100]).toBe("fairValueMeasurement");
   expect(kinds[99]).toBe("shortTermFinancing");
 });

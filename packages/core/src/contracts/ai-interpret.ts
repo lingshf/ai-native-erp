@@ -469,6 +469,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("managerialStatementAnalysis"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-90 (D1340): FA-44's nine variable-consideration inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("variableConsideration"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

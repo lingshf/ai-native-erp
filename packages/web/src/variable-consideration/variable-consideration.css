@@ -1,0 +1,110 @@
+/* FAMA-90 (D1340): the variable-consideration page. Shared looks live in components.css; this
+ * lays out the inputs, the three outcome groups and the two result tables, and keeps every
+ * figure on one line; each table sits in its own .grid-wrap.scroll-hint. At 390 px the sample's
+ * tables never scroll; only an extreme input (w) may scroll the outcomes table there (D1343). */
+.vc,
+.vc-inputs,
+.vc-results,
+.vc-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.vc h3,
+.vc h4,
+.vc-note,
+.vc-note p,
+.vc-claim {
+  margin: 0;
+}
+.vc-note {
+  color: var(--color-text-muted);
+}
+.vc-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.vc-group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.vc-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+/* An outcome's amount and probability share one row, wrapping only when too narrow. */
+.vc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+.vc-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.vc-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to 1,999,999,999.98 (16 characters, a transaction price) stays on one line (rule
+   28); a row's label wraps instead, between words only: main's inherited overflow-wrap:
+   anywhere would otherwise split it into letters at 390 px (D1253 ①). */
+.vc-table th,
+.vc-table td {
+  white-space: nowrap;
+}
+.vc-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* D1343: the outcomes table's column headers wrap between words; its figures stay whole. */
+.vc-outcomes thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* Narrow side padding (as MA-41): in CI's fonts the zh sample's four columns overflowed 390 px
+   by 28 px with the shared 12 px (Full 51407205655). */
+.grid.vc-outcomes :is(th, td) {
+  padding-inline: var(--space-1);
+}
+.vc .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.vc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.vc-claim,
+.vc-stale {
+  font-weight: 600;
+}
+.vc-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.vc-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.vc-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

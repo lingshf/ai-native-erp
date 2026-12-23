@@ -223,6 +223,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-90 (D1340): appended after revenue-recognition.
+  [
+    "/variable-consideration",
+    "/variable-consideration",
+    "../src/variable-consideration/VariableConsideration.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-43 (D1129): appended after revenue-recognition.
   [
     "/intangible-assets",
@@ -871,6 +879,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.revenueTax",
     "shell.revenueRecognition",
     "/revenue-recognition",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.revenueTax",
+    "shell.variableConsideration",
+    "/variable-consideration",
     false,
   ],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.deferredTax", "/deferred-tax", false],
