@@ -1356,4 +1356,5 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md) |
 | D1325 | 表 | S81 目标、范围与顺序：① FA-41 设定受益计划（D1326）∥ ② MA-39 可转换债券筹资（D1327）∥ … | [design/tasks/S81.md:88](tasks/S81.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:341](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1326 | 表 | FAMA-84 FA-41 设定受益计划（S81 ①）（TL 分配编号 | [design/tasks/FAMA-84-defined-benefit-plan.md:414](tasks/FAMA-84-defined-benefit-plan.md) |
-| D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:430](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
+| D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:433](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
+| D1328 | 表 | FAMA-85 MA-39 预算放宽（S81 ②，#1199）（TL 代定）：<br>① **放宽项**：`interp`… | [design/tasks/FAMA-85-convertible-bond.md:434](tasks/FAMA-85-convertible-bond.md) |
