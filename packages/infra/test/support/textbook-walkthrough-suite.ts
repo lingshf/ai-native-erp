@@ -1,6 +1,7 @@
 // WALK-SPLIT-01: the setup shared by the FA and MA walkthrough slow tests
-// (textbook-walkthrough-fa-gui and textbook-walkthrough-ma-gui). Each file gets its own Vite
-// build, Chrome, database and demo-AI server, with every textbook sample generated once.
+// (textbook-walkthrough-fa-gui, textbook-walkthrough-ma-gui and textbook-walkthrough-ma-gui-2).
+// Each file gets its own Vite build, Chrome, database and demo-AI server, with every textbook
+// sample generated once.
 import { join } from "node:path";
 import { afterAll, beforeAll, onTestFinished, vi } from "vitest";
 import { MasterDataService } from "@erp/core/application";

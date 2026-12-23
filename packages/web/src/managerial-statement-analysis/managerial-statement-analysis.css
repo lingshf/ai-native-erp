@@ -71,6 +71,10 @@
   white-space: normal;
   overflow-wrap: normal;
 }
+/* RowName's hyphenated word ("after-tax"): Chrome may break after a hyphen, so it stays whole. */
+.msa-unbroken {
+  white-space: nowrap;
+}
 /* Return on equity, the DuPont table's last row, is the result the other rows build. */
 .msa-dupont tbody tr:last-child :is(th, td) {
   font-weight: 600;

@@ -21,7 +21,8 @@
 .slb-note {
   color: var(--color-text-muted);
 }
-.slb-scope {
+.slb-scope,
+.slb-scope-parts {
   margin: 0;
   padding-inline-start: var(--space-5);
 }

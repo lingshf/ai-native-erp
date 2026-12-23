@@ -31,7 +31,12 @@ const pageCss = () => source(`${pageDir}/sale-leaseback.css`).replace(/\/\*[\s\S
 const sample = { inputs: fa43Inputs, expected: fa43SaleLeaseback.expected };
 const labels = () => tables().map(([title, rows]) => [title, ...rows.map(([label]) => label)]);
 
-const noteKeys = Object.keys(zh).filter((key) => key.startsWith("slb.scope.")) as (keyof Text)[];
+const scopeKeys = (prefix: string) =>
+  Object.keys(zh).filter(
+    (key) => key.startsWith(prefix) && !key.slice(prefix.length).includes("."),
+  );
+const noteKeys = scopeKeys("slb.scope.") as (keyof Text)[];
+const saleNoteKeys = scopeKeys("slb.scope.sale.") as (keyof Text)[];
 
 const tablesText = (text: string) =>
   text
@@ -168,12 +173,16 @@ describe("FAMA-88 sale-and-leaseback page", () => {
     expect(tables()[2]?.[1]).toHaveLength(6);
   });
 
-  it("says the two claims below the tables, then the six scope notes last", async () => {
+  it("says the two claims below the tables, then the six scope notes last, the sale's in six parts", async () => {
     await open("?sample=FA-43");
     const result = [...(document.querySelector(".slb-results-body")?.children ?? [])];
-    const notes = [...(result.at(-1)?.querySelectorAll("li") ?? [])].map((li) => li.textContent);
+    const items = [...(result.at(-1)?.querySelectorAll(".slb-scope > li") ?? [])];
+    const notes = items.map((li) => li.firstChild?.textContent);
     expect(notes).toHaveLength(6);
     expect(notes).toEqual(noteKeys.map((key) => zh[key]));
+    const parts = [...(items[2]?.querySelectorAll(".slb-scope-parts > li") ?? [])];
+    expect(parts.map((li) => li.textContent)).toEqual(saleNoteKeys.map((key) => zh[key]));
+    expect(saleNoteKeys).toHaveLength(6);
     const claimsAt = result.flatMap((element, at) =>
       element.classList.contains("slb-claim") ? [at] : [],
     );

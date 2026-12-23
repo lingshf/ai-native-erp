@@ -40,7 +40,7 @@ function RowName({ label }: { label: string }) {
   return label.split(/(\S+-\S+)/).map((part, index) =>
     index % 2 ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a fixed label.
-      <span key={index} style={{ whiteSpace: "nowrap" }}>
+      <span key={index} className="msa-unbroken">
         {part}
       </span>
     ) : (

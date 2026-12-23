@@ -43,7 +43,7 @@ S82（FAMA-87，MA-40，D1332）新增，在“管理会计”组的“预算与
 - **结果**：表“净现值”7 行：单位边际贡献 = p − v；年折旧额 = I ÷ n；年税后营业现金流量 = (Q × (p − v) − F) × (1 − T) + 年折旧 × T；年金现值系数（4 位小数）；营业现金流量现值；减：初始投资；净现值。表“最大最小法”：五个变量各自使净现值恰为 0 的临界值与变动率（%）。表“敏感系数（各变量单独 +10%）”：+10% 后净现值与敏感系数 = 净现值变动百分比 ÷ 10%；本页口径下净现值对每个变量都是线性的，所以变动率 = −1 ÷ 敏感系数。负数只用“-”号表示，不用颜色。表下是方法句、单价一句（净现值为正时单价总是最敏感），以及两句论断：敏感程度第二的是单位变动成本还是销量（单价恰为单位变动成本 2 倍时两者并列）；哪些变量不利变动 10% 即使净现值不为正（敏感系数绝对值不小于 10，恰为 10 也算），或都不会。论断按精确值判定。再下是 7 条教学简化。
 - **教学样例**：“载入教学样例 MA-40”或目录“打开”（`?sample=MA-40`，样例目录 MA 节“投资项目资本预算”组，MA-6 之后）。I 600,000、n 5、Q 10,000、p 100、v 60、F 200,000、T 25%、r 10%：年折旧 120,000.00，年税后营业现金流量 180,000.00，年金现值系数 3.7908，营业现金流量现值 682,341.62，净现值 82,341.62。单价临界值 97.10（-2.90%）、敏感系数 34.53；销量 9,275.95（-7.24%）、13.81；单位变动成本 62.90（4.83%）、-20.72；年固定付现成本 228,962.02（14.48%）、-6.91；初始投资 701,598.54（16.93%）、-5.91。其次敏感的是单位变动成本；单价、销量、单位变动成本不利 10% 即使净现值不为正。v 改为 45 时净现值 508,805.13，其次敏感的变为销量，五个变量不利 10% 都不会使净现值不为正（s1）；F 改为 100,000 时净现值 366,650.63，同样都不会（s2）；r 改为 20 时违反整组规则（x）。
 - **AI**：结果标题“计算结果”旁“✦ 解读投资项目敏感分析”（范围 `projectSensitivity`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 8 个输入原文，服务端用同一核心函数重算，多键、少键、字段有误或夹带结果返回 400，违反整组规则返回 200 与 `invalid`，都不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/project-sensitivity.ts`；`core/src/textbook/ma40-project-sensitivity.ts`；`web/test/project-sensitivity.test.tsx`；`textbook-sample-ma40-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/project-sensitivity.ts`；`core/src/textbook/ma40-project-sensitivity.ts`；`web/test/project-sensitivity.test.tsx`；`textbook-sample-ma40-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 作业成本法 `#/management/activity-costing`
 
@@ -239,7 +239,7 @@ S79（FAMA-81，MA-37，D1319）新增，在“管理会计”组的“预算与
 - **结果**：一张表“筹资成本比较”：放弃现金折扣的成本 C = d ÷ (1 − d) × 360 ÷ (N − D)；可动用借款比例 U = 1 − k；短期借款实际利率 E = r ÷ (1 − k)（收款法，补偿性余额不计息）。都是百分数 2 位，各自按精确值舍入一次（半分远离零）。表下是方法句和论断句：C 高于 E 时应借款享受折扣，低于时应放弃折扣，相等时两种做法成本相同。比较按精确值进行，所以两者显示相同时也可能判为“借款”。再下是 5 条教学简化（一年 360 天；只考虑一个折扣档；不考虑贴现法、加息法与周转信贷承诺费；各值各自舍入；不考虑借款手续费、供应商关系与延期付款的信用损失）。
 - **教学样例**：“载入教学样例 MA-37”或目录“打开”（`?sample=MA-37`，样例目录 MA 节“营运资本管理”组，MA-26 之后）。“2/10，n/30”，r 12%，k 20%：C 36.73%，U 80.00%，E 15.00%，应借入短期借款，在折扣期内付款享受折扣。改为“1/10，n/60”时 C 7.27%，应放弃折扣（a）；“1/10，n/30”、r 10%、k 45% 时 C、E 都是 18.18%，两种做法成本相同（b）；“1/10，n/30”、r 18.18%、k 0 时都显示 18.18%，但精确值 C 更高，仍判借款（b′）；N 改为 10 时违反整组规则（e），改为 11 时 C 734.69%（e′）。
 - **AI**：结果标题“计算结果”旁“✦ 解读短期筹资决策”（范围 `shortTermFinancing`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 5 个输入原文，服务端用同一核心函数重算，多余字段或夹带结果返回 400，违反整组规则返回 `invalid`，都不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/short-term-financing.ts`；`core/src/textbook/ma37-short-term-financing.ts`；`web/test/short-term-financing.test.tsx`；`textbook-sample-ma37-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/short-term-financing.ts`；`core/src/textbook/ma37-short-term-financing.ts`；`web/test/short-term-financing.test.tsx`；`textbook-sample-ma37-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 财务杠杆与每股收益无差别点 `#/management/financial-leverage`
 
@@ -280,7 +280,7 @@ S79（FAMA-80，MA-36，D1316）新增，在“管理会计”组的“预算与
 - **结果**：一张表“增长能力”：权益净利率 ROE = PM × AT × EM；可持续增长率 g = ROE × b ÷ (1 − ROE × b)（期末权益口径）；所需利润留存率 = gp ÷ [(1 + gp) × ROE]（只改留存率，其他三个比率不变）。都是百分数 2 位，各自按精确值舍入一次（半分远离零）。表下是方法句和论断句：计划增长率不超过可持续增长率；或超过但提高留存率即可（所需留存率不超过 100%）；或所需留存率超过 100%，只提高留存做不到，需提高经营效率、财务杠杆或增发新股。比较按精确值进行，所以两者显示相同时也可能判为“超过”。再下是 5 条教学简化。
 - **教学样例**：“载入教学样例 MA-36”或目录“打开”（`?sample=MA-36`，样例目录 MA 节“财务报表分析和财务预测”组，MA-29 之后）。PM 10%、AT 1.00、EM 2.00、b 40%、gp 12%：ROE 20.00%，g 8.70%，所需留存率 53.57%，计划增长率超过但提高留存即可。gp 改为 8 时不超过，所需留存率 37.04%（a）；改为 50 时所需留存率 166.67%，只提高留存做不到（b）；b 100、gp 25 时恰好相等，归不超过（c）；gp 8.70 时显示相等但精确超过，所需留存率 40.02%（c′）；gp 25 时所需留存率恰为 100.00%，归可以做到（d）；PM 50、b 100 时违反整组规则（f），b 改为 99.99 时 g 999,900.00%（f′）。
 - **AI**：结果标题“计算结果”旁“✦ 解读可持续增长率”（范围 `sustainableGrowth`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 5 个输入原文，服务端用同一核心函数重算，多余字段或夹带结果返回 400，违反整组规则返回 `invalid`，都不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/sustainable-growth.ts`；`core/src/textbook/ma36-sustainable-growth.ts`；`web/test/sustainable-growth.test.tsx`；`textbook-sample-ma36-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/sustainable-growth.ts`；`core/src/textbook/ma36-sustainable-growth.ts`；`web/test/sustainable-growth.test.tsx`；`textbook-sample-ma36-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 管理用财务报表分析 `#/management/managerial-statement-analysis`
 
@@ -291,7 +291,7 @@ S83（FAMA-89，MA-41，D1337）新增，在“管理会计”组的“预算与
 - **结果**：三张表。“管理用报表摘要”：净经营资产、减：净负债、股东权益、税后经营净利润、减：税后利息费用、净利润（上年、本年两列）。“改进的杜邦分析”：税后经营净利率（%）、净经营资产周转次数、净经营资产净利率（%）、税后利息率（%）、经营差异率（%）、净财务杠杆、杠杆贡献率（%）、权益净利率（%），权益净利率 = 净经营资产净利率 + 经营差异率 × 净财务杠杆。“连环替代”：按净经营资产净利率 → 税后利息率 → 净财务杠杆的顺序逐项替换，列出每步的权益净利率与影响（百分点），三项影响之和精确等于权益净利率变动。每个值由精确值各自舍入一次（半分远离零），所以显示的三项之和与合计、R + 杠杆贡献率与权益净利率可能差 0.01。表下是替代句和两句论断：本年经营差异率为正、为负或为 0；三项影响中绝对值最大的一项，或两三项相同时没有单一主要因素。论断按精确值判定，经营差异率显示 0.00 时仍可能为正或为负。再下是舍入脚注与 7 条教学简化。
 - **教学样例**：“载入教学样例 MA-41”或目录“打开”（`?sample=MA-41`，样例目录 MA 节“财务报表分析和财务预测”组，MA-36 之后）。上年 6,000,000.00 / 360,000.00 / 48,000.00 / 2,400,000.00 / 800,000.00，本年 7,560,000.00 / 378,000.00 / 84,000.00 / 2,700,000.00 / 1,200,000.00：权益净利率 19.50% → 19.60%，影响 -1.50、-0.50、2.10，合计 0.10；经营差异率 7.00% 为正，净财务杠杆的影响最大——借款比重的提高掩盖了经营的下滑。本年税后利息费用改为 108,000 时三项影响 -1.50、-1.50、1.50，没有单一主要因素（c）；本年税后经营净利润改为 135,000 时经营差异率 -2.00% 为负，经营影响 -15.00 最大（d）；改为 189,000 时经营差异率恰为 0（h）；本年税后经营净利润 315,000、税后利息费用 320,000、净经营资产 2,100,000、净负债 2,000,000 时净利润为负、权益净利率 -5.00%，净财务杠杆的影响 -19.50 最大（f）；上年净负债改为 2,400,000 时违反第 1 条整组规则（x1）。
 - **AI**：结果标题“计算结果”旁“✦ 解读管理用财务报表分析”（范围 `managerialStatementAnalysis`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 10 个输入原文，服务端用同一核心函数重算，多余字段或夹带结果返回 400，违反整组规则返回 `invalid`，都不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/managerial-statement-analysis.ts`；`core/src/textbook/ma41-managerial-statement-analysis.ts`；`web/test/managerial-statement-analysis.test.tsx`；`textbook-sample-ma41-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/managerial-statement-analysis.ts`；`core/src/textbook/ma41-managerial-statement-analysis.ts`；`web/test/managerial-statement-analysis.test.tsx`；`textbook-sample-ma41-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 投资组合的风险与报酬 `#/management/portfolio-risk`
 
@@ -301,7 +301,7 @@ S80（FAMA-83，MA-38，D1322）新增，在“管理会计”组的“预算与
 - **结果**：一张表“组合的报酬与标准差”：投资于 B 的比例 1 − w；组合预期报酬率 Rp = w × RA + (1 − w) × RB；组合标准差 σp = √（w²σA² + (1 − w)²σB² + 2w(1 − w)ρσAσB）；加权平均标准差 σ̄ = w × σA + (1 − w) × σB。都是百分数 2 位，各自按精确值舍入一次；σp 用整数开方得到，不用浮点。表下是方法句（ρ 照输入写，负数带“-”）和论断句：σp 等于 σ̄ 时组合没有分散风险；低于两种证券中较低的标准差时组合的波动比单独持有任一种都小；否则分散了一部分风险。比较按精确值（平方，精确到整数）进行，所以两者显示相同时也可能判为不同。再下是 5 条教学简化（只有两种风险证券；不卖空、不借款；预期报酬率、标准差与相关系数都是给定值；各值各自舍入；不涉及资本资产定价模型与 β 系数，不画有效边界与资本市场线）。
 - **教学样例**：“载入教学样例 MA-38”或目录“打开”（`?sample=MA-38`，样例目录 MA 节新组“价值评估基础”的唯一一行，MA-37 之后）。RA 10%、σA 12%、RB 18%、σB 20%，各投一半，ρ 0.20：Rp 14.00%，σp 12.65%，σ̄ 16.00%，组合分散了一部分风险。ρ 改为 1.00 时 σp 16.00%，没有分散风险（a）；改为 −1.00 时 σp 4.00%，低于较低的 12.00%（b）；改为 0 时 σp 11.66%（c；“-0”同 c）；三者 Rp 都是 14.00%，预期报酬率与相关系数无关。w 1、ρ 0.99 时 σp 与 σ̄ 都显示 19.92%，但精确值 σp 更低，仍判分散了一部分风险（f）；w 56、ρ 0.18 时 σp 显示 12.00%，与 σA 相同，但精确值更低，判为低于较低的标准差（f′）。
 - **AI**：结果标题“计算结果”旁“✦ 解读投资组合的风险与报酬”（范围 `portfolioRisk`，只读）；输入不完整或有错时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 6 个输入原文，服务端用同一核心函数重算，多余字段或夹带结果返回 400，不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些，不谈资本资产定价模型、β、有效边界，也不建议买卖哪种证券。
-- 来源：`core/src/contracts/portfolio-risk.ts`；`core/src/textbook/ma38-portfolio-risk.ts`；`web/test/portfolio-risk.test.tsx`；`textbook-sample-ma38-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/portfolio-risk.ts`；`core/src/textbook/ma38-portfolio-risk.ts`；`web/test/portfolio-risk.test.tsx`；`textbook-sample-ma38-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 债券价值评估 `#/management/bond-valuation`
 
@@ -345,7 +345,7 @@ S78（FAMA-77，MA-34，D1311）新增，在“管理会计”组的“预算与
 - **结果**：三张表。“折现参数”：税后借款利率 r = rd × (1 − t)、年金现值系数 AF（r，n）、复利现值系数 DF（rp，n）。“购买方案”：每年折旧 D = P ÷ T、每年折旧抵税 S = D × t、折旧抵税现值 PVS = S × AF、租期末账面价值 BV = P − D × n、残值变现利得 G = R − BV、利得所得税 TG = G × t（负数为抵税）、税后残值现金流 RC = R − TG、残值现值 PVR = RC × DF、购买的净成本现值 PC = P − PVS − PVR。“租赁方案”：每年税后租金 LA = L × (1 − t)、税后租金现值 PVL = LA × AF、净租赁优势 NAL = PC − PVL。舍入半分远离零；负数加强显示并带负号。表下是论断句（NAL 为正时租赁更划算，0 归“不比购买划算”；G 为正时利得要交税，0 归“没有利得要交税”）、明细句与 6 条教学说明。
 - **教学样例**：“载入教学样例 MA-34”或目录“打开”（`?sample=MA-34`，样例目录 MA 节新组“长期筹资”）。P 1,200,000.00、T 8、n 6、L 230,000.00、R 200,000.00、t 25%、rd 8%、rp 12%：r 6.00%、AF 4.9173、DF 0.5066；D 150,000.00、S 37,500.00、PVS 184,398.75；BV 300,000.00、G −100,000.00、TG −25,000.00（损失抵税）、RC 225,000.00、PVR 113,985.00；PC 901,616.25；LA 172,500.00、PVL 848,234.25；NAL 53,382.00——租赁更划算，没有利得要交税。L 改为 245,000 时 PVL 903,553.88、NAL −1,937.63，不比购买划算（a）；R 改为 300,000 时恰等于账面价值，G 0.00、没有利得要交税，NAL 15,387.00（b）；R 改为 400,000、L 改为 220,000 时 G 100,000.00 要交税 25,000.00，NAL 14,271.75，租赁仍更划算（c）；只把 R 改为 400,000 时 PC 825,626.25、NAL −22,608.00，不比购买划算（d）；n 改为 8 时租期等于税法年限，BV 0.00，AF 6.2098、DF 0.4039，NAL −164,643.00（e）；n 改为 9 时违反整组规则（x）。
 - **AI**：结果标题“计算结果”旁“✦ 解读租赁或购买决策”（范围 `leaseOrBuy`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 8 个输入原文，服务端用同一核心函数重算，多键、少键、字段有误或夹带结果返回 400，违反整组规则返回 200 与 `invalid`，都不调用 AI。论断由服务端判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/lease-or-buy.ts`；`core/src/textbook/ma34-lease-or-buy.ts`；`web/test/lease-or-buy.test.tsx`；`textbook-sample-ma34-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/lease-or-buy.ts`；`core/src/textbook/ma34-lease-or-buy.ts`；`web/test/lease-or-buy.test.tsx`；`textbook-sample-ma34-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 可转换债券筹资 `#/management/convertible-bond`
 
@@ -356,7 +356,7 @@ S81（FAMA-85，MA-39，D1327）新增，在“管理会计”组的“预算与
 - **结果**：表“各年末价值”从第 0 年末列到第 k 年末：纯债券价值（按 rd 折现剩余利息与面值）、转换价值 = S0 × (1 + g)^t × R、底线价值 = 两者较大者。表“筹资成本”：每年利息 = F × c；第 k 年末投资者所得 = 转换价值高于赎回价格时取转换价值，否则取赎回价格（相等也接受赎回）；税前筹资成本 = 投资者现金流（−P，每年利息，第 k 年末加所得）的内含报酬率（直接调用资本预算 MA-6 的函数），显示到 0.01%；税前股权成本 = ke ÷ (1 − T)。表下是方法句和两句论断：投资者转换还是接受赎回；税前筹资成本低于普通债券利率（投资者不会买）、在区间内，还是不低于税前股权成本（发行人不如直接发股票）。比较按精确值进行，所以显示值与 rd 或税前股权成本相同时也可能判在区间内或区间外。再下是 7 条教学简化。
 - **教学样例**：“载入教学样例 MA-39”或目录“打开”（`?sample=MA-39`，样例目录 MA 节“长期筹资”组，MA-34 之后）。面值 1,000 平价发行，票面利率 10%，期限 10 年；每张转换 40 股，股价 22，年增长 6%；第 8 年末按 1,050 赎回；rd 12%，T 25%，ke 15%：第 8 年末纯债券价值 966.20、转换价值 1,402.59，投资者转换；税前筹资成本 13.14%，税前股权成本 20.00%，在可接受区间内。g 改为 4 时税前筹资成本 11.68%，低于普通债券利率（a）；g 改为 2 时转换价值 1,031.06 不高于赎回价格，投资者接受赎回 1,050.00，税前筹资成本 10.43%（b）；R 改为 80 时税前筹资成本 20.67%，不低于税前股权成本（c）；g 0、c 22 时接受赎回、税前筹资成本 22.28%（d）；g 0、c 13 时接受赎回、13.39% 在区间内（e）；g 0、S0 26.25 时转换价值恰等于赎回价格 1,050.00，判接受赎回（q）。n 改为 5 时违反整组规则。
 - **AI**：结果标题“计算结果”旁“✦ 解读可转换债券筹资”（范围 `convertibleBond`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 12 个输入原文，服务端用同一核心函数重算，多键、少键、字段有误或夹带结果返回 400，违反整组规则返回 200 与 `invalid`，都不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/convertible-bond.ts`；`core/src/textbook/ma39-convertible-bond.ts`；`web/test/convertible-bond.test.tsx`；`textbook-sample-ma39-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/convertible-bond.ts`；`core/src/textbook/ma39-convertible-bond.ts`；`web/test/convertible-bond.test.tsx`；`textbook-sample-ma39-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 期权价值评估 `#/management/option-valuation`
 
@@ -367,7 +367,7 @@ S78（FAMA-78，MA-35，D1312）新增，在“管理会计”组的“预算与
 - **结果**：三张表。“到期股价与期权价值”：上行股价 Su = S0 × (1 + u)、下行股价 Sd = S0 × (1 − d)、上行与下行时看涨期权到期价值 Cu、Cd；“复制组合”：套期保值比率 H = (Cu − Cd) ÷ (Su − Sd)（股，4 位小数）、借款 B = (H × Sd − Cd) ÷ (1 + r)、看涨期权价值 C = H × S0 − B；“风险中性与看跌期权”：风险中性上行概率 p = (r + d) ÷ (u + d)（4 位小数）、看跌期权价值 P = C − S0 + K ÷ (1 + r)（平价关系）、看涨期权内在价值 IV = max(S0 − K, 0)、时间价值 TV = C − IV。各值按精确数算出后各自舍入一次（半分远离零），用表中已舍入的数重算可能差几分。表下是论断句（是否处于实值，S0 = K 归“不处于实值”；有没有时间价值）、明细句与 6 条教学简化说明。
 - **教学样例**：“载入教学样例 MA-35”或目录“打开”（`?sample=MA-35`，样例目录 MA 节新组“期权价值评估”）。S0 60.00、u 25%、d 20%、K 62.00、r 3%：Su 75.00、Sd 48.00，Cu 13.00、Cd 0.00；H 0.4815，B 22.44，C 6.45；p 0.5111，按风险中性原理同样得到 6.45；P 6.65；不处于实值，IV 0.00，TV 6.45。K 改为 40 时处于实值，C 21.17，TV 1.17（a）；再把 r 改为 0 时 C 20.00，没有时间价值（b）；K 改为 80 时上行也不行权，C 0.00、P 17.67（c）；K 改为 60（平值）时 C 7.44，仍归“不处于实值”（d）；r 改为 25 时违反整组规则（x）。
 - **AI**：结果标题“计算结果”旁“✦ 解读期权价值评估”（范围 `optionValuation`，只读）；输入不完整、有错或违反整组规则时按钮不可用并说明原因；解读后改了输入、换了公司或载入样例，页面提示“输入已更改，请重新解读”。只发送 5 个输入原文，服务端用同一核心函数重算，多余字段或夹带结果返回 400，违反整组规则返回 `invalid`，都不调用 AI。论断由服务端按精确值判定后写进给 AI 的说明，AI 只说这些。
-- 来源：`core/src/contracts/option-valuation.ts`；`core/src/textbook/ma35-option-valuation.ts`；`web/test/option-valuation.test.tsx`；`textbook-sample-ma35-gui.slow.test.ts`；`textbook-walkthrough-ma-gui.slow.test.ts`。
+- 来源：`core/src/contracts/option-valuation.ts`；`core/src/textbook/ma35-option-valuation.ts`；`web/test/option-valuation.test.tsx`；`textbook-sample-ma35-gui.slow.test.ts`；`textbook-walkthrough-ma-gui-2.slow.test.ts`。
 
 ## 高低点法 `#/management/high-low`
 

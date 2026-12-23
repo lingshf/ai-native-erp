@@ -15,7 +15,7 @@ const size = (value: bigint) => (value < 0n ? -value : value);
 
 export function exact(numerator: bigint, denominator = 1n): Exact {
   const sign = denominator < 0n ? -1n : 1n;
-  const common = gcd(size(numerator), size(denominator)) || 1n;
+  const common = gcd(numerator, denominator) || 1n;
   return { numerator: (sign * numerator) / common, denominator: (sign * denominator) / common };
 }
 

@@ -41,6 +41,7 @@ describe("FAMA-89 managerial statement analysis layout, sources and English", ()
     expect(css).toMatch(
       /\.msa-table tbody th \{\s*min-inline-size: 8rem;\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,
     );
+    expect(css).toMatch(/\.msa-unbroken \{\s*white-space: nowrap;\s*\}/u);
   });
 
   it("colours only with the theme's variables (可读性 3)", () => {
@@ -84,9 +85,9 @@ describe("FAMA-89 managerial statement analysis layout, sources and English", ()
     expect(dupont(en)).toEqual(dupontRowsOf(sample, en, "en"));
     expect(substitution(en)).toEqual(substitutionRowsOf(sample, en, "en"));
     const unbroken = [...document.querySelectorAll<HTMLElement>(".msa-table tbody th span")];
-    expect(unbroken.map((span) => [span.textContent, span.style.whiteSpace])).toContainEqual([
+    expect(unbroken.map((span) => [span.textContent, span.className])).toContainEqual([
       "after-tax",
-      "nowrap",
+      "msa-unbroken",
     ]);
     expect(explain(en).getAttribute("aria-label")).toBe(
       "Interpret the managerial statement analysis",
