@@ -64,6 +64,7 @@ import { optionValuationInterpretLabels } from "./interpret-labels-option-valuat
 import { businessCombinationInterpretLabels } from "./interpret-labels-business-combination.ts";
 import { sustainableGrowthInterpretLabels } from "./interpret-labels-sustainable-growth.ts";
 import { shortTermFinancingInterpretLabels } from "./interpret-labels-short-term-financing.ts";
+import { fairValueMeasurementInterpretLabels } from "./interpret-labels-fair-value-measurement.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -140,6 +141,7 @@ export const calculatorInterpretLabels = {
     businessCombination: businessCombinationInterpretLabels.zh,
     sustainableGrowth: sustainableGrowthInterpretLabels.zh,
     shortTermFinancing: shortTermFinancingInterpretLabels.zh,
+    fairValueMeasurement: fairValueMeasurementInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -215,6 +217,7 @@ export const calculatorInterpretLabels = {
     businessCombination: businessCombinationInterpretLabels.en,
     sustainableGrowth: sustainableGrowthInterpretLabels.en,
     shortTermFinancing: shortTermFinancingInterpretLabels.en,
+    fairValueMeasurement: fairValueMeasurementInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

@@ -157,6 +157,7 @@ export * from "./option-valuation.ts";
 export * from "./business-combination.ts";
 export * from "./sustainable-growth.ts";
 export * from "./short-term-financing.ts";
+export * from "./fair-value-measurement.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

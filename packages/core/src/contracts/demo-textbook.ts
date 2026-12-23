@@ -63,6 +63,8 @@ export const textbookSampleSchema = z.strictObject({
     "/fvoci-debt",
     // FAMA-35 (D1068): FA-17's page alone; appended after FA-16.
     "/fair-value-investment",
+    // FAMA-82 (D1321): FA-40's page, in its own fair value measurement group; after FA-17's.
+    "/fair-value-measurement",
     // FAMA-36 (D1070): FA-18's page alone; appended after FA-17.
     "/expected-credit-loss",
     // FAMA-37 (D1077): FA-19's page alone; appended after FA-18.

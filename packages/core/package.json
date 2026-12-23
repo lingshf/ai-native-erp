@@ -207,6 +207,9 @@
     "./contracts/short-term-financing": "./src/contracts/short-term-financing.ts",
     "./contracts/short-term-financing-claims": "./src/contracts/short-term-financing-claims.ts",
     "./contracts/short-term-financing-schema": "./src/contracts/short-term-financing-schema.ts",
+    "./contracts/fair-value-measurement": "./src/contracts/fair-value-measurement.ts",
+    "./contracts/fair-value-measurement-claims": "./src/contracts/fair-value-measurement-claims.ts",
+    "./contracts/fair-value-measurement-schema": "./src/contracts/fair-value-measurement-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

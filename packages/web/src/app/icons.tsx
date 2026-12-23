@@ -79,6 +79,8 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/fvoci-debt":
     "M5.5 5H18.5A2 2 0 0 1 20.5 7V17A2 2 0 0 1 18.5 19H5.5A2 2 0 0 1 3.5 17V7A2 2 0 0 1 5.5 5ZM7 9L12 9M7 14.5c1.5-3 3-3 4.5 0s3 3 4.5 0", // 债券里的波浪
   "/fair-value-investment": "M4 4v16h16M7 15L10.5 11L13.5 13.5L19 7", // 行情走势
+  "/fair-value-measurement":
+    "M3 11h7v8H3ZM14 11h7v8h-7ZM2 11l2-5h5l2 5M13 11l2-5h5l2 5M15.5 15l1.5 1.5l2.5-2.5", // 两个货摊，一个打勾
   "/expected-credit-loss":
     "M11 2.5H13A3 3 0 0 1 16 5.5V18.5A3 3 0 0 1 13 21.5H11A3 3 0 0 1 8 18.5V5.5A3 3 0 0 1 11 2.5ZM10.4 7a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0ZM10.4 17a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0 -3.2 0Z", // 三灯信号
   "/bond-payable":
