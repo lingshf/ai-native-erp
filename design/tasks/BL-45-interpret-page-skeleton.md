@@ -56,8 +56,8 @@
 
 ### 3. 分组函数
 
-- `packages/core/src/contracts/managerial-statement-analysis-claim-text.ts:118-123` `managerialStatementAnalysisGrouped`：处理 ASCII `-`；整数部分为空时补 `"0"`。它是 `:129` `format` 参数的默认值，桶文件 `managerial-statement-analysis.ts:54` 再导出了它。
-- `packages/core/src/contracts/working-capital-financing-claim-text.ts:118-122` `workingCapitalFinancingGrouped`：不处理负号；整数部分为空时给 `""`。它是 `:128` 的默认值。
+- `packages/core/src/contracts/managerial-statement-analysis-claim-text.ts:118-123` `managerialStatementAnalysisGrouped`：显式拆出 ASCII `-`；`whole = "0"` 的默认值实际从不生效（`split` 的第 0 项总是字符串），整数部分为空时输出仍为空，如 `".5"` → `".5"`。它是 `:129` `format` 参数的默认值，桶文件 `managerial-statement-analysis.ts:54` 再导出了它。
+- `packages/core/src/contracts/working-capital-financing-claim-text.ts:118-122` `workingCapitalFinancingGrouped`：不单独处理负号，但 `\B` 不会在 `-` 与首位数字之间匹配，所以负数结果与 MSA 版相同；整数部分为空时给 `""`。两版对所有输入等价。它是 `:128` 的默认值。
 - 两者用同一正则 `/\B(?=(\d{3})+$)/gu`。全仓再无别处引用这两个名字（`git grep -n "Grouped(" cc4bd654 -- packages scripts`）。web 结果组件传入自己的 `format`（`managerial-statement-analysis-result.tsx:36`、`working-capital-financing-result.tsx:32`），但默认值仍会打进这两页的 chunk。
 - 测试支持代码与 infra 演示里另有几份 `grouped`（如 `packages/core/test/support/financial-leverage.ts:58`、`packages/infra/src/demo-ai-trade.ts:20`），语义不同（bigint、U+2212），不在本项范围。
 
@@ -127,7 +127,7 @@ export function CalculatorResults<P extends string, I>(props: {
 
 ### 3. core 分组函数：`packages/core/src/contracts/grouped-decimal.ts`
 
-- 新模块只导出 `groupedDecimal(value: string): string`，语义取 MSA 版（`managerial-statement-analysis-claim-text.ts:118-123`：ASCII `-`，整数部分为空时补 `"0"`）。文件头写明 Backlog 45 与 #1228 nit 2，体例同 `gcd.ts:1-2`。
+- 新模块只导出 `groupedDecimal(value: string): string`，语义与两版原函数相同（两版等价：ASCII `-` 保留在最前，整数部分为空时输出仍为空，如 `".5"` → `".5"`；写法取较短的 WCF 版）。文件头写明 Backlog 45 与 #1228 nit 2，体例同 `gcd.ts:1-2`。
 - 两个 claim-text 改为 import 它，作 `format` 的默认值；删除 `managerialStatementAnalysisGrouped`、`workingCapitalFinancingGrouped` 和桶文件 `managerial-statement-analysis.ts:54` 的再导出。
 - WCF 回答不变：WCF 的值从不为负，整数部分也从不为空，所以两种语义在 WCF 的取值上结果相同。由现有 WCF claim 测试与回答原文测试证明（断言不改）。
 
@@ -199,6 +199,8 @@ export function CalculatorResults<P extends string, I>(props: {
 
 ## 性能·预算
 
+> **已由 D1349 修改**（TL 代 PO，见本书“决定”）：下面字符串里 15 个迁移页的 `--route` 与 `--chunk` 都由 `=+0` 改为 `=+160`（gzip 字节），首屏仍 `+0`、raw `+0`；`grouped-decimal` 的两页（MSA、WCF）不得因分组函数增长；不得出现新的共享 chunk。下文“某个迁移页增长即停下报 PO”一条改为“超过 +160 即停下报 PO”。
+
 先跑一次不带预算的读键 run（只看 `bundle-report` 列出的 route / chunk 键名），确认下面的键与实际一致。键名以读键 run 为准；如果键名格式与下文不同（例如不带 `src/` 前缀），按实际键改写，但项目不增不减。规则（`scripts/measure/bundle-budgets.mjs:16` 的 `DEFAULT_LIMIT`、`parseLimit`；`scripts/measure/README.md`）：`+0` 表示不许增长、缩小可以；未列出的项按精确 ±0 判，缩小也算失败；列出不存在的键会报用法错（exit 2）。所以 15 个迁移页的 route 与 chunk 都要列。
 
 ```
@@ -238,3 +240,9 @@ export function CalculatorResults<P extends string, I>(props: {
 1. D1298 ②（S76）当时写明“其余 53 页不迁移，`blockedReason`、`answeredKey` 不抽”。其中“不抽”一句，以及其余 53 页中本书所列 15 页“不迁移”的部分，已由 D1346 ③ 取代（TL 决定照 D20 先例，在 D1298 原行加注，D1346 ③ 原文补“取代 D1298 ②”，不新开决定号）；D1298 ② 的其余部分（StockValuation 等未列页不迁移）与 ①③④⑤ 不变。
 2. StockValuation 不随本项迁移：迁移就要改 `calculator-page.test.tsx:47-52` 的断言，与“既有断言不改”的不变量冲突。
 3. B 类 6 页（无规则分支）不随本项迁移，helper 不为它们加“无规则”用法。2、3 两项在 S85 评审时作为新 Backlog 候选登记，由 PO 排序。
+
+## 决定
+
+| 决定 | 内容 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| D1349 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk 只许缩小”）：选“复制进各 chunk”，即 `calculator-results.tsx` 进 `copyPerImporter`；首屏 +0、raw +0；15 个迁移页的 route 与 chunk 各 ≤ +160 B gzip；`grouped-decimal` 的两页不得因分组函数增长；不得出现新的共享 chunk。理由：本项的目的是消除 15 份重复、提升可读性；每页约 +135 B 都在懒加载路由，首屏不变，也不引入新 chunk。探针实测（SLB、WCF 两页）：复制进各 chunk 每页 +132 / +139；共享 chunk 时两页 chunk 各 −412，但新增共享 chunk 759 B，两条路由各 +347 | 预算 | 本书“性能·预算”；D1346 ③；D974；D1324 |

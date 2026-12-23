@@ -1,15 +1,10 @@
-import type { EnterpriseValuationInput } from "@erp/core/contracts/enterprise-valuation";
-import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { PanelState } from "../ai-interpret/use-interpret.ts";
-import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
-import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
-import { firstFieldReason } from "../management/calculator-page.ts";
+import { CalculatorResults } from "../management/calculator-results.tsx";
 import { businessKey, fieldCodes } from "./enterprise-valuation-form.ts";
 import { EnterpriseValuationInputsCard } from "./enterprise-valuation-inputs.tsx";
 import {
@@ -20,11 +15,7 @@ import {
   EnterpriseValuationResult,
   EnterpriseValuationRules,
 } from "./enterprise-valuation-result.tsx";
-import {
-  type EnterpriseValuationState,
-  useEnterpriseValuation,
-} from "./use-enterprise-valuation.ts";
-import { thisMonth } from "../ui/this-month.ts";
+import { useEnterpriseValuation } from "./use-enterprise-valuation.ts";
 import "./enterprise-valuation.css";
 
 /**
@@ -52,72 +43,25 @@ export default function EnterpriseValuation({ preferences }: { preferences: Pref
   );
 }
 
-/**
- * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
- * closes an open panel (D1273 ②); a pending answer comes first, so a waiting panel stays open.
- * A broken whole-set rule is out of scope, as in MA-31; then the first field problem.
- */
-function blockedReason(
-  state: EnterpriseValuationState,
-  panel: PanelState,
-  t: EnterpriseValuationText,
-) {
-  if (panel.pending) return t("ev.pending");
-  if (state.result) return undefined;
-  if (state.rules) return t("ev.outOfScope");
-  return firstFieldReason(state, t, "ev");
-}
-
-/** The answered input's business key; the panel reports the target it sent (D1106). */
-function answeredKey(panel: PanelState) {
-  const scope = panel.answered?.scope;
-  if (!panel.answered || scope?.kind !== "enterpriseValuation") return undefined;
-  // The panel captured this page's own target, so the input has the core's wire shape.
-  const input = scope.input as unknown as EnterpriseValuationInput;
-  return businessKey(panel.answered.company, input, fieldCodes(input));
-}
-
 type WorkspaceProps = { company: string; preferences: Preferences; t: EnterpriseValuationText };
 
-/**
- * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside the
- * results' title: a changed input keeps the panel and marks its answer stale; another company
- * starts with no panel.
- */
+/** No Calculate button: the result follows the inputs. */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
-  const { language, teaching } = preferences;
+  const { language } = preferences;
   const state = useEnterpriseValuation();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
-  const answered = answeredKey(panel);
-  const stale =
-    answered !== undefined && answered !== businessKey(company, state.form, state.codes);
-  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <EnterpriseValuationInputsCard state={state} language={language} t={t} />
-      <section className="ev-results" aria-labelledby="ev-results">
-        <div className="ev-head">
-          <h3 id="ev-results">{t("ev.results")}</h3>
-          <InterpretButton
-            key={company}
-            target={{
-              company,
-              month: thisMonth(),
-              scope: { kind: "enterpriseValuation", input: { ...state.form } },
-            }}
-            teaching={teaching}
-            language={language}
-            label={t("ev.explain")}
-            ariaLabel={t("ev.explain")}
-            onPanel={setPanel}
-            blocked={blocked}
-          />
-        </div>
-        {blocked && !panel.pending && <p className="ev-note">{blocked}</p>}
-        <p className="ev-note">{t("ev.privacy")}</p>
-        <div role="status" className="ev-stale">
-          {stale ? t("ev.stale") : ""}
-        </div>
+      <CalculatorResults
+        prefix="ev"
+        company={company}
+        preferences={preferences}
+        t={t}
+        scope={{ kind: "enterpriseValuation", input: { ...state.form } }}
+        state={state}
+        businessKey={businessKey}
+        fieldCodes={fieldCodes}
+      >
         {state.rules && <EnterpriseValuationRules rules={state.rules} t={t} />}
         {state.result && (
           <EnterpriseValuationResult
@@ -127,7 +71,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             t={t}
           />
         )}
-      </section>
+      </CalculatorResults>
     </>
   );
 }
