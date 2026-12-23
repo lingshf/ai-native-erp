@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 56 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 58 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1358,3 +1358,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1326 | 表 | FAMA-84 FA-41 设定受益计划（S81 ①）（TL 分配编号 | [design/tasks/FAMA-84-defined-benefit-plan.md:414](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:433](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1328 | 表 | FAMA-85 MA-39 预算放宽（S81 ②，#1199）（TL 代定）：<br>① **放宽项**：`interp`… | [design/tasks/FAMA-85-convertible-bond.md:434](tasks/FAMA-85-convertible-bond.md) |
+| D1329 | 表 | “今天”一律取浏览器本地日期：共享函数与 `thisMonth` 放在同一处（`packages/web/src/ui/`… | [design/tasks/S82.md:104](tasks/S82.md) |
+| D1330 | 表 | S82 目标、范围与顺序：① FA-42 权益法转换（D1331）∥ ② MA-40 投资项目敏感分析（D1332）∥ … | [design/tasks/S82.md:105](tasks/S82.md) |
+| D1331 | 表 | FAMA-86 FA-42 成本法转为权益法（S82 ①，位 B）（TL 分配编号 | [design/tasks/FAMA-86-equity-method-transition.md:691](tasks/FAMA-86-equity-method-transition.md) |
+| D1332 | 表 | FAMA-87 MA-40 投资项目敏感分析：最大最小法的临界值与敏感系数（S82 ②）（TL 分配编号 | [design/tasks/FAMA-87-project-sensitivity.md:459](tasks/FAMA-87-project-sensitivity.md)；[design/tasks/FAMA-86-equity-method-transition.md:597](tasks/FAMA-86-equity-method-transition.md) |

@@ -1,0 +1,121 @@
+== 样例 MA-40（初始投资 600,000，寿命 5 年直线折旧无残值；年销量 10,000、单价 100、单位变动成本 60、年固定付现成本 200,000；所得税税率 25%，折现率 10%）==
+样例: I 600,000.00 n 5 Q 10,000 p 100.00 v 60.00 F 200,000.00 T 25.00% r 10.00%
+    边际 40.00 折旧 120,000.00 营业现金流量 180,000.00 系数 3.7908 现值 682,341.62 净现值 82,341.62 | 其次 unitVariableCost | 不利 10% fragile ['price', 'volume', 'unitVariableCost']
+    单价  临界值 97.10  变动率 -2.90%  +10% 后净现值 366,650.63  敏感系数 34.53
+    销量  临界值 9,275.95  变动率 -7.24%  +10% 后净现值 196,065.22  敏感系数 13.81
+    单位变动成本  临界值 62.90  变动率 4.83%  +10% 后净现值 -88,243.79  敏感系数 -20.72
+    年固定付现成本  临界值 228,962.02  变动率 14.48%  +10% 后净现值 25,479.82  敏感系数 -6.91
+    初始投资  临界值 701,598.54  变动率 16.93%  +10% 后净现值 33,713.98  敏感系数 -5.91
+  精确：A = 610510/161051；净现值 = 13261200000/161051
+== 对照用例 ==
+b  v 改 40、F 改 400,000（净现值不变；边际 60 > v，销量其次）: I 600,000.00 n 5 Q 10,000 p 100.00 v 40.00 F 400,000.00 T 25.00% r 10.00%
+    边际 60.00 折旧 120,000.00 营业现金流量 180,000.00 系数 3.7908 现值 682,341.62 净现值 82,341.62 | 其次 volume | 不利 10% fragile ['price', 'volume', 'unitVariableCost', 'fixedCost']
+    敏感系数 单价 34.53  销量 20.72  单位变动成本 -13.81  年固定付现成本 -13.81  初始投资 -5.91
+c  v 改 50、F 改 300,000（净现值不变；p = 2v，并列其次）: I 600,000.00 n 5 Q 10,000 p 100.00 v 50.00 F 300,000.00 T 25.00% r 10.00%
+    边际 50.00 折旧 120,000.00 营业现金流量 180,000.00 系数 3.7908 现值 682,341.62 净现值 82,341.62 | 其次 tie | 不利 10% fragile ['price', 'volume', 'unitVariableCost', 'fixedCost']
+    敏感系数 单价 34.53  销量 17.26  单位变动成本 -17.26  年固定付现成本 -10.36  初始投资 -5.91
+d  样例改 p 150、v 80（各变量不利 10% 净现值仍为正；v 其次）: I 600,000.00 n 5 Q 10,000 p 150.00 v 80.00 F 200,000.00 T 25.00% r 10.00%
+    边际 70.00 折旧 120,000.00 营业现金流量 405,000.00 系数 3.7908 现值 1,535,268.64 净现值 935,268.64 | 其次 unitVariableCost | 不利 10% robust []
+    敏感系数 单价 4.56  销量 2.13  单位变动成本 -2.43  年固定付现成本 -0.61  初始投资 -0.52
+e  d 改 v 70（robust，销量其次）: I 600,000.00 n 5 Q 10,000 p 150.00 v 70.00 F 200,000.00 T 25.00% r 10.00%
+    边际 80.00 折旧 120,000.00 营业现金流量 480,000.00 系数 3.7908 现值 1,819,577.65 净现值 1,219,577.65 | 其次 volume | 不利 10% robust []
+    敏感系数 单价 3.50  销量 1.86  单位变动成本 -1.63  年固定付现成本 -0.47  初始投资 -0.40
+f  d 改 v 75（robust，并列）: I 600,000.00 n 5 Q 10,000 p 150.00 v 75.00 F 200,000.00 T 25.00% r 10.00%
+    边际 75.00 折旧 120,000.00 营业现金流量 442,500.00 系数 3.7908 现值 1,677,423.15 净现值 1,077,423.15 | 其次 tie | 不利 10% robust []
+    敏感系数 单价 3.96  销量 1.98  单位变动成本 -1.98  年固定付现成本 -0.53  初始投资 -0.45
+g  单价敏感系数恰为 10（T 0，n 1，r 10%）: I 7,170.00 n 1 Q 100 p 100.00 v 10.00 F 113.00 T 0.00% r 10.00%
+    边际 90.00 折旧 7,170.00 营业现金流量 8,887.00 系数 0.9091 现值 8,079.09 净现值 909.09 | 其次 volume | 不利 10% fragile ['price']
+    敏感系数 单价 10.00  销量 9.00  单位变动成本 -1.00  年固定付现成本 -0.11  初始投资 -7.89
+g' g 改 I 7,169.99（系数略低于 10，robust）: I 7,169.99 n 1 Q 100 p 100.00 v 10.00 F 113.00 T 0.00% r 10.00%
+    边际 90.00 折旧 7,169.99 营业现金流量 8,887.00 系数 0.9091 现值 8,079.09 净现值 909.10 | 其次 volume | 不利 10% robust []
+    敏感系数 单价 10.00  销量 9.00  单位变动成本 -1.00  年固定付现成本 -0.11  初始投资 -7.89
+h  单价敏感系数恰为 10,000（允许）: I 800.00 n 1 Q 1,000 p 1,000.00 v 999.00 F 20.00 T 0.00% r 10.00%
+    边际 1.00 折旧 800.00 营业现金流量 980.00 系数 0.9091 现值 890.91 净现值 90.91 | 其次 unitVariableCost | 不利 10% fragile ['price', 'volume', 'unitVariableCost']
+    敏感系数 单价 10000.00  销量 10.00  单位变动成本 -9990.00  年固定付现成本 -0.20  初始投资 -8.80
+h' h 改 I 800.01（系数超过 10,000）: I 800.01 n 1 Q 1,000 p 1,000.00 v 999.00 F 20.00 T 0.00% r 10.00% | 净现值精确 99989/1100（≈ 90.90）| 阻断 sensitivity_out_of_range
+k  年固定付现成本敏感系数恰为 −0.1（允许）: I 8,000.00 n 1 Q 110 p 100.00 v 10.00 F 100.00 T 0.00% r 10.00%
+    边际 90.00 折旧 8,000.00 营业现金流量 9,800.00 系数 0.9091 现值 8,909.09 净现值 909.09 | 其次 volume | 不利 10% fragile ['price']
+    敏感系数 单价 11.00  销量 9.90  单位变动成本 -1.10  年固定付现成本 -0.10  初始投资 -8.80
+k' k 改 F 99.99（系数绝对值低于 0.1）: I 8,000.00 n 1 Q 110 p 100.00 v 10.00 F 99.99 T 0.00% r 10.00% | 净现值精确 9091/10（≈ 909.10）| 阻断 sensitivity_out_of_range
+z  净现值恰为 0: I 8,000.00 n 1 Q 110 p 100.00 v 10.00 F 1,100.00 T 0.00% r 10.00% | 净现值精确 0（≈ 0.00）| 阻断 npv_not_positive
+z' z 改 I 7,999.99（净现值 0.01，系数超过 10,000）: I 7,999.99 n 1 Q 110 p 100.00 v 10.00 F 1,100.00 T 0.00% r 10.00% | 净现值精确 1/100（≈ 0.01）| 阻断 sensitivity_out_of_range
+y  p = v（边际为 0，净现值必为负）: I 600,000.00 n 5 Q 10,000 p 60.00 v 60.00 F 200,000.00 T 25.00% r 10.00% | 净现值精确 -169891800000/161051（≈ -1,054,894.41）| 阻断 npv_not_positive
+x  样例改 r 20%（净现值为负）: I 600,000.00 n 5 Q 10,000 p 100.00 v 60.00 F 200,000.00 T 25.00% r 20.00% | 净现值精确 -1665625/27（≈ -61,689.81）| 阻断 npv_not_positive
+t  样例改 T 0（无折旧抵税）: I 600,000.00 n 5 Q 10,000 p 100.00 v 60.00 F 200,000.00 T 0.00% r 10.00%
+    边际 40.00 折旧 120,000.00 营业现金流量 200,000.00 系数 3.7908 现值 758,157.35 净现值 158,157.35 | 其次 unitVariableCost | 不利 10% fragile ['price', 'unitVariableCost']
+    敏感系数 单价 23.97  销量 9.59  单位变动成本 -14.38  年固定付现成本 -4.79  初始投资 -3.79
+n  样例改 n 10、I 1,000,000: I 1,000,000.00 n 10 Q 10,000 p 100.00 v 60.00 F 200,000.00 T 25.00% r 10.00%
+    边际 40.00 折旧 100,000.00 营业现金流量 175,000.00 系数 6.1446 现值 1,075,299.24 净现值 75,299.24 | 其次 unitVariableCost | 不利 10% fragile ['price', 'volume', 'unitVariableCost', 'fixedCost', 'investment']
+    敏感系数 单价 61.20  销量 24.48  单位变动成本 -36.72  年固定付现成本 -12.24  初始投资 -11.24
+s1 样例只改 v 45（边际 55 > v，其次改为销量）: I 600,000.00 n 5 Q 10,000 p 100.00 v 45.00 F 200,000.00 T 25.00% r 10.00%
+    边际 55.00 折旧 120,000.00 营业现金流量 292,500.00 系数 3.7908 现值 1,108,805.13 净现值 508,805.13 | 其次 volume | 不利 10% robust []
+    敏感系数 单价 5.59  销量 3.07  单位变动成本 -2.51  年固定付现成本 -1.12  初始投资 -0.96
+s2 样例只改 F 100,000（不利清单变短）: I 600,000.00 n 5 Q 10,000 p 100.00 v 60.00 F 100,000.00 T 25.00% r 10.00%
+    边际 40.00 折旧 120,000.00 营业现金流量 255,000.00 系数 3.7908 现值 966,650.63 净现值 366,650.63 | 其次 unitVariableCost | 不利 10% robust []
+    敏感系数 单价 7.75  销量 3.10  单位变动成本 -4.65  年固定付现成本 -0.78  初始投资 -1.33
+== 整组规则（依次判定）==
+  1 npv_not_positive：净现值 ≤ 0（含 p ≤ v，此时净现值必为负）
+  2 sensitivity_out_of_range：任一敏感系数绝对值 > 10,000 或 < 0.1
+  z（净现值恰为 0）→ npv_not_positive ；z' → sensitivity_out_of_range ；h' → sensitivity_out_of_range ；k' → sensitivity_out_of_range ；y → npv_not_positive ；x → npv_not_positive
+== 宽度（未阻断时的上界）==
+  年金现值系数 0.5000–9.9945；营业收入上限 999,989,000.01
+  净现值 ≤ 99,999,999.90（13 字符）；营业现金流量现值 ≤ 109,999,999.89（14）；年税后营业现金流量 ≤ 219,988,999.78（14）；+10% 后净现值绝对值 ≤ 1,099,439,225.89，带负号 17 字符
+  临界值（|变动率| ≤ 1000%，临界值 ≤ 11 × 基准）：金额 ≤ 109,999,999.89（14 字符），销量 ≤ 1,099,989.00（12），单价类 ≤ 109,999.89（10）；变动率最宽 -1000.00（8 字符），敏感系数最宽 -10000.00（9 字符）
+w  宽度见证（I、F 上限，Q、p 上限，r 0.01%，10 年）: I 9,999,999.99 n 10 Q 99,999 p 9,999.99 v 9,790.00 F 9,999,999.99 T 0.00% r 0.01%
+    边际 209.99 折旧 1,000,000.00 营业现金流量 10,998,790.02 系数 9.9945 现值 109,927,431.04 净现值 99,927,431.05 | 其次 unitVariableCost | 不利 10% fragile ['price', 'unitVariableCost']
+    敏感系数 单价 100.02  销量 2.10  单位变动成本 -97.92  年固定付现成本 -1.00  初始投资 -0.10
+  w 表格值最宽 16 字符： 1,099,366,657.04 ；单位变动成本 +10% 后净现值 -878,524,549.64
+  样例与对照用例表格值最宽 12 字符
+== 随机段（种子 87，4,000 组）==
+  runnerUp=volume adverse=fragile: 10
+  runnerUp=volume adverse=robust: 42
+  runnerUp=unitVariableCost adverse=fragile: 75
+  runnerUp=unitVariableCost adverse=robust: 28
+  runnerUp=tie adverse=fragile: 3
+  runnerUp=tie adverse=robust: 7
+  阻断 npv_not_positive: 2170
+  阻断 sensitivity_out_of_range: 1665
+  超出宽度上界（应为 0）: 0
+== D990 结构上界 ==
+  各占位最宽：大额 12、单价类 8、销量 6、百分比 5、年 2、净现值 13、年税后营业现金流量 14、年金现值系数 6、敏感系数 9、单价临界值 10、变动率 8 字符；不利清单取全部五个变量
+  zh: 434（最宽格 runnerUp=tie，adverse=fragile）
+  zh + 原理: 523（最宽格 runnerUp=tie，adverse=fragile）
+  en: 846（最宽格 runnerUp=tie，adverse=fragile）
+  en + 原理: 1076（最宽格 runnerUp=tie，adverse=fragile）
+  余量: 124
+  NEVER 清单在 6 个组合 × 中英全文中 0 处
+== 样例 回答（zh + 原理，464 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。初始投资 600,000.00，寿命 5 年（直线折旧、无残值）；年销量 10,000，单价 100.00，单位变动成本 60.00，年固定付现成本 200,000.00；所得税税率 25.00%，折现率 10.00%。年折旧 120,000.00，年税后营业现金流量 180,000.00，年金现值系数 3.7908，净现值 82,341.62；敏感系数 = 净现值变动百分比 ÷ 变量变动百分比（各变量单独 +10%）。单价的敏感系数 34.53 绝对值最大，临界值 97.10，变动率 -2.90%。其次是单位变动成本（敏感系数 -20.72）：单位变动成本 60.00 高于单位边际贡献 40.00。按本页口径，单价、销量、单位变动成本单独不利变动 10% 就会使净现值不为正。
+
+管理会计原理：临界值是使净现值为 0 的变量取值，变动率 = −1 ÷ 敏感系数。敏感系数绝对值越大，净现值对该变量越敏感。净现值为正时，单价总是最敏感。本页只计算，不记账。
+== 样例 回答（en + 原理，972 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Investment 600,000.00, 5 years, straight-line, no salvage; volume 10,000 a year, price 100.00, unit variable cost 60.00, fixed cash cost 200,000.00 a year; tax 25.00%, discount rate 10.00%. Depreciation 120,000.00, after-tax operating cash flow 180,000.00 a year, annuity factor 3.7908, NPV 82,341.62; coefficient = % change in NPV ÷ % change in the variable (each +10% alone). Price is the most sensitive (coefficient 34.53; break-even 97.10, change -2.90%). Next is unit variable cost (-20.72): 60.00 exceeds the unit contribution margin 40.00. On this page's basis, a 10% adverse change in price, volume or unit variable cost alone leaves NPV not positive.
+
+Management accounting principles: A break-even value makes NPV 0; its change = −1 ÷ the coefficient. The larger the coefficient's size, the more sensitive NPV is. With a positive NPV, price always ranks first. Nothing is posted.
+== b 回答（zh + 原理，467 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。初始投资 600,000.00，寿命 5 年（直线折旧、无残值）；年销量 10,000，单价 100.00，单位变动成本 40.00，年固定付现成本 400,000.00；所得税税率 25.00%，折现率 10.00%。年折旧 120,000.00，年税后营业现金流量 180,000.00，年金现值系数 3.7908，净现值 82,341.62；敏感系数 = 净现值变动百分比 ÷ 变量变动百分比（各变量单独 +10%）。单价的敏感系数 34.53 绝对值最大，临界值 97.10，变动率 -2.90%。其次是销量（敏感系数 20.72）：单位边际贡献 60.00 高于单位变动成本 40.00。按本页口径，单价、销量、单位变动成本、年固定付现成本单独不利变动 10% 就会使净现值不为正。
+
+管理会计原理：临界值是使净现值为 0 的变量取值，变动率 = −1 ÷ 敏感系数。敏感系数绝对值越大，净现值对该变量越敏感。净现值为正时，单价总是最敏感。本页只计算，不记账。
+== b 回答（en + 原理，999 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Investment 600,000.00, 5 years, straight-line, no salvage; volume 10,000 a year, price 100.00, unit variable cost 40.00, fixed cash cost 400,000.00 a year; tax 25.00%, discount rate 10.00%. Depreciation 120,000.00, after-tax operating cash flow 180,000.00 a year, annuity factor 3.7908, NPV 82,341.62; coefficient = % change in NPV ÷ % change in the variable (each +10% alone). Price is the most sensitive (coefficient 34.53; break-even 97.10, change -2.90%). Next is volume (20.72): the unit contribution margin 60.00 exceeds the unit variable cost 40.00. On this page's basis, a 10% adverse change in price, volume, unit variable cost or fixed cash cost alone leaves NPV not positive.
+
+Management accounting principles: A break-even value makes NPV 0; its change = −1 ÷ the coefficient. The larger the coefficient's size, the more sensitive NPV is. With a positive NPV, price always ranks first. Nothing is posted.
+== c 回答（zh + 原理，478 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。初始投资 600,000.00，寿命 5 年（直线折旧、无残值）；年销量 10,000，单价 100.00，单位变动成本 50.00，年固定付现成本 300,000.00；所得税税率 25.00%，折现率 10.00%。年折旧 120,000.00，年税后营业现金流量 180,000.00，年金现值系数 3.7908，净现值 82,341.62；敏感系数 = 净现值变动百分比 ÷ 变量变动百分比（各变量单独 +10%）。单价的敏感系数 34.53 绝对值最大，临界值 97.10，变动率 -2.90%。销量与单位变动成本并列其次（敏感系数 17.26 与 -17.26）：单位边际贡献 50.00 等于单位变动成本。按本页口径，单价、销量、单位变动成本、年固定付现成本单独不利变动 10% 就会使净现值不为正。
+
+管理会计原理：临界值是使净现值为 0 的变量取值，变动率 = −1 ÷ 敏感系数。敏感系数绝对值越大，净现值对该变量越敏感。净现值为正时，单价总是最敏感。本页只计算，不记账。
+== c 回答（en + 原理，1024 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Investment 600,000.00, 5 years, straight-line, no salvage; volume 10,000 a year, price 100.00, unit variable cost 50.00, fixed cash cost 300,000.00 a year; tax 25.00%, discount rate 10.00%. Depreciation 120,000.00, after-tax operating cash flow 180,000.00 a year, annuity factor 3.7908, NPV 82,341.62; coefficient = % change in NPV ÷ % change in the variable (each +10% alone). Price is the most sensitive (coefficient 34.53; break-even 97.10, change -2.90%). Volume and unit variable cost tie next (17.26, -17.26): the unit contribution margin 50.00 equals the unit variable cost. On this page's basis, a 10% adverse change in price, volume, unit variable cost or fixed cash cost alone leaves NPV not positive.
+
+Management accounting principles: A break-even value makes NPV 0; its change = −1 ÷ the coefficient. The larger the coefficient's size, the more sensitive NPV is. With a positive NPV, price always ranks first. Nothing is posted.
+== d 回答（zh + 原理，453 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。初始投资 600,000.00，寿命 5 年（直线折旧、无残值）；年销量 10,000，单价 150.00，单位变动成本 80.00，年固定付现成本 200,000.00；所得税税率 25.00%，折现率 10.00%。年折旧 120,000.00，年税后营业现金流量 405,000.00，年金现值系数 3.7908，净现值 935,268.64；敏感系数 = 净现值变动百分比 ÷ 变量变动百分比（各变量单独 +10%）。单价的敏感系数 4.56 绝对值最大，临界值 117.10，变动率 -21.93%。其次是单位变动成本（敏感系数 -2.43）：单位变动成本 80.00 高于单位边际贡献 70.00。按本页口径，各变量单独不利变动 10%，净现值仍为正。
+
+管理会计原理：临界值是使净现值为 0 的变量取值，变动率 = −1 ÷ 敏感系数。敏感系数绝对值越大，净现值对该变量越敏感。净现值为正时，单价总是最敏感。本页只计算，不记账。
+== d 回答（en + 原理，938 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Investment 600,000.00, 5 years, straight-line, no salvage; volume 10,000 a year, price 150.00, unit variable cost 80.00, fixed cash cost 200,000.00 a year; tax 25.00%, discount rate 10.00%. Depreciation 120,000.00, after-tax operating cash flow 405,000.00 a year, annuity factor 3.7908, NPV 935,268.64; coefficient = % change in NPV ÷ % change in the variable (each +10% alone). Price is the most sensitive (coefficient 4.56; break-even 117.10, change -21.93%). Next is unit variable cost (-2.43): 80.00 exceeds the unit contribution margin 70.00. On this page's basis, NPV stays positive after any single 10% adverse change.
+
+Management accounting principles: A break-even value makes NPV 0; its change = −1 ÷ the coefficient. The larger the coefficient's size, the more sensitive NPV is. With a positive NPV, price always ranks first. Nothing is posted.
+== 图标路径 ==
+  M12 3v18M5 6h14M7 10h10M8.5 14h7M10 18h4 40 字符
+ALL MATCH

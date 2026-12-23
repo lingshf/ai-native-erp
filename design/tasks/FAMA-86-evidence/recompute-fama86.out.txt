@@ -1,0 +1,133 @@
+== sample and contrasts
+sample: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 600,000.00; RC 4,000,000.00 RS 3,600,000.00 RC-RS 400,000.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 48,000.00 UP 432,000.00; IY 800,000.00; goodwill / gain
+a FV0 10,000,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=10,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 600,000.00; RC 4,000,000.00 RS 4,000,000.00 RC-RS 0.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 48,000.00 UP 432,000.00; IY 800,000.00; none / gain
+b FV0 11,000,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=11,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 600,000.00; RC 4,000,000.00 RS 4,400,000.00 RC-RS -400,000.00 BA 400,000.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 5,160,000.00; RE 880,000.00 SR 88,000.00 UP 792,000.00; IY 800,000.00; bargain / gain
+c P 2,000,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,000,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 0.00; RC 4,000,000.00 RS 3,600,000.00 RC-RS 400,000.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 48,000.00 UP 432,000.00; IY 200,000.00; goodwill / none
+d P 1,800,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=1,800,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G -200,000.00; RC 4,000,000.00 RS 3,600,000.00 RC-RS 400,000.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 48,000.00 UP 432,000.00; IY 0.00; goodwill / loss
+e FV0 10,000,000, P 2,000,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=10,000,000.00 disposedPercent=20.00 disposalProceeds=2,000,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 0.00; RC 4,000,000.00 RS 4,000,000.00 RC-RS 0.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 48,000.00 UP 432,000.00; IY 200,000.00; none / none
+f FV0 10,000,000, P 1,800,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=10,000,000.00 disposedPercent=20.00 disposalProceeds=1,800,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G -200,000.00; RC 4,000,000.00 RS 4,000,000.00 RC-RS 0.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 48,000.00 UP 432,000.00; IY 0.00; none / loss
+g FV0 11,000,000, P 2,000,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=11,000,000.00 disposedPercent=20.00 disposalProceeds=2,000,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 0.00; RC 4,000,000.00 RS 4,400,000.00 RC-RS -400,000.00 BA 400,000.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 5,160,000.00; RE 880,000.00 SR 88,000.00 UP 792,000.00; IY 200,000.00; bargain / none
+h FV0 11,000,000, P 1,800,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=11,000,000.00 disposedPercent=20.00 disposalProceeds=1,800,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G -200,000.00; RC 4,000,000.00 RS 4,400,000.00 RC-RS -400,000.00 BA 400,000.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 5,160,000.00; RE 880,000.00 SR 88,000.00 UP 792,000.00; IY 0.00; bargain / loss
+i NPp -500,000, NPc -800,000, OCI -100,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=-500,000.00 priorDividends=300,000.00 currentProfit=-800,000.00 ociChange=-100,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 600,000.00; RC 4,000,000.00 RS 3,600,000.00 RC-RS 400,000.00 BA 0.00; SP -320,000.00 SC -320,000.00 SO -40,000.00; AC 3,320,000.00; RE -320,000.00 SR -32,000.00 UP -288,000.00; IY 280,000.00; goodwill / gain
+j r 0: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=0.00
+  -> P1 40.00; DC 2,000,000.00 G 600,000.00; RC 4,000,000.00 RS 3,600,000.00 RC-RS 400,000.00 BA 0.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,760,000.00; RE 480,000.00 SR 0.00 UP 480,000.00; IY 800,000.00; goodwill / gain
+k C0 6,000,000.01, p0 80, pd 40: originalCost=6,000,000.01 originalPercent=80.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=40.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 3,000,000.01 G -400,000.01; RC 3,000,000.00 RS 3,600,000.00 RC-RS -600,000.00 BA 600,000.00; SP 480,000.00 SC 200,000.00 SO 80,000.00; AC 4,360,000.00; RE 1,080,000.00 SR 108,000.00 UP 972,000.00; IY -200,000.01; bargain / loss
+k2 pd 35, NPc -0.02: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=35.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=-0.02 ociChange=200,000.00 reserveRate=10.00
+  -> P1 25.00; DC 3,500,000.00 G -900,000.00; RC 2,500,000.00 RS 2,250,000.00 RC-RS 250,000.00 BA 0.00; SP 300,000.00 SC -0.01 SO 50,000.00; AC 2,849,999.99; RE 300,000.00 SR 30,000.00 UP 270,000.00; IY -900,000.01; goodwill / loss
+r1 pd 40.01: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=40.01 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> invalid remaining_below_influence
+r1' pd 40: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=40.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 20.00; DC 4,000,000.00 G -1,400,000.00; RC 2,000,000.00 RS 1,800,000.00 RC-RS 200,000.00 BA 0.00; SP 240,000.00 SC 100,000.00 SO 40,000.00; AC 2,380,000.00; RE 240,000.00 SR 24,000.00 UP 216,000.00; IY -1,300,000.00; goodwill / loss
+r2 p0 70.01: originalCost=6,000,000.00 originalPercent=70.01 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> invalid remaining_still_control
+r2' p0 70: originalCost=6,000,000.00 originalPercent=70.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 50.00; DC 1,714,285.71 G 885,714.29; RC 4,285,714.29 RS 4,500,000.00 RC-RS -214,285.71 BA 214,285.71; SP 600,000.00 SC 250,000.00 SO 100,000.00; AC 5,450,000.00; RE 814,285.71 SR 81,428.57 UP 732,857.14; IY 1,135,714.29; bargain / gain
+r3 pd 60: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=60.00 disposalProceeds=2,600,000.00 priorProfit=1,500,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> invalid remaining_below_influence
+r4 NPp -10,401,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=-10,401,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> invalid excess_loss
+r4' NPp -10,400,000: originalCost=6,000,000.00 originalPercent=60.00 acquisitionFairNetAssets=9,000,000.00 disposedPercent=20.00 disposalProceeds=2,600,000.00 priorProfit=-10,400,000.00 priorDividends=300,000.00 currentProfit=500,000.00 ociChange=200,000.00 reserveRate=10.00
+  -> P1 40.00; DC 2,000,000.00 G 600,000.00; RC 4,000,000.00 RS 3,600,000.00 RC-RS 400,000.00 BA 0.00; SP -4,280,000.00 SC 200,000.00 SO 80,000.00; AC 0.00; RE -4,280,000.00 SR -428,000.00 UP -3,852,000.00; IY 800,000.00; goodwill / gain
+== nine claim combinations
+goodwill / gain: sample
+none / gain: a FV0 10,000,000
+bargain / gain: b FV0 11,000,000
+goodwill / none: c P 2,000,000
+goodwill / loss: d P 1,800,000
+none / none: e FV0 10,000,000, P 2,000,000
+none / loss: f FV0 10,000,000, P 1,800,000
+bargain / none: g FV0 11,000,000, P 2,000,000
+bargain / loss: h FV0 11,000,000, P 1,800,000
+== field checks (n1-n6)
+n1 originalPercent 50.00: range
+n2 disposedPercent 0: range
+n3 priorProfit 1,500,000: invalid
+n4 reserveRate empty: required
+n5 currentProfit -0: ok
+n6 disposalProceeds -1: invalid
+== widest legal values (grid of extremes)
+valid grid rows: 1,300
+dc: 14 chars, e.g. 399,920,015.99
+g: 15 chars, e.g. -399,920,015.99
+rc: 14 chars, e.g. 999,800,039.98
+rs: 14 chars, e.g. 500,000,000.00
+diff: 15 chars, e.g. -499,999,999.99
+ba: 14 chars, e.g. 499,999,999.99
+sp: 15 chars, e.g. -500,000,000.00
+sc: 15 chars, e.g. -500,000,000.00
+so: 15 chars, e.g. -500,000,000.00
+ac: 16 chars, e.g. 1,500,000,000.01
+re: 16 chars, e.g. 1,000,000,000.00
+sr: 16 chars, e.g. 1,000,000,000.00
+up: 16 chars, e.g. 1,000,000,000.00
+iy: 17 chars, e.g. -1,000,000,000.00
+widest legal value: 17 chars
+w1 widest carrying amount: originalCost=999,999,999.99 originalPercent=50.01 acquisitionFairNetAssets=0.00 disposedPercent=0.01 disposalProceeds=0.00 priorProfit=999,999,999.99 priorDividends=0.00 currentProfit=999,999,999.99 ociChange=999,999,999.99 reserveRate=0.00
+  -> P1 50.00; DC 199,960.01 G -199,960.01; RC 999,800,039.98 RS 0.00 RC-RS 999,800,039.98 BA 0.00; SP 500,000,000.00 SC 500,000,000.00 SO 500,000,000.00; AC 2,499,800,039.98; RE 500,000,000.00 SR 0.00 UP 500,000,000.00; IY 499,800,039.99; goodwill / loss
+w2 widest investment income: originalCost=999,999,999.99 originalPercent=100.00 acquisitionFairNetAssets=0.00 disposedPercent=50.00 disposalProceeds=999,999,999.99 priorProfit=-999,999,999.99 priorDividends=0.00 currentProfit=999,999,999.99 ociChange=0.00 reserveRate=0.00
+  -> P1 50.00; DC 500,000,000.00 G 499,999,999.99; RC 499,999,999.99 RS 0.00 RC-RS 499,999,999.99 BA 0.00; SP -500,000,000.00 SC 500,000,000.00 SO 0.00; AC 499,999,999.99; RE -500,000,000.00 SR 0.00 UP -500,000,000.00; IY 999,999,999.99; goodwill / gain
+w3 widest negative investment income: originalCost=999,999,999.99 originalPercent=100.00 acquisitionFairNetAssets=0.00 disposedPercent=50.00 disposalProceeds=0.00 priorProfit=999,999,999.99 priorDividends=0.00 currentProfit=-999,999,999.99 ociChange=0.00 reserveRate=0.00
+  -> P1 50.00; DC 500,000,000.00 G -500,000,000.00; RC 499,999,999.99 RS 0.00 RC-RS 499,999,999.99 BA 0.00; SP 500,000,000.00 SC -500,000,000.00 SO 0.00; AC 499,999,999.99; RE 500,000,000.00 SR 0.00 UP 500,000,000.00; IY -1,000,000,000.00; goodwill / loss
+== random (seed 86, 20,000 rows)
+goodwill/gain: 1,742
+goodwill/none: 400
+goodwill/loss: 1,688
+none/gain: 712
+none/none: 183
+none/loss: 775
+bargain/gain: 5,379
+bargain/none: 1,203
+bargain/loss: 5,400
+remaining_still_control: 1,207
+remaining_below_influence: 1,115
+excess_loss: 196
+widest random value: 14 chars
+== D990 structural bound
+zh: 544 (bargain/gain)
+zh+: 727 (bargain/gain)
+en: 744 (bargain/loss)
+en+: 1141 (bargain/loss)
+limit 1200, margin 59
+== answers
+-- sample zh + principles: 656 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。原投资成本 6,000,000.00、持股 60.00%，取得日可辨认净资产公允价值 9,000,000.00；处置 20.00%，价款 2,600,000.00；以前年度净利润 1,500,000.00、现金股利 300,000.00，本年处置前净利润 500,000.00，其他综合收益变动 200,000.00；盈余公积提取比例 10.00%。剩余持股 40.00%：调整留存收益 480,000.00，本年处置前净损益份额 200,000.00 计入投资收益，其他综合收益份额 80,000.00；追溯调整后的账面价值 4,760,000.00。剩余投资成本 4,000,000.00 高于按剩余比例享有的取得日可辨认净资产公允价值份额 3,600,000.00，差额 400,000.00 为商誉，不调整投资成本。处置价款 2,600,000.00 高于处置部分的账面价值 2,000,000.00，处置收益 600,000.00；本年投资收益合计 800,000.00。
+
+会计原理：因处置部分股权丧失控制、但仍有重大影响或共同控制时，剩余股权由成本法改按权益法核算。剩余投资成本小于按剩余比例享有的取得日可辨认净资产公允价值份额的，差额调增投资成本并计入留存收益。取得日至处置日被投资单位的净损益、现金股利与其他综合收益按剩余比例追溯调整：以前年度的计入留存收益，本年的计入投资收益，其他综合收益计入其他综合收益。本页只计算，不记账。
+-- sample en + principles: 1057 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost 6,000,000.00 for 60.00%, fair net assets 9,000,000.00; sold 20.00% for 2,600,000.00; prior profit 1,500,000.00, dividends 300,000.00, this year 500,000.00, OCI 200,000.00; reserve 10.00%. Retained 40.00%: retained earnings 480,000.00, this year's share 200,000.00 to investment income, OCI 80,000.00; adjusted carrying amount 4,760,000.00. Remaining cost 4,000,000.00 is above its 3,600,000.00 share of fair net assets: 400,000.00 goodwill, no adjustment. Proceeds 2,600,000.00 exceed the 2,000,000.00 carrying amount sold: a 600,000.00 gain; investment income 800,000.00.
+
+Accounting principles: Selling part of a subsidiary but keeping significant influence moves the rest to the equity method. A retained cost below its share of the acquisition-date fair value is topped up through retained earnings. Profit, dividends and OCI since acquisition follow at the retained percentage: earlier years to retained earnings, this year to investment income. Nothing is posted.
+-- b FV0 11,000,000 zh + principles: 659 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。原投资成本 6,000,000.00、持股 60.00%，取得日可辨认净资产公允价值 11,000,000.00；处置 20.00%，价款 2,600,000.00；以前年度净利润 1,500,000.00、现金股利 300,000.00，本年处置前净利润 500,000.00，其他综合收益变动 200,000.00；盈余公积提取比例 10.00%。剩余持股 40.00%：调整留存收益 880,000.00，本年处置前净损益份额 200,000.00 计入投资收益，其他综合收益份额 80,000.00；追溯调整后的账面价值 5,160,000.00。剩余投资成本 4,000,000.00 低于按剩余比例享有的取得日可辨认净资产公允价值份额 4,400,000.00，差额 400,000.00 调增投资成本并计入留存收益。处置价款 2,600,000.00 高于处置部分的账面价值 2,000,000.00，处置收益 600,000.00；本年投资收益合计 800,000.00。
+
+会计原理：因处置部分股权丧失控制、但仍有重大影响或共同控制时，剩余股权由成本法改按权益法核算。剩余投资成本小于按剩余比例享有的取得日可辨认净资产公允价值份额的，差额调增投资成本并计入留存收益。取得日至处置日被投资单位的净损益、现金股利与其他综合收益按剩余比例追溯调整：以前年度的计入留存收益，本年的计入投资收益，其他综合收益计入其他综合收益。本页只计算，不记账。
+-- b FV0 11,000,000 en + principles: 1070 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost 6,000,000.00 for 60.00%, fair net assets 11,000,000.00; sold 20.00% for 2,600,000.00; prior profit 1,500,000.00, dividends 300,000.00, this year 500,000.00, OCI 200,000.00; reserve 10.00%. Retained 40.00%: retained earnings 880,000.00, this year's share 200,000.00 to investment income, OCI 80,000.00; adjusted carrying amount 5,160,000.00. Remaining cost 4,000,000.00 is below its 4,400,000.00 share of fair net assets: 400,000.00 added to cost and retained earnings. Proceeds 2,600,000.00 exceed the 2,000,000.00 carrying amount sold: a 600,000.00 gain; investment income 800,000.00.
+
+Accounting principles: Selling part of a subsidiary but keeping significant influence moves the rest to the equity method. A retained cost below its share of the acquisition-date fair value is topped up through retained earnings. Profit, dividends and OCI since acquisition follow at the retained percentage: earlier years to retained earnings, this year to investment income. Nothing is posted.
+-- d P 1,800,000 zh + principles: 650 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。原投资成本 6,000,000.00、持股 60.00%，取得日可辨认净资产公允价值 9,000,000.00；处置 20.00%，价款 1,800,000.00；以前年度净利润 1,500,000.00、现金股利 300,000.00，本年处置前净利润 500,000.00，其他综合收益变动 200,000.00；盈余公积提取比例 10.00%。剩余持股 40.00%：调整留存收益 480,000.00，本年处置前净损益份额 200,000.00 计入投资收益，其他综合收益份额 80,000.00；追溯调整后的账面价值 4,760,000.00。剩余投资成本 4,000,000.00 高于按剩余比例享有的取得日可辨认净资产公允价值份额 3,600,000.00，差额 400,000.00 为商誉，不调整投资成本。处置价款 1,800,000.00 低于处置部分的账面价值 2,000,000.00，处置损失 200,000.00；本年投资收益合计 0.00。
+
+会计原理：因处置部分股权丧失控制、但仍有重大影响或共同控制时，剩余股权由成本法改按权益法核算。剩余投资成本小于按剩余比例享有的取得日可辨认净资产公允价值份额的，差额调增投资成本并计入留存收益。取得日至处置日被投资单位的净损益、现金股利与其他综合收益按剩余比例追溯调整：以前年度的计入留存收益，本年的计入投资收益，其他综合收益计入其他综合收益。本页只计算，不记账。
+-- d P 1,800,000 en + principles: 1054 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost 6,000,000.00 for 60.00%, fair net assets 9,000,000.00; sold 20.00% for 1,800,000.00; prior profit 1,500,000.00, dividends 300,000.00, this year 500,000.00, OCI 200,000.00; reserve 10.00%. Retained 40.00%: retained earnings 480,000.00, this year's share 200,000.00 to investment income, OCI 80,000.00; adjusted carrying amount 4,760,000.00. Remaining cost 4,000,000.00 is above its 3,600,000.00 share of fair net assets: 400,000.00 goodwill, no adjustment. Proceeds 1,800,000.00 are below the 2,000,000.00 carrying amount sold: a 200,000.00 loss; investment income 0.00.
+
+Accounting principles: Selling part of a subsidiary but keeping significant influence moves the rest to the equity method. A retained cost below its share of the acquisition-date fair value is topped up through retained earnings. Profit, dividends and OCI since acquisition follow at the retained percentage: earlier years to retained earnings, this year to investment income. Nothing is posted.
+NEVER words in 9 combinations x zh/en (teaching on): 0
+== icon
+M3 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0ZM9 6v12M15 12h6M18 9l3 3l-3 3
+66 chars
+git grep on c287ae1e: 0 lines
+== book figures
+ALL MATCH
