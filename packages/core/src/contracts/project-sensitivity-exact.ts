@@ -1,6 +1,6 @@
 // FAMA-87 (D1332 ④): MA-40's exact numbers. Every value of the calculation is a fraction of two
 // BigInts in yuan (whole units for the volume), so the annuity factor's denominator of up to about
-// 10^47 never meets a float. Only what -calc.ts needs; MA-6's capital-budgeting-exact.ts is not
+// 10^47 never meets a float. Only what -calc.ts needs; MA-6's exact-number module is not
 // imported, so this route adds no shared chunk (D1328).
 
 /** numerator ÷ denominator, reduced, with a positive denominator. */
