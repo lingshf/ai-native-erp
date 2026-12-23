@@ -1,6 +1,7 @@
 import type { DefinedBenefitPlanInput } from "@erp/core/contracts/defined-benefit-plan";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import { closedPanel, type PanelState } from "../ai-interpret/use-interpret.ts";
+import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";

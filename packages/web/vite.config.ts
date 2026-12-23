@@ -11,7 +11,12 @@ const reactRouter = createRequire(import.meta.url)
 
 export default defineConfig(({ command, isSsrBuild }) => ({
   plugins: [
-    copyPerImporter(["src/ui/use-focus-after-change.ts", "src/management/calculator-page.ts"]),
+    copyPerImporter([
+      "src/ui/use-focus-after-change.ts",
+      "src/management/calculator-page.ts",
+      "src/ai-interpret/closed-panel.ts",
+      "src/ui/this-month.ts",
+    ]),
     react(),
   ],
   server: {

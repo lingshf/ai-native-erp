@@ -4,11 +4,8 @@ import {
 } from "@erp/core/contracts/cash-forecast";
 import { useState } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import {
-  closedPanel,
-  type InterpretTarget,
-  type PanelState,
-} from "../ai-interpret/use-interpret.ts";
+import type { InterpretTarget, PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { CompanyPage } from "../management/company-page.tsx";
