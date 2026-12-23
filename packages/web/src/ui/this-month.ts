@@ -1,3 +1,5 @@
-/** The current month (`YYYY-MM`) by the browser's local date, not UTC (D1323). */
-export const thisMonth = (now = new Date()): string =>
-  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+/**
+ * The current month (`YYYY-MM`) by the browser's local date, not UTC (D1323): the Swedish locale
+ * writes local dates as `YYYY-MM-DD`.
+ */
+export const thisMonth = (now = new Date()): string => now.toLocaleDateString("sv-SE").slice(0, 7);
