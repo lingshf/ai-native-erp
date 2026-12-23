@@ -191,7 +191,7 @@
 
 - 合法上界（复算“宽度”段，由规则 2 推出）：净现值 ≤ 99,999,999.90（13 字符，因 |e_I| ≥ 0.1 ⇒ NPV ≤ 10 × I）；营业现金流量现值 ≤ 109,999,999.89（14）；年税后营业现金流量 ≤ 219,988,999.78（14）；+10% 后净现值带负号至多 17 字符；临界值金额 ≤ 109,999,999.89（14）、销量 ≤ 1,099,989.00（12）、单价类 ≤ 109,999.89（10）；变动率最宽 `-1000.00`（8）；敏感系数最宽 `-10000.00`（9）；年金现值系数 0.5000–9.9945（6）。
 - **宽度见证 w**：I 9,999,999.99、n 10、Q 99,999、p 9,999.99、v 9,790、F 9,999,999.99、T 0、r 0.01（可计算，`unitVariableCost` / `fragile`）：表格值最宽 16 字符（单价 +10% 后净现值 `1,099,366,657.04`；单位变动成本 +10% 后净现值 `-878,524,549.64`）。样例与全部对照用例的表格值最宽 12 字符。复算随机段 4,000 组（种子 87）：宽于上界 0 组。
-- 金额按语言分组千位（页面用 `decimalText`，`packages/web/src/management/page-text.ts:24`；演示回答用 `demoAmount`，`packages/infra/src/demo-ai-variance.ts:29`）；年金现值系数、变动率与敏感系数不分组，值列不带 `%`，单位写在列头里。负数用 ASCII `-`，与 MA-1 敏感系数列一致。
+- 金额按语言分组千位（页面用 `decimalText`，`packages/web/src/management/page-text.ts:24`；演示回答用 `demoAmount`，`packages/infra/src/demo-ai-variance.ts:29`）；年金现值系数、变动率与敏感系数不分组，值列不带 `%`，单位写在列头里。负数用 ASCII `-`。这一点与 MA-1 不同：MA-1 敏感系数列经 `decimalText` 输出 U+2212“−”（`packages/web/src/management/page-text.ts:29`）；本任务接受 ASCII 负号（D1334）。
 - **390 px 不横向滚动**（S81 QA：MA-39 逐年表 “Floor value” 一列在 390 px 下需要横向滚动，[S81 评审 Backlog 36](S81.md#sprint-评审与回顾s81)；表头文案 `packages/web/src/convertible-bond/convertible-bond-labels-en.ts:54`）：本页每张表至多 3 列，英文列头只用短词——净现值表 “Item / Value”；最大最小法表 “Variable / Break-even / Change %”；敏感系数表 “Variable / NPV at +10% / Coefficient”；变量名最长 “Unit variable cost”。在 w 与样例上，中英各量一次：三张表 `scrollWidth ≤ clientWidth`、`document.documentElement.scrollWidth ≤ 390`。**若按规则 28 布局在 w 上仍须横向滚动，停下报 PO**（备选：把 +10% 后净现值移入第三张表的下一行，或收窄金额上限，须重跑复算），不自行截断或改范围。
 
 ### 论断清单
@@ -419,7 +419,7 @@ PR 正文附 `git grep -n -e "calculateProjectSensitivity(" -e "projectSensitivi
   | 新路由 chunk | ≤ +8,800 B | MA-39 +7,937 × 约 1.1 |
   | 页面 CSS `assets/ProjectSensitivity.css` | ≤ +520 B | MA-39 +467 × 约 1.1 |
   | 公司页 `Companies.tsx`（route、chunk 各一） | ≤ +16 B | 目录一行；MA-39 同 |
-  | 面板 `interpret-panel.tsx`（route、chunk 各一） | ≤ +230 B | 标签登记一行；MA-39 实测 +216（D1328） |
+  | 面板 `interpret-panel.tsx`（route、chunk 各一） | ≤ +245 B | 标签登记一行；MA-39 实测 +216（D1328）；MA-40 实测 +245，按 D1334 放宽 |
   | 共享 chunk `_capital-budgeting-irr.js` | **±0** | 本页不导入 MA-6 模块（P6） |
   | MA-6 `CapitalBudgeting.tsx`、MA-39 `ConvertibleBond.tsx` | **±0** | 同上 |
   | nav-search | ±0 | 不加别名 |
@@ -428,7 +428,7 @@ PR 正文附 `git grep -n -e "calculateProjectSensitivity(" -e "projectSensitivi
 - **预算串**：
 
   ```text
-  --first-screen +200 --first-screen-raw +600 --route src/project-sensitivity/ProjectSensitivity.tsx=+50000 --chunk src/project-sensitivity/ProjectSensitivity.tsx=+8800 --chunk assets/ProjectSensitivity.css=+520 --route src/companies/Companies.tsx=+16 --chunk src/companies/Companies.tsx=+16 --route src/ai-interpret/interpret-panel.tsx=+230 --chunk src/ai-interpret/interpret-panel.tsx=+230
+  --first-screen +200 --first-screen-raw +600 --route src/project-sensitivity/ProjectSensitivity.tsx=+50000 --chunk src/project-sensitivity/ProjectSensitivity.tsx=+8800 --chunk assets/ProjectSensitivity.css=+520 --route src/companies/Companies.tsx=+16 --chunk src/companies/Companies.tsx=+16 --route src/ai-interpret/interpret-panel.tsx=+245 --chunk src/ai-interpret/interpret-panel.tsx=+245
   ```
 
   键以读键 run 报告为准；额度不变。先不带预算跑一次读出准确键（那次即实测），再带预算跑；两次 run 链接贴进 PR。①② 并行时各自对自己的 base 取证，后合并者 rebase 后重跑。
