@@ -1,8 +1,9 @@
 // FA-37 (D1304) end to end in real Chrome over a demo-AI server, in Chinese with teaching on.
 // One click generates four companies, TB01–TB04, and TB04 holds FA-37; the description above the
-// button names no count. "打开 FA-37", alone in FA's new group 职工薪酬, lands on TB04's journals;
-// ✦ on the posted accrual A1 explains 5300 / 2013 and the period-end adjustment by keys only, Esc
-// returns the focus to ✦ and nothing is written; the adjusted trial balance totals 734,800.00.
+// button names no count. "打开 FA-37", after FA-41 in FA's group 职工薪酬 (FAMA-84), lands on
+// TB04's journals; ✦ on the posted accrual A1 explains 5300 / 2013 and the period-end adjustment
+// by keys only, Esc returns the focus to ✦ and nothing is written; the adjusted trial balance
+// totals 734,800.00.
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import type { Page } from "playwright";
@@ -39,7 +40,7 @@ async function expectFourCompanies(page: Page) {
   assert.equal(host(), "TB04", "TBnn+3 holds FA-37");
 }
 
-/** FA-37 is the only sample of FA's 职工薪酬 group; its "打开" link opens TB04's journals. */
+/** FA's 职工薪酬 group holds FA-41, then FA-37 (FAMA-84); FA-37's "打开" opens TB04's journals. */
 async function openFa37(page: Page) {
   await page.goto(`${suite.address}/#/companies?company=${host()}`);
   const title = page.locator("th.textbook-chapter-title", { hasText: new RegExp(`^${CHAPTER}$`) });
@@ -49,7 +50,8 @@ async function openFa37(page: Page) {
   const names = await links.evaluateAll((all) =>
     all.map((link) => link.getAttribute("aria-label")),
   );
-  assert.deepEqual(names, [`${companyZh["co.open"]} FA-37`], `${CHAPTER} holds FA-37 alone`);
+  const expected = ["FA-41", "FA-37"].map((id) => `${companyZh["co.open"]} ${id}`);
+  assert.deepEqual(names, expected, `${CHAPTER} holds FA-41, then FA-37`);
   const opened = { address: suite.address, host: host() };
   await openFromList(page, opened, "FA-37", `#/journals?company=${host()}`);
 }
