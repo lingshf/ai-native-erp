@@ -1,0 +1,121 @@
+/* FAMA-88 (D1336): the sale-and-leaseback page. Shared looks live in components.css; this lays
+ * out the transfer's choice, the two groups of values and the result tables, and keeps every
+ * figure on one line: each table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.slb,
+.slb-inputs,
+.slb-results,
+.slb-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.slb h3,
+.slb h4,
+.slb-note,
+.slb-note p,
+.slb-claim {
+  margin: 0;
+}
+.slb-note {
+  color: var(--color-text-muted);
+}
+.slb-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.slb-group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.slb-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+/* FA-30's choice: the two options side by side, each on its own line at 390 px. */
+.slb-transfer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.slb-transfer legend {
+  float: left;
+  inline-size: 100%;
+  padding: 0;
+  margin-block-end: var(--space-2);
+}
+.slb-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.slb-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.slb-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.slb-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to 1,999,999,999.98 (16 characters, a journal total) stays on one line (rule
+   28); a row's label wraps instead, between words only: main's inherited overflow-wrap:
+   anywhere would otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in
+   its wrapper. A hyphen is a break opportunity CSS cannot turn off, so the column keeps enough
+   width for "Right-of-use" (as government-grant.css does for "Gross-method"), above 8rem. */
+.slb-table th,
+.slb-table td {
+  white-space: nowrap;
+}
+.slb-table tbody th {
+  min-inline-size: 9.25rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.slb .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.slb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.slb-claim,
+.slb-stale {
+  font-weight: 600;
+}
+.slb-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.slb-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.slb-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

@@ -118,6 +118,7 @@ export const ConsolidationElimination = lazy(
   () => import("../consolidation/ConsolidationElimination.tsx"),
 );
 export const LeaseLiability = lazy(() => import("../lease/LeaseLiability.tsx"));
+export const SaleLeaseback = lazy(() => import("../sale-leaseback/SaleLeaseback.tsx"));
 export const DebtInvestment = lazy(() => import("../financial-instruments/DebtInvestment.tsx"));
 export const FvociDebt = lazy(() => import("../financial-instruments/FvociDebt.tsx"));
 export const FairValueInvestment = lazy(

@@ -269,6 +269,9 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/project-sensitivity": "contracts",
   "@erp/core/contracts/project-sensitivity-claims": "contracts",
   "@erp/core/contracts/project-sensitivity-schema": "contracts",
+  "@erp/core/contracts/sale-leaseback": "contracts",
+  "@erp/core/contracts/sale-leaseback-claims": "contracts",
+  "@erp/core/contracts/sale-leaseback-schema": "contracts",
   "@erp/core/contracts/managerial-statement-analysis": "contracts",
   "@erp/core/contracts/managerial-statement-analysis-schema": "contracts",
 });
@@ -482,6 +485,9 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/project-sensitivity",
   "@erp/core/contracts/project-sensitivity-claims",
   "@erp/core/contracts/project-sensitivity-schema",
+  "@erp/core/contracts/sale-leaseback",
+  "@erp/core/contracts/sale-leaseback-claims",
+  "@erp/core/contracts/sale-leaseback-schema",
   "@erp/core/contracts/managerial-statement-analysis",
   "@erp/core/contracts/managerial-statement-analysis-schema",
 ]);

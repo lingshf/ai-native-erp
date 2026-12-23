@@ -155,6 +155,8 @@ export const textbookSampleSchema = z.strictObject({
     "/accounting-policy-change",
     // FAMA-75 (D1309): FA-38's page, in the lease group; appended after FA-36.
     "/lessor-lease",
+    // FAMA-88 (D1336): FA-43's page, in the lease group with FA-14 and FA-38.
+    "/sale-leaseback",
     // FAMA-77 (D1311): MA-34's page, opening the long-term financing group; appended after FA-38.
     "/management/lease-or-buy",
     // FAMA-85 (D1327): MA-39's page, in MA-34's long-term financing group; after MA-34's page.

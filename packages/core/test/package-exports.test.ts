@@ -228,6 +228,9 @@ const domainContracts = [
   "project-sensitivity",
   "project-sensitivity-claims",
   "project-sensitivity-schema",
+  "sale-leaseback",
+  "sale-leaseback-claims",
+  "sale-leaseback-schema",
   "managerial-statement-analysis",
   "managerial-statement-analysis-schema",
 ];

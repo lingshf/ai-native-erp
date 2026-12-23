@@ -72,6 +72,7 @@ import { definedBenefitPlanAnswerCases } from "./demo-answer-cases-defined-benef
 import { convertibleBondAnswerCases } from "./demo-answer-cases-convertible-bond.ts";
 import { equityMethodTransitionAnswerCases } from "./demo-answer-cases-equity-method-transition.ts";
 import { projectSensitivityAnswerCases } from "./demo-answer-cases-project-sensitivity.ts";
+import { saleLeasebackAnswerCases } from "./demo-answer-cases-sale-leaseback.ts";
 import { managerialStatementAnalysisAnswerCases } from "./demo-answer-cases-managerial-statement-analysis.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
@@ -161,6 +162,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...convertibleBondAnswerCases,
   ...equityMethodTransitionAnswerCases,
   ...projectSensitivityAnswerCases,
+  ...saleLeasebackAnswerCases,
   ...managerialStatementAnalysisAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,

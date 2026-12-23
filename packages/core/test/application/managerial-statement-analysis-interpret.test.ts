@@ -1,7 +1,7 @@
 // FAMA-89 (D1337) AC 4 and 5: the interpret scope's whitelist (five keys: prior, current, steps,
 // effects and claims — no status, the ten inputs only in `input`), the whole-set rules x1, x1′, x2,
 // x2″, x3, x3″ and x1+x2 refused before the model is asked (200 with invalid, no model call), the
-// request-scope wiring (registry right after `projectSensitivity`, server schema, request check),
+// request-scope wiring (registry right after `saleLeaseback`, server schema, request check),
 // the claims instruction carrying the method, substitution and claim sentences, and each claim
 // value's words against the 三端措辞 table — what it says and what it never says, over every
 // fixed case, teaching included.
@@ -188,15 +188,13 @@ describe("MA-41 interpret scope (D1337)", () => {
 });
 
 describe("MA-41 request-scope wiring (D1337)", () => {
-  it("the registry's managerialStatementAnalysis entry is this scope, right after projectSensitivity", () => {
+  it("the registry's managerialStatementAnalysis entry is this scope, right after saleLeaseback", () => {
     expect(interpretScopes.managerialStatementAnalysis).toBe(managerialStatementAnalysisScope);
     expect(checkedInterpretRequest(request(ma41.inputs) as never)).toBe(
       managerialStatementAnalysisScope,
     );
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("managerialStatementAnalysis")).toBe(
-      kinds.indexOf("projectSensitivity") + 1,
-    );
+    expect(kinds.indexOf("managerialStatementAnalysis")).toBe(kinds.indexOf("saleLeaseback") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {

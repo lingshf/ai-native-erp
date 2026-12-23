@@ -104,6 +104,7 @@ export const navigation: readonly NavGroup[] = [
         heading: "shell.nav.liabilities",
         links: [
           { to: "/lease-liability" },
+          { to: "/sale-leaseback" },
           { to: "/provisions" },
           { to: "/profit-appropriation" },
           { to: "/earnings-per-share" },

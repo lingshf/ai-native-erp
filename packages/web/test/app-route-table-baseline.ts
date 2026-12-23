@@ -151,6 +151,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-88 (D1336): appended after lease-liability.
+  [
+    "/sale-leaseback",
+    "/sale-leaseback",
+    "../src/sale-leaseback/SaleLeaseback.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-33 (D1055): appended after lease-liability.
   [
     "/debt-investment",
@@ -800,6 +808,7 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     false,
   ],
   ["shell.nav.topics", "shell.nav.liabilities", "shell.leaseLiability", "/lease-liability", false],
+  ["shell.nav.topics", "shell.nav.liabilities", "shell.saleLeaseback", "/sale-leaseback", false],
   ["shell.nav.topics", "shell.nav.liabilities", "shell.provisions", "/provisions", false],
   [
     "shell.nav.topics",

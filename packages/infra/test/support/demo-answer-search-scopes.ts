@@ -170,6 +170,9 @@ import {
   type ProjectSensitivityInput,
   calculateProjectSensitivity,
   projectSensitivityContextResult,
+  type SaleLeasebackInput,
+  calculateSaleLeaseback,
+  saleLeasebackContextResult,
   type ManagerialStatementAnalysisInput,
   calculateManagerialStatementAnalysis,
   managerialStatementAnalysisContextResult,
@@ -409,6 +412,12 @@ const equityMethodTransitionClaims = (input: EquityMethodTransitionInput) => {
 /** MA-40's two enum claims, decided inside the calculation (FAMA-87, D1332). */
 const projectSensitivityClaims = (input: ProjectSensitivityInput) => {
   const calculated = calculateProjectSensitivity(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-43's two enum claims, decided inside the calculation (FAMA-88, D1336). */
+const saleLeasebackClaims = (input: SaleLeasebackInput) => {
+  const calculated = calculateSaleLeaseback(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -726,6 +735,10 @@ export const searchEntries: readonly SearchEntry[] = [
     claim: projectSensitivityClaims,
   },
   {
+    ...reshaped("saleLeaseback", "input", calculateSaleLeaseback, saleLeasebackContextResult),
+    claim: saleLeasebackClaims,
+  },
+  {
     ...reshaped(
       "managerialStatementAnalysis",
       "input",
@@ -771,6 +784,7 @@ export const splitSearchScopes = {
     "businessCombination",
     "shortTermFinancing",
     "projectSensitivity",
+    "saleLeaseback",
   ],
   /** `demo-ai-answer-search-slow-2.test.ts`. */
   slow2: [

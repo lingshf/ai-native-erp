@@ -133,6 +133,7 @@ import { definedBenefitPlanScope } from "./defined-benefit-plan.ts";
 import { convertibleBondScope } from "./convertible-bond.ts";
 import { equityMethodTransitionScope } from "./equity-method-transition.ts";
 import { projectSensitivityScope } from "./project-sensitivity.ts";
+import { saleLeasebackScope } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisScope } from "./managerial-statement-analysis.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
@@ -358,5 +359,6 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   convertibleBond: convertibleBondScope,
   equityMethodTransition: equityMethodTransitionScope,
   projectSensitivity: projectSensitivityScope,
+  saleLeaseback: saleLeasebackScope,
   managerialStatementAnalysis: managerialStatementAnalysisScope,
 };
