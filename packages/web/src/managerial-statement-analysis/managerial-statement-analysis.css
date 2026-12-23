@@ -1,7 +1,7 @@
 /* FAMA-89 (D1337): the managerial statement analysis page. Shared looks live in components.css;
  * this lays out the two years' five inputs and the three result tables, and keeps every figure on
  * one line: each table sits in its own .grid-wrap.scroll-hint (rule 28) and, its cells padded
- * 8 px, fits 390 px. */
+ * 4 px, fits 390 px. */
 .msa,
 .msa-inputs,
 .msa-results,
@@ -61,9 +61,10 @@
 .msa-table td {
   white-space: nowrap;
 }
-/* As MA-40's tables: 8 px cell padding fits the widest witness's three columns in 390 px. */
+/* 4 px cell padding fits the widest witness's three columns in 390 px: with MA-40's 8 px, w's
+   15-character summary values overflowed by 16 px in CI's fonts (Full 51370441597). */
 .grid.msa-table :is(th, td) {
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-1);
 }
 .msa-table tbody th {
   min-inline-size: 8rem;

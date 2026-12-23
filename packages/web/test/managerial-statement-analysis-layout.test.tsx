@@ -32,11 +32,11 @@ const pageCss = () =>
 
 describe("FAMA-89 managerial statement analysis layout, sources and English", () => {
   // D1253 ①: real Chrome measures the words at 390 px (the MA walkthrough slow test).
-  it("at 390 px wraps a row's label only between words, keeps every value on one line and pads cells 8 px", () => {
+  it("at 390 px wraps a row's label only between words, keeps every value on one line and pads cells 4 px", () => {
     const css = source(`${pageDir}/managerial-statement-analysis.css`);
     expect(css).toMatch(/\.msa-table th,\s*\.msa-table td \{\s*white-space: nowrap;\s*\}/u);
     expect(css).toMatch(
-      /\.grid\.msa-table :is\(th, td\) \{\s*padding-inline: var\(--space-2\);\s*\}/u,
+      /\.grid\.msa-table :is\(th, td\) \{\s*padding-inline: var\(--space-1\);\s*\}/u,
     );
     expect(css).toMatch(
       /\.msa-table tbody th \{\s*min-inline-size: 8rem;\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,

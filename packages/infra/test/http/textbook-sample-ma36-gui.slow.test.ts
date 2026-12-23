@@ -65,7 +65,11 @@ async function openFromCatalogue(page: Page, language: Language) {
   const links = await chapter
     .getByRole("link")
     .evaluateAll((all) => all.map((a) => a.getAttribute("aria-label")));
-  assert.deepEqual(links, [`${company["co.open"]} MA-29`, open], `MA-36 follows MA-29`);
+  assert.deepEqual(
+    links,
+    [`${company["co.open"]} MA-29`, open, `${company["co.open"]} MA-41`],
+    `MA-36 follows MA-29; MA-41 (FAMA-89) follows MA-36`,
+  );
   const section = chapter.locator(
     "xpath=preceding-sibling::tbody[contains(@class,'textbook-section')][1]",
   );
