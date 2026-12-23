@@ -5,6 +5,7 @@ import {
   type TradeActionReceiptDto,
 } from "@erp/core/contracts/trade-documents";
 import type { label } from "../ui/index.ts";
+import { localToday } from "../ui/this-month.ts";
 
 export type Key = Exclude<Parameters<typeof label>[1], "shell.httpError">;
 export type T = (key: Key) => string;
@@ -42,7 +43,7 @@ export function advanceFx(result: TradeActionPreviewDto | TradeActionReceiptDto 
   return fx && "grossAccMinor" in fx && !("netAccMinor" in fx) ? fx : null;
 }
 export function empty(): Draft {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = localToday();
   return {
     kind: "advance",
     actionId: crypto.randomUUID(),

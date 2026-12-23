@@ -3,13 +3,13 @@ import {
   tradeSettlementCommandSchema,
   tradeSettlementConfirmSchema,
 } from "@erp/core/contracts/trade-documents";
+import { localToday } from "../ui/this-month.ts";
 import type { Saved } from "./settlement-model.ts";
 
-const day = () => new Date().toISOString().slice(0, 10);
 export const storageKey = (company: string) => `erp.tradeSettlements.v1.${company}`;
 
 export function initial(company: CompanyDto): { saved: Saved; failed: boolean } {
-  const date = day();
+  const date = localToday();
   const empty: Saved = {
     command: {
       company: company.code,

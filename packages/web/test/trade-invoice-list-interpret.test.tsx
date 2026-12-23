@@ -4,6 +4,7 @@ import { App } from "../src/App.tsx";
 import { thisMonth } from "../src/ui/this-month.ts";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { type Language, label, preferenceStorageKey } from "../src/ui/index.ts";
+import { atLocalTime } from "./support/local-clock.ts";
 import {
   detail,
   response,
@@ -108,6 +109,31 @@ it("ignores unapplied inputs, follows Apply and sends no filter once cleared", a
     bodyOf("2026-02", { ...appliedScope, side: "AP" }, "zh", false),
     bodyOf(thisMonth(), {}, "zh", false),
   ]);
+});
+
+// D1329: just after local midnight on the 1st in Shanghai, UTC is still the day (and month) before.
+describe("at 00:30 local time on the 1st in Shanghai (D1329)", () => {
+  const atShanghaiMonthStart = (run: () => Promise<void>) =>
+    atLocalTime("Asia/Shanghai", "2026-02-01T00:30", () => {
+      expect(new Date().toISOString().slice(0, 10)).toBe("2026-01-31");
+      return run();
+    });
+
+  it("defaults a new invoice's accounting date to the local day", () =>
+    atShanghaiMonthStart(async () => {
+      openPage("zh", "red", "?company=DEFAULT");
+      const date = await screen.findByLabelText<HTMLInputElement>(
+        label("zh", "tinv.accountingDate"),
+      );
+      expect(date.value).toBe("2026-02-01");
+    }));
+
+  it("sends the local month when the list has no to date", () =>
+    atShanghaiMonthStart(async () => {
+      const sent = openPage("zh", "red", "?company=DEFAULT");
+      await interpret("zh");
+      expect(sent).toEqual([bodyOf("2026-02", {}, "zh", false)]);
+    }));
 });
 
 /** The design's whitelist by category, each with the words the disclosure uses (zh, en). */

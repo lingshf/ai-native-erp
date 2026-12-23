@@ -1,6 +1,7 @@
 import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { tradeOrderCommandSchema } from "@erp/core/contracts/trade-documents";
 import type { TradeOrderKey } from "../ui/trade-order-labels.ts";
+import { localToday } from "../ui/this-month.ts";
 export type Command = ReturnType<typeof tradeOrderCommandSchema.parse>;
 export type LineDraft = {
   lineId: string;
@@ -48,12 +49,6 @@ export const blankLine = (n: number): LineDraft => ({
   unitPrice: "",
   discountPercent: "0",
 });
-export const localToday = () => {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-    .map((part) => String(part).padStart(2, "0"))
-    .join("-");
-};
 export const blankDraft = (): Draft => ({
   orderId: "",
   side: "AP",

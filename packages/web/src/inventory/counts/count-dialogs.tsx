@@ -4,10 +4,11 @@ import type { CompanyDto } from "@erp/core/contracts/master-data";
 import type { Language } from "../../ui/index.ts";
 import type { InventoryText } from "../../ui/inventory-labels.ts";
 import { MessageBar } from "../../ui/components/index.tsx";
+import { localToday } from "../../ui/this-month.ts";
 import { formatMinor } from "../../reports-data.ts";
 import { useModalDialog } from "../use-modal-dialog.ts";
 import { CountRejection } from "./count-rejection.tsx";
-import { isDay, today } from "./count-draft.ts";
+import { isDay } from "./count-draft.ts";
 import { type PostingAction, useCountPreview, useCountWrite } from "./use-counts.ts";
 
 type DialogProps = {
@@ -105,7 +106,7 @@ const confirmKey = {
  */
 export function PostingDialog({ action, ...props }: DialogProps & { action: PostingAction }) {
   const { company, t, count, close } = props;
-  const [accountingDate, setDate] = useState(today());
+  const [accountingDate, setDate] = useState(localToday());
   const [acknowledged, setAcknowledged] = useState(action === "cancel");
   const ready = acknowledged && isDay(accountingDate);
   const preview = useCountPreview(company.code, count.countId, action, accountingDate, ready);
