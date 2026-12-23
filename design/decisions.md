@@ -1362,3 +1362,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1330 | 表 | S82 目标、范围与顺序：① FA-42 权益法转换（D1331）∥ ② MA-40 投资项目敏感分析（D1332）∥ … | [design/tasks/S82.md:105](tasks/S82.md) |
 | D1331 | 表 | FAMA-86 FA-42 成本法转为权益法（S82 ①，位 B）（TL 分配编号 | [design/tasks/FAMA-86-equity-method-transition.md:691](tasks/FAMA-86-equity-method-transition.md) |
 | D1332 | 表 | FAMA-87 MA-40 投资项目敏感分析：最大最小法的临界值与敏感系数（S82 ②）（TL 分配编号 | [design/tasks/FAMA-87-project-sensitivity.md:459](tasks/FAMA-87-project-sensitivity.md)；[design/tasks/FAMA-86-equity-method-transition.md:597](tasks/FAMA-86-equity-method-transition.md) |
+| D1333 | 表 | MA-39 逐年表的年份行头不受 8rem 最窄宽度约束 | [design/tasks/S82.md:106](tasks/S82.md) |
