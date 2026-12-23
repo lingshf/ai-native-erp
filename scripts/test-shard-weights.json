@@ -1300,5 +1300,8 @@
   "packages/web/test/project-sensitivity-races.test.tsx": 2180,
   "packages/web/test/project-sensitivity-state.test.tsx": 3813,
   "packages/web/test/project-sensitivity-claim-list.test.tsx": 1400,
-  "packages/web/test/project-sensitivity-state-paths.test.tsx": 1700
+  "packages/web/test/project-sensitivity-state-paths.test.tsx": 1700,
+  "packages/core/test/application/project-sensitivity-claim-text.test.ts": 8,
+  "packages/infra/test/demo-ai-project-sensitivity-bounds.test.ts": 8,
+  "packages/web/test/project-sensitivity-layout.test.tsx": 600
 }
