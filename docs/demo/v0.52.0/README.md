@@ -1,6 +1,6 @@
-# v0.52.0 Demo（尚未运行）
+# v0.52.0 Demo（已运行：2026-12-22 正式运行通过，456 张截图）
 
-脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**Demo 尚未运行**：它在 RC 合并后、TL 批准规则 16 窗口并批准暂停 4393 时，对合并提交运行（端口 4412，一次尝试，失败不重试，报告 TL）。运行后本文改为已运行，并附 `run-through.md`、`logs/`、`shots/` 与 `evidence-sha256.txt`。上一版的运行记录见 [v0.51.0 run-through](../v0.51.0/run-through.md)。
+脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**Demo 已运行**：应用树与工具树均为 RC 合并提交 `c7a6b765`（v0.52.0 的 tag 目标），端口 4412，规则 16 窗口内一次完整运行（第 1 次因本机 `ERR_NO_BUFFER_SPACE` 使 MA-14 页面空白而失败并已披露，单场景探针通过，随后完整重跑通过）。`shots/` 456 张截图 + `capture-log.json`、`logs/` 与 `evidence-sha256.txt` 是证据；过程、失败原因与 SHA 见 [run-through.md](run-through.md)。上一版的运行记录见 [v0.51.0 run-through](../v0.51.0/run-through.md)。
 
 ## 范围
 
