@@ -10,7 +10,7 @@
 
 ## [0.54.0] - 待定
 
-> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已通过**（窗口 D1253 第二次运行，端口 4412，工具树 `88022ba9`，`failed=none`）：browser-dry 与 slot-run 各 488 张，0 FAILED，含新场景 140–145b 的 24 张。第一次运行的 slot-run 因环境故障（ERR_NO_BUFFER_SPACE，ma29 zh-red-1440）未通过，按规则未立即重试，经 TL 裁定后在新窗口重跑，第二次未再出现。截图证据尚未入库，未经 QA 目检。 三个 selftest 通过（136 个用例）。产品终点是 [#1220](https://github.com/lingshf/ai-native-erp/pull/1220)（`fb1ceef18432913064f014ee18ee6c85d63491b2`，开本 RC PR 时的 main）；**tag 目标（D1345）：#1230 的 head `102d7f41c9edaead5e4308de614458af223ba3a8`**（`fb1ceef1` 的 `packages/*/src` 加 release 文档，已核对 `git diff --name-only fb1ceef1 102d7f41 -- packages` 为空）；合并提交 `ca149952` 本身已含 S84 的 FA-44、MA-42，不能作 tag 目标，也不能打在 main 最新提交上；该 head 在分支 `lingshf-v0.54.0-rc` 上，该分支须保留到打 tag 之后。tag 与 Release 须用户授权；v0.40.0 至 v0.53.0 也尚未打 tag（v0.53.0 目标 `ff20fc8f`）。
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已通过**（窗口 D1253 第二次运行，端口 4412，工具树 `88022ba9`，`failed=none`）：browser-dry 与 slot-run 各 488 张，0 FAILED，含新场景 140–145b 的 24 张。第一次运行的 slot-run 因环境故障（ERR_NO_BUFFER_SPACE，ma29 zh-red-1440）未通过，按规则未立即重试，经 TL 裁定后在新窗口重跑，第二次未再出现。截图证据不入库，未经 QA 目检。三个 selftest 通过（136 个用例）。产品终点是 [#1220](https://github.com/lingshf/ai-native-erp/pull/1220)（`fb1ceef18432913064f014ee18ee6c85d63491b2`，开本 RC PR 时的 main）；**tag 目标（D1345）：#1230 的 head `102d7f41c9edaead5e4308de614458af223ba3a8`**（`fb1ceef1` 的 `packages/*/src` 加 release 文档，已核对 `git diff --name-only fb1ceef1 102d7f41 -- packages` 为空）；合并提交 `ca149952` 本身已含 S84 的 FA-44、MA-42，不能作 tag 目标，也不能打在 main 最新提交上；该 head 在分支 `lingshf-v0.54.0-rc` 上，该分支须保留到打 tag 之后。tag 与 Release 须用户授权；v0.40.0 至 v0.53.0 也尚未打 tag（v0.53.0 目标 `ff20fc8f`）。
 >
 > **版本号**：minor（0.53.0 → 0.54.0）：0.x 阶段，有新的用户可见功能（FA-41、FA-42、FA-43、MA-39、MA-40、MA-41）和一处用户可见修复（默认日期），**没有数据库迁移**。
 >
