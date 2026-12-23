@@ -114,3 +114,20 @@ describe("useSampleDeepLink (FAMA-09, FLAKE-15)", () => {
     expect(result.current).toEqual({ form: emptyForm, search: "", action: "POP" });
   });
 });
+
+// Backlog 42 (FLAKE-16): the address is cleaned by an effect that can run a task after the page
+// shows, so a page test waits for the clean hash instead of reading it at once.
+const instantCleanHashCheck = /^\s*expect\(window\.location\.hash\)\.toBe\("#\/[^"?]*"\);/m;
+
+describe("page tests opened by ?sample= (Backlog 42)", () => {
+  it("wait for the clean address instead of reading it at once", () => {
+    const tests = import.meta.dirname;
+    const readingAtOnce = readdirSync(tests)
+      .filter((file) => file.endsWith(".test.tsx"))
+      .filter((file) => {
+        const text = readFileSync(resolve(tests, file), "utf8");
+        return text.includes("?sample=") && instantCleanHashCheck.test(text);
+      });
+    expect(readingAtOnce).toEqual([]);
+  });
+});

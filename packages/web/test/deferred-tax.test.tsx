@@ -83,7 +83,8 @@ describe("deferred-tax page: results (FAMA-28)", () => {
     await expectPage(zh, "zh", fa11, sampleMovements(zh), "+10,000.00");
     for (const key of ["description", "noJournal", "differenceRule", "principlesKinds"] as const)
       expect(screen.getByText(zh[`deferredTax.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/deferred-tax");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/deferred-tax"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

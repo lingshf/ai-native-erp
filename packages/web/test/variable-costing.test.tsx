@@ -107,7 +107,8 @@ describe("variable costing page: results (FAMA-39)", () => {
       expect(screen.getByText(zh[`variableCosting.${key}`])).toBeTruthy();
     for (const key of ["fifo", "beginningCost"] as const)
       expect(screen.getByText(zh[`variableCosting.assumption.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/variable-costing");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/variable-costing"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

@@ -72,7 +72,8 @@ describe("job-costing page: results (FAMA-29)", () => {
     );
     for (const key of ["description", "noJournal", "exactNote", "principlesCompare"] as const)
       expect(screen.getByText(zh[`jobCosting.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/job-costing");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/job-costing"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

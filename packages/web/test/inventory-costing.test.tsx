@@ -61,7 +61,8 @@ describe("inventory costing page: results (FAMA-20)", () => {
       "principlesConsistency",
     ] as const)
       expect(screen.getByText(zh[`costing.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/inventory-costing");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/inventory-costing"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

@@ -72,7 +72,8 @@ describe("bond-payable page: results (FAMA-37)", () => {
     for (const key of ["description", "noJournal", "scheduleNote", "otherPeriods"] as const)
       expect(screen.getByText(zh[`bondPayable.${key}`], { exact: false })).toBeTruthy();
     expect(screen.getByText(zh["bondPayable.principlesMirror"])).toBeTruthy();
-    expect(window.location.hash).toBe("#/bond-payable");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/bond-payable"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

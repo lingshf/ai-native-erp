@@ -84,7 +84,8 @@ describe("Expected credit loss page: results (FAMA-36)", () => {
     expect(screen.getByText(zh["expectedCreditLoss.openingNote"])).toBeTruthy();
     expect(rows(table(zh, "journalTable")).length).toBeGreaterThan(0);
     expect(screen.getByText(zh["expectedCreditLoss.noJournal"])).toBeTruthy();
-    expect(window.location.hash).toBe("#/expected-credit-loss");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/expected-credit-loss"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

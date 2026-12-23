@@ -88,7 +88,8 @@ describe("depreciation page: results (FAMA-38)", () => {
         expect(labels[`depreciation.${key}`]).not.toMatch(/会跳升|\bjumps\b/u);
     expect(screen.getByText(/不扣净残值/u, { selector: ".depreciation-frame > p" })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/发送/u);
-    expect(window.location.hash).toBe("#/fixed-asset-depreciation");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/fixed-asset-depreciation"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),

@@ -71,7 +71,8 @@ describe("product mix page: results (FAMA-24)", () => {
     expect(contrastText(zh)).not.toContain(zh["productMix.notOptimal"]);
     for (const key of ["description", "noJournal", "principlesWhole"] as const)
       expect(screen.getByText(zh[`productMix.${key}`])).toBeTruthy();
-    expect(window.location.hash).toBe("#/management/product-mix");
+    // FLAKE-16: the sample is the first state; the address is cleaned by a later effect.
+    await vi.waitFor(() => expect(window.location.hash).toBe("#/management/product-mix"));
     const paths = fetcher.mock.calls.map(([url]) => new URL(String(url), "http://x").pathname);
     expect(
       paths.filter((path) => !["/api/v1/companies", "/api/v1/ai/status"].includes(path)),
