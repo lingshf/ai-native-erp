@@ -1368,10 +1368,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1336 | 表 | FAMA-88 FA-43 售后租回（S83 ①，位 B）（TL 分配编号 | [design/tasks/FAMA-88-sale-leaseback.md:857](tasks/FAMA-88-sale-leaseback.md) |
 | D1337 | 表 | FAMA-89 MA-41 管理用财务报表分析：改进的杜邦分析体系与连环替代（S83 ②）（TL 分配编号 | [design/tasks/FAMA-89-managerial-statement-analysis.md:494](tasks/FAMA-89-managerial-statement-analysis.md) |
 | D1338 | 表 | MA-41（#1221）的 interpret-panel 预算（TL 裁定）：route 与 chunk 各 ≤ +2… | [design/tasks/S83.md:124](tasks/S83.md) |
-| D1339 | 表 | S84 目标、范围与顺序：首位为教材场景——① FA-44 可变对价 ∥ ② MA-42 营运资本筹资策略，任务书另开、… | [design/tasks/S84.md:92](tasks/S84.md) |
+| D1339 | 表 | S84 目标、范围与顺序：首位为教材场景——① FA-44 可变对价 ∥ ② MA-42 营运资本筹资策略，任务书另开、… | [design/tasks/S84.md:111](tasks/S84.md) |
 | D1340 | 表 | FAMA-90 FA-44 可变对价：期望值法、最可能发生金额法与限制（S84 ①）（TL 分配编号 | [design/tasks/FAMA-90-variable-consideration.md:460](tasks/FAMA-90-variable-consideration.md) |
 | D1341 | 表 | FAMA-91 MA-42 营运资本筹资策略：易变现率与配合型、保守型、激进型（S84 ②）（TL 分配编号 | [design/tasks/FAMA-91-working-capital-financing.md:462](tasks/FAMA-91-working-capital-financing.md) |
-| D1342 | 表 | 修订 D1339 的 ✦ 搜索文件（TL 决定）：按 `demo-answer-search-scopes.ts:775`… | [design/tasks/S84.md:93](tasks/S84.md) |
-| D1343 | 表 | 修订 D1340 ⑦ 中 FA-44 结果表在 390 px 下的宽度（TL 代定）：列头可在词间换行，值单元格 `no`… | [design/tasks/S84.md:94](tasks/S84.md) |
-| D1344 | 表 | 修订 D1341 ⑦ 中 MA-42 在 390 px 下的宽度（TL 代定），与 D1343 是同一条通用规则，D13… | [design/tasks/S84.md:95](tasks/S84.md) |
-| D1345 | 表 | v0.54.0 的 tag 目标（TL 代 PO 决定）：为 #1230 head `102d7f41c9edaead5`… | [design/tasks/S84.md:96](tasks/S84.md) |
+| D1342 | 表 | 修订 D1339 的 ✦ 搜索文件（TL 决定）：按 `demo-answer-search-scopes.ts:775`… | [design/tasks/S84.md:112](tasks/S84.md) |
+| D1343 | 表 | 修订 D1340 ⑦ 中 FA-44 结果表在 390 px 下的宽度（TL 代定）：列头可在词间换行，值单元格 `no`… | [design/tasks/S84.md:113](tasks/S84.md) |
+| D1344 | 表 | 修订 D1341 ⑦ 中 MA-42 在 390 px 下的宽度（TL 代定），与 D1343 是同一条通用规则，D13… | [design/tasks/S84.md:114](tasks/S84.md) |
+| D1345 | 表 | v0.54.0 的 tag 目标（TL 代 PO 决定）：为 #1230 head `102d7f41c9edaead5`… | [design/tasks/S84.md:115](tasks/S84.md) |
+| D1346 | 表 | S85 范围（TL 代 PO 决定，依据本文“S85 候选”）：① FA-45 客户额外购买选择权（奖励积分）的交易价格… | [design/tasks/S84.md:116](tasks/S84.md) |
