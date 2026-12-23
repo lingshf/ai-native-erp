@@ -1,0 +1,84 @@
+== 样例 MA-39（面值 1,000，平价发行，票面 10%，10 年；每张转 40 股，股价 22、年增 6%；第 8 年末按 1,050 赎回；普通债券 12%，税率 25%，股权成本 15%）==
+样例: F 1,000.00 P 1,000.00 c 10.00% n 10 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 100.00 第 k 年 纯债券 966.20 转换 1,402.59 底线 1,402.59 现金流 1,402.59 | 税前成本 13.14% 税前股权成本 20.00%（二分 31 次） -> range=within conversion=convert
+    第 0 年  纯债券价值 887.00  转换价值 880.00  底线价值 887.00
+    第 1 年  纯债券价值 893.44  转换价值 932.80  底线价值 932.80
+    第 2 年  纯债券价值 900.65  转换价值 988.77  底线价值 988.77
+    第 3 年  纯债券价值 908.72  转换价值 1,048.09  底线价值 1,048.09
+    第 4 年  纯债券价值 917.77  转换价值 1,110.98  底线价值 1,110.98
+    第 5 年  纯债券价值 927.90  转换价值 1,177.64  底线价值 1,177.64
+    第 6 年  纯债券价值 939.25  转换价值 1,248.30  底线价值 1,248.30
+    第 7 年  纯债券价值 951.96  转换价值 1,323.19  底线价值 1,323.19
+    第 8 年  纯债券价值 966.20  转换价值 1,402.59  底线价值 1,402.59
+== 对照用例 ==
+a  g 4%: F 1,000.00 P 1,000.00 c 10.00% n 10 R 40 S0 22.00 g 4.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 100.00 第 k 年 纯债券 966.20 转换 1,204.34 底线 1,204.34 现金流 1,204.34 | 税前成本 11.68% 税前股权成本 20.00%（二分 31 次） -> range=tooLow conversion=convert
+b  g 2%: F 1,000.00 P 1,000.00 c 10.00% n 10 R 40 S0 22.00 g 2.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 100.00 第 k 年 纯债券 966.20 转换 1,031.06 底线 1,031.06 现金流 1,050.00 | 税前成本 10.43% 税前股权成本 20.00%（二分 31 次） -> range=tooLow conversion=redeem
+c  R 80: F 1,000.00 P 1,000.00 c 10.00% n 10 R 80 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 100.00 第 k 年 纯债券 966.20 转换 2,805.17 底线 2,805.17 现金流 2,805.17 | 税前成本 20.67% 税前股权成本 20.00%（二分 31 次） -> range=tooHigh conversion=convert
+d  g 0，c 22%: F 1,000.00 P 1,000.00 c 22.00% n 10 R 40 S0 22.00 g 0.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 220.00 第 k 年 纯债券 1,169.01 转换 880.00 底线 1,169.01 现金流 1,050.00 | 税前成本 22.28% 税前股权成本 20.00%（二分 31 次） -> range=tooHigh conversion=redeem
+e  g 0，c 13%: F 1,000.00 P 1,000.00 c 13.00% n 10 R 40 S0 22.00 g 0.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 130.00 第 k 年 纯债券 1,016.90 转换 880.00 底线 1,016.90 现金流 1,050.00 | 税前成本 13.39% 税前股权成本 20.00%（二分 31 次） -> range=within conversion=redeem
+h  g 0，c 12%，C 1,000（IRR 恰为 12%）: F 1,000.00 P 1,000.00 c 12.00% n 10 R 40 S0 22.00 g 0.00% k 8 C 1,000.00 rd 12.00% T 25.00% ke 15.00% | 利息 120.00 第 k 年 纯债券 1,000.00 转换 880.00 底线 1,000.00 现金流 1,000.00 | 税前成本 12.00% 税前股权成本 20.00%（二分 31 次） -> range=tooLow conversion=redeem
+h' h 改 P 999.99: F 1,000.00 P 999.99 c 12.00% n 10 R 40 S0 22.00 g 0.00% k 8 C 1,000.00 rd 12.00% T 25.00% ke 15.00% | 利息 120.00 第 k 年 纯债券 1,000.00 转换 880.00 底线 1,000.00 现金流 1,000.00 | 税前成本 12.00% 税前股权成本 20.00%（二分 31 次） -> range=within conversion=redeem
+h'' h 改 P 1,000.01: F 1,000.00 P 1,000.01 c 12.00% n 10 R 40 S0 22.00 g 0.00% k 8 C 1,000.00 rd 12.00% T 25.00% ke 15.00% | 利息 120.00 第 k 年 纯债券 1,000.00 转换 880.00 底线 1,000.00 现金流 1,000.00 | 税前成本 12.00% 税前股权成本 20.00%（二分 31 次） -> range=tooLow conversion=redeem
+t  g 0，c 20%，C 1,000（IRR 恰为 20%）: F 1,000.00 P 1,000.00 c 20.00% n 10 R 40 S0 22.00 g 0.00% k 8 C 1,000.00 rd 12.00% T 25.00% ke 15.00% | 利息 200.00 第 k 年 纯债券 1,135.20 转换 880.00 底线 1,135.20 现金流 1,000.00 | 税前成本 20.00% 税前股权成本 20.00%（二分 31 次） -> range=tooHigh conversion=redeem
+q  g 0，S0 26.25（转换价值恰为 1,050）: F 1,000.00 P 1,000.00 c 10.00% n 10 R 40 S0 26.25 g 0.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 100.00 第 k 年 纯债券 966.20 转换 1,050.00 底线 1,050.00 现金流 1,050.00 | 税前成本 10.43% 税前股权成本 20.00%（二分 31 次） -> range=tooLow conversion=redeem
+  h 精确：NPV(12%) = 0；h' = 1；h'' = -1
+  t 精确：NPV(20%) = 0
+== 整组规则（依次判定）==
+r1 n 5（赎回年份 8 晚于期限）: F 1,000.00 P 1,000.00 c 10.00% n 5 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 阻断 call_after_term
+r2 ke 9%（税前股权成本 12% = 普通债券利率）: F 1,000.00 P 1,000.00 c 10.00% n 10 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 9.00% | 阻断 range_empty
+r3 P 2,500（现金流合计 2,202.59 < 发行价格）: F 1,000.00 P 2,500.00 c 10.00% n 10 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 阻断 irr_not_positive
+r3' P 2,202.59（合计恰等于发行价格，IRR = 0）: F 1,000.00 P 2,202.59 c 10.00% n 10 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 阻断 irr_not_positive
+r4 P 0.01（IRR 高于 1,000%）: F 1,000.00 P 0.01 c 10.00% n 10 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 阻断 irr_out_of_range
+r5 n 5 且 ke 9%（两条都违反，先报 call_after_term）: F 1,000.00 P 1,000.00 c 10.00% n 5 R 40 S0 22.00 g 6.00% k 8 C 1,050.00 rd 12.00% T 25.00% ke 9.00% | 阻断 call_after_term
+k10 n 10，k 10（到期即赎回，表 11 行）: F 1,000.00 P 1,000.00 c 10.00% n 10 R 40 S0 22.00 g 6.00% k 10 C 1,050.00 rd 12.00% T 25.00% ke 15.00% | 利息 100.00 第 k 年 纯债券 1,000.00 转换 1,575.95 底线 1,575.95 现金流 1,575.95 | 税前成本 13.11% 税前股权成本 20.00%（二分 31 次） -> range=within conversion=convert
+== 宽度 ==
+  转换价值最宽（S0 上限、g 99.99%、R 10,000、第 10 年）10,234,881,049,497.60（21 字符）
+  纯债券价值最宽（F 上限、c 99.99%、rd 0.01%、10 年）10,992,503.19（13 字符）规则 None
+  wC 规则 None；每年利息最宽 999,899.99
+  税前股权成本最宽 999900.00（9 字符）；税前筹资成本最宽 1000.00（7 字符）
+== 随机段（种子 85，4,000 组）==
+  range=within conversion=convert: 81
+  range=within conversion=redeem: 32
+  range=tooLow conversion=convert: 16
+  range=tooLow conversion=redeem: 21
+  range=tooHigh conversion=convert: 179
+  range=tooHigh conversion=redeem: 64
+  阻断 call_after_term: 1817
+  阻断 range_empty: 889
+  阻断 irr_not_positive: 192
+  阻断 irr_out_of_range: 709
+  超出宽度上界（应为 0）: 0 ；最多二分次数: 31
+== D990 结构上界 ==
+  各占位最宽：输入金额 10、R 6、年 2、百分比 5、利息 10、三个价值 21、税前成本 7、税前股权成本 9 字符
+  zh: 428（最宽格 range=within，conversion=redeem）
+  zh + 原理: 530（最宽格 range=within，conversion=redeem）
+  en: 791（最宽格 range=tooHigh，conversion=redeem）
+  en + 原理: 1121（最宽格 range=tooHigh，conversion=redeem）
+  余量: 79
+  NEVER 清单在 6 个组合 × 中英全文中 0 处
+== 样例 回答（zh + 原理，466 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。面值 1,000.00，发行价格 1,000.00，票面利率 10.00%，期限 10 年；每张转换 40 股，股价 22.00，年增长 6.00%；第 8 年末按 1,050.00 赎回；普通债券利率 12.00%，税率 25.00%，股权成本 15.00%。每年利息 100.00，第 8 年末底线价值 1,402.59；投资者现金流的内含报酬率即税前筹资成本 13.14%；税前股权成本 = 15.00% ÷（1 − 25.00%）= 20.00%。第 8 年末转换价值 1,402.59 高于赎回价格 1,050.00，投资者选择转换。按本页口径，税前筹资成本 13.14% 高于普通债券利率 12.00%、低于税前股权成本 20.00%，在可接受区间内。
+
+管理会计原理：底线价值是纯债券价值与转换价值中的较大者。税前筹资成本是使投资者各年现金流现值等于发行价格的折现率。它高于普通债券利率投资者才会购买，低于税前股权成本发行人才会发行。本页只计算，不记账。
+== 样例 回答（en + 原理，1035 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Face 1,000.00, price 1,000.00, coupon 10.00%, 10 years; converts into 40 shares at 22.00, growing 6.00% a year; called at 1,050.00 at year 8; straight-bond rate 12.00%, tax 25.00%, cost of equity 15.00%. Coupon 100.00 a year; floor value 1,402.59 at year 8; the investor's IRR, the pre-tax cost, is 13.14%; pre-tax cost of equity = 15.00% ÷ (1 − 25.00%) = 20.00%. At year 8 the conversion value 1,402.59 is above the call price 1,050.00, so the investor converts. On this page's basis, the pre-tax cost 13.14% is above the straight-bond rate 12.00% and below the pre-tax cost of equity 20.00%: within the acceptable range.
+
+Management accounting principles: The floor value is the larger of the straight-bond value and the conversion value. The pre-tax cost is the rate that prices the investor's cash flows at the issue price. Investors buy only above the straight-bond rate; the issuer issues only below the pre-tax cost of equity. Nothing is posted.
+== b 回答（zh + 原理，465 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。面值 1,000.00，发行价格 1,000.00，票面利率 10.00%，期限 10 年；每张转换 40 股，股价 22.00，年增长 2.00%；第 8 年末按 1,050.00 赎回；普通债券利率 12.00%，税率 25.00%，股权成本 15.00%。每年利息 100.00，第 8 年末底线价值 1,031.06；投资者现金流的内含报酬率即税前筹资成本 10.43%；税前股权成本 = 15.00% ÷（1 − 25.00%）= 20.00%。第 8 年末转换价值 1,031.06 不高于赎回价格 1,050.00，投资者接受赎回。按本页口径，税前筹资成本 10.43% 不高于普通债券利率 12.00%，投资者不会购买；需提高票面利率或转换比率。
+
+管理会计原理：底线价值是纯债券价值与转换价值中的较大者。税前筹资成本是使投资者各年现金流现值等于发行价格的折现率。它高于普通债券利率投资者才会购买，低于税前股权成本发行人才会发行。本页只计算，不记账。
+== b 回答（en + 原理，1051 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Face 1,000.00, price 1,000.00, coupon 10.00%, 10 years; converts into 40 shares at 22.00, growing 2.00% a year; called at 1,050.00 at year 8; straight-bond rate 12.00%, tax 25.00%, cost of equity 15.00%. Coupon 100.00 a year; floor value 1,031.06 at year 8; the investor's IRR, the pre-tax cost, is 10.43%; pre-tax cost of equity = 15.00% ÷ (1 − 25.00%) = 20.00%. At year 8 the conversion value 1,031.06 is not above the call price 1,050.00, so the investor takes the call price. On this page's basis, the pre-tax cost 10.43% is not above the straight-bond rate 12.00%, so investors will not buy; raise the coupon or the conversion ratio.
+
+Management accounting principles: The floor value is the larger of the straight-bond value and the conversion value. The pre-tax cost is the rate that prices the investor's cash flows at the issue price. Investors buy only above the straight-bond rate; the issuer issues only below the pre-tax cost of equity. Nothing is posted.
+== c 回答（zh + 原理，464 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。面值 1,000.00，发行价格 1,000.00，票面利率 10.00%，期限 10 年；每张转换 80 股，股价 22.00，年增长 6.00%；第 8 年末按 1,050.00 赎回；普通债券利率 12.00%，税率 25.00%，股权成本 15.00%。每年利息 100.00，第 8 年末底线价值 2,805.17；投资者现金流的内含报酬率即税前筹资成本 20.67%；税前股权成本 = 15.00% ÷（1 − 25.00%）= 20.00%。第 8 年末转换价值 2,805.17 高于赎回价格 1,050.00，投资者选择转换。按本页口径，税前筹资成本 20.67% 不低于税前股权成本 20.00%，发行人不会发行；需降低票面利率或转换比率。
+
+管理会计原理：底线价值是纯债券价值与转换价值中的较大者。税前筹资成本是使投资者各年现金流现值等于发行价格的折现率。它高于普通债券利率投资者才会购买，低于税前股权成本发行人才会发行。本页只计算，不记账。
+== c 回答（en + 原理，1042 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Face 1,000.00, price 1,000.00, coupon 10.00%, 10 years; converts into 80 shares at 22.00, growing 6.00% a year; called at 1,050.00 at year 8; straight-bond rate 12.00%, tax 25.00%, cost of equity 15.00%. Coupon 100.00 a year; floor value 2,805.17 at year 8; the investor's IRR, the pre-tax cost, is 20.67%; pre-tax cost of equity = 15.00% ÷ (1 − 25.00%) = 20.00%. At year 8 the conversion value 2,805.17 is above the call price 1,050.00, so the investor converts. On this page's basis, the pre-tax cost 20.67% is not below the pre-tax cost of equity 20.00%, so the issuer will not issue; lower the coupon or the conversion ratio.
+
+Management accounting principles: The floor value is the larger of the straight-bond value and the conversion value. The pre-tax cost is the rate that prices the investor's cash flows at the issue price. Investors buy only above the straight-bond rate; the issuer issues only below the pre-tax cost of equity. Nothing is posted.
+== 图标路径 ==
+  M3 6h8v12H3zM5.5 10h3M5.5 14h3M12 12h3M13.5 10.5 15 12l-1.5 1.5M16.5 18l2-5 1.5 2 1.5-6 87 字符
+ALL MATCH

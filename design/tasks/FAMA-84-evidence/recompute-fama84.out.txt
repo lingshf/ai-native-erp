@@ -1,0 +1,71 @@
+== sample and contrasts
+sample: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=870.00
+  -> IC 50.00 II 40.00 NI 10.00 PL 130.00; expected DBO 1,110.00 AGL 40.00; expected assets 880.00 RA -10.00; OCI -50.00; NL0 200.00 NL1 280.00; remeasurement loss
+a closing assets 930: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=930.00
+  -> IC 50.00 II 40.00 NI 10.00 PL 130.00; expected DBO 1,110.00 AGL 40.00; expected assets 880.00 RA 50.00; OCI 10.00; NL0 200.00 NL1 220.00; remeasurement gain
+b closing assets 920: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=920.00
+  -> IC 50.00 II 40.00 NI 10.00 PL 130.00; expected DBO 1,110.00 AGL 40.00; expected assets 880.00 RA 40.00; OCI 0.00; NL0 200.00 NL1 230.00; remeasurement none
+c closing obligation 1,050: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,050.00 closingAssets=870.00
+  -> IC 50.00 II 40.00 NI 10.00 PL 130.00; expected DBO 1,110.00 AGL -60.00; expected assets 880.00 RA -10.00; OCI 50.00; NL0 200.00 NL1 180.00; remeasurement gain
+d closing assets 1,200: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=1,200.00
+  -> invalid plan_surplus
+d' closing assets 1,150: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=1,150.00
+  -> IC 50.00 II 40.00 NI 10.00 PL 130.00; expected DBO 1,110.00 AGL 40.00; expected assets 880.00 RA 270.00; OCI 230.00; NL0 200.00 NL1 0.00; remeasurement gain
+e benefits 941: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=941.00 closingObligation=1,150.00 closingAssets=870.00
+  -> invalid benefits_exceed_balance
+e' benefits 940: openingObligation=1,000.00 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=940.00 closingObligation=1,150.00 closingAssets=870.00
+  -> IC 50.00 II 40.00 NI 10.00 PL 130.00; expected DBO 230.00 AGL 920.00; expected assets 0.00 RA 870.00; OCI -50.00; NL0 200.00 NL1 280.00; remeasurement loss
+e2 opening assets 1,000, contributions 500, benefits 1,171: openingObligation=1,000.00 openingAssets=1,000.00 discountRate=5.00 currentServiceCost=120.00 contributions=500.00 benefitsPaid=1,171.00 closingObligation=1,150.00 closingAssets=870.00
+  -> invalid benefits_exceed_balance
+e2' opening assets 1,000, contributions 500, benefits 1,170: openingObligation=1,000.00 openingAssets=1,000.00 discountRate=5.00 currentServiceCost=120.00 contributions=500.00 benefitsPaid=1,170.00 closingObligation=1,150.00 closingAssets=870.00
+  -> IC 50.00 II 50.00 NI 0.00 PL 120.00; expected DBO 0.00 AGL 1,150.00; expected assets 380.00 RA 490.00; OCI -660.00; NL0 0.00 NL1 280.00; remeasurement loss
+f rate 0: openingObligation=1,000.00 openingAssets=800.00 discountRate=0.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=870.00
+  -> IC 0.00 II 0.00 NI 0.00 PL 120.00; expected DBO 1,060.00 AGL 90.00; expected assets 840.00 RA 30.00; OCI -60.00; NL0 200.00 NL1 280.00; remeasurement loss
+g opening assets 1,000.01: openingObligation=1,000.00 openingAssets=1,000.01 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=870.00
+  -> invalid plan_surplus
+h opening obligation 1,000.10: openingObligation=1,000.10 openingAssets=800.00 discountRate=5.00 currentServiceCost=120.00 contributions=100.00 benefitsPaid=60.00 closingObligation=1,150.00 closingAssets=870.00
+  -> IC 50.01 II 40.00 NI 10.01 PL 130.01; expected DBO 1,110.11 AGL 39.89; expected assets 880.00 RA -10.00; OCI -49.89; NL0 200.10 NL1 280.00; remeasurement loss
+w1 widest actuarial loss: openingObligation=999,999,999.99 openingAssets=0.00 discountRate=100.00 currentServiceCost=999,999,999.99 contributions=0.00 benefitsPaid=0.00 closingObligation=0.01 closingAssets=0.00
+  -> IC 999,999,999.99 II 0.00 NI 999,999,999.99 PL 1,999,999,999.98; expected DBO 2,999,999,999.97 AGL -2,999,999,999.96; expected assets 0.00 RA 0.00; OCI 2,999,999,999.96; NL0 999,999,999.99 NL1 0.01; remeasurement gain
+w2 widest return: openingObligation=999,999,999.99 openingAssets=999,999,999.99 discountRate=100.00 currentServiceCost=0.00 contributions=999,999,999.99 benefitsPaid=0.00 closingObligation=999,999,999.99 closingAssets=0.00
+  -> IC 999,999,999.99 II 999,999,999.99 NI 0.00 PL 0.00; expected DBO 1,999,999,999.98 AGL -999,999,999.99; expected assets 2,999,999,999.97 RA -2,999,999,999.97; OCI -1,999,999,999.98; NL0 0.00 NL1 999,999,999.99; remeasurement loss
+== field checks (n1-n4)
+n1 discountRate 100.01: range
+n2 closingObligation 0: range
+n3 closingAssets 870元: invalid
+n4 currentServiceCost empty: required
+== random (seed 84, 20,000 rows)
+loss: 6,300
+gain: 5,941
+none: 609
+benefits_exceed_balance: 3,901
+plan_surplus: 3,249
+widest random value: 10 chars; widest legal value: 17 chars (w1, w2)
+== D990 structural bound (inputs 999,999,999.99, rate 100.00, P&L 16 chars, remeasurement amounts 16 chars)
+zh: 408 (loss)
+zh+: 544 (loss)
+en: 714 (loss)
+en+: 1127 (loss)
+limit 1200, margin 73
+== answers
+-- sample zh + principles: 403 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。义务期初 1,000.00、期末 1,150.00；计划资产期初 800.00、期末 870.00；折现率 5.00%；当期服务成本 120.00；缴存额 100.00；支付的福利 60.00。计入当期损益 130.00：服务成本 120.00 加净利息 10.00（利息费用 50.00 减利息收入 40.00）；期末净负债 280.00。重新计量为损失 50.00，计入其他综合收益，以后不转入损益：义务的精算损失 40.00，计划资产回报比利息收入少 10.00。
+
+会计原理：设定受益计划的净负债等于设定受益义务现值减计划资产公允价值。当期服务成本与净利息（期初净负债乘以折现率，即利息费用减利息收入）计入当期损益。精算利得或损失与计划资产回报扣除利息收入后的部分属于重新计量，计入其他综合收益，以后不得转入损益。本页只计算，不记账。
+-- sample en + principles: 986 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. Obligation 1,000.00 to 1,150.00; plan assets 800.00 to 870.00; discount rate 5.00%; service cost 120.00; contributions 100.00; benefits paid 60.00. Profit or loss bears 130.00: service cost 120.00 plus net interest 10.00 (50.00 interest cost less 40.00 interest income); closing net liability 280.00. Remeasurements are a loss of 50.00, in other comprehensive income and never reclassified: an actuarial loss of 40.00 on the obligation; plan assets returned 10.00 less than interest income.
+
+Accounting principles: The net defined benefit liability is the present value of the obligation less the fair value of plan assets. Service cost and net interest (the opening net liability times the discount rate) go to profit or loss. Actuarial gains and losses and the return on plan assets excluding interest income are remeasurements, in other comprehensive income and never reclassified. Nothing is posted.
+-- a closing assets 930 zh + principles: 403 chars
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。义务期初 1,000.00、期末 1,150.00；计划资产期初 800.00、期末 930.00；折现率 5.00%；当期服务成本 120.00；缴存额 100.00；支付的福利 60.00。计入当期损益 130.00：服务成本 120.00 加净利息 10.00（利息费用 50.00 减利息收入 40.00）；期末净负债 220.00。重新计量为利得 10.00，计入其他综合收益，以后不转入损益：义务的精算损失 40.00，计划资产回报比利息收入多 50.00。
+
+会计原理：设定受益计划的净负债等于设定受益义务现值减计划资产公允价值。当期服务成本与净利息（期初净负债乘以折现率，即利息费用减利息收入）计入当期损益。精算利得或损失与计划资产回报扣除利息收入后的部分属于重新计量，计入其他综合收益，以后不得转入损益。本页只计算，不记账。
+-- a closing assets 930 en + principles: 986 chars
+Demo interpretation: a template with these numbers filled in, not a real analysis. Obligation 1,000.00 to 1,150.00; plan assets 800.00 to 930.00; discount rate 5.00%; service cost 120.00; contributions 100.00; benefits paid 60.00. Profit or loss bears 130.00: service cost 120.00 plus net interest 10.00 (50.00 interest cost less 40.00 interest income); closing net liability 220.00. Remeasurements are a gain of 10.00, in other comprehensive income and never reclassified: an actuarial loss of 40.00 on the obligation; plan assets returned 50.00 more than interest income.
+
+Accounting principles: The net defined benefit liability is the present value of the obligation less the fair value of plan assets. Service cost and net interest (the opening net liability times the discount rate) go to profit or loss. Actuarial gains and losses and the return on plan assets excluding interest income are remeasurements, in other comprehensive income and never reclassified. Nothing is posted.
+== icon
+M12 3l7 3v6c0 4-3 7-7 9c-4-2-7-5-7-9V6zM12 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4M9 16c1-2 5-2 6 0
+89 chars
+== book figures
+ALL MATCH
