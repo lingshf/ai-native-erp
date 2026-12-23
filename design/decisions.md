@@ -1358,9 +1358,10 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1326 | 表 | FAMA-84 FA-41 设定受益计划（S81 ①）（TL 分配编号 | [design/tasks/FAMA-84-defined-benefit-plan.md:414](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:433](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1328 | 表 | FAMA-85 MA-39 预算放宽（S81 ②，#1199）（TL 代定）：<br>① **放宽项**：`interp`… | [design/tasks/FAMA-85-convertible-bond.md:434](tasks/FAMA-85-convertible-bond.md) |
-| D1329 | 表 | “今天”一律取浏览器本地日期：共享函数与 `thisMonth` 放在同一处（`packages/web/src/ui/`… | [design/tasks/S82.md:113](tasks/S82.md) |
-| D1330 | 表 | S82 目标、范围与顺序：① FA-42 权益法转换（D1331）∥ ② MA-40 投资项目敏感分析（D1332）∥ … | [design/tasks/S82.md:114](tasks/S82.md) |
+| D1329 | 表 | “今天”一律取浏览器本地日期：共享函数与 `thisMonth` 放在同一处（`packages/web/src/ui/`… | [design/tasks/S82.md:105](tasks/S82.md) |
+| D1330 | 表 | S82 目标、范围与顺序：① FA-42 权益法转换（D1331）∥ ② MA-40 投资项目敏感分析（D1332）∥ … | [design/tasks/S82.md:106](tasks/S82.md) |
 | D1331 | 表 | FAMA-86 FA-42 成本法转为权益法（S82 ①，位 B）（TL 分配编号 | [design/tasks/FAMA-86-equity-method-transition.md:691](tasks/FAMA-86-equity-method-transition.md) |
 | D1332 | 表 | FAMA-87 MA-40 投资项目敏感分析：最大最小法的临界值与敏感系数（S82 ②）（TL 分配编号 | [design/tasks/FAMA-87-project-sensitivity.md:459](tasks/FAMA-87-project-sensitivity.md)；[design/tasks/FAMA-86-equity-method-transition.md:597](tasks/FAMA-86-equity-method-transition.md) |
-| D1333 | 表 | MA-39 逐年表的年份行头不受 8rem 最窄宽度约束 | [design/tasks/S82.md:115](tasks/S82.md) |
-| D1334 | 表 | MA-40（#1207）的 ✦ 披露恢复原措辞，不为压进预算而缩短文案 | [design/tasks/S82.md:116](tasks/S82.md) |
+| D1333 | 表 | MA-39 逐年表的年份行头不受 8rem 最窄宽度约束 | [design/tasks/S82.md:107](tasks/S82.md) |
+| D1334 | 表 | MA-40（#1207）的 ✦ 披露恢复原措辞，不为压进预算而缩短文案 | [design/tasks/S82.md:108](tasks/S82.md) |
+| D1335 | 表 | S83 目标、范围与顺序：首位为测试可信——③ Backlog 39 拆分 demo-answer `slow` 搜索文… | [design/tasks/S83.md:99](tasks/S83.md) |
