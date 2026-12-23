@@ -12,10 +12,11 @@ const SUBPIXEL = 0.5;
  * px below the viewport top, then the whole table gets the full check ("fit"). Only a table taller than the viewport can never be fully inside: it is
  * scrolled to REVEAL_MARGIN and only its header row and first data row are asserted ("tall", the D1305 ③ case).
  */
-export function tableRevealPlan(box, viewport) {
-  if (!box || (box.y >= -SUBPIXEL && box.y + box.height <= viewport.height + SUBPIXEL)) return null;
-  if (box.height > viewport.height + SUBPIXEL) return { kind: "tall", margin: REVEAL_MARGIN };
-  return { kind: "fit", margin: Math.max(0, Math.min(REVEAL_MARGIN, viewport.height - box.height)) };
+export function tableRevealPlan(box, viewport, bar = 0) {
+  if (!box || (box.y >= bar - SUBPIXEL && box.y + box.height <= viewport.height + SUBPIXEL)) return null;
+  // v0.53.0 run 5 (FA-40, 856 px in a 900 px viewport under the 48 px top bar): an element that cannot fit below the bar is "tall" even though it is shorter than the viewport.
+  if (box.height > viewport.height - bar + SUBPIXEL) return { kind: "tall", margin: REVEAL_MARGIN };
+  return { kind: "fit", margin: Math.max(bar, Math.min(REVEAL_MARGIN, viewport.height - box.height)) };
 }
 
 /**
