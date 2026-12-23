@@ -222,6 +222,9 @@ const domainContracts = [
   "convertible-bond",
   "convertible-bond-claims",
   "convertible-bond-schema",
+  "project-sensitivity",
+  "project-sensitivity-claims",
+  "project-sensitivity-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

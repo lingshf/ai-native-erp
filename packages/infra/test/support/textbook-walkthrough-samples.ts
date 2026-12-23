@@ -71,3 +71,4 @@ export { walkMa36 } from "./textbook-walkthrough-ma36.ts";
 export { walkMa37 } from "./textbook-walkthrough-ma37.ts";
 export { walkMa38 } from "./textbook-walkthrough-ma38.ts";
 export { walkMa39 } from "./textbook-walkthrough-ma39.ts";
+export { walkMa40 } from "./textbook-walkthrough-ma40.ts";

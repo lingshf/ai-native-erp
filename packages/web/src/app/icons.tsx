@@ -145,6 +145,7 @@ export const navIcons: Readonly<Record<string, string>> = {
     "M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3M6 8H18A2 2 0 0 1 20 10V18A2 2 0 0 1 18 20H6A2 2 0 0 1 4 18V10A2 2 0 0 1 6 8ZM16 14h.01", // 钱包
   "/management/capital-budgeting":
     "M12 21L12 12M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 15c0-3-2.5-5-7-5 0 4 2.5 5 7 5z", // 幼苗
+  "/management/project-sensitivity": "M12 3v18M5 6h14M7 10h10M8.5 14h7M10 18h4", // 龙卷风图
   "/management/cost-of-capital": "M6.5 9h11l2 11h-15zM9.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z", // 砝码
   "/management/economic-order-quantity":
     "M4 6H13A1 1 0 0 1 14 7V15A1 1 0 0 1 13 16H4A1 1 0 0 1 3 15V7A1 1 0 0 1 4 6ZM14 10h4l3 3v3h-7M5.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM15.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z", // 货车

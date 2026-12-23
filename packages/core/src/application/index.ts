@@ -161,6 +161,7 @@ export * from "./fair-value-measurement.ts";
 export * from "./portfolio-risk.ts";
 export * from "./defined-benefit-plan.ts";
 export * from "./convertible-bond.ts";
+export * from "./project-sensitivity.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

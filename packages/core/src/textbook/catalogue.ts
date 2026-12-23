@@ -16,6 +16,8 @@ export type TextbookRoute =
   // FAMA-12 (D905 ⑥): MA-5 and MA-6 join at once; FAMA-13 adds only its catalogue entry.
   | "/management/flexible-budget"
   | "/management/capital-budgeting"
+  // FAMA-87 (D1332): MA-40 joins MA-6's capital budgeting group; after MA-6.
+  | "/management/project-sensitivity"
   // FAMA-14 (D922 ⑩): FA-5 and MA-7's pages join at once; FAMA-15 adds only its catalogue entry.
   | "/ledger-reports"
   | "/management/activity-costing"
@@ -251,6 +253,7 @@ const order = [
   "MA-38",
   "FA-41",
   "MA-39",
+  "MA-40",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

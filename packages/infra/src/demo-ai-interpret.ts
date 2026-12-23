@@ -92,6 +92,7 @@ import { demoFairValueMeasurement } from "./demo-ai-fair-value-measurement.ts";
 import { demoPortfolioRisk } from "./demo-ai-portfolio-risk.ts";
 import { demoDefinedBenefitPlan } from "./demo-ai-defined-benefit-plan.ts";
 import { demoConvertibleBond } from "./demo-ai-convertible-bond.ts";
+import { demoProjectSensitivity } from "./demo-ai-project-sensitivity.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -232,6 +233,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "portfolioRisk") return demoPortfolioRisk(context);
   if (context.scope === "definedBenefitPlan") return demoDefinedBenefitPlan(context);
   if (context.scope === "convertibleBond") return demoConvertibleBond(context);
+  if (context.scope === "projectSensitivity") return demoProjectSensitivity(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

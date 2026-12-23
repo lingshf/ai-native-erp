@@ -147,6 +147,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/flexible-budget" },
           { to: "/management/cash-budget" },
           { to: "/management/capital-budgeting" },
+          { to: "/management/project-sensitivity" },
           { to: "/management/cost-of-capital" },
           { to: "/management/economic-order-quantity" },
           { to: "/management/credit-policy" },
