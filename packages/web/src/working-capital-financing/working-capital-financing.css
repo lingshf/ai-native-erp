@@ -1,0 +1,110 @@
+/* FAMA-91 (D1341): the working capital financing page. Shared looks live in components.css;
+ * this lays out the two groups of three inputs and the two result tables, and keeps every figure
+ * on one line: each table sits in its own .grid-wrap.scroll-hint (rule 28) and, its cells padded
+ * 4 px as on MA-41, fits 390 px. */
+.wcf,
+.wcf-inputs,
+.wcf-results,
+.wcf-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.wcf h3,
+.wcf h4,
+.wcf-note,
+.wcf-note p,
+.wcf-claim {
+  margin: 0;
+}
+.wcf-note {
+  color: var(--color-text-muted);
+}
+.wcf-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.wcf-group {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wcf-group legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.wcf-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.wcf-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.wcf-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
+   narrower than 8rem (D1253 ①). */
+.wcf-table th,
+.wcf-table td {
+  white-space: nowrap;
+}
+.grid.wcf-table :is(th, td) {
+  padding-inline: var(--space-1);
+}
+.wcf-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* RowName's hyphenated word ("Long-term"): Chrome may break after a hyphen, so it stays whole. */
+.wcf-unbroken {
+  white-space: nowrap;
+}
+/* The total long-term sources, the sources table's last row, is bold as in the sample table. */
+.wcf-sources-table tbody tr:last-child :is(th, td) {
+  font-weight: 600;
+}
+.wcf .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.wcf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.wcf-claim,
+.wcf-stale {
+  font-weight: 600;
+}
+.wcf-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.wcf-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.wcf-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
