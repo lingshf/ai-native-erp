@@ -116,7 +116,9 @@ describe("useSampleDeepLink (FAMA-09, FLAKE-15)", () => {
 });
 
 // Backlog 42 (FLAKE-16): the address is cleaned by an effect that can run a task after the page
-// shows, so a page test waits for the clean hash instead of reading it at once.
+// shows, so a page test waits for the clean hash instead of reading it at once. The check is a
+// line-by-line heuristic: it misses a hash written as a template string, an assertion in a `.ts`
+// file or a helper, and an address a helper builds; and it flags a `waitFor` split over two lines.
 const instantCleanHashCheck = /^\s*expect\(window\.location\.hash\)\.toBe\("#\/[^"?]*"\);/m;
 
 describe("page tests opened by ?sample= (Backlog 42)", () => {
