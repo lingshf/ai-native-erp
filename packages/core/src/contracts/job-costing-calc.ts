@@ -1,6 +1,7 @@
 import { roundedUnits } from "./exact-decimal.ts";
 import type { JobCostingInputs, JobCostingJobInputs, JobStatus } from "./job-costing.ts";
 import { hundredths } from "./job-costing-field-rule.ts";
+import { gcd } from "./gcd.ts";
 
 // FAMA-29 (D1031): MA-15's exact layer. Amounts are whole cents and hours whole hundredths of an
 // hour, all BigInt. The predetermined rate stays an exact fraction; each job's applied overhead is
@@ -12,7 +13,6 @@ export interface Ratio {
   readonly n: bigint;
   readonly d: bigint;
 }
-const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcd(b, a % b));
 function ratio(n: bigint, d: bigint): Ratio {
   const common = gcd(n < 0n ? -n : n, d);
   return { n: n / common, d: d / common };

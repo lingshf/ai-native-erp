@@ -1,5 +1,6 @@
 import type { ActivityCostingInputs } from "./activity-costing.ts";
 import { fixed, roundedUnits } from "./exact-decimal.ts";
+import { gcd } from "./gcd.ts";
 
 // FAMA-15 (D923 ③): MA-7 computed exactly. Amounts are BigInt cents and quantities BigInt
 // millionths; every derived value is a reduced fraction of cents, so both methods' allocations
@@ -44,7 +45,6 @@ export interface ActivityCostingFigures {
 }
 
 const MICRO = 1_000_000n;
-const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b));
 function exact(numerator: bigint, denominator = 1n): ExactCents {
   const divisor = gcd(numerator, denominator) || 1n;
   return { numerator: numerator / divisor, denominator: denominator / divisor };

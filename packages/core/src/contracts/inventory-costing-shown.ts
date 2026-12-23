@@ -1,5 +1,6 @@
 import { fixed, roundedUnits } from "./exact-decimal.ts";
 import type { InventoryCostingInputs } from "./inventory-costing.ts";
+import { gcd } from "./gcd.ts";
 
 // FAMA-20 (D958): the exact layer of FA-8 and the one rounding step of each shown figure. An
 // average divides by a quantity, so the values are general fractions, kept in lowest terms. Each
@@ -13,7 +14,6 @@ export interface Ratio {
   readonly d: bigint;
 }
 
-const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b));
 function ratio(n: bigint, d: bigint): Ratio {
   const common = gcd(n, d) || 1n;
   return { n: n / common, d: d / common };
