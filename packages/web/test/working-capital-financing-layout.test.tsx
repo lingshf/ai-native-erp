@@ -32,14 +32,15 @@ describe("FAMA-91 working capital financing layout, sources and English", () => 
   // D1253 ①: real Chrome measures the words at 390 px (the MA walkthrough slow test).
   it("at 390 px wraps a row's label only between words, keeps every value on one line and pads cells 4 px", () => {
     const css = source(`${pageDir}/working-capital-financing.css`);
-    expect(css).toMatch(/\.wcf-table th,\s*\.wcf-table td \{\s*white-space: nowrap;\s*\}/u);
+    expect(css).toMatch(
+      /\.wcf-table :is\(th, td\),\s*\.wcf-unbroken \{\s*white-space: nowrap;\s*\}/u,
+    );
     expect(css).toMatch(
       /\.grid\.wcf-table :is\(th, td\) \{\s*padding-inline: var\(--space-1\);\s*\}/u,
     );
     expect(css).toMatch(
       /\.wcf-table tbody th \{\s*min-inline-size: 8rem;\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,
     );
-    expect(css).toMatch(/\.wcf-unbroken \{\s*white-space: nowrap;\s*\}/u);
   });
 
   it("colours only with the theme's variables (可读性 3)", () => {
