@@ -381,6 +381,10 @@
    "d": "M4 20h16M6 16l4-4 3 3 6-7M15 8h4v4",
    "meaning": "稳步上升的折线 = 不增发新股时能维持的增长"
   },
+  "/management/managerial-statement-analysis": {
+   "d": "M12 3v4M6 7h12M6 7v4M12 7v4M18 7v4M4 11h4v4H4zM10 11h4v4h-4zM16 11h4v4h-4zM4 19h16",
+   "meaning": "杜邦树 = 把权益净利率拆成三个因素的管理用财务报表分析"
+  },
   "/management/portfolio-risk": {
    "d": "M3 9c3-4 6-4 9 0s6 4 9 0M3 9c3 4 6 4 9 0s6-4 9 0M3 19h18",
    "meaning": "两条相位相反的波浪叠成一条平线 = 投资组合分散风险"

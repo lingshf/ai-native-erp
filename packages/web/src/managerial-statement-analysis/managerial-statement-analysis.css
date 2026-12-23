@@ -1,0 +1,108 @@
+/* FAMA-89 (D1337): the managerial statement analysis page. Shared looks live in components.css;
+ * this lays out the two years' five inputs and the three result tables, and keeps every figure on
+ * one line: each table sits in its own .grid-wrap.scroll-hint (rule 28) and, its cells padded
+ * 8 px, fits 390 px. */
+.msa,
+.msa-inputs,
+.msa-results,
+.msa-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.msa h3,
+.msa h4,
+.msa-note,
+.msa-note p,
+.msa-claim {
+  margin: 0;
+}
+.msa-note {
+  color: var(--color-text-muted);
+}
+.msa-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.msa-year {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.msa-year legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.msa-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.msa-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.msa-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
+   narrower than 8rem: main's inherited overflow-wrap: anywhere would otherwise split it into
+   letters at 390 px (D1253 ①). */
+.msa-table th,
+.msa-table td {
+  white-space: nowrap;
+}
+/* As MA-40's tables: 8 px cell padding fits the widest witness's three columns in 390 px. */
+.grid.msa-table :is(th, td) {
+  padding-inline: var(--space-2);
+}
+.msa-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+/* Return on equity, the DuPont table's last row, is the result the other rows build. */
+.msa-dupont tbody tr:last-child :is(th, td) {
+  font-weight: 600;
+}
+.msa .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.msa-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.msa-claim,
+.msa-stale {
+  font-weight: 600;
+}
+.msa-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.msa-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.msa-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

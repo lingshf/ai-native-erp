@@ -587,6 +587,25 @@ export {
 } from "./ma40-project-sensitivity.ts";
 export { ma40Contrasts } from "./ma40-project-sensitivity-contrasts.ts";
 export { ma40Figures } from "./figures-ma40.ts";
+export type * from "./managerial-statement-analysis-types.ts";
+export {
+  type Ma41Change,
+  type Ma41Effects,
+  type Ma41Steps,
+  type Ma41Year,
+  ma41Claims,
+  ma41Contrast,
+  ma41Expectation,
+  ma41FieldErrors,
+  ma41Inputs,
+  ma41ManagerialStatementAnalysis,
+  ma41PriorYear,
+  ma41RuleBreaks,
+  ma41Year,
+  withMa41,
+} from "./ma41-managerial-statement-analysis.ts";
+export { ma41Contrasts } from "./ma41-managerial-statement-analysis-contrasts.ts";
+export { ma41Figures } from "./figures-ma41.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

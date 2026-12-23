@@ -98,7 +98,7 @@ function expectPrivate(
 
 it("sustainableGrowth is the 99th interpret scope, right after businessCombination", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(106);
+  expect(kinds).toHaveLength(107);
   expect(kinds[98]).toBe("sustainableGrowth");
   expect(kinds[97]).toBe("businessCombination");
 });

@@ -123,6 +123,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/funding-need-forecast",
     // FAMA-80 (D1316): MA-36's page, in MA-29's group; after MA-29's page.
     "/management/sustainable-growth",
+    // FAMA-89 (D1337): MA-41 joins MA-29's group; after MA-36's page.
+    "/management/managerial-statement-analysis",
     // FAMA-83 (D1322): MA-38's page, the first of its own group; before bond valuation.
     "/management/portfolio-risk",
     // FAMA-71 (D1285): MA-30's page alone; appended after MA-29.

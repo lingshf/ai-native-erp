@@ -70,6 +70,7 @@ import { definedBenefitPlanInterpretLabels } from "./interpret-labels-defined-be
 import { convertibleBondInterpretLabels } from "./interpret-labels-convertible-bond.ts";
 import { equityMethodTransitionInterpretLabels } from "./interpret-labels-equity-method-transition.ts";
 import { projectSensitivityInterpretLabels } from "./interpret-labels-project-sensitivity.ts";
+import { managerialStatementAnalysisInterpretLabels } from "./interpret-labels-managerial-statement-analysis.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -152,6 +153,7 @@ export const calculatorInterpretLabels = {
     convertibleBond: convertibleBondInterpretLabels.zh,
     equityMethodTransition: equityMethodTransitionInterpretLabels.zh,
     projectSensitivity: projectSensitivityInterpretLabels.zh,
+    managerialStatementAnalysis: managerialStatementAnalysisInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -233,6 +235,7 @@ export const calculatorInterpretLabels = {
     convertibleBond: convertibleBondInterpretLabels.en,
     equityMethodTransition: equityMethodTransitionInterpretLabels.en,
     projectSensitivity: projectSensitivityInterpretLabels.en,
+    managerialStatementAnalysis: managerialStatementAnalysisInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,
