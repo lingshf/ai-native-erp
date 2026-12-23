@@ -35,7 +35,7 @@ export function compareDists(baseDir, headDir, budgets) {
   const [base, head] = [baseDir, headDir].map(loadBuild);
   const d454 = d454Verdict(base, head);
   if (budgets.movedOff) assertMovedOff(base, head, budgets.movedOff);
-  const rows = checkBudgets(budgetItems(base, head, budgets.movedOff), budgets, d454.pass);
+  const rows = checkBudgets(budgetItems(base, head, budgets), budgets, d454.pass);
   const movedOff = budgets.movedOff
     ? movedOffReport(head, budgets.movedOff)
     : { lines: [], failures: 0 };
