@@ -149,7 +149,9 @@ export type TextbookRoute =
   // FAMA-82 (D1321): FA-40 opens the fair value measurement group.
   | "/fair-value-measurement"
   // FAMA-84 (D1326): FA-41 joins the employee compensation group.
-  | "/defined-benefit-plan";
+  | "/defined-benefit-plan"
+  // FAMA-86 (D1331): FA-42 joins the long-term equity investment group with FA-12.
+  | "/equity-method-transition";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -253,6 +255,7 @@ const order = [
   "MA-38",
   "FA-41",
   "MA-39",
+  "FA-42",
   "MA-40",
   "FA-37",
 ];

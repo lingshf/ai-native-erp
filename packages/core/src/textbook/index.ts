@@ -750,4 +750,22 @@ export {
 } from "./fa41-defined-benefit-plan.ts";
 export { fa41Contrasts } from "./fa41-defined-benefit-plan-contrasts.ts";
 export { fa41Figures } from "./figures-fa41.ts";
+export type * from "./equity-method-transition-types.ts";
+export {
+  type Fa42Adjustment,
+  type Fa42Change,
+  type Fa42Claims,
+  type Fa42Disposal,
+  type Fa42Earnings,
+  type Fa42InitialCost,
+  fa42Contrast,
+  fa42EquityMethodTransition,
+  fa42Expectation,
+  fa42FieldErrors,
+  fa42Inputs,
+  fa42RuleBreaks,
+  withFa42,
+} from "./fa42-equity-method-transition.ts";
+export { fa42Contrasts } from "./fa42-equity-method-transition-contrasts.ts";
+export { fa42Figures } from "./figures-fa42.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

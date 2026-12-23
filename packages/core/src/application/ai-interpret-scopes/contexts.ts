@@ -113,4 +113,5 @@ export type { FairValueMeasurementContext } from "./fair-value-measurement.ts";
 export type { PortfolioRiskContext } from "./portfolio-risk.ts";
 export type { DefinedBenefitPlanContext } from "./defined-benefit-plan.ts";
 export type { ConvertibleBondContext } from "./convertible-bond.ts";
+export type { EquityMethodTransitionContext } from "./equity-method-transition.ts";
 export type { ProjectSensitivityContext } from "./project-sensitivity.ts";

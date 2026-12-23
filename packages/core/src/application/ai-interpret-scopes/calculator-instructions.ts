@@ -63,6 +63,7 @@ import { fairValueMeasurementInstructions } from "./fair-value-measurement.ts";
 import { portfolioRiskInstructions } from "./portfolio-risk.ts";
 import { definedBenefitPlanInstructions } from "./defined-benefit-plan.ts";
 import { convertibleBondInstructions } from "./convertible-bond.ts";
+import { equityMethodTransitionInstructions } from "./equity-method-transition.ts";
 import { projectSensitivityInstructions } from "./project-sensitivity.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
@@ -140,6 +141,7 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     portfolioRisk: joined(portfolioRiskInstructions),
     definedBenefitPlan: joined(definedBenefitPlanInstructions),
     convertibleBond: joined(convertibleBondInstructions),
+    equityMethodTransition: joined(equityMethodTransitionInstructions),
     projectSensitivity: joined(projectSensitivityInstructions),
   };
 }

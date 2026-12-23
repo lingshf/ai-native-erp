@@ -55,6 +55,8 @@ export const textbookSampleSchema = z.strictObject({
     "/equity-method",
     // FAMA-79 (D1315): FA-39's page, in its own business combination group; beside FA-12's.
     "/business-combination",
+    // FAMA-86 (D1331): FA-42's page, in the long-term equity investment group with FA-12.
+    "/equity-method-transition",
     // FAMA-31 (D1046): FA-13's page alone; FAMA-31 holds the FA shared surface until it merges.
     "/consolidation-elimination",
     // FAMA-32 (D1047): FA-14's page alone; appended after FA-13.

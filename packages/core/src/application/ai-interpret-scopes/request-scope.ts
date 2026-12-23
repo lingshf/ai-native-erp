@@ -148,4 +148,5 @@ export type AiInterpretScope =
   | { readonly kind: "portfolioRisk"; readonly input: unknown }
   | { readonly kind: "definedBenefitPlan"; readonly input: unknown }
   | { readonly kind: "convertibleBond"; readonly input: unknown }
+  | { readonly kind: "equityMethodTransition"; readonly input: unknown }
   | { readonly kind: "projectSensitivity"; readonly input: unknown };

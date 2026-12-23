@@ -164,6 +164,9 @@ import {
   type ConvertibleBondFinancingInput,
   calculateConvertibleBondFinancing,
   convertibleBondContextResult,
+  type EquityMethodTransitionInput,
+  calculateEquityMethodTransition,
+  equityMethodTransitionContextResult,
   type ProjectSensitivityInput,
   calculateProjectSensitivity,
   projectSensitivityContextResult,
@@ -391,6 +394,12 @@ const definedBenefitPlanClaims = (input: DefinedBenefitPlanInput) => {
 /** MA-39's two enum claims, decided inside the calculation (FAMA-85, D1327). */
 const convertibleBondClaims = (input: ConvertibleBondFinancingInput) => {
   const calculated = calculateConvertibleBondFinancing(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-42's two enum claims, decided inside the calculation (FAMA-86, D1331). */
+const equityMethodTransitionClaims = (input: EquityMethodTransitionInput) => {
+  const calculated = calculateEquityMethodTransition(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -691,6 +700,15 @@ export const searchEntries: readonly SearchEntry[] = [
   },
   {
     ...reshaped(
+      "equityMethodTransition",
+      "input",
+      calculateEquityMethodTransition,
+      equityMethodTransitionContextResult,
+    ),
+    claim: equityMethodTransitionClaims,
+  },
+  {
+    ...reshaped(
       "projectSensitivity",
       "input",
       calculateProjectSensitivity,
@@ -719,6 +737,8 @@ export const splitSearchScopes = {
     "highLow",
     "fairValueInvestment",
     "salesMix",
+    // FAMA-86 (rule 37): `slow` already passes 15 s, so FA-42 joins this file.
+    "equityMethodTransition",
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;

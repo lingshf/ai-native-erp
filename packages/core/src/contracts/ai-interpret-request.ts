@@ -80,6 +80,7 @@ import { fairValueMeasurementInputSchema } from "./fair-value-measurement-schema
 import { portfolioRiskInputSchema } from "./portfolio-risk-schema.ts";
 import { definedBenefitPlanInputSchema } from "./defined-benefit-plan-schema.ts";
 import { convertibleBondInputSchema } from "./convertible-bond-schema.ts";
+import { equityMethodTransitionInputSchema } from "./equity-method-transition-schema.ts";
 import { projectSensitivityInputSchema } from "./project-sensitivity-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
@@ -230,6 +231,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-83 (D1322) swaps `portfolioRisk`.
 // FAMA-84 (D1326) swaps `definedBenefitPlan`.
 // FAMA-85 (D1327) swaps `convertibleBond`.
+// FAMA-86 (D1331) swaps `equityMethodTransition`.
 // FAMA-87 (D1332) swaps `projectSensitivity`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
@@ -389,6 +391,10 @@ const strictScopes = [
   z.strictObject({ kind: z.literal("portfolioRisk"), input: portfolioRiskInputSchema }),
   z.strictObject({ kind: z.literal("definedBenefitPlan"), input: definedBenefitPlanInputSchema }),
   z.strictObject({ kind: z.literal("convertibleBond"), input: convertibleBondInputSchema }),
+  z.strictObject({
+    kind: z.literal("equityMethodTransition"),
+    input: equityMethodTransitionInputSchema,
+  }),
   z.strictObject({ kind: z.literal("projectSensitivity"), input: projectSensitivityInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

@@ -181,11 +181,11 @@ describe("MA-40 interpret scope (D1332)", () => {
 });
 
 describe("MA-40 request-scope wiring (D1332)", () => {
-  it("the registry's projectSensitivity entry is this scope, right after convertibleBond", () => {
+  it("the registry's projectSensitivity entry is this scope, right after equityMethodTransition", () => {
     expect(interpretScopes.projectSensitivity).toBe(projectSensitivityScope);
     expect(checkedInterpretRequest(request(ma40.inputs) as never)).toBe(projectSensitivityScope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("projectSensitivity")).toBe(kinds.indexOf("convertibleBond") + 1);
+    expect(kinds.indexOf("projectSensitivity")).toBe(kinds.indexOf("equityMethodTransition") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
