@@ -3,13 +3,14 @@
 // 10^47 never meets a float. Only what -calc.ts needs; MA-6's exact-number module is not
 // imported, so this route adds no shared chunk (D1328).
 
+import { gcd } from "./gcd.ts";
+
 /** numerator ÷ denominator, reduced, with a positive denominator. */
 export interface Exact {
   readonly numerator: bigint;
   readonly denominator: bigint;
 }
 
-const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? a : gcd(b, a % b));
 const size = (value: bigint) => (value < 0n ? -value : value);
 
 export function exact(numerator: bigint, denominator = 1n): Exact {

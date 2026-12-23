@@ -16,6 +16,7 @@ export default defineConfig(({ command, isSsrBuild }) => ({
       "src/management/calculator-page.ts",
       "src/ai-interpret/closed-panel.ts",
       "src/ui/this-month.ts",
+      "core/src/contracts/gcd.ts",
     ]),
     react(),
   ],

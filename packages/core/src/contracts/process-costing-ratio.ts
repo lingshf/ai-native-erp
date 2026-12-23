@@ -1,4 +1,5 @@
 import { fixed, roundedUnits } from "./exact-decimal.ts";
+import { gcd } from "./gcd.ts";
 
 // FAMA-17 (D937 ⑦): the exact layer of MA-8. Every figure is a fraction of two BigInts and is
 // rounded once, only when it is shown (D904 ①).
@@ -8,8 +9,6 @@ export interface Ratio {
   readonly n: bigint;
   readonly d: bigint;
 }
-
-const gcd = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : gcd(b, a % b));
 
 function ratio(n: bigint, d: bigint): Ratio {
   const sign = d < 0n ? -1n : 1n;
