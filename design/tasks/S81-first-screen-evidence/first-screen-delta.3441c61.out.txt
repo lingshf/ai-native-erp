@@ -1,0 +1,35 @@
+测量提交 3441c61132c649c1f1e09fb93a6e7d66f3cd7bf9；MA-38 034e64641527d580f28f6a831b19414ec320fb63
+
+## 变体与首屏字节（base − 变体 = 撤掉的项在首屏的贡献）
+
+| 变体 | 撤掉 | 首屏原始 B | 首屏 gzip-9 B | 贡献原始 B | 贡献 gzip-9 B |
+| --- | --- | ---: | ---: | ---: | ---: |
+| base | — | 425724 | 133401 | 0 | 0 |
+| no-a | a navIcons 一条 SVG 路径 | 425636 | 133362 | 88 | 39 |
+| no-b | b lazy-pages 一行 lazy(import) | 425609 | 133352 | 115 | 49 |
+| no-c | c navigation 一项 { to } | 425690 | 133398 | 34 | 3 |
+| no-d | d routes 一行 [path, Page.X] | 425696 | 133375 | 28 | 26 |
+| no-e | e labels shell.<page> 中英各一条 | 425619 | 133365 | 105 | 36 |
+| no-f | f ✦ 解读文案登记 | 425724 | 133401 | 0 | 0 |
+| no-bd | b lazy-pages 一行 lazy(import)；d routes 一行 [path, Page.X] | 425571 | 133334 | 153 | 67 |
+| no-all | a navIcons 一条 SVG 路径；b lazy-pages 一行 lazy(import)；c navigation 一项 { to }；d routes 一行 [path, Page.X]；e labels shell.<page> 中英各一条；f ✦ 解读文案登记 | 425344 | 133251 | 380 | 150 |
+
+单项贡献之和：原始 370 B，gzip-9 153 B。
+
+## f 项文案落在哪个 chunk（标记：“发送给 AI：发送两种证券的预期报酬率与标准差”）
+
+- assets/interpret-panel-DZpueq8B.js：不在首屏
+- assets/PortfolioRisk-DTQFhIFe.js：不在首屏
+
+## f 项导入链（packages/web/src/main.tsx → packages/web/src/ai-interpret/interpret-labels-calculators.ts，动态导入 2 跳）
+
+- main.tsx
+- App.tsx
+- app/WorkspaceBody.tsx
+- app/Overview.tsx
+- import(…) 动态 → home-insights/insights-card.tsx
+- ai-interpret/interpret-button.tsx
+- import(…) 动态 → ai-interpret/interpret-panel.tsx
+- ai-interpret/interpret-labels.ts
+- ai-interpret/interpret-labels-zh.ts
+- ai-interpret/interpret-labels-calculators.ts
