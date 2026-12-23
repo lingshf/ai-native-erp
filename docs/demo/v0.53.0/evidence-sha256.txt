@@ -20,7 +20,7 @@ fa61f81033b52a7c96e85e23db9b3c335594098a775f5e5cc9cbf7563e2ce6d0	44	docs/demo/v0
 23013277238acf2e1c2eae5aad7c16d84aacd59f5a61dc39a5abc1c78c2a2663	44	docs/demo/v0.53.0/logs/window-slot-run.exit
 b7a7adb468cb4f358c0b3b6b43a3b62fc3da611055507a4ec0d3a0e7e431290c	44	docs/demo/v0.53.0/logs/window-snapshot-outer.exit
 609c09ae56a5761e4b8045ce2d73f29445801358f19a4f4eda21833d5933a12b	1805	docs/demo/v0.53.0/logs/window.log
-dccb6a6669513b5a6c4d2d105400b669c0547ae39e08dd0d04fdcb54b137b63f	6524	docs/demo/v0.53.0/run-through.md
+5556ac46198de551bcf718fe8fa7d3b0c2d10c2c74a7d36c00436b0d36ac4655	6526	docs/demo/v0.53.0/run-through.md
 7ed940ed3f8cbfa440c971fb84fd99feb1efa6ecfb5a5fb6f7d40a0b6643b75d	2043070	docs/demo/v0.53.0/shots/01-catalogue-78-en-green-1440.png
 bf07067f3e7c5c2aa79cdc5ab31c564f276115a0447727d0dc2a75c47255df48	1850099	docs/demo/v0.53.0/shots/01-catalogue-78-zh-red-1440.png
 9a6957186bb9d4b605b65fd63c913624e5698b529133056ad4c0e840e67c198c	157498	docs/demo/v0.53.0/shots/02-flexible-budget-en-green-1440.png
