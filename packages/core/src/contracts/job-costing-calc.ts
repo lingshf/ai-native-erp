@@ -14,7 +14,7 @@ export interface Ratio {
   readonly d: bigint;
 }
 function ratio(n: bigint, d: bigint): Ratio {
-  const common = gcd(n < 0n ? -n : n, d);
+  const common = gcd(n, d);
   return { n: n / common, d: d / common };
 }
 

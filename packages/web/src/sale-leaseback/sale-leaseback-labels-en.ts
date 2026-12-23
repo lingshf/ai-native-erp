@@ -77,8 +77,19 @@ export const saleLeasebackEn = {
     "The seller (lessee) transfers its own asset to the buyer (lessor) and leases it back. Whether the transfer is a sale follows the revenue standard's test of whether control passes; you choose it, this page does not judge it.",
   "slb.scope.notSale":
     "Not a sale: the seller keeps recognising the asset at an unchanged carrying amount, and the price received is a financial liability (long-term payable). No right-of-use asset and no gain on disposal is recognised.",
-  "slb.scope.sale":
-    "A sale: equal rent is paid at each year-end of the term and discounted at the rate, giving the present value of lease payments L. The annuity factor is exact, shown to four places; L uses the exact factor, rounded to the cent, so it may differ from “table factor × rent” by cents to tens of yuan. A price above fair value is extra financing from the lessor, a financial liability; a price below it is prepaid rent, added to the right-of-use asset. This gives the leaseback value at market terms M (L less the difference above, L plus it below, M = L when equal). Right-of-use asset = carrying amount × M ÷ fair value, rounded to the cent. Total gain = fair value − carrying amount; only the part for the rights passed to the lessor is recognised (gain on asset disposal), the rest is kept by the leaseback and not recognised. Lease liability: M above fair value, with the extra financing shown as a long-term payable; otherwise L.",
+  "slb.scope.sale": "A sale:",
+  "slb.scope.sale.presentValue":
+    "Equal rent is paid at each year-end of the term and discounted at the rate, giving the present value of lease payments L. The annuity factor is exact, shown to four places; L uses the exact factor, rounded to the cent, so it may differ from “table factor × rent” by cents to tens of yuan.",
+  "slb.scope.sale.offMarket":
+    "A price above fair value is extra financing from the lessor, a financial liability; a price below it is prepaid rent, added to the right-of-use asset.",
+  "slb.scope.sale.marketValue":
+    "This gives the leaseback value at market terms M (L less the difference above, L plus it below, M = L when equal).",
+  "slb.scope.sale.rightOfUse":
+    "Right-of-use asset = carrying amount × M ÷ fair value, rounded to the cent.",
+  "slb.scope.sale.gain":
+    "Total gain = fair value − carrying amount; only the part for the rights passed to the lessor is recognised (gain on asset disposal), the rest is kept by the leaseback and not recognised.",
+  "slb.scope.sale.leaseLiability":
+    "Lease liability: M above fair value, with the extra financing shown as a long-term payable; otherwise L.",
   "slb.scope.rounding":
     "Amounts are in cents; only L and the right-of-use asset are rounded, each half away from zero (amounts are non-negative, so half up). The gain recognised balances the entry, so its debits equal its credits exactly.",
   "slb.scope.initialOnly":

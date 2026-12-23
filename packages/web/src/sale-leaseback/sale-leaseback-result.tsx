@@ -31,6 +31,17 @@ const scopeNotes = [
   "slb.scope.left",
 ] as const satisfies readonly SaleLeasebackKey[];
 
+/** The sale note's six parts (Backlog 44): L, the off-market price, M, the right-of-use asset,
+ * the gain and the lease liability. */
+const saleNoteParts = [
+  "slb.scope.sale.presentValue",
+  "slb.scope.sale.offMarket",
+  "slb.scope.sale.marketValue",
+  "slb.scope.sale.rightOfUse",
+  "slb.scope.sale.gain",
+  "slb.scope.sale.leaseLiability",
+] as const satisfies readonly SaleLeasebackKey[];
+
 /** The off-market row: less the extra financing above fair value, add the prepaid rent below. */
 function offMarketRows(result: SaleLeasebackSaleFigures): readonly Row[] {
   const { pricing } = result.claims;
@@ -151,7 +162,16 @@ export function SaleLeasebackResult(shown: Shown) {
         <p>{t("slb.scope")}</p>
         <ol className="slb-scope">
           {scopeNotes.map((key) => (
-            <li key={key}>{t(key)}</li>
+            <li key={key}>
+              {t(key)}
+              {key === "slb.scope.sale" && (
+                <ul className="slb-scope-parts">
+                  {saleNoteParts.map((part) => (
+                    <li key={part}>{t(part)}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
           ))}
         </ol>
       </div>

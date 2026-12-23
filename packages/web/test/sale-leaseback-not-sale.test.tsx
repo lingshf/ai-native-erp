@@ -120,7 +120,7 @@ describe("FAMA-88 not a sale (i)", () => {
       "转让不属于销售：继续确认该资产，账面价值 3,000,000.00 不变；收到的 5,400,000.00 确认为金融负债。",
       "不终止确认资产，不确认使用权资产，也不确认处置利得。",
     ]);
-    expect(document.querySelectorAll(".slb-scope li")).toHaveLength(6);
+    expect(document.querySelectorAll(".slb-scope > li")).toHaveLength(6);
     expect(usable()).toBe(true);
   });
 
