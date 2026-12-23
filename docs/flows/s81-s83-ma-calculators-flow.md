@@ -24,7 +24,9 @@ flowchart TD
   B --> C[8 个输入]
   C --> D{字段有效?}
   D -->|否| E[字段旁写原因 结果隐藏]
-  D -->|是| F[三张表]
+  D -->|是| R{2 条整组规则}
+  R -->|净现值不为正<br/>或敏感系数越界| X[先修改输入 ✦ 阻断]
+  R -->|满足| F[三张表]
   F --> G[净现值 各变量临界值 敏感系数]
   G --> H[✦ 解读 只读]
 ```
@@ -37,7 +39,9 @@ flowchart TD
   B --> C[10 个输入 上期与本期]
   C --> D{字段有效?}
   D -->|否| E[字段旁写原因 结果隐藏]
-  D -->|是| F[三张表]
+  D -->|是| R{3 条整组规则}
+  R -->|权益非正 比率或倍数超 100| X[先修改输入 ✦ 阻断]
+  R -->|满足| F[三张表]
   F --> G[ROE 与各因素影响]
   G --> H[✦ 解读 只读]
 ```
@@ -45,4 +49,4 @@ flowchart TD
 要点：
 
 - 样例数字：MA-39 为 1,402.59、13.14、20.00；MA-40 净现值 82,341.62，单价临界值 97.10、敏感系数 34.53；MA-41 的 ROE 为 19.50 / 19.60，各因素影响 −1.50 / −0.50 / 2.10。数字来自 PR 正文（[#1199](https://github.com/lingshf/ai-native-erp/pull/1199)、[#1207](https://github.com/lingshf/ai-native-erp/pull/1207)、[#1221](https://github.com/lingshf/ai-native-erp/pull/1221)），不是本候选重新测量。
-- MA-40 与 MA-41 是否有整组规则，本图未画，以页面与代码为准。
+- MA-40 的 2 条整组规则按序判断（npv_not_positive → sensitivity_out_of_range，见 project-sensitivity-calc.ts）；MA-41 的 3 条依次为 equity_not_positive → rate_over_hundred → times_over_hundred（见 managerial-statement-analysis-calc.ts）。先破哪条就阻断，不显示结果。

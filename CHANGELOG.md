@@ -10,7 +10,7 @@
 
 ## [0.54.0] - 待定
 
-> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 尚未运行**：`docs/demo/v0.54.0/scripts` 已加 6 个新场景（140–145，各带阻断态），三个 selftest 通过（136 个用例），但选择器与数字尚未在真实浏览器里证明；正式 Demo 的浏览器窗口由 TL 安排。产品终点是 [#1220](https://github.com/lingshf/ai-native-erp/pull/1220)（`fb1ceef18432913064f014ee18ee6c85d63491b2`，开本 RC PR 时的 main）；**tag 目标应为本 RC PR 的合并提交**（合并后核对其 `packages/*/src` 与 `fb1ceef1` 相同；不能把 tag 打在 main 最新提交上）。tag 与 Release 须用户授权；v0.40.0 至 v0.53.0 也尚未打 tag（v0.53.0 目标 `ff20fc8f`）。
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已部分运行**（窗口 D1253，端口 4412，工具树 `88022ba9`）：browser-dry 通过（488 张，0 FAILED，新场景 140–145b 的 24 张在真 Chrome 中成立）；slot-run 未通过（193 张，1 个场景失败：旧场景 ma29FundingNeedForecast zh-red-1440，`ERR_NO_BUFFER_SPACE` 导致资源加载失败，Windows 本机套接字缓冲耗尽，已登记为环境问题，同场景 dry 通过）。TL 裁定先如实记录，之后再安排一次 slot-run 窗口，结果追加。三个 selftest 通过（136 个用例）。产品终点是 [#1220](https://github.com/lingshf/ai-native-erp/pull/1220)（`fb1ceef18432913064f014ee18ee6c85d63491b2`，开本 RC PR 时的 main）；**tag 目标应为本 RC PR 的合并提交**（合并后核对其 `packages/*/src` 与 `fb1ceef1` 相同；不能把 tag 打在 main 最新提交上）。tag 与 Release 须用户授权；v0.40.0 至 v0.53.0 也尚未打 tag（v0.53.0 目标 `ff20fc8f`）。
 >
 > **版本号**：minor（0.53.0 → 0.54.0）：0.x 阶段，有新的用户可见功能（FA-41、FA-42、FA-43、MA-39、MA-40、MA-41）和一处用户可见修复（默认日期），**没有数据库迁移**。
 >
@@ -56,8 +56,8 @@
 ### 已知限制
 
 - 六个新页面只在浏览器里计算，不读账簿、不生成凭证。
-- **Demo 未运行**，v0.54.0 的截图证据尚无；新场景选择器未经真实浏览器证明。
-- 独立 QA（AC 15）：FA-41（[#1201](https://github.com/lingshf/ai-native-erp/pull/1201) 评论）、MA-39（[#1199](https://github.com/lingshf/ai-native-erp/pull/1199) 评论）、FA-43（[#1220](https://github.com/lingshf/ai-native-erp/pull/1220) 评审）、MA-41（[#1221](https://github.com/lingshf/ai-native-erp/pull/1221) 评审）已有通过记录；**MA-40（#1207）与 FA-42（#1208）我在 PR 评论里没有找到浏览器 QA 通过记录**（评审写明“等窗口”），不在此声称已通过，请 TL 核实。
+- **Demo**：dry 通过（488 张，0 FAILED），slot-run 因环境故障（ERR_NO_BUFFER_SPACE，ma29 zh-red-1440）未通过，待重跑；因此尚无完整的 slot 截图证据。
+- 独立 QA（AC 15）：FA-41（[#1201](https://github.com/lingshf/ai-native-erp/pull/1201) 评论）、MA-39（[#1199](https://github.com/lingshf/ai-native-erp/pull/1199) 评论）、FA-43（[#1220](https://github.com/lingshf/ai-native-erp/pull/1220) 评审）、MA-41（[#1221](https://github.com/lingshf/ai-native-erp/pull/1221) 评审）已有通过记录；MA-40（[#1207 评论](https://github.com/lingshf/ai-native-erp/pull/1207#issuecomment-8005342235)）与 FA-42（[#1208 评论](https://github.com/lingshf/ai-native-erp/pull/1208#issuecomment-8005342913)）的浏览器 QA 也已通过。
 
 ## [0.53.0] - 2026-12-23
 
