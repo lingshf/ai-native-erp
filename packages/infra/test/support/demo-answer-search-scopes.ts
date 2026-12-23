@@ -170,6 +170,9 @@ import {
   type ProjectSensitivityInput,
   calculateProjectSensitivity,
   projectSensitivityContextResult,
+  type ManagerialStatementAnalysisInput,
+  calculateManagerialStatementAnalysis,
+  managerialStatementAnalysisContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -406,6 +409,12 @@ const equityMethodTransitionClaims = (input: EquityMethodTransitionInput) => {
 /** MA-40's two enum claims, decided inside the calculation (FAMA-87, D1332). */
 const projectSensitivityClaims = (input: ProjectSensitivityInput) => {
   const calculated = calculateProjectSensitivity(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-41's two enum claims, decided inside the calculation (FAMA-89, D1337). */
+const managerialStatementAnalysisClaims = (input: ManagerialStatementAnalysisInput) => {
+  const calculated = calculateManagerialStatementAnalysis(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -716,6 +725,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: projectSensitivityClaims,
   },
+  {
+    ...reshaped(
+      "managerialStatementAnalysis",
+      "input",
+      calculateManagerialStatementAnalysis,
+      managerialStatementAnalysisContextResult,
+    ),
+    claim: managerialStatementAnalysisClaims,
+  },
 ];
 
 /**
@@ -764,6 +782,7 @@ export const splitSearchScopes = {
     "portfolioRisk",
     "definedBenefitPlan",
     "convertibleBond",
+    "managerialStatementAnalysis",
   ],
   /** `demo-ai-answer-search-slow-3.test.ts`. */
   slow3: [

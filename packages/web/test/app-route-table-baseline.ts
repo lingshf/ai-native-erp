@@ -441,6 +441,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-89 (D1337): appended after sustainable-growth.
+  [
+    "/management/managerial-statement-analysis",
+    "/management/managerial-statement-analysis",
+    "../src/managerial-statement-analysis/ManagerialStatementAnalysis.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-83 (D1322): appended after sustainable-growth.
   [
     "/management/portfolio-risk",
@@ -999,6 +1007,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.sustainableGrowth",
     "/management/sustainable-growth",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.managerialStatementAnalysis",
+    "/management/managerial-statement-analysis",
     false,
   ],
   [

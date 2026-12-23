@@ -133,6 +133,7 @@ import { definedBenefitPlanScope } from "./defined-benefit-plan.ts";
 import { convertibleBondScope } from "./convertible-bond.ts";
 import { equityMethodTransitionScope } from "./equity-method-transition.ts";
 import { projectSensitivityScope } from "./project-sensitivity.ts";
+import { managerialStatementAnalysisScope } from "./managerial-statement-analysis.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -357,4 +358,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   convertibleBond: convertibleBondScope,
   equityMethodTransition: equityMethodTransitionScope,
   projectSensitivity: projectSensitivityScope,
+  managerialStatementAnalysis: managerialStatementAnalysisScope,
 };

@@ -65,6 +65,7 @@ import { definedBenefitPlanInstructions } from "./defined-benefit-plan.ts";
 import { convertibleBondInstructions } from "./convertible-bond.ts";
 import { equityMethodTransitionInstructions } from "./equity-method-transition.ts";
 import { projectSensitivityInstructions } from "./project-sensitivity.ts";
+import { managerialStatementAnalysisInstructions } from "./managerial-statement-analysis.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -143,5 +144,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     convertibleBond: joined(convertibleBondInstructions),
     equityMethodTransition: joined(equityMethodTransitionInstructions),
     projectSensitivity: joined(projectSensitivityInstructions),
+    managerialStatementAnalysis: joined(managerialStatementAnalysisInstructions),
   };
 }

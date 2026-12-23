@@ -82,6 +82,7 @@ import { definedBenefitPlanInputSchema } from "./defined-benefit-plan-schema.ts"
 import { convertibleBondInputSchema } from "./convertible-bond-schema.ts";
 import { equityMethodTransitionInputSchema } from "./equity-method-transition-schema.ts";
 import { projectSensitivityInputSchema } from "./project-sensitivity-schema.ts";
+import { managerialStatementAnalysisInputSchema } from "./managerial-statement-analysis-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
@@ -233,6 +234,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-85 (D1327) swaps `convertibleBond`.
 // FAMA-86 (D1331) swaps `equityMethodTransition`.
 // FAMA-87 (D1332) swaps `projectSensitivity`.
+// FAMA-89 (D1337) swaps `managerialStatementAnalysis`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -396,6 +398,10 @@ const strictScopes = [
     input: equityMethodTransitionInputSchema,
   }),
   z.strictObject({ kind: z.literal("projectSensitivity"), input: projectSensitivityInputSchema }),
+  z.strictObject({
+    kind: z.literal("managerialStatementAnalysis"),
+    input: managerialStatementAnalysisInputSchema,
+  }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),
