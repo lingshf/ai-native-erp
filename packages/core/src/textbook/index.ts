@@ -606,6 +606,22 @@ export {
 } from "./ma41-managerial-statement-analysis.ts";
 export { ma41Contrasts } from "./ma41-managerial-statement-analysis-contrasts.ts";
 export { ma41Figures } from "./figures-ma41.ts";
+export type * from "./working-capital-financing-types.ts";
+export {
+  type Ma42Change,
+  type Ma42Point,
+  ma42Claims,
+  ma42Contrast,
+  ma42Expectation,
+  ma42FieldErrors,
+  ma42Inputs,
+  ma42Point,
+  ma42RuleBreaks,
+  ma42WorkingCapitalFinancing,
+  withMa42,
+} from "./ma42-working-capital-financing.ts";
+export { ma42Contrasts } from "./ma42-working-capital-financing-contrasts.ts";
+export { ma42Figures } from "./figures-ma42.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

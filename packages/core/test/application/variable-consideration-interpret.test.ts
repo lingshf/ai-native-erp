@@ -163,7 +163,6 @@ describe("FA-44 request-scope wiring (D1340)", () => {
     expect(kinds.indexOf("variableConsideration")).toBe(
       kinds.indexOf("managerialStatementAnalysis") + 1,
     );
-    expect(kinds.at(-1)).toBe("variableConsideration");
   });
 
   it("the request check refuses a field issue, a number, an extra key or another method", () => {

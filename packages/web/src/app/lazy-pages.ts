@@ -201,6 +201,9 @@ export const ManagerialStatementAnalysis = lazy(
 export const VariableConsideration = lazy(
   () => import("../variable-consideration/VariableConsideration.tsx"),
 );
+export const WorkingCapitalFinancing = lazy(
+  () => import("../working-capital-financing/WorkingCapitalFinancing.tsx"),
+);
 export const FairValueMeasurement = lazy(
   () => import("../fair-value-measurement/FairValueMeasurement.tsx"),
 );

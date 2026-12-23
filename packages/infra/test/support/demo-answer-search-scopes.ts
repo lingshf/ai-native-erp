@@ -179,6 +179,9 @@ import {
   type VariableConsiderationInput,
   calculateVariableConsideration,
   variableConsiderationContextResult,
+  type WorkingCapitalFinancingInput,
+  calculateWorkingCapitalFinancing,
+  workingCapitalFinancingContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -433,6 +436,12 @@ const managerialStatementAnalysisClaims = (input: ManagerialStatementAnalysisInp
 /** FA-44's two enum claims, decided inside the calculation (FAMA-90, D1340). */
 const variableConsiderationClaims = (input: VariableConsiderationInput) => {
   const calculated = calculateVariableConsideration(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-42's two enum claims, decided inside the calculation (FAMA-91, D1341). */
+const workingCapitalFinancingClaims = (input: WorkingCapitalFinancingInput) => {
+  const calculated = calculateWorkingCapitalFinancing(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -765,6 +774,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: variableConsiderationClaims,
   },
+  {
+    ...reshaped(
+      "workingCapitalFinancing",
+      "input",
+      calculateWorkingCapitalFinancing,
+      workingCapitalFinancingContextResult,
+    ),
+    claim: workingCapitalFinancingClaims,
+  },
 ];
 
 /**
@@ -815,6 +833,8 @@ export const splitSearchScopes = {
     "definedBenefitPlan",
     "convertibleBond",
     "managerialStatementAnalysis",
+    // FAMA-91 (D1342): MA-42 joins the end of this file, as the TL ruled from D1179-valid samples.
+    "workingCapitalFinancing",
   ],
   /** `demo-ai-answer-search-slow-3.test.ts`. */
   slow3: [

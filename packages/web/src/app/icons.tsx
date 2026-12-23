@@ -157,6 +157,8 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/management/optimal-cash-balance":
     "M5 6.5H19A2 2 0 0 1 21 8.5V15.5A2 2 0 0 1 19 17.5H5A2 2 0 0 1 3 15.5V8.5A2 2 0 0 1 5 6.5ZM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0ZM6.5 12h.01M17.5 12h.01", // 钞票
   "/management/short-term-financing": "M3 16h18M7 13v6M17 13v6M7 4v6M4.5 7.5L7 10l2.5-2.5", // 付款时间轴
+  "/management/working-capital-financing":
+    "M3 20h18M5 20v-6h14v6M5 14v-3h14v3M5 11c2.5-3 4.5 2 7 0s4.5-3 7 0", // 分层资金
   "/management/financial-leverage": "M3 15L21 9M12 12L9 19L15 19Z", // 杠杆与支点
   "/management/convertible-bond":
     "M3 6h8v12H3zM5.5 10h3M5.5 14h3M12 12h3M13.5 10.5 15 12l-1.5 1.5M16.5 18l2-5 1.5 2 1.5-6", // 债券凭证经箭头变为上涨股价线

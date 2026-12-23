@@ -474,6 +474,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("variableConsideration"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-91 (D1341): MA-42's six working capital financing inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("workingCapitalFinancing"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

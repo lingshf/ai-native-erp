@@ -73,6 +73,7 @@ import { projectSensitivityInterpretLabels } from "./interpret-labels-project-se
 import { saleLeasebackInterpretLabels } from "./interpret-labels-sale-leaseback.ts";
 import { managerialStatementAnalysisInterpretLabels } from "./interpret-labels-managerial-statement-analysis.ts";
 import { variableConsiderationInterpretLabels } from "./interpret-labels-variable-consideration.ts";
+import { workingCapitalFinancingInterpretLabels } from "./interpret-labels-working-capital-financing.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -158,6 +159,7 @@ export const calculatorInterpretLabels = {
     saleLeaseback: saleLeasebackInterpretLabels.zh,
     managerialStatementAnalysis: managerialStatementAnalysisInterpretLabels.zh,
     variableConsideration: variableConsiderationInterpretLabels.zh,
+    workingCapitalFinancing: workingCapitalFinancingInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -242,6 +244,7 @@ export const calculatorInterpretLabels = {
     saleLeaseback: saleLeasebackInterpretLabels.en,
     managerialStatementAnalysis: managerialStatementAnalysisInterpretLabels.en,
     variableConsideration: variableConsiderationInterpretLabels.en,
+    workingCapitalFinancing: workingCapitalFinancingInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

@@ -417,6 +417,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-91 (D1341): after short-term-financing.
+  [
+    "/management/working-capital-financing",
+    "/management/working-capital-financing",
+    "../src/working-capital-financing/WorkingCapitalFinancing.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-65 (D1258): appended after optimal-cash-balance.
   [
     "/management/financial-leverage",
@@ -996,6 +1004,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.shortTermFinancing",
     "/management/short-term-financing",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.workingCapitalFinancing",
+    "/management/working-capital-financing",
     false,
   ],
   [

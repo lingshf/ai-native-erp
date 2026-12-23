@@ -75,6 +75,7 @@ import { projectSensitivityAnswerCases } from "./demo-answer-cases-project-sensi
 import { saleLeasebackAnswerCases } from "./demo-answer-cases-sale-leaseback.ts";
 import { managerialStatementAnalysisAnswerCases } from "./demo-answer-cases-managerial-statement-analysis.ts";
 import { variableConsiderationAnswerCases } from "./demo-answer-cases-variable-consideration.ts";
+import { workingCapitalFinancingAnswerCases } from "./demo-answer-cases-working-capital-financing.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
@@ -166,6 +167,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...saleLeasebackAnswerCases,
   ...managerialStatementAnalysisAnswerCases,
   ...variableConsiderationAnswerCases,
+  ...workingCapitalFinancingAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

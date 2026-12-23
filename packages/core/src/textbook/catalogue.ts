@@ -102,6 +102,8 @@ export type TextbookRoute =
   | "/management/optimal-cash-balance"
   // FAMA-81 (D1319): MA-37 joins MA-26's group; after MA-26's page.
   | "/management/short-term-financing"
+  // FAMA-91 (D1341): MA-42 joins MA-37's group; after MA-37's page.
+  | "/management/working-capital-financing"
   // FAMA-65 (D1258): MA-27 alone; appended after MA-26.
   | "/management/financial-leverage"
   // FAMA-68 (D1265): MA-28 alone; appended after MA-27.
@@ -266,6 +268,7 @@ const order = [
   "FA-43",
   "MA-41",
   "FA-44",
+  "MA-42",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
