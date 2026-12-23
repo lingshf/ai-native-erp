@@ -71,6 +71,11 @@
   white-space: normal;
   overflow-wrap: normal;
 }
+/* Narrow side padding (as MA-41): in CI's fonts the zh sample's four columns overflowed 390 px
+   by 28 px with the shared 12 px (Full 51407205655). */
+.grid.vc-outcomes :is(th, td) {
+  padding-inline: var(--space-1);
+}
 .vc .ui-error-text {
   display: block;
   margin: 0;
