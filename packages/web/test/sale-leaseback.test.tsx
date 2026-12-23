@@ -203,7 +203,7 @@ describe("FAMA-88 sale-and-leaseback layout, sources and English", () => {
     const css = source(`${pageDir}/sale-leaseback.css`);
     expect(css).toMatch(/\.slb-table th,\s*\.slb-table td \{\s*white-space: nowrap;\s*\}/u);
     expect(css).toMatch(
-      /\.slb-table tbody th \{\s*min-inline-size: 8rem;\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,
+      /\.slb-table tbody th \{\s*min-inline-size: 9\.25rem;\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,
     );
   });
 

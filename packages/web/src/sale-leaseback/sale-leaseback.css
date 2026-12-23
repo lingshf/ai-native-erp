@@ -74,15 +74,16 @@
   text-align: end;
 }
 /* An amount up to 1,999,999,999.98 (16 characters, a journal total) stays on one line (rule
-   28); a row's label wraps instead, between words only and never narrower than 8rem: main's
-   inherited overflow-wrap: anywhere would otherwise split it into letters at 390 px (D1253 ①),
-   and the table scrolls in its wrapper. */
+   28); a row's label wraps instead, between words only: main's inherited overflow-wrap:
+   anywhere would otherwise split it into letters at 390 px (D1253 ①), and the table scrolls in
+   its wrapper. A hyphen is a break opportunity CSS cannot turn off, so the column keeps enough
+   width for "Right-of-use" (as government-grant.css does for "Gross-method"), above 8rem. */
 .slb-table th,
 .slb-table td {
   white-space: nowrap;
 }
 .slb-table tbody th {
-  min-inline-size: 8rem;
+  min-inline-size: 9.25rem;
   white-space: normal;
   overflow-wrap: normal;
 }
