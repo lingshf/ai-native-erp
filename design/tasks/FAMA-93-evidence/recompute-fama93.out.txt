@@ -1,0 +1,108 @@
+== 样例 MA-43 ==
+  样例: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 144.00 | 0.00 | 144.00；10.00（最低） | 24.00 | 30.00 | 54.00；20.00 | 0.00 | 60.00 | 60.00
+      最低：保险储备 10.00 再订货点 110.00 期望缺货 0.50 缺货成本 24.00 储存成本 30.00 总成本 54.00；positive / remaining
+== 论断见证（每个组合一例，只改所列字段）==
+  a: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 0.00 | 0.00 | 0.00
+      最低：保险储备 0.00 再订货点 100.00 期望缺货 0.00 缺货成本 0.00 储存成本 0.00 总成本 0.00；none / none
+  b: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 1,440.00 | 0.00 | 1,440.00；10.00 | 240.00 | 30.00 | 270.00；20.00（最低） | 0.00 | 60.00 | 60.00
+      最低：保险储备 20.00 再订货点 120.00 期望缺货 0.00 缺货成本 0.00 储存成本 60.00 总成本 60.00；positive / none
+  c: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 18.00 | 0.00 | 18.00；10.00 | 3.00 | 30.00 | 33.00；20.00 | 0.00 | 60.00 | 60.00
+      最低：保险储备 0.00 再订货点 100.00 期望缺货 3.00 缺货成本 18.00 储存成本 0.00 总成本 18.00；none / remaining
+== 对照用例 ==
+  t（并列：保险储备 0 与 10 总成本同为 36，取较小者）: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 36.00 | 0.00 | 36.00；10.00 | 6.00 | 30.00 | 36.00；20.00 | 0.00 | 60.00 | 60.00
+      最低：保险储备 0.00 再订货点 100.00 期望缺货 3.00 缺货成本 36.00 储存成本 0.00 总成本 36.00；none / remaining；并列
+  k0（单位储存成本 0：取最大的保险储备）: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 144.00 | 0.00 | 144.00；10.00 | 24.00 | 0.00 | 24.00；20.00（最低） | 0.00 | 0.00 | 0.00
+      最低：保险储备 20.00 再订货点 120.00 期望缺货 0.00 缺货成本 0.00 储存成本 0.00 总成本 0.00；positive / none
+  u0（单位缺货成本 0：保险储备 0）: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 0.00 | 0.00 | 0.00；10.00 | 0.00 | 30.00 | 30.00；20.00 | 0.00 | 60.00 | 60.00
+      最低：保险储备 0.00 再订货点 100.00 期望缺货 3.00 缺货成本 0.00 储存成本 0.00 总成本 0.00；none / remaining
+  u0k0（两项成本都为 0：全部并列，取 0）: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 0.00 | 0.00 | 0.00；10.00 | 0.00 | 0.00 | 0.00；20.00 | 0.00 | 0.00 | 0.00
+      最低：保险储备 0.00 再订货点 100.00 期望缺货 3.00 缺货成本 0.00 储存成本 0.00 总成本 0.00；none / remaining；并列
+  m（平均需求 101.5 不是整数）: 平均需求 101.50；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 166.80 | 0.00 | 166.80；8.50（最低） | 24.00 | 25.50 | 49.50；18.50 | 0.00 | 55.50 | 55.50
+      最低：保险储备 8.50 再订货点 110.00 期望缺货 0.50 缺货成本 24.00 储存成本 25.50 总成本 49.50；positive / remaining
+  r（两项成本各有半分：显示的两项之和比总成本多 0.01）: 平均需求 101.50；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 174.62 | 0.00 | 174.62；8.50（最低） | 25.13 | 28.31 | 53.43；18.50 | 0.00 | 61.61 | 61.61
+      最低：保险储备 8.50 再订货点 110.00 期望缺货 0.50 缺货成本 25.13 储存成本 28.31 总成本 53.43；positive / remaining
+  z（期望缺货量精确为正而显示 0.00）: 平均需求 100.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 0.00 | 0.00 | 0.00；1.00 | 0.00 | 3.00 | 3.00
+      最低：保险储备 0.00 再订货点 100.00 期望缺货 0.00 缺货成本 0.00 储存成本 0.00 总成本 0.00；none / remaining
+  o（下限：需求量 0，年订货次数 0.01，两项成本 0）: 平均需求 0.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00（最低） | 0.00 | 0.00 | 0.00
+      最低：保险储备 0.00 再订货点 0.00 期望缺货 0.00 缺货成本 0.00 储存成本 0.00 总成本 0.00；none / none
+== 整组规则（依次判定）==
+  1 probability_sum：5 个概率合计不等于 100.00%
+  2 levels_not_increasing：需求量 1 < 需求量 2 < … < 需求量 5 不成立（概率为 0 的行也须递增）
+  x1（合计 99.99%） → probability_sum
+  x1′（合计 100.01%） → probability_sum
+  x2（需求量 3、4 相等） → levels_not_increasing
+  x2′（概率为 0 的行仍递增，允许） → None
+  x2″（概率为 0 的需求量 5 小于需求量 4） → levels_not_increasing
+  x1+x2（同时违反，只报第一条） → probability_sum
+  x2′: 平均需求 97.00；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 108.00 | 0.00 | 108.00；3.00（最低） | 0.00 | 9.00 | 9.00
+      最低：保险储备 3.00 再订货点 100.00 期望缺货 0.00 缺货成本 0.00 储存成本 9.00 总成本 9.00；positive / none
+== 字段错误 ==
+  n1 ordersPerYear = '' → required
+  n2 stockoutCostPerUnit = '   ' → required
+  n3 demand1 = '80.5' → invalid
+  n4 probability2 = '-0' → invalid
+  n5 carryingCostPerUnit = '1e3' → invalid
+  n6 demand3 = '111111111111111111111' → invalid
+  n7 ordersPerYear = '0' → out_of_range
+  n8 probability3 = '100.01' → out_of_range
+  n9 demand5 = '10000000' → out_of_range
+  n10 stockoutCostPerUnit = '1000000' → out_of_range
+== 宽度 ==
+  w: 平均需求 4,999,999.50；候选 [保险储备 | 缺货成本 | 储存成本 | 总成本] 0.00 | 24,999,972,250,002,775.00 | 0.00 | 24,999,972,250,002,775.00；4,999,999.50（最低） | 0.00 | 4,999,999,450,000.01 | 4,999,999,450,000.01
+      最低：保险储备 4,999,999.50 再订货点 9,999,999.00 期望缺货 0.00 缺货成本 0.00 储存成本 4,999,999,450,000.01 总成本 4,999,999,450,000.01；positive / none
+  期望缺货量上界 2,499,999.75 ；缺货成本上界 24,999,972,250,002,775.00 ；储存成本上界 9,999,998,900,000.01
+  上界 {'qty': 12, 'cost': 25} w 实测 {'qty': 12, 'cost': 25}
+  样例与见证成本最宽 8
+== 随机段（种子 93，4,000 组）==
+  safetyStock=none stockout=none: 749
+  safetyStock=none stockout=remaining: 1263
+  safetyStock=positive stockout=none: 1567
+  safetyStock=positive stockout=remaining: 103
+  阻断 probability_sum: 142
+  阻断 levels_not_increasing: 176
+  并列（取较小保险储备）: 5 ；候选行数最多: 5
+  超出宽度上界（应为 0）: 0
+  RANDOM [(('none', 'none'), 749), (('none', 'remaining'), 1263), (('positive', 'none'), 1567), (('positive', 'remaining'), 103)] [('levels_not_increasing', 176), ('probability_sum', 142)] 5
+== D990 结构上界 ==
+  各占位最宽：次数 8、单位成本 10、需求量 9、概率 6、数量 12、成本 25 字符（成本取缺货成本与储存成本上界之和）
+  zh: 402（最宽格 safetyStock=positive stockout=none）
+  zh + 原理: 549（最宽格 safetyStock=positive stockout=none）
+  en: 725（最宽格 safetyStock=positive stockout=none）
+  en + 原理: 1134（最宽格 safetyStock=positive stockout=none）
+  BOUNDS {('zh', False): 402, ('zh', True): 549, ('en', False): 725, ('en', True): 1134}
+  余量: 66
+  NEVER 清单在 4 个组合 × 中英回答全文（教学开）中 0 处
+== 样例 回答（zh + 原理，406 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。年订货 12.00 次，单位缺货成本 4.00，单位年储存变动成本 3.00；交货期内需求量 80、90、100、110、120 的概率依次为 5.00%、20.00%、50.00%、20.00%、5.00%。交货期平均需求 100.00，再订货点 110.00；年缺货成本 24.00，保险储备年储存成本 30.00，合计 54.00。保险储备 10.00 时总成本最低：它的年储存成本低于它减少的年缺货成本。此时仍可能缺货，每次期望缺货量 0.50。
+
+管理会计原理：交货期内需求不确定时，再订货点 = 交货期平均需求 + 保险储备。年缺货成本 = 单位缺货成本 × 每次期望缺货量 × 年订货次数，保险储备的储存成本 = 保险储备 × 单位年储存变动成本。以平均需求及高于它的各需求量依次作再订货点，取两项成本合计最低者。本页只计算，不记账。
+== 样例 回答（en + 原理，983 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Orders per year 12.00, stockout cost per unit 4.00, annual carrying cost per unit 3.00; lead-time demand 80, 90, 100, 110, 120 with probabilities 5.00%, 20.00%, 50.00%, 20.00%, 5.00%. Mean lead-time demand is 100.00 and the reorder point 110.00; annual stockout cost 24.00, safety stock carrying cost 30.00, total 54.00. Total cost is lowest with 10.00 of safety stock: its carrying cost is below the stockout cost it saves. Shortages are still possible: expected shortage per order is 0.50.
+
+Management accounting principles: With uncertain lead-time demand, reorder point = mean lead-time demand + safety stock. Annual stockout cost = stockout cost per unit × expected shortage per order × orders per year; carrying cost = safety stock × carrying cost per unit. The mean and each higher demand level are tried as the reorder point, and the lowest total of the two costs is taken. Nothing is posted.
+== a 回答（zh + 原理，402 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。年订货 12.00 次，单位缺货成本 4.00，单位年储存变动成本 3.00；交货期内需求量 80、90、100、110、120 的概率依次为 0.00%、0.00%、100.00%、0.00%、0.00%。交货期平均需求 100.00，再订货点 100.00；年缺货成本 0.00，保险储备年储存成本 0.00，合计 0.00。不设保险储备时总成本最低，再订货点就是交货期平均需求。此时交货期需求超过再订货点的概率为 0，每次期望缺货量为 0。
+
+管理会计原理：交货期内需求不确定时，再订货点 = 交货期平均需求 + 保险储备。年缺货成本 = 单位缺货成本 × 每次期望缺货量 × 年订货次数，保险储备的储存成本 = 保险储备 × 单位年储存变动成本。以平均需求及高于它的各需求量依次作再订货点，取两项成本合计最低者。本页只计算，不记账。
+== a 回答（en + 原理，987 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Orders per year 12.00, stockout cost per unit 4.00, annual carrying cost per unit 3.00; lead-time demand 80, 90, 100, 110, 120 with probabilities 0.00%, 0.00%, 100.00%, 0.00%, 0.00%. Mean lead-time demand is 100.00 and the reorder point 100.00; annual stockout cost 0.00, safety stock carrying cost 0.00, total 0.00. Total cost is lowest with no safety stock, so the reorder point is the mean lead-time demand. Demand then exceeds the reorder point with probability 0, so expected shortage is 0.
+
+Management accounting principles: With uncertain lead-time demand, reorder point = mean lead-time demand + safety stock. Annual stockout cost = stockout cost per unit × expected shortage per order × orders per year; carrying cost = safety stock × carrying cost per unit. The mean and each higher demand level are tried as the reorder point, and the lowest total of the two costs is taken. Nothing is posted.
+== b 回答（zh + 原理，416 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。年订货 12.00 次，单位缺货成本 40.00，单位年储存变动成本 3.00；交货期内需求量 80、90、100、110、120 的概率依次为 5.00%、20.00%、50.00%、20.00%、5.00%。交货期平均需求 100.00，再订货点 120.00；年缺货成本 0.00，保险储备年储存成本 60.00，合计 60.00。保险储备 20.00 时总成本最低：它的年储存成本低于它减少的年缺货成本。此时交货期需求超过再订货点的概率为 0，每次期望缺货量为 0。
+
+管理会计原理：交货期内需求不确定时，再订货点 = 交货期平均需求 + 保险储备。年缺货成本 = 单位缺货成本 × 每次期望缺货量 × 年订货次数，保险储备的储存成本 = 保险储备 × 单位年储存变动成本。以平均需求及高于它的各需求量依次作再订货点，取两项成本合计最低者。本页只计算，不记账。
+== b 回答（en + 原理，1001 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Orders per year 12.00, stockout cost per unit 40.00, annual carrying cost per unit 3.00; lead-time demand 80, 90, 100, 110, 120 with probabilities 5.00%, 20.00%, 50.00%, 20.00%, 5.00%. Mean lead-time demand is 100.00 and the reorder point 120.00; annual stockout cost 0.00, safety stock carrying cost 60.00, total 60.00. Total cost is lowest with 20.00 of safety stock: its carrying cost is below the stockout cost it saves. Demand then exceeds the reorder point with probability 0, so expected shortage is 0.
+
+Management accounting principles: With uncertain lead-time demand, reorder point = mean lead-time demand + safety stock. Annual stockout cost = stockout cost per unit × expected shortage per order × orders per year; carrying cost = safety stock × carrying cost per unit. The mean and each higher demand level are tried as the reorder point, and the lowest total of the two costs is taken. Nothing is posted.
+== c 回答（zh + 原理，395 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。年订货 12.00 次，单位缺货成本 0.50，单位年储存变动成本 3.00；交货期内需求量 80、90、100、110、120 的概率依次为 5.00%、20.00%、50.00%、20.00%、5.00%。交货期平均需求 100.00，再订货点 100.00；年缺货成本 18.00，保险储备年储存成本 0.00，合计 18.00。不设保险储备时总成本最低，再订货点就是交货期平均需求。此时仍可能缺货，每次期望缺货量 3.00。
+
+管理会计原理：交货期内需求不确定时，再订货点 = 交货期平均需求 + 保险储备。年缺货成本 = 单位缺货成本 × 每次期望缺货量 × 年订货次数，保险储备的储存成本 = 保险储备 × 单位年储存变动成本。以平均需求及高于它的各需求量依次作再订货点，取两项成本合计最低者。本页只计算，不记账。
+== c 回答（en + 原理，972 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Orders per year 12.00, stockout cost per unit 0.50, annual carrying cost per unit 3.00; lead-time demand 80, 90, 100, 110, 120 with probabilities 5.00%, 20.00%, 50.00%, 20.00%, 5.00%. Mean lead-time demand is 100.00 and the reorder point 100.00; annual stockout cost 18.00, safety stock carrying cost 0.00, total 18.00. Total cost is lowest with no safety stock, so the reorder point is the mean lead-time demand. Shortages are still possible: expected shortage per order is 3.00.
+
+Management accounting principles: With uncertain lead-time demand, reorder point = mean lead-time demand + safety stock. Annual stockout cost = stockout cost per unit × expected shortage per order × orders per year; carrying cost = safety stock × carrying cost per unit. The mean and each higher demand level are tried as the reorder point, and the lowest total of the two costs is taken. Nothing is posted.
+  LENS {('样例', 'zh'): 406, ('样例', 'en'): 983, ('a', 'zh'): 402, ('a', 'en'): 987, ('b', 'zh'): 416, ('b', 'en'): 1001, ('c', 'zh'): 395, ('c', 'en'): 972}
+ALL MATCH
