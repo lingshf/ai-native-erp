@@ -4,7 +4,11 @@ import {
 } from "@erp/core/contracts/cash-forecast";
 import { useState } from "react";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { InterpretTarget, PanelState } from "../ai-interpret/use-interpret.ts";
+import {
+  closedPanel,
+  type InterpretTarget,
+  type PanelState,
+} from "../ai-interpret/use-interpret.ts";
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import type { Preferences } from "../ui/index.ts";
 import { CompanyPage } from "../management/company-page.tsx";
@@ -12,7 +16,8 @@ import { useCompanyPages } from "../companies/sandbox-banner.tsx";
 import { CashForecastFormCard } from "./cash-forecast-form.tsx";
 import { type CashForecastText, cashForecastText } from "./cash-forecast-labels.ts";
 import { CashForecastTables, moneyIn } from "./cash-forecast-table.tsx";
-import { type CashForecastState, thisMonth, useCashForecast } from "./use-cash-forecast.ts";
+import { type CashForecastState, useCashForecast } from "./use-cash-forecast.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./cash-forecast.css";
 
 /**
@@ -37,8 +42,6 @@ export default function CashForecast({ preferences }: { preferences: Preferences
     />
   );
 }
-
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /** ✦'s target: always the committed, current forecast's own values (D1185). */
 function targetOf(company: string, result: CashForecastResultDto | undefined): InterpretTarget {
@@ -90,7 +93,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useCashForecast(company);
   const scale = useCompanyScale(company);
-  const [panel, setPanel] = useState(closed);
+  const [panel, setPanel] = useState(closedPanel);
   const { current } = state;
   const answered = targetKey(panel.answered);
   const stale =

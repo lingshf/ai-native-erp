@@ -1,6 +1,6 @@
 import type { BusinessCombinationInput } from "@erp/core/contracts/business-combination";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel, type PanelState } from "../ai-interpret/use-interpret.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -20,6 +20,7 @@ import {
   type BusinessCombinationState,
   useBusinessCombination,
 } from "./use-business-combination.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./business-combination.css";
 
 /**
@@ -51,9 +52,6 @@ export default function BusinessCombination({ preferences }: { preferences: Pref
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
@@ -89,7 +87,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: BusinessCo
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useBusinessCombination();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale =
     answered !== undefined && answered !== businessKey(company, state.form, state.codes);

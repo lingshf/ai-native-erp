@@ -16,6 +16,7 @@ import {
   type FixedAssetDepreciationState,
   useFixedAssetDepreciation,
 } from "./use-fixed-asset-depreciation.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./fixed-asset-depreciation.css";
 
 /**
@@ -47,8 +48,6 @@ export default function FixedAssetDepreciation({ preferences }: { preferences: P
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: FixedAssetDepreciationState, t: DepreciationText) {

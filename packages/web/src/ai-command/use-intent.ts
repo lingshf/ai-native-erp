@@ -6,11 +6,7 @@ import { aiIntentResultSchema, type AiIntentResultDto } from "@erp/core/contract
 import { companiesPageSchema } from "@erp/core/contracts/master-data";
 import { masterRequest } from "../master-data-client.ts";
 import { activeCompany } from "../companies/company-switcher.tsx";
-
-const thisMonth = () => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-};
+import { thisMonth } from "../ui/this-month.ts";
 
 /**
  * AI-02 (D851): the command bar state. The status is read once per opening; until it answers, or if

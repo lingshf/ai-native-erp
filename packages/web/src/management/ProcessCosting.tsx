@@ -7,6 +7,7 @@ import { ProcessCostingInputs } from "./process-costing-inputs.tsx";
 import { type ProcessCostingText, processCostingText } from "./process-costing-labels.ts";
 import { ProcessCostingResult } from "./process-costing-result.tsx";
 import { type ProcessCostingState, useProcessCosting } from "./use-process-costing.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./process-costing.css";
 
 /**
@@ -38,8 +39,6 @@ export function ProcessCosting({ preferences }: { preferences: Preferences }) {
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: ProcessCostingState, t: ProcessCostingText) {

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { App } from "../src/App.tsx";
+import { thisMonth } from "../src/ui/this-month.ts";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { type Language, label, preferenceStorageKey } from "../src/ui/index.ts";
 import {
@@ -101,12 +102,11 @@ it("ignores unapplied inputs, follows Apply and sends no filter once cleared", a
   fireEvent.click(screen.getByRole("button", { name: zh("tinv.filter.clear") }));
   await waitFor(() => expect(window.location.hash).toBe("#/trade-invoices?company=DEFAULT"));
   await interpret("zh");
-  const thisMonth = new Date().toISOString().slice(0, 7);
   expect(sent).toEqual([
     bodyOf("2026-02", appliedScope, "zh", false),
     bodyOf("2026-02", appliedScope, "zh", false),
     bodyOf("2026-02", { ...appliedScope, side: "AP" }, "zh", false),
-    bodyOf(thisMonth, {}, "zh", false),
+    bodyOf(thisMonth(), {}, "zh", false),
   ]);
 });
 

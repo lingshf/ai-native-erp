@@ -22,6 +22,13 @@ export type PanelState = {
   answered: InterpretTarget | null;
   error: "conflict" | "other" | null;
 };
+/** A page's panel state before its interpret panel opens: closed, nothing sent or answered. */
+export const closedPanel: Readonly<PanelState> = Object.freeze({
+  open: false,
+  pending: false,
+  answered: null,
+  error: null,
+});
 export type OnPanel = (state: PanelState) => void;
 
 /**

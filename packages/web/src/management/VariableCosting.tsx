@@ -10,6 +10,7 @@ import { VariableCostingInputsCard } from "./variable-costing-inputs.tsx";
 import { type VariableCostingText, variableCostingText } from "./variable-costing-labels.ts";
 import { VariableCostingResult } from "./variable-costing-result.tsx";
 import { useVariableCosting, type VariableCostingState } from "./use-variable-costing.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./variable-costing.css";
 
 /**
@@ -41,8 +42,6 @@ export default function VariableCosting({ preferences }: { preferences: Preferen
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 type ExplainProps = {
   company: string;

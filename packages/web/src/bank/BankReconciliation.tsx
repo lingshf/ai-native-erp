@@ -14,6 +14,7 @@ import {
 } from "./bank-reconciliation-labels.ts";
 import { BankReconciliationStatement } from "./bank-reconciliation-statement.tsx";
 import { type BankReconciliationState, useBankReconciliation } from "./use-bank-reconciliation.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./bank-reconciliation.css";
 
 /**
@@ -45,7 +46,6 @@ export function BankReconciliation({ preferences }: { preferences: Preferences }
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const copied = (items: readonly BankReconciliationItem[]) => items.map((item) => ({ ...item }));
 /** The request takes mutable arrays; the page's state is read-only. */
 const sentInputs = (inputs: BankReconciliationInputs) => ({

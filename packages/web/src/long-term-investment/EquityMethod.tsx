@@ -9,6 +9,7 @@ import { EquityMethodInputsCard } from "./equity-method-inputs.tsx";
 import { type EquityMethodText, equityMethodText } from "./equity-method-labels.ts";
 import { EquityMethodResult, InitialMeasurement } from "./equity-method-result.tsx";
 import { type EquityMethodState, useEquityMethod } from "./use-equity-method.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./equity-method.css";
 
 /**
@@ -41,8 +42,6 @@ export default function EquityMethod({ preferences }: { preferences: Preferences
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: EquityMethodState, t: EquityMethodText) {

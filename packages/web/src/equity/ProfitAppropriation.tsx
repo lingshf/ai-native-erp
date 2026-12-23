@@ -15,6 +15,7 @@ import {
   type ProfitAppropriationState,
   useProfitAppropriation,
 } from "./use-profit-appropriation.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./profit-appropriation.css";
 
 /**
@@ -46,8 +47,6 @@ export default function ProfitAppropriation({ preferences }: { preferences: Pref
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: ProfitAppropriationState, t: ProfitAppropriationText) {

@@ -1,6 +1,6 @@
 import type { HeldForSaleInput } from "@erp/core/contracts/held-for-sale";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel, type PanelState } from "../ai-interpret/use-interpret.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -13,6 +13,7 @@ import { HeldForSaleInputsCard } from "./held-for-sale-inputs.tsx";
 import { type HeldForSaleText, heldForSalePageText } from "./held-for-sale-labels.ts";
 import { HeldForSaleResult, HeldForSaleRules } from "./held-for-sale-result.tsx";
 import { type HeldForSaleState, useHeldForSale } from "./use-held-for-sale.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./held-for-sale.css";
 
 /**
@@ -44,9 +45,6 @@ export default function HeldForSale({ preferences }: { preferences: Preferences 
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
-
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and broken whole-set rules
  * block ✦, and the button closes an open panel (D1273 ②); a pending answer comes first, so a
@@ -77,7 +75,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: HeldForSal
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useHeldForSale();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.form);
   const blocked = blockedReason(state, panel, t);

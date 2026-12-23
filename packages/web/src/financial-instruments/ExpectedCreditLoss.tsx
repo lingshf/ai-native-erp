@@ -15,6 +15,7 @@ import {
   ExpectedCreditLossResult,
 } from "./expected-credit-loss-result.tsx";
 import { type ExpectedCreditLossState, useExpectedCreditLoss } from "./use-expected-credit-loss.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./expected-credit-loss.css";
 
 /**
@@ -47,8 +48,6 @@ export default function ExpectedCreditLoss({ preferences }: { preferences: Prefe
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: ExpectedCreditLossState, t: ExpectedCreditLossText) {

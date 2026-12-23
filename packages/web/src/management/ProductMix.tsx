@@ -9,6 +9,7 @@ import { ProductMixInputs } from "./product-mix-inputs.tsx";
 import { type ProductMixText, productMixText } from "./product-mix-labels.ts";
 import { ProductMixResult } from "./product-mix-result.tsx";
 import { type ProductMixState, useProductMix } from "./use-product-mix.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./product-mix.css";
 
 /**
@@ -40,8 +41,6 @@ export default function ProductMix({ preferences }: { preferences: Preferences }
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: ProductMixState, t: ProductMixText) {

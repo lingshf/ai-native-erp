@@ -7,6 +7,7 @@ import { FlexibleBudgetInputsCard } from "./flexible-budget-inputs.tsx";
 import { flexibleBudgetText } from "./flexible-budget-labels.ts";
 import { FlexibleBudgetTables } from "./flexible-budget-result.tsx";
 import { useFlexibleBudget } from "./use-flexible-budget.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./flexible-budget.css";
 
 /**
@@ -37,8 +38,6 @@ export function FlexibleBudget({ preferences }: { preferences: Preferences }) {
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 function FlexibleBudgetWorkspace({
   company,

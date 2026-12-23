@@ -5,6 +5,7 @@ import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { type Language, preferenceStorageKey } from "../src/ui/index.ts";
 import { companiesOf, json, stubFetch } from "./support/ai-origin.ts";
 import { company } from "./trade-orders-fixtures.ts";
+import { thisMonth } from "../src/ui/this-month.ts";
 
 // AI-15 AC8 (D995): the inventory item detail carries ✦ in its header; it sends the product and
 // the as-of day it shows, returns focus on Esc, and its disclosure lists the whitelist.
@@ -54,8 +55,6 @@ function openDetail(language: Language, theme: "red" | "green", query: string) {
   render(<App />);
   return sent;
 }
-
-const thisMonth = () => new Date().toISOString().slice(0, 7);
 
 describe.each([
   ["zh", "red", "", null],

@@ -8,6 +8,7 @@ import { ActivityCostingResults } from "./activity-costing-result.tsx";
 import { ActivitiesTable, ProductsTable } from "./activity-costing-tables.tsx";
 import { CompanyPage } from "./company-page.tsx";
 import { type ActivityCostingState, useActivityCosting } from "./use-activity-costing.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./activity-costing.css";
 
 /**
@@ -74,7 +75,6 @@ function InputsCard({ state, t }: { state: ActivityCostingState; t: ActivityCost
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const sentInputs = ({ products, activities }: ActivityCostingInputs) => ({
   products: products.map((product) => ({ ...product })),
   activities: activities.map((activity) => ({ ...activity, usage: [...activity.usage] })),

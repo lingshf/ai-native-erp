@@ -13,6 +13,7 @@ import {
 } from "./inventory-write-down-labels.ts";
 import { InventoryWriteDownResult } from "./inventory-write-down-result.tsx";
 import { type InventoryWriteDownState, useInventoryWriteDown } from "./use-inventory-write-down.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./inventory-write-down.css";
 
 /**
@@ -46,7 +47,6 @@ export default function InventoryWriteDown({ preferences }: { preferences: Prefe
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 /** The request takes mutable arrays; the page's state is read-only. */
 const sentInputs = (inputs: InventoryWriteDownInputs) => ({
   items: inputs.items.map((item) => ({ ...item })),

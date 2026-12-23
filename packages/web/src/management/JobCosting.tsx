@@ -10,6 +10,7 @@ import { JobCostingInputsCard } from "./job-costing-inputs.tsx";
 import { type JobCostingText, jobCostingText } from "./job-costing-labels.ts";
 import { JobCostingResult } from "./job-costing-result.tsx";
 import { type JobCostingState, useJobCosting } from "./use-job-costing.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./job-costing.css";
 
 /**
@@ -42,8 +43,6 @@ export default function JobCosting({ preferences }: { preferences: Preferences }
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: JobCostingState, t: JobCostingText) {

@@ -1,6 +1,6 @@
 import type { LeaseOrBuyInput } from "@erp/core/contracts/lease-or-buy";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel, type PanelState } from "../ai-interpret/use-interpret.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -14,6 +14,7 @@ import { LeaseOrBuyInputsCard } from "./lease-or-buy-inputs.tsx";
 import { type LeaseOrBuyText, leaseOrBuyPageText } from "./lease-or-buy-labels.ts";
 import { LeaseOrBuyResult, LeaseOrBuyRules } from "./lease-or-buy-result.tsx";
 import { type LeaseOrBuyState, useLeaseOrBuy } from "./use-lease-or-buy.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./lease-or-buy.css";
 
 /**
@@ -40,9 +41,6 @@ export default function LeaseOrBuy({ preferences }: { preferences: Preferences }
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
@@ -76,7 +74,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: LeaseOrBuy
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useLeaseOrBuy();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale =
     answered !== undefined && answered !== businessKey(company, state.form, state.codes);

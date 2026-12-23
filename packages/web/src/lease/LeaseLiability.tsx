@@ -9,6 +9,7 @@ import { LeaseLiabilityInputsCard } from "./lease-liability-inputs.tsx";
 import { type LeaseLiabilityText, leaseLiabilityText } from "./lease-liability-labels.ts";
 import { LeaseLiabilityResult } from "./lease-liability-result.tsx";
 import { type LeaseLiabilityState, useLeaseLiability } from "./use-lease-liability.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./lease-liability.css";
 
 /**
@@ -41,8 +42,6 @@ export default function LeaseLiability({ preferences }: { preferences: Preferenc
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: LeaseLiabilityState, t: LeaseLiabilityText) {

@@ -10,6 +10,7 @@ import { MovementTable, OpeningInput } from "./inventory-costing-inputs.tsx";
 import { type InventoryCostingText, inventoryCostingText } from "./inventory-costing-labels.ts";
 import { InventoryCostingResult } from "./inventory-costing-result.tsx";
 import { type InventoryCostingState, useInventoryCosting } from "./use-inventory-costing.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./inventory-costing.css";
 
 /**
@@ -42,7 +43,6 @@ export default function InventoryCosting({ preferences }: { preferences: Prefere
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 /** The request takes mutable arrays; the page's state is read-only. */
 const sentInputs = (inputs: InventoryCostingInputs) => ({
   ...inputs,
