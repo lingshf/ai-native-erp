@@ -136,6 +136,7 @@ import { projectSensitivityScope } from "./project-sensitivity.ts";
 import { saleLeasebackScope } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisScope } from "./managerial-statement-analysis.ts";
 import { variableConsiderationScope } from "./variable-consideration.ts";
+import { workingCapitalFinancingScope } from "./working-capital-financing.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -363,4 +364,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   saleLeaseback: saleLeasebackScope,
   managerialStatementAnalysis: managerialStatementAnalysisScope,
   variableConsideration: variableConsiderationScope,
+  workingCapitalFinancing: workingCapitalFinancingScope,
 };

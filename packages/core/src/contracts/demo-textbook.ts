@@ -115,6 +115,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/optimal-cash-balance",
     // FAMA-81 (D1319): MA-37's page, in MA-26's group; after MA-26's page.
     "/management/short-term-financing",
+    // FAMA-91 (D1341): MA-42 joins MA-37's group; after MA-37's page.
+    "/management/working-capital-financing",
     // FAMA-65 (D1258): MA-27's page alone; appended after MA-26.
     "/management/financial-leverage",
     // FAMA-68 (D1265): MA-28's page alone; appended after MA-27.

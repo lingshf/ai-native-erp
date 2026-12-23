@@ -166,6 +166,7 @@ export * from "./project-sensitivity.ts";
 export * from "./sale-leaseback.ts";
 export * from "./managerial-statement-analysis.ts";
 export * from "./variable-consideration.ts";
+export * from "./working-capital-financing.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

@@ -68,6 +68,7 @@ import { projectSensitivityInstructions } from "./project-sensitivity.ts";
 import { saleLeasebackInstructions } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisInstructions } from "./managerial-statement-analysis.ts";
 import { variableConsiderationInstructions } from "./variable-consideration.ts";
+import { workingCapitalFinancingInstructions } from "./working-capital-financing.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -149,5 +150,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     saleLeaseback: joined(saleLeasebackInstructions),
     managerialStatementAnalysis: joined(managerialStatementAnalysisInstructions),
     variableConsideration: joined(variableConsiderationInstructions),
+    workingCapitalFinancing: joined(workingCapitalFinancingInstructions),
   };
 }

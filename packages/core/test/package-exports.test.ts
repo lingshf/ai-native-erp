@@ -236,6 +236,8 @@ const domainContracts = [
   "variable-consideration",
   "variable-consideration-claims",
   "variable-consideration-schema",
+  "working-capital-financing",
+  "working-capital-financing-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",
