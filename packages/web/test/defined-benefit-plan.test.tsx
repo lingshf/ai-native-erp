@@ -19,6 +19,7 @@ import {
   explain,
   fill,
   input,
+  netLiability,
   obligation,
   open,
   press,
@@ -230,5 +231,44 @@ describe("FAMA-84 defined-benefit-plan layout, sources and English", () => {
     const keys = (text: Text) => Object.keys(text).sort();
     expect(keys(en)).toEqual(keys(zh));
     expect(keys(zh).every((key) => key.startsWith("dbp."))).toBe(true);
+  });
+
+  // Backlog 37: the first two tables name their movements as FAMA-84's sample table does; the net
+  // liability's rows are not additions to a balance, so they keep the bare names.
+  it.each([
+    {
+      t: zh,
+      added: ["加：当期服务成本", "加：利息费用", "加：利息收入", "加：缴存额"],
+      less: "减：支付的福利",
+      bare: ["当期服务成本", "缴存额"],
+    },
+    {
+      t: en,
+      added: [
+        "Add: Current service cost",
+        "Add: Interest cost",
+        "Add: Interest income",
+        "Add: Contributions",
+      ],
+      less: "Less: Benefits paid",
+      bare: ["Current service cost", "Contributions"],
+    },
+  ])("names the rows '$less' with their sample amounts", async ({ t, added, less, bare }) => {
+    const [serviceCost, interestCost, interestIncome, contributions] = added;
+    await open("?sample=FA-41", [], t as Text);
+    expect(obligation(t).slice(1, 4)).toEqual([
+      [serviceCost, "120.00"],
+      [interestCost, "50.00"],
+      [less, "60.00"],
+    ]);
+    expect(assets(t).slice(1, 4)).toEqual([
+      [interestIncome, "40.00"],
+      [contributions, "100.00"],
+      [less, "60.00"],
+    ]);
+    expect([netLiability(t)[1], netLiability(t)[5]]).toEqual([
+      [bare[0], "120.00"],
+      [bare[1], "100.00"],
+    ]);
   });
 });

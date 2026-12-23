@@ -40,7 +40,7 @@ function tables({ result, input }: Shown) {
   const typed = (field: keyof DefinedBenefitPlanInput) => definedBenefitPlanFieldText(input[field]);
   const obligation: readonly Row[] = [
     ["dbp.row.openingObligation", typed("openingObligation")],
-    ["dbp.row.currentServiceCost", typed("currentServiceCost")],
+    ["dbp.row.addCurrentServiceCost", typed("currentServiceCost")],
     ["dbp.row.interestCost", result.interestCost],
     ["dbp.row.benefitsPaid", typed("benefitsPaid")],
     ["dbp.row.expectedClosing", result.expectedObligation],
@@ -50,7 +50,7 @@ function tables({ result, input }: Shown) {
   const assets: readonly Row[] = [
     ["dbp.row.openingAssets", typed("openingAssets")],
     ["dbp.row.interestIncome", result.interestIncome],
-    ["dbp.row.contributions", typed("contributions")],
+    ["dbp.row.addContributions", typed("contributions")],
     ["dbp.row.benefitsPaid", typed("benefitsPaid")],
     ["dbp.row.expectedClosing", result.expectedAssets],
     ["dbp.row.closingAssets", typed("closingAssets")],
