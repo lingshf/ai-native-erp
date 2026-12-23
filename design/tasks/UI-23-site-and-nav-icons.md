@@ -167,8 +167,9 @@
 | 118 | 菜单项 | `/equity-method-transition` | 成本法转权益法 | Cost to equity method | 切开的圆与向外箭头 = 处置部分股权、剩余改按权益法（FAMA-86 追加） | 20 |
 | 119 | 菜单项 | `/management/project-sensitivity` | 投资项目敏感分析 | Project sensitivity analysis | 龙卷风图 = 各变量按敏感程度排序的投资项目敏感分析（FAMA-87 追加） | 20 |
 | 120 | 菜单项 | `/management/managerial-statement-analysis` | 管理用财务报表分析 | Managerial statement analysis | 杜邦树 = 把权益净利率拆成三个因素的管理用财务报表分析（FAMA-89 追加） | 20 |
+| 121 | 菜单项 | `/sale-leaseback` | 售后租回 | Sale and leaseback | 房屋与回转箭头 = 卖出资产后再租回使用（FAMA-88 追加） | 20 |
 
-计数：列表标题 2、菜单项 103、分组 7、小标题 8，共 120 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加；第 109 行为 FAMA-77 追加；第 110 行为 FAMA-78 追加；第 111 行为 FAMA-80 追加；第 112 行为 FAMA-79 追加；第 113 行为 FAMA-81 追加；第 114 行为 FAMA-82 追加；第 115 行为 FAMA-83 追加；第 116 行为 FAMA-85 追加；第 117 行为 FAMA-84 追加；第 118 行为 FAMA-86 追加；第 119 行为 FAMA-87 追加；第 120 行为 FAMA-89 追加）。
+计数：列表标题 2、菜单项 104、分组 7、小标题 8，共 121 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加；第 109 行为 FAMA-77 追加；第 110 行为 FAMA-78 追加；第 111 行为 FAMA-80 追加；第 112 行为 FAMA-79 追加；第 113 行为 FAMA-81 追加；第 114 行为 FAMA-82 追加；第 115 行为 FAMA-83 追加；第 116 行为 FAMA-85 追加；第 117 行为 FAMA-84 追加；第 118 行为 FAMA-86 追加；第 119 行为 FAMA-87 追加；第 120 行为 FAMA-89 追加；第 121 行为 FAMA-88 追加）。
 
 ### 显示规则
 

@@ -115,6 +115,7 @@ import type {
   ConvertibleBondContext,
   EquityMethodTransitionContext,
   ProjectSensitivityContext,
+  SaleLeasebackContext,
   ManagerialStatementAnalysisContext,
 } from "./contexts.ts";
 
@@ -261,6 +262,7 @@ export type AiInterpretContext =
   | ConvertibleBondContext
   | EquityMethodTransitionContext
   | ProjectSensitivityContext
+  | SaleLeasebackContext
   | ManagerialStatementAnalysisContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

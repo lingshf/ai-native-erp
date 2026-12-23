@@ -153,7 +153,9 @@ export type TextbookRoute =
   // FAMA-84 (D1326): FA-41 joins the employee compensation group.
   | "/defined-benefit-plan"
   // FAMA-86 (D1331): FA-42 joins the long-term equity investment group with FA-12.
-  | "/equity-method-transition";
+  | "/equity-method-transition"
+  // FAMA-88 (D1336): FA-43 joins the lease group with FA-14 and FA-38.
+  | "/sale-leaseback";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -259,6 +261,7 @@ const order = [
   "MA-39",
   "FA-42",
   "MA-40",
+  "FA-43",
   "MA-41",
   "FA-37",
 ];

@@ -115,4 +115,5 @@ export type { DefinedBenefitPlanContext } from "./defined-benefit-plan.ts";
 export type { ConvertibleBondContext } from "./convertible-bond.ts";
 export type { EquityMethodTransitionContext } from "./equity-method-transition.ts";
 export type { ProjectSensitivityContext } from "./project-sensitivity.ts";
+export type { SaleLeasebackContext } from "./sale-leaseback.ts";
 export type { ManagerialStatementAnalysisContext } from "./managerial-statement-analysis.ts";

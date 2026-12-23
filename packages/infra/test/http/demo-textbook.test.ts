@@ -72,7 +72,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 MA-33 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-38 MA-34 MA-35 FA-39 MA-36 MA-37 FA-40 MA-38 FA-41 MA-39 FA-42 MA-40 MA-41 FA-37";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 MA-33 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-38 MA-34 MA-35 FA-39 MA-36 MA-37 FA-40 MA-38 FA-41 MA-39 FA-42 MA-40 FA-43 MA-41 FA-37";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -181,6 +181,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-39", "/management/convertible-bond"],
       ["FA-42", "/equity-method-transition"],
       ["MA-40", "/management/project-sensitivity"],
+      ["FA-43", "/sale-leaseback"],
       ["MA-41", "/management/managerial-statement-analysis"],
     ];
     // FA-37 (D1304), a ledger sample, follows the calculators.
@@ -225,7 +226,7 @@ describe("/api/v1/demo/textbook", () => {
       ["FA", "所有者权益", ["FA-10"]],
       ["FA", "所得税", ["FA-11"]],
       ["FA", "长期股权投资", ["FA-12", "FA-42"]],
-      ["FA", "租赁", ["FA-14", "FA-38"]],
+      ["FA", "租赁", ["FA-14", "FA-38", "FA-43"]],
       ["FA", "固定资产", ["FA-20"]],
       ["FA", "收入", ["FA-21"]],
       ["FA", "无形资产", ["FA-22"]],
@@ -276,7 +277,7 @@ describe("/api/v1/demo/textbook", () => {
         groups.length,
       ]),
     ).toEqual([
-      ["FA", 42, 29],
+      ["FA", 43, 29],
       ["MA", 41, 21],
     ]);
   }, 30_000);
@@ -508,6 +509,7 @@ describe("/api/v1/demo/textbook", () => {
     ["MA-39", "/management/convertible-bond", "/management/convertible", "FAMA-85"],
     ["FA-42", "/equity-method-transition", "/equity", "FAMA-86"],
     ["MA-40", "/management/project-sensitivity", "/management/project", "FAMA-87"],
+    ["FA-43", "/sale-leaseback", "/sale", "FAMA-88"],
     ["MA-41", "/management/managerial-statement-analysis", "/management/managerial", "FAMA-89"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };

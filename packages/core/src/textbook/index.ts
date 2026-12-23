@@ -787,4 +787,22 @@ export {
 } from "./fa42-equity-method-transition.ts";
 export { fa42Contrasts } from "./fa42-equity-method-transition-contrasts.ts";
 export { fa42Figures } from "./figures-fa42.ts";
+export type * from "./sale-leaseback-types.ts";
+export {
+  type Fa43Change,
+  type Fa43Claims,
+  type Fa43Entry,
+  type Fa43Gain,
+  type Fa43LeaseValue,
+  fa43Contrast,
+  fa43Expectation,
+  fa43FieldErrors,
+  fa43Inputs,
+  fa43NotSale,
+  fa43RuleBreaks,
+  fa43SaleLeaseback,
+  withFa43,
+} from "./fa43-sale-leaseback.ts";
+export { fa43Contrasts } from "./fa43-sale-leaseback-contrasts.ts";
+export { fa43Figures } from "./figures-fa43.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

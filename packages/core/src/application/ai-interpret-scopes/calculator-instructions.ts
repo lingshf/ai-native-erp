@@ -65,6 +65,7 @@ import { definedBenefitPlanInstructions } from "./defined-benefit-plan.ts";
 import { convertibleBondInstructions } from "./convertible-bond.ts";
 import { equityMethodTransitionInstructions } from "./equity-method-transition.ts";
 import { projectSensitivityInstructions } from "./project-sensitivity.ts";
+import { saleLeasebackInstructions } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisInstructions } from "./managerial-statement-analysis.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
@@ -144,6 +145,7 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     convertibleBond: joined(convertibleBondInstructions),
     equityMethodTransition: joined(equityMethodTransitionInstructions),
     projectSensitivity: joined(projectSensitivityInstructions),
+    saleLeaseback: joined(saleLeasebackInstructions),
     managerialStatementAnalysis: joined(managerialStatementAnalysisInstructions),
   };
 }

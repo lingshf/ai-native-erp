@@ -502,6 +502,7 @@ describe("UI-14 sidebar navigation groups", () => {
           "shell.nav.liabilities",
           [
             "shell.leaseLiability",
+            "shell.saleLeaseback",
             "shell.provisions",
             "shell.profitAppropriation",
             "shell.earningsPerShare",

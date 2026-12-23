@@ -96,6 +96,7 @@ export const navIcons: Readonly<Record<string, string>> = {
     "M5.5 4H18.5A2 2 0 0 1 20.5 6V18A2 2 0 0 1 18.5 20H5.5A2 2 0 0 1 3.5 18V6A2 2 0 0 1 5.5 4ZM12 4L12 20M6 9L9.5 9M14.5 9L18 9M14.5 13L18 13", // 左右两栏
   "/lease-liability":
     "M3.5 15a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0ZM11.2 11.8L19.5 3.5M16 7L18.5 9.5M18 5L20 7", // 钥匙
+  "/sale-leaseback": "M3 11L8 7L13 11V20H3ZM13 9h4a3.5 3.5 0 0 1 0 7h-4M15 14l-2 2l2 2", // 房屋与回转箭头
   "/provisions": "M3 12a9 9 0 0 1 18 0zM12 12v6.5a2 2 0 0 1-4 0", // 雨伞
   "/profit-appropriation": "M21 12a9 9 0 1 1-9-9v9zM15 3.5A9 9 0 0 1 20.5 9H15z", // 切开的饼
   "/earnings-per-share":
