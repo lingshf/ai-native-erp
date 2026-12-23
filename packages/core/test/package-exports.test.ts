@@ -228,6 +228,8 @@ const domainContracts = [
   "project-sensitivity",
   "project-sensitivity-claims",
   "project-sensitivity-schema",
+  "managerial-statement-analysis",
+  "managerial-statement-analysis-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

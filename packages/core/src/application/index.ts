@@ -163,6 +163,7 @@ export * from "./defined-benefit-plan.ts";
 export * from "./convertible-bond.ts";
 export * from "./equity-method-transition.ts";
 export * from "./project-sensitivity.ts";
+export * from "./managerial-statement-analysis.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

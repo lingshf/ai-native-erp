@@ -225,6 +225,8 @@
     "./contracts/project-sensitivity": "./src/contracts/project-sensitivity.ts",
     "./contracts/project-sensitivity-claims": "./src/contracts/project-sensitivity-claims.ts",
     "./contracts/project-sensitivity-schema": "./src/contracts/project-sensitivity-schema.ts",
+    "./contracts/managerial-statement-analysis": "./src/contracts/managerial-statement-analysis.ts",
+    "./contracts/managerial-statement-analysis-schema": "./src/contracts/managerial-statement-analysis-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
