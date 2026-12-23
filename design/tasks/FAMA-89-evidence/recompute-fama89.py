@@ -266,6 +266,10 @@ for nm, o, want in (("x1（上年净负债 = 净经营资产）", x1, "equity_no
 show("x3′", x3b)
 check(x3b["shown"]["L1"] == "100.00" and x3b["y1"]["L"] < 100, "x3′ 杠杆显示 100.00 而精确低于 100")
 check(x2b["shown"]["i1"] == "100.00", "x2′ 利息率 100.00%")
+show("x2′", x2b)
+check((x2b["spread"], x2b["driver"]) == ("negative", "interestRate"), "x2′ 论断 negative / interestRate")
+check([pct_u(x2b["e"][k]) for k in DRIVERS] == [-150, -4700, -2580] and pct_u(x2b["d"]) == -7430
+      and pct_u(x2b["y1"]["roe"]) == -5480, "x2′ 影响 -1.50 / -47.00 / -25.80，合计 -74.30，ROE -54.80")
 
 print("== 字段错误（同 MA-40 三种代码）==")
 NCASES = [("n1", "priorRevenue", "", "required"), ("n2", "priorRevenue", "   ", "required"),
