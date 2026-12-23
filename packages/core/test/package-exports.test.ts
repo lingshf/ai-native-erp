@@ -216,6 +216,9 @@ const domainContracts = [
   "portfolio-risk",
   "portfolio-risk-claims",
   "portfolio-risk-schema",
+  "convertible-bond",
+  "convertible-bond-claims",
+  "convertible-bond-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

@@ -90,6 +90,7 @@ import { demoSustainableGrowth } from "./demo-ai-sustainable-growth.ts";
 import { demoShortTermFinancing } from "./demo-ai-short-term-financing.ts";
 import { demoFairValueMeasurement } from "./demo-ai-fair-value-measurement.ts";
 import { demoPortfolioRisk } from "./demo-ai-portfolio-risk.ts";
+import { demoConvertibleBond } from "./demo-ai-convertible-bond.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -228,6 +229,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "shortTermFinancing") return demoShortTermFinancing(context);
   if (context.scope === "fairValueMeasurement") return demoFairValueMeasurement(context);
   if (context.scope === "portfolioRisk") return demoPortfolioRisk(context);
+  if (context.scope === "convertibleBond") return demoConvertibleBond(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

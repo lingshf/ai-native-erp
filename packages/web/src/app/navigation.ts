@@ -152,6 +152,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/optimal-cash-balance" },
           { to: "/management/short-term-financing" },
           { to: "/management/financial-leverage" },
+          { to: "/management/convertible-bond" },
           { to: "/management/dividend-policy" },
           { to: "/management/funding-need-forecast" },
           { to: "/management/sustainable-growth" },

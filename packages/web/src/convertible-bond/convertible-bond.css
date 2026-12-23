@@ -1,0 +1,88 @@
+/* FAMA-85 (D1327): the convertible-bond page. Shared looks live in components.css; this lays out
+ * the twelve inputs and the two result tables, and keeps every figure on one line: each table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.cvb,
+.cvb-inputs,
+.cvb-results,
+.cvb-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.cvb h3,
+.cvb h4,
+.cvb-note,
+.cvb-note p,
+.cvb-claim {
+  margin: 0;
+}
+.cvb-note {
+  color: var(--color-text-muted);
+}
+.cvb-assumptions,
+.cvb-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.cvb-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.cvb-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.cvb-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A conversion value up to 10,234,881,049,497.60 (21 characters) stays on one line (rule 28); a
+   row's label wraps instead, between words only and never narrower than 8rem: main's inherited
+   overflow-wrap: anywhere would otherwise split it into letters at 390 px (D1253 ①), and the
+   table scrolls in its wrapper. */
+.cvb-table th,
+.cvb-table td {
+  white-space: nowrap;
+}
+.cvb-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.cvb .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.cvb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cvb-claim,
+.cvb-stale {
+  font-weight: 600;
+}
+.cvb-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.cvb-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.cvb-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
