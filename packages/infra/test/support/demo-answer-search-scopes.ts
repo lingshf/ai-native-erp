@@ -176,6 +176,9 @@ import {
   type ManagerialStatementAnalysisInput,
   calculateManagerialStatementAnalysis,
   managerialStatementAnalysisContextResult,
+  type VariableConsiderationInput,
+  calculateVariableConsideration,
+  variableConsiderationContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -424,6 +427,12 @@ const saleLeasebackClaims = (input: SaleLeasebackInput) => {
 /** MA-41's two enum claims, decided inside the calculation (FAMA-89, D1337). */
 const managerialStatementAnalysisClaims = (input: ManagerialStatementAnalysisInput) => {
   const calculated = calculateManagerialStatementAnalysis(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-44's two enum claims, decided inside the calculation (FAMA-90, D1340). */
+const variableConsiderationClaims = (input: VariableConsiderationInput) => {
+  const calculated = calculateVariableConsideration(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -747,6 +756,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: managerialStatementAnalysisClaims,
   },
+  {
+    ...reshaped(
+      "variableConsideration",
+      "input",
+      calculateVariableConsideration,
+      variableConsiderationContextResult,
+    ),
+    claim: variableConsiderationClaims,
+  },
 ];
 
 /**
@@ -808,6 +826,8 @@ export const splitSearchScopes = {
     "leaseOrBuy",
     "optionValuation",
     "fairValueMeasurement",
+    // FAMA-90 (D1342, revising D1339): slow-3 took the least valid CI time, so FA-44 joins here.
+    "variableConsideration",
   ],
   /** `demo-ai-answer-search-slow-4.test.ts`. */
   slow4: [

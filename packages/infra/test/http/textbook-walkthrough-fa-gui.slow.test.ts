@@ -28,6 +28,7 @@
 // FAMA-84 (D1326): FA-41 follows FA-40 in the seventh case, before FA-2.
 // FAMA-86 (D1331): FA-42 follows FA-41 in the seventh case, before FA-2.
 // FAMA-88 (D1336): FA-43 opens an eighth case before FA-2 (D1134), keeping the seventh well inside 60 s.
+// FAMA-90 (D1340): FA-44 opens a ninth case before FA-2 (D1134), as FA-43 did the eighth.
 import type { Page } from "playwright";
 import { test } from "vitest";
 import { runCase, type T } from "../support/business-events-gui.ts";
@@ -170,9 +171,15 @@ walkthroughCase(
   },
 );
 
-walkthroughCase("walkthrough-fa-8", "FA-43, FA-2", async (page, t, writes) => {
+walkthroughCase("walkthrough-fa-8", "FA-43", async (page, _t, writes) => {
   const { address, hosts } = suite;
   await samples.walkFa43(page, writes, { address, host: hosts["FA-2"] });
+  await expectTheme(page, "red");
+});
+
+walkthroughCase("walkthrough-fa-9", "FA-44, FA-2", async (page, t, writes) => {
+  const { address, hosts } = suite;
+  await samples.walkFa44(page, writes, { address, host: hosts["FA-2"] });
   await expectTheme(page, "red");
   await fillFa2(page, t, writes, hosts["FA-2"]);
 });

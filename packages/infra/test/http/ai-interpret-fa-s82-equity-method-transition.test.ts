@@ -112,7 +112,7 @@ function expectPrivate(
 
 it("equityMethodTransition is the 105th interpret scope, right after convertibleBond", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(108);
+  expect(kinds).toHaveLength(109);
   expect(kinds[104]).toBe("equityMethodTransition");
   expect(kinds[103]).toBe("convertibleBond");
 });

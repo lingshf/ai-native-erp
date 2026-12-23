@@ -117,3 +117,4 @@ export type { EquityMethodTransitionContext } from "./equity-method-transition.t
 export type { ProjectSensitivityContext } from "./project-sensitivity.ts";
 export type { SaleLeasebackContext } from "./sale-leaseback.ts";
 export type { ManagerialStatementAnalysisContext } from "./managerial-statement-analysis.ts";
+export type { VariableConsiderationContext } from "./variable-consideration.ts";

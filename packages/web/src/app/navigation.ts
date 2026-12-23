@@ -120,6 +120,7 @@ export const navigation: readonly NavGroup[] = [
         heading: "shell.nav.revenueTax",
         links: [
           { to: "/revenue-recognition" },
+          { to: "/variable-consideration" },
           { to: "/deferred-tax" },
           { to: "/bad-debt-allowance", label: "shell.badDebt" },
         ],

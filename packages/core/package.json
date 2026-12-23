@@ -230,6 +230,9 @@
     "./contracts/sale-leaseback-schema": "./src/contracts/sale-leaseback-schema.ts",
     "./contracts/managerial-statement-analysis": "./src/contracts/managerial-statement-analysis.ts",
     "./contracts/managerial-statement-analysis-schema": "./src/contracts/managerial-statement-analysis-schema.ts",
+    "./contracts/variable-consideration": "./src/contracts/variable-consideration.ts",
+    "./contracts/variable-consideration-claims": "./src/contracts/variable-consideration-claims.ts",
+    "./contracts/variable-consideration-schema": "./src/contracts/variable-consideration-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

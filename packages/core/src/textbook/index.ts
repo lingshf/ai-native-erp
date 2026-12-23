@@ -805,4 +805,22 @@ export {
 } from "./fa43-sale-leaseback.ts";
 export { fa43Contrasts } from "./fa43-sale-leaseback-contrasts.ts";
 export { fa43Figures } from "./figures-fa43.ts";
+export type * from "./variable-consideration-types.ts";
+export {
+  type Fa44Change,
+  type Fa44Claims,
+  type Fa44Estimates,
+  type Fa44Price,
+  type Fa44Weighted,
+  fa44Contrast,
+  fa44Expectation,
+  fa44FieldErrors,
+  fa44Inputs,
+  fa44MethodErrors,
+  fa44RuleBreaks,
+  fa44VariableConsideration,
+  withFa44,
+} from "./fa44-variable-consideration.ts";
+export { fa44Contrasts } from "./fa44-variable-consideration-contrasts.ts";
+export { fa44Figures } from "./figures-fa44.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

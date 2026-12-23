@@ -116,6 +116,7 @@ export const navIcons: Readonly<Record<string, string>> = {
   "shell.nav.revenueTax":
     "M7 4H17A2 2 0 0 1 19 6V6A2 2 0 0 1 17 8H7A2 2 0 0 1 5 6V6A2 2 0 0 1 7 4ZM7 10H17A2 2 0 0 1 19 12V12A2 2 0 0 1 17 14H7A2 2 0 0 1 5 12V12A2 2 0 0 1 7 10ZM7 16H17A2 2 0 0 1 19 18V18A2 2 0 0 1 17 20H7A2 2 0 0 1 5 18V18A2 2 0 0 1 7 16Z", // 一摞硬币
   "/revenue-recognition": "M3 20h3.6v-3.4h3.6v-3.4h3.6V9.8h3.6V6.4H21", // 五级台阶
+  "/variable-consideration": "M4 20h16M7 20v-5M12 20v-9M17 20v-14M3 9h18", // 三柱与封顶线
   "/deferred-tax":
     "M5.5 5H18.5A2 2 0 0 1 20.5 7V18.5A2 2 0 0 1 18.5 20.5H5.5A2 2 0 0 1 3.5 18.5V7A2 2 0 0 1 5.5 5ZM8 3L8 7M16 3L16 7M8.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM13.3 16a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM15 10.5L9 16.5", // 日历里的百分号
   "/bad-debt-allowance":

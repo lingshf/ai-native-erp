@@ -198,6 +198,9 @@ export const ProjectSensitivity = lazy(
 export const ManagerialStatementAnalysis = lazy(
   () => import("../managerial-statement-analysis/ManagerialStatementAnalysis.tsx"),
 );
+export const VariableConsideration = lazy(
+  () => import("../variable-consideration/VariableConsideration.tsx"),
+);
 export const FairValueMeasurement = lazy(
   () => import("../fair-value-measurement/FairValueMeasurement.tsx"),
 );

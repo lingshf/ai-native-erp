@@ -233,6 +233,9 @@ const domainContracts = [
   "sale-leaseback-schema",
   "managerial-statement-analysis",
   "managerial-statement-analysis-schema",
+  "variable-consideration",
+  "variable-consideration-claims",
+  "variable-consideration-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

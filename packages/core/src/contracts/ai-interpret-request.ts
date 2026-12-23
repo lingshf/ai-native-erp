@@ -84,6 +84,7 @@ import { equityMethodTransitionInputSchema } from "./equity-method-transition-sc
 import { projectSensitivityInputSchema } from "./project-sensitivity-schema.ts";
 import { saleLeasebackInputSchema } from "./sale-leaseback-schema.ts";
 import { managerialStatementAnalysisInputSchema } from "./managerial-statement-analysis-schema.ts";
+import { variableConsiderationInputSchema } from "./variable-consideration-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
@@ -237,6 +238,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-87 (D1332) swaps `projectSensitivity`.
 // FAMA-88 (D1336) swaps `saleLeaseback`.
 // FAMA-89 (D1337) swaps `managerialStatementAnalysis`.
+// FAMA-90 (D1340) swaps `variableConsideration`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -404,6 +406,10 @@ const strictScopes = [
   z.strictObject({
     kind: z.literal("managerialStatementAnalysis"),
     input: managerialStatementAnalysisInputSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("variableConsideration"),
+    input: variableConsiderationInputSchema,
   }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
