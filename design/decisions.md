@@ -1371,3 +1371,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1339 | 表 | S84 目标、范围与顺序：首位为教材场景——① FA-44 可变对价 ∥ ② MA-42 营运资本筹资策略，任务书另开、… | [design/tasks/S84.md:92](tasks/S84.md) |
 | D1340 | 表 | FAMA-90 FA-44 可变对价：期望值法、最可能发生金额法与限制（S84 ①）（TL 分配编号 | [design/tasks/FAMA-90-variable-consideration.md:460](tasks/FAMA-90-variable-consideration.md) |
 | D1341 | 表 | FAMA-91 MA-42 营运资本筹资策略：易变现率与配合型、保守型、激进型（S84 ②）（TL 分配编号 | [design/tasks/FAMA-91-working-capital-financing.md:462](tasks/FAMA-91-working-capital-financing.md) |
+| D1342 | 表 | 修订 D1339 的 ✦ 搜索文件（TL 决定）：按 `demo-answer-search-scopes.ts:775`… | [design/tasks/S84.md:93](tasks/S84.md) |
