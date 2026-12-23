@@ -182,6 +182,9 @@ import {
   type WorkingCapitalFinancingInput,
   calculateWorkingCapitalFinancing,
   workingCapitalFinancingContextResult,
+  type SafetyStockInput,
+  calculateSafetyStock,
+  safetyStockContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -442,6 +445,12 @@ const variableConsiderationClaims = (input: VariableConsiderationInput) => {
 /** MA-42's two enum claims, decided inside the calculation (FAMA-91, D1341). */
 const workingCapitalFinancingClaims = (input: WorkingCapitalFinancingInput) => {
   const calculated = calculateWorkingCapitalFinancing(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-43's two enum claims, decided inside the calculation (FAMA-93, D1348). */
+const safetyStockClaims = (input: SafetyStockInput) => {
+  const calculated = calculateSafetyStock(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -783,6 +792,10 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: workingCapitalFinancingClaims,
   },
+  {
+    ...reshaped("safetyStock", "input", calculateSafetyStock, safetyStockContextResult),
+    claim: safetyStockClaims,
+  },
 ];
 
 /**
@@ -848,6 +861,8 @@ export const splitSearchScopes = {
     "fairValueMeasurement",
     // FAMA-90 (D1342, revising D1339): slow-3 took the least valid CI time, so FA-44 joins here.
     "variableConsideration",
+    // FAMA-93 (D1348): slow-3 took the second least valid CI time after slow-2, which FA-45 joins.
+    "safetyStock",
   ],
   /** `demo-ai-answer-search-slow-4.test.ts`. */
   slow4: [

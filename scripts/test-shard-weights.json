@@ -1407,5 +1407,11 @@
   "packages/infra/test/scenarios/textbook/ma42-working-capital-financing.test.ts": 199,
   "packages/core/test/application/safety-stock.test.ts": 18,
   "packages/core/test/application/safety-stock-fields.test.ts": 12,
-  "packages/core/test/application/safety-stock-properties.test.ts": 1500
+  "packages/core/test/application/safety-stock-properties.test.ts": 1500,
+  "packages/core/test/application/safety-stock-interpret.test.ts": 10,
+  "packages/core/test/application/safety-stock-claim-text.test.ts": 8,
+  "packages/infra/test/demo-ai-safety-stock.test.ts": 14,
+  "packages/infra/test/demo-ai-safety-stock-bounds.test.ts": 8,
+  "packages/infra/test/http/ai-interpret-ma-s85-safety-stock.test.ts": 2328,
+  "packages/infra/test/scenarios/textbook/ma43-safety-stock.test.ts": 199
 }
