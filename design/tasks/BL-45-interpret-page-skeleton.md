@@ -199,6 +199,8 @@ export function CalculatorResults<P extends string, I>(props: {
 
 ## 性能·预算
 
+> **已由 D1349 修改**（TL 代 PO，见本书“决定”）：下面字符串里 15 个迁移页的 `--route` 与 `--chunk` 都由 `=+0` 改为 `=+160`（gzip 字节），首屏仍 `+0`、raw `+0`；`grouped-decimal` 的两页（MSA、WCF）不得因分组函数增长；不得出现新的共享 chunk。下文“某个迁移页增长即停下报 PO”一条改为“超过 +160 即停下报 PO”。
+
 先跑一次不带预算的读键 run（只看 `bundle-report` 列出的 route / chunk 键名），确认下面的键与实际一致。键名以读键 run 为准；如果键名格式与下文不同（例如不带 `src/` 前缀），按实际键改写，但项目不增不减。规则（`scripts/measure/bundle-budgets.mjs:16` 的 `DEFAULT_LIMIT`、`parseLimit`；`scripts/measure/README.md`）：`+0` 表示不许增长、缩小可以；未列出的项按精确 ±0 判，缩小也算失败；列出不存在的键会报用法错（exit 2）。所以 15 个迁移页的 route 与 chunk 都要列。
 
 ```
@@ -238,3 +240,9 @@ export function CalculatorResults<P extends string, I>(props: {
 1. D1298 ②（S76）当时写明“其余 53 页不迁移，`blockedReason`、`answeredKey` 不抽”。其中“不抽”一句，以及其余 53 页中本书所列 15 页“不迁移”的部分，已由 D1346 ③ 取代（TL 决定照 D20 先例，在 D1298 原行加注，D1346 ③ 原文补“取代 D1298 ②”，不新开决定号）；D1298 ② 的其余部分（StockValuation 等未列页不迁移）与 ①③④⑤ 不变。
 2. StockValuation 不随本项迁移：迁移就要改 `calculator-page.test.tsx:47-52` 的断言，与“既有断言不改”的不变量冲突。
 3. B 类 6 页（无规则分支）不随本项迁移，helper 不为它们加“无规则”用法。2、3 两项在 S85 评审时作为新 Backlog 候选登记，由 PO 排序。
+
+## 决定
+
+| 决定 | 内容 | 类别 | 依据 |
+| --- | --- | --- | --- |
+| D1349 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk 只许缩小”）：选“复制进各 chunk”，即 `calculator-results.tsx` 进 `copyPerImporter`；首屏 +0、raw +0；15 个迁移页的 route 与 chunk 各 ≤ +160 B gzip；`grouped-decimal` 的两页不得因分组函数增长；不得出现新的共享 chunk。理由：本项的目的是消除 15 份重复、提升可读性；每页约 +135 B 都在懒加载路由，首屏不变，也不引入新 chunk。探针实测（SLB、WCF 两页）：复制进各 chunk 每页 +132 / +139；共享 chunk 时两页 chunk 各 −412，但新增共享 chunk 759 B，两条路由各 +347 | 预算 | 本书“性能·预算”；D1346 ③；D974；D1324 |

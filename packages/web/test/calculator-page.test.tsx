@@ -64,6 +64,27 @@ describe("the calculator page helpers have one source (D1298)", () => {
   });
 });
 
+// Backlog 45: the ✦ results section and its blocked reason, and the claims' grouping.
+describe("the calculator results section has one source (Backlog 45)", () => {
+  it("defines its helpers only in management/calculator-results.tsx", () => {
+    for (const helper of ["calculatorBlockedReason", "CalculatorResults"]) {
+      const defining = sources.filter(({ text }) =>
+        new RegExp(`\\b(function|const|let)\\s+${helper}\\b`).test(text),
+      );
+      expect(
+        defining.map(({ file }) => file),
+        helper,
+      ).toEqual(["management/calculator-results.tsx"]);
+    }
+  });
+
+  it("is copied into each importing chunk, as is the claims' grouping", () => {
+    const config = readFileSync(resolve(import.meta.dirname, "../vite.config.ts"), "utf8");
+    expect(config).toMatch(/copyPerImporter\(\[[^\]]*"src\/management\/calculator-results\.tsx"/);
+    expect(config).toMatch(/copyPerImporter\(\[[^\]]*"core\/src\/contracts\/grouped-decimal\.ts"/);
+  });
+});
+
 type Key = "p.first" | "p.second" | "p.fixField" | "p.missingField";
 const t: PageText<Key> = (key, params = {}) => (params.field ? `${key}(${params.field})` : key);
 const fields = (...names: ("first" | "second")[]) => new Map(names.map((name) => [name, "x"]));

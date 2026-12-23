@@ -51,7 +51,6 @@ export {
   type ManagerialStatementAnalysisClaimSource,
   managerialStatementAnalysisClaimFigures,
   managerialStatementAnalysisClaimText,
-  managerialStatementAnalysisGrouped,
   managerialStatementAnalysisMethodText,
   managerialStatementAnalysisTeaching,
 } from "./managerial-statement-analysis-claim-text.ts";

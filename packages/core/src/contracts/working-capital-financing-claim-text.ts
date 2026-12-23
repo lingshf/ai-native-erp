@@ -1,3 +1,4 @@
+import { groupedDecimal } from "./grouped-decimal.ts";
 import type { WorkingCapitalFinancingFigures } from "./working-capital-financing-calc.ts";
 import type {
   WorkingCapitalFinancingClaims,
@@ -114,18 +115,11 @@ const quoted = (
   };
 };
 
-/** A decimal with its whole part grouped by commas, as the answers quote it (never negative here). */
-export function workingCapitalFinancingGrouped(value: string): string {
-  const [whole = "", fraction] = value.split(".");
-  const grouped = whole.replace(/\B(?=(\d{3})+$)/gu, ",");
-  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
-}
-
 /** The figures the sentences quote: the inputs to two places and the shown results, grouped. */
 export function workingCapitalFinancingClaimFigures(
   result: WorkingCapitalFinancingClaimSource,
   input: WorkingCapitalFinancingInput,
-  format: (value: string) => string = workingCapitalFinancingGrouped,
+  format: (value: string) => string = groupedDecimal,
 ): WorkingCapitalFinancingClaimFigures {
   const inputs = workingCapitalFinancingFields.map((field): [string, string] => [
     field,

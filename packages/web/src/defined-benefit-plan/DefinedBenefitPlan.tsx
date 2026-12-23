@@ -1,15 +1,10 @@
-import type { DefinedBenefitPlanInput } from "@erp/core/contracts/defined-benefit-plan";
-import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
-import type { PanelState } from "../ai-interpret/use-interpret.ts";
-import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
 import { MessageBar } from "../ui/components/message-bar.tsx";
 import type { Preferences } from "../ui/index.ts";
-import { useResetOnCompanyChange } from "../ui/use-reset-on-company-change.ts";
 import { CompanyPage } from "../management/company-page.tsx";
-import { firstFieldReason } from "../management/calculator-page.ts";
+import { CalculatorResults } from "../management/calculator-results.tsx";
 import { businessKey, fieldCodes } from "./defined-benefit-plan-form.ts";
 import { DefinedBenefitPlanInputsCard } from "./defined-benefit-plan-inputs.tsx";
 import {
@@ -20,8 +15,7 @@ import {
   DefinedBenefitPlanResult,
   DefinedBenefitPlanRules,
 } from "./defined-benefit-plan-result.tsx";
-import { type DefinedBenefitPlanState, useDefinedBenefitPlan } from "./use-defined-benefit-plan.ts";
-import { thisMonth } from "../ui/this-month.ts";
+import { useDefinedBenefitPlan } from "./use-defined-benefit-plan.ts";
 import "./defined-benefit-plan.css";
 
 /**
@@ -53,72 +47,25 @@ export default function DefinedBenefitPlan({ preferences }: { preferences: Prefe
   );
 }
 
-/**
- * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
- * closes an open panel (D1273 ②); a pending answer comes first, so a waiting panel stays open.
- * A broken whole-set rule is out of scope; then the first field problem.
- */
-function blockedReason(
-  state: DefinedBenefitPlanState,
-  panel: PanelState,
-  t: DefinedBenefitPlanText,
-) {
-  if (panel.pending) return t("dbp.pending");
-  if (state.result) return undefined;
-  if (state.rules) return t("dbp.outOfScope");
-  return firstFieldReason(state, t, "dbp");
-}
-
-/** The answered input's business key; the panel reports the target it sent (D1106). */
-function answeredKey(panel: PanelState) {
-  const scope = panel.answered?.scope;
-  if (!panel.answered || scope?.kind !== "definedBenefitPlan") return undefined;
-  // The panel captured this page's own target, so the input has the core's wire shape.
-  const input = scope.input as unknown as DefinedBenefitPlanInput;
-  return businessKey(panel.answered.company, input, fieldCodes(input));
-}
-
 type WorkspaceProps = { company: string; preferences: Preferences; t: DefinedBenefitPlanText };
 
-/**
- * No Calculate button — the result follows the inputs. One ✦ keyed by the company beside the
- * results' title: a changed input keeps the panel and marks its answer stale; another company
- * starts with no panel.
- */
+/** No Calculate button: the result follows the inputs. */
 function Workspace({ company, preferences, t }: WorkspaceProps) {
-  const { language, teaching } = preferences;
+  const { language } = preferences;
   const state = useDefinedBenefitPlan();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
-  const answered = answeredKey(panel);
-  const stale =
-    answered !== undefined && answered !== businessKey(company, state.form, state.codes);
-  const blocked = blockedReason(state, panel, t);
   return (
     <>
       <DefinedBenefitPlanInputsCard state={state} language={language} t={t} />
-      <section className="dbp-results" aria-labelledby="dbp-results">
-        <div className="dbp-head">
-          <h3 id="dbp-results">{t("dbp.results")}</h3>
-          <InterpretButton
-            key={company}
-            target={{
-              company,
-              month: thisMonth(),
-              scope: { kind: "definedBenefitPlan", input: { ...state.form } },
-            }}
-            teaching={teaching}
-            language={language}
-            label={t("dbp.explain")}
-            ariaLabel={t("dbp.explain")}
-            onPanel={setPanel}
-            blocked={blocked}
-          />
-        </div>
-        {blocked && !panel.pending && <p className="dbp-note">{blocked}</p>}
-        <p className="dbp-note">{t("dbp.privacy")}</p>
-        <div role="status" className="dbp-stale">
-          {stale ? t("dbp.stale") : ""}
-        </div>
+      <CalculatorResults
+        prefix="dbp"
+        company={company}
+        preferences={preferences}
+        t={t}
+        scope={{ kind: "definedBenefitPlan", input: { ...state.form } }}
+        state={state}
+        businessKey={businessKey}
+        fieldCodes={fieldCodes}
+      >
         {state.rules && <DefinedBenefitPlanRules rules={state.rules} t={t} />}
         {state.result && (
           <DefinedBenefitPlanResult
@@ -128,7 +75,7 @@ function Workspace({ company, preferences, t }: WorkspaceProps) {
             t={t}
           />
         )}
-      </section>
+      </CalculatorResults>
     </>
   );
 }

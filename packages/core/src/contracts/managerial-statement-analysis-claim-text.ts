@@ -1,3 +1,4 @@
+import { groupedDecimal } from "./grouped-decimal.ts";
 import type { ManagerialStatementAnalysisFigures } from "./managerial-statement-analysis-calc.ts";
 import type {
   ManagerialStatementAnalysisClaims,
@@ -114,19 +115,11 @@ const words = { zh, en } as const;
 export const managerialStatementAnalysisTeaching = (language: ClaimLanguage) =>
   words[language].teaching;
 
-/** A decimal with its whole part grouped by commas and an ASCII "-", as the answers quote it. */
-export function managerialStatementAnalysisGrouped(value: string): string {
-  const negative = value.startsWith("-");
-  const [whole = "0", fraction] = value.slice(negative ? 1 : 0).split(".");
-  const grouped = whole.replace(/\B(?=(\d{3})+$)/gu, ",");
-  return `${negative ? "-" : ""}${grouped}${fraction === undefined ? "" : `.${fraction}`}`;
-}
-
 /** The figures the sentences quote: the inputs to two places and the shown results, grouped. */
 export function managerialStatementAnalysisClaimFigures(
   result: ManagerialStatementAnalysisClaimSource,
   input: ManagerialStatementAnalysisInput,
-  format: (value: string) => string = managerialStatementAnalysisGrouped,
+  format: (value: string) => string = groupedDecimal,
 ): ManagerialStatementAnalysisClaimFigures {
   const { prior, current, effects } = result;
   const quoted: Record<(typeof quotedKeys)[number], string> = {

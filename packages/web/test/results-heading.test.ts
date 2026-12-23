@@ -16,13 +16,19 @@ const ownWording = new Set(
 const src = resolve(import.meta.dirname, "../src");
 // `id="<id>-results"`, then any other attributes, then the first label it reads, across line breaks (N2).
 const headingPattern = /id="([a-z-]+)-results"[^>]*>\s*\{\s*(?:[\w.]+\.)?t\(\s*"([\w.]+)"/g;
+// Backlog 45: a page on the shared results section names only its prefix; the section's heading
+// is `id="<prefix>-results"` reading `<prefix>.results`.
+const sharedSectionPattern = /<CalculatorResults\s+prefix="([a-z]+)"/g;
+const headingsIn = (text: string) => [
+  ...[...text.matchAll(headingPattern)].map(([, id, key]) => ({ id, key })),
+  ...[...text.matchAll(sharedSectionPattern)].map(([, id]) => ({ id, key: `${id}.results` })),
+];
 const headings = readdirSync(src, { recursive: true, encoding: "utf8" })
   .filter((file) => file.endsWith(".tsx"))
   .flatMap((file) =>
-    [...readFileSync(resolve(src, file), "utf8").matchAll(headingPattern)].map(([, id, key]) => ({
+    headingsIn(readFileSync(resolve(src, file), "utf8")).map((heading) => ({
       file: file.replaceAll("\\", "/"),
-      id,
-      key,
+      ...heading,
     })),
   );
 // D1313's R2 scope: one-word ids, the calculator pages.

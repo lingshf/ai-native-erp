@@ -1378,3 +1378,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1346 | 表 | S85 范围（TL 代 PO 决定，依据本文“S85 候选”）：① FA-45 客户额外购买选择权（奖励积分）的交易价格… | [design/tasks/S84.md:116](tasks/S84.md) |
 | D1347 | 表 | FAMA-92 FA-45 客户额外购买选择权（奖励积分）：交易价格分摊与积分收入（S85 ①）（TL 分配编号 | [design/tasks/FAMA-92-customer-loyalty-points.md:481](tasks/FAMA-92-customer-loyalty-points.md) |
 | D1348 | 表 | FAMA-93 MA-43 保险储备：缺货成本与储存成本的权衡（S85 ②）（TL 分配编号 | [design/tasks/FAMA-93-safety-stock.md:495](tasks/FAMA-93-safety-stock.md) |
+| D1349 | 表 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk… | [design/tasks/BL-45-interpret-page-skeleton.md:248](tasks/BL-45-interpret-page-skeleton.md) |

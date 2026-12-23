@@ -14,9 +14,11 @@ export default defineConfig(({ command, isSsrBuild }) => ({
     copyPerImporter([
       "src/ui/use-focus-after-change.ts",
       "src/management/calculator-page.ts",
+      "src/management/calculator-results.tsx",
       "src/ai-interpret/closed-panel.ts",
       "src/ui/this-month.ts",
       "core/src/contracts/gcd.ts",
+      "core/src/contracts/grouped-decimal.ts",
     ]),
     react(),
   ],
