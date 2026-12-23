@@ -737,10 +737,12 @@ export const splitSearchScopes = {
     "highLow",
     "fairValueInvestment",
     "salesMix",
+    // FAMA-86 (rule 37): `slow` already passes 15 s, so FA-42 joins this file.
+    "equityMethodTransition",
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73, FAMA-76, FAMA-75, FAMA-77, FAMA-78, FAMA-79, FAMA-80, FAMA-81, FAMA-82, FAMA-83, FAMA-84, FAMA-85, FAMA-86 and FAMA-87 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73, FAMA-76, FAMA-75, FAMA-77, FAMA-78, FAMA-79, FAMA-80, FAMA-81, FAMA-82, FAMA-83, FAMA-84, FAMA-85 and FAMA-87 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -774,7 +776,6 @@ export const splitSearchScopes = {
     "portfolioRisk",
     "definedBenefitPlan",
     "convertibleBond",
-    "equityMethodTransition",
     "projectSensitivity",
   ],
 } as const satisfies Record<string, readonly string[]>;
