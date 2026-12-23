@@ -1,6 +1,7 @@
 import type { OptionValuationInput } from "@erp/core/contracts/option-valuation";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -14,6 +15,7 @@ import { OptionValuationInputsCard } from "./option-valuation-inputs.tsx";
 import { type OptionValuationText, optionValuationPageText } from "./option-valuation-labels.ts";
 import { OptionValuationResult, OptionValuationRules } from "./option-valuation-result.tsx";
 import { type OptionValuationState, useOptionValuation } from "./use-option-valuation.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./option-valuation.css";
 
 /**
@@ -40,9 +42,6 @@ export default function OptionValuation({ preferences }: { preferences: Preferen
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
@@ -76,7 +75,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: OptionValu
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useOptionValuation();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale =
     answered !== undefined && answered !== businessKey(company, state.form, state.codes);

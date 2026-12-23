@@ -12,6 +12,7 @@ import {
   type ConsolidationState,
   useConsolidationElimination,
 } from "./use-consolidation-elimination.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./consolidation.css";
 
 /**
@@ -44,8 +45,6 @@ export default function ConsolidationElimination({ preferences }: { preferences:
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: ConsolidationState, t: ConsolidationText) {

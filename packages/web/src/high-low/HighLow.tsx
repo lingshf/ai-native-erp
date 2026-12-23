@@ -1,6 +1,7 @@
 import type { HighLowInput } from "@erp/core/contracts/high-low";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as Borrowing costs: the preload lists match, which keeps the first screen
 // within its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -12,6 +13,7 @@ import { HighLowInputsCard } from "./high-low-inputs.tsx";
 import { type HighLowText, highLowText } from "./high-low-labels.ts";
 import { HighLowResult, HighLowTieNote } from "./high-low-result.tsx";
 import { businessKey, type HighLowState, useHighLow, wireInput } from "./use-high-low.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./high-low.css";
 
 /**
@@ -40,9 +42,6 @@ export default function HighLow({ preferences }: { preferences: Preferences }) {
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems and a `tie` block ✦, and the
@@ -73,7 +72,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: HighLowTex
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useHighLow();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
   const blocked = blockedReason(state, panel, t);

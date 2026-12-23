@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../src/App.tsx";
+import { thisMonth } from "../src/ui/this-month.ts";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { type Language, preferenceStorageKey } from "../src/ui/index.ts";
 import { orderLabel, type TradeOrderKey } from "../src/ui/trade-order-labels.ts";
@@ -116,12 +117,11 @@ it("ignores unapplied inputs, follows Apply (invoicing too) and sends no filter 
   fireEvent.click(screen.getByRole("button", { name: zh("tord.filterClear") }));
   await waitFor(() => expect(window.location.hash).not.toContain("invoicing"));
   await interpret("zh");
-  const thisMonth = new Date().toISOString().slice(0, 7);
   expect(sent).toEqual([
     bodyOf("2026-02", appliedScope, "zh", false),
     bodyOf("2026-02", appliedScope, "zh", false),
     bodyOf("2026-02", { ...appliedScope, side: "AR", invoicing: "full" }, "zh", false),
-    bodyOf(thisMonth, {}, "zh", false),
+    bodyOf(thisMonth(), {}, "zh", false),
   ]);
 });
 

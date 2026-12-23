@@ -10,6 +10,7 @@ import { BucketTable, ExistingField } from "./bad-debt-allowance-inputs.tsx";
 import { type BadDebtAllowanceText, badDebtAllowanceText } from "./bad-debt-allowance-labels.ts";
 import { BadDebtAllowanceResult } from "./bad-debt-allowance-result.tsx";
 import { type BadDebtAllowanceState, useBadDebtAllowance } from "./use-bad-debt-allowance.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./bad-debt-allowance.css";
 
 /**
@@ -42,7 +43,6 @@ export default function BadDebtAllowance({ preferences }: { preferences: Prefere
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 /** The request takes mutable arrays; the page's state is read-only. */
 const sentInputs = (inputs: BadDebtAllowanceInputs) => ({
   buckets: inputs.buckets.map((bucket) => ({ ...bucket })),

@@ -9,6 +9,7 @@ import { InvestmentCenterInputs } from "./investment-center-inputs.tsx";
 import { type InvestmentCenterText, investmentCenterText } from "./investment-center-labels.ts";
 import { InvestmentCenterResult } from "./investment-center-result.tsx";
 import { type InvestmentCenterState, useInvestmentCenter } from "./use-investment-center.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./investment-center.css";
 
 /**
@@ -41,7 +42,6 @@ export default function InvestmentCenter({ preferences }: { preferences: Prefere
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const centreFields = ["sales", "operatingIncome", "averageAssets", "requiredRate"] as const;
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */

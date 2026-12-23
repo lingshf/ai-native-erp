@@ -9,6 +9,7 @@ import { DeferredTaxInputsCard } from "./deferred-tax-inputs.tsx";
 import { type DeferredTaxText, deferredTaxText } from "./deferred-tax-labels.ts";
 import { DeferredTaxResult } from "./deferred-tax-result.tsx";
 import { type DeferredTaxState, useDeferredTax } from "./use-deferred-tax.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./deferred-tax.css";
 
 /**
@@ -40,8 +41,6 @@ export default function DeferredTax({ preferences }: { preferences: Preferences 
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /**
  * Why the ✦ cannot open, shown beside it and as its description; undefined once the result is `ok`.

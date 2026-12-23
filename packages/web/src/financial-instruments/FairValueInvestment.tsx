@@ -15,6 +15,7 @@ import {
   type FairValueInvestmentState,
   useFairValueInvestment,
 } from "./use-fair-value-investment.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./fair-value-investment.css";
 
 /**
@@ -47,8 +48,6 @@ export default function FairValueInvestment({ preferences }: { preferences: Pref
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 type Shared = { company: string; preferences: Preferences; t: FairValueInvestmentText };
 

@@ -9,6 +9,7 @@ import { DebtInvestmentInputsCard } from "./debt-investment-inputs.tsx";
 import { type DebtInvestmentText, debtInvestmentText } from "./debt-investment-labels.ts";
 import { DebtInvestmentRefused, DebtInvestmentResult } from "./debt-investment-result.tsx";
 import { type DebtInvestmentState, useDebtInvestment } from "./use-debt-investment.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./debt-investment.css";
 
 /**
@@ -40,8 +41,6 @@ export default function DebtInvestment({ preferences }: { preferences: Preferenc
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: DebtInvestmentState, t: DebtInvestmentText) {

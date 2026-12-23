@@ -4,6 +4,7 @@ import { App } from "../src/App.tsx";
 import { interpretLabels } from "../src/ai-interpret/interpret-labels.ts";
 import { label, type Language, preferenceStorageKey } from "../src/ui/index.ts";
 import { quoteLabel } from "../src/ui/trade-quote-labels.ts";
+import { thisMonth } from "../src/ui/this-month.ts";
 import { json } from "./support/ai-origin.ts";
 import { FUTURE, quoteOf, rowOf, stubQuotes } from "./support/trade-quotes-server.ts";
 import { response } from "./trade-orders-fixtures.ts";
@@ -75,7 +76,7 @@ async function interpret(language: Language) {
 
 const bodyOf = (language: Language, teaching: boolean) => ({
   company: "DEFAULT",
-  month: new Date().toISOString().slice(0, 7),
+  month: thisMonth(),
   scope: { kind: "tradeQuoteList" },
   teaching,
   language,

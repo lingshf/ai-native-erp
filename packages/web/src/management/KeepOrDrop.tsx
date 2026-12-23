@@ -9,6 +9,7 @@ import { KeepOrDropInputs } from "./keep-or-drop-inputs.tsx";
 import { type KeepOrDropText, keepOrDropText } from "./keep-or-drop-labels.ts";
 import { KeepOrDropResult } from "./keep-or-drop-result.tsx";
 import { type KeepOrDropState, useKeepOrDrop } from "./use-keep-or-drop.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./keep-or-drop.css";
 
 /**
@@ -40,8 +41,6 @@ export default function KeepOrDrop({ preferences }: { preferences: Preferences }
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: KeepOrDropState, t: KeepOrDropText) {

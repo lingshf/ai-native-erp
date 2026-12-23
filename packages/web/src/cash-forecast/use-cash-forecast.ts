@@ -9,6 +9,7 @@ import {
 } from "@erp/core/contracts/cash-forecast";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MasterDataFailure, masterRequest } from "../master-data-client.ts";
+import { thisMonth } from "../ui/this-month.ts";
 
 /** Why a read gave no forecast: an amount beyond the domain (422), no period before, or other. */
 export type FailureKind = "range" | "period" | "other";
@@ -20,7 +21,6 @@ type Read = {
   readonly updated: boolean;
 };
 
-export const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 const initialForm = (): CashForecastForm => ({
   month: thisMonth(),
   weeks: String(CASH_FORECAST_DEFAULT_WEEKS),

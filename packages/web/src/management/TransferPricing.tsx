@@ -10,6 +10,7 @@ import { type TransferPricingText, transferPricingText } from "./transfer-pricin
 import { TransferPricingMethods } from "./transfer-pricing-methods.tsx";
 import { TransferPricingRange } from "./transfer-pricing-range.tsx";
 import { type TransferPricingState, useTransferPricing } from "./use-transfer-pricing.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./transfer-pricing.css";
 
 /**
@@ -41,8 +42,6 @@ export default function TransferPricing({ preferences }: { preferences: Preferen
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: TransferPricingState, t: TransferPricingText) {

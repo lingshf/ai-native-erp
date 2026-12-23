@@ -9,6 +9,7 @@ import { SpecialOrderInputs } from "./special-order-inputs.tsx";
 import { type SpecialOrderText, specialOrderText } from "./special-order-labels.ts";
 import { SpecialOrderResult } from "./special-order-result.tsx";
 import { type SpecialOrderState, useSpecialOrder } from "./use-special-order.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./special-order.css";
 
 /**
@@ -40,8 +41,6 @@ export default function SpecialOrder({ preferences }: { preferences: Preferences
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: SpecialOrderState, t: SpecialOrderText) {

@@ -9,6 +9,7 @@ import { BondPayableInputsCard } from "./bond-payable-inputs.tsx";
 import { type BondPayableText, bondPayableText } from "./bond-payable-labels.ts";
 import { BondPayableRefused, BondPayableResult } from "./bond-payable-result.tsx";
 import { type BondPayableState, useBondPayable } from "./use-bond-payable.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./bond-payable.css";
 
 /**
@@ -40,8 +41,6 @@ export default function BondPayable({ preferences }: { preferences: Preferences 
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: BondPayableState, t: BondPayableText) {

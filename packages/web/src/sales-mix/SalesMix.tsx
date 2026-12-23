@@ -1,6 +1,7 @@
 import type { SalesMixInput } from "@erp/core/contracts/sales-mix";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -12,6 +13,7 @@ import { SalesMixInputsCard } from "./sales-mix-inputs.tsx";
 import { type SalesMixText, salesMixText } from "./sales-mix-labels.ts";
 import { SalesMixResult } from "./sales-mix-result.tsx";
 import { businessKey, type SalesMixState, useSalesMix } from "./use-sales-mix.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./sales-mix.css";
 
 /**
@@ -40,9 +42,6 @@ export default function SalesMix({ preferences }: { preferences: Preferences }) 
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
 
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
@@ -73,7 +72,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: SalesMixTe
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useSalesMix();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
   const blocked = blockedReason(state, panel, t);

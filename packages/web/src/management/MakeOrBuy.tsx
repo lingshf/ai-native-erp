@@ -9,6 +9,7 @@ import { MakeOrBuyInputs } from "./make-or-buy-inputs.tsx";
 import { type MakeOrBuyText, makeOrBuyText } from "./make-or-buy-labels.ts";
 import { MakeOrBuyResult } from "./make-or-buy-result.tsx";
 import { type MakeOrBuyState, useMakeOrBuy } from "./use-make-or-buy.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./make-or-buy.css";
 
 /**
@@ -39,8 +40,6 @@ export default function MakeOrBuy({ preferences }: { preferences: Preferences })
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: MakeOrBuyState, t: MakeOrBuyText) {

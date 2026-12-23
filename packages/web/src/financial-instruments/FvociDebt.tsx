@@ -9,6 +9,7 @@ import { FvociDebtInputsCard } from "./fvoci-debt-inputs.tsx";
 import { type FvociDebtText, fvociDebtText } from "./fvoci-debt-labels.ts";
 import { FvociDebtRefused, FvociDebtResult } from "./fvoci-debt-result.tsx";
 import { type FvociDebtState, useFvociDebt } from "./use-fvoci-debt.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./fvoci-debt.css";
 
 /**
@@ -41,8 +42,6 @@ export default function FvociDebt({ preferences }: { preferences: Preferences })
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 /** Why the ✦ cannot open, shown beside it and as its description; undefined once there is a result. */
 function blockedReason(state: FvociDebtState, t: FvociDebtText) {

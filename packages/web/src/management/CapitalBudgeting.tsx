@@ -7,6 +7,7 @@ import { CapitalBudgetingInputsCard } from "./capital-budgeting-inputs.tsx";
 import { CapitalBudgetingResults } from "./capital-budgeting-result.tsx";
 import { CompanyPage } from "./company-page.tsx";
 import { useCapitalBudgeting } from "./use-capital-budgeting.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./capital-budgeting.css";
 
 /**
@@ -38,8 +39,6 @@ export function CapitalBudgeting({ preferences }: { preferences: Preferences }) 
     />
   );
 }
-
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
 
 function CapitalBudgetingWorkspace({
   company,

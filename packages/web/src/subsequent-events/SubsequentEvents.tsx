@@ -1,6 +1,7 @@
 import type { SubsequentEventsInput } from "@erp/core/contracts/subsequent-events";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as High-low: the preload lists match, which keeps the first screen within
 // its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -13,6 +14,7 @@ import { SubsequentEventsInputsCard } from "./subsequent-events-inputs.tsx";
 import { type SubsequentEventsText, subsequentEventsPageText } from "./subsequent-events-labels.ts";
 import { SubsequentEventsResult } from "./subsequent-events-result.tsx";
 import { type SubsequentEventsState, useSubsequentEvents } from "./use-subsequent-events.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./subsequent-events.css";
 
 /**
@@ -45,9 +47,6 @@ export default function SubsequentEvents({ preferences }: { preferences: Prefere
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
-
 /**
  * Why ✦ cannot open now, or undefined (FAMA-42's rule): field problems block ✦, and the button
  * closes an open panel (D1273 ②); a pending answer comes first, so a waiting panel stays open.
@@ -77,7 +76,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: Subsequent
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useSubsequentEvents();
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.form);
   const blocked = blockedReason(state, panel, t);

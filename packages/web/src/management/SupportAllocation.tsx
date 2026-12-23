@@ -1,6 +1,7 @@
 import type { SupportAllocationInput } from "@erp/core/contracts/support-allocation";
 import { InterpretButton } from "../ai-interpret/interpret-button.tsx";
 import type { PanelState } from "../ai-interpret/use-interpret.ts";
+import { closedPanel } from "../ai-interpret/closed-panel.ts";
 // Same import order as VariableCosting: the preload lists match, which keeps the first screen
 // within its budget.
 import { PageHeader, TeachingTip } from "../ui/components/index.tsx";
@@ -16,6 +17,7 @@ import {
   type SupportAllocationState,
   useSupportAllocation,
 } from "./use-support-allocation.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./support-allocation.css";
 
 /** MA-17's department names, shown on the page only (never sent). */
@@ -54,9 +56,6 @@ export default function SupportAllocation({ preferences }: { preferences: Prefer
   );
 }
 
-const thisMonth = () => new Date().toLocaleDateString("sv-SE").slice(0, 7);
-const closed: PanelState = { open: false, pending: false, answered: null, error: null };
-
 /**
  * Why ✦ cannot open now, or undefined. Field problems block ✦, and the button closes an open panel
  * (D1273 ②); a pending answer comes first, so a waiting panel stays open (S57 rule 12).
@@ -85,7 +84,7 @@ type WorkspaceProps = { company: string; preferences: Preferences; t: SupportTex
 function Workspace({ company, preferences, t }: WorkspaceProps) {
   const { language, teaching } = preferences;
   const state = useSupportAllocation(sampleNames[language]);
-  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closed);
+  const [panel, setPanel] = useResetOnCompanyChange<PanelState>(company, closedPanel);
   const answered = answeredKey(panel);
   const stale = answered !== undefined && answered !== businessKey(company, state.input);
   const blocked = blockedReason(state, panel, t);

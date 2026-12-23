@@ -12,9 +12,9 @@ import { BudgetEditor } from "./budget-editor.tsx";
 import { budgetText, type BudgetText } from "./budget-labels.ts";
 import { type BudgetGroup, budgetGroups } from "./budget-model.ts";
 import { useBudgetActual, useBudgetSave, useBudgetView } from "./use-budget.ts";
+import { thisMonth } from "../ui/this-month.ts";
 import "./budget.css";
 
-const thisMonth = () => new Date().toISOString().slice(0, 7);
 const validMonth = (value: string | null) => (value && /^\d{4}-\d\d$/u.test(value) ? value : null);
 
 /**
