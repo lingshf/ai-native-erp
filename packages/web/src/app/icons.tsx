@@ -101,6 +101,8 @@ export const navIcons: Readonly<Record<string, string>> = {
     "M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 9a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z", // 人加硬币
   "/share-based-payment":
     "M6.5 9a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0 -11 0ZM8.5 13.5L7 21L12 18.5L17 21L15.5 13.5", // 奖章
+  "/defined-benefit-plan":
+    "M12 3l7 3v6c0 4-3 7-7 9c-4-2-7-5-7-9V6zM12 8a2 2 0 1 1 0 4a2 2 0 1 1 0-4M9 16c1-2 5-2 6 0", // 盾牌里一个人
   "/debt-restructuring":
     "M9.5 14.5 7 17a3 3 0 0 1-4.2-4.2l2.5-2.5a3 3 0 0 1 4.2 0M14.5 9.5 17 7a3 3 0 0 1 4.2 4.2l-2.5 2.5a3 3 0 0 1-4.2 0M11 3L11.6 5.5M13 21L12.4 18.5", // 断开的链条
   "/subsequent-events":

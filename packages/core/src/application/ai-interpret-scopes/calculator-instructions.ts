@@ -61,6 +61,7 @@ import { sustainableGrowthInstructions } from "./sustainable-growth.ts";
 import { shortTermFinancingInstructions } from "./short-term-financing.ts";
 import { fairValueMeasurementInstructions } from "./fair-value-measurement.ts";
 import { portfolioRiskInstructions } from "./portfolio-risk.ts";
+import { definedBenefitPlanInstructions } from "./defined-benefit-plan.ts";
 import { convertibleBondInstructions } from "./convertible-bond.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
@@ -136,6 +137,7 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     shortTermFinancing: joined(shortTermFinancingInstructions),
     fairValueMeasurement: joined(fairValueMeasurementInstructions),
     portfolioRisk: joined(portfolioRiskInstructions),
+    definedBenefitPlan: joined(definedBenefitPlanInstructions),
     convertibleBond: joined(convertibleBondInstructions),
   };
 }

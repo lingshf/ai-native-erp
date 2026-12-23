@@ -159,6 +159,7 @@ export * from "./sustainable-growth.ts";
 export * from "./short-term-financing.ts";
 export * from "./fair-value-measurement.ts";
 export * from "./portfolio-risk.ts";
+export * from "./defined-benefit-plan.ts";
 export * from "./convertible-bond.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";

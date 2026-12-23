@@ -129,6 +129,7 @@ import { sustainableGrowthScope } from "./sustainable-growth.ts";
 import { shortTermFinancingScope } from "./short-term-financing.ts";
 import { fairValueMeasurementScope } from "./fair-value-measurement.ts";
 import { portfolioRiskScope } from "./portfolio-risk.ts";
+import { definedBenefitPlanScope } from "./defined-benefit-plan.ts";
 import { convertibleBondScope } from "./convertible-bond.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
@@ -350,5 +351,6 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   shortTermFinancing: shortTermFinancingScope,
   fairValueMeasurement: fairValueMeasurementScope,
   portfolioRisk: portfolioRiskScope,
+  definedBenefitPlan: definedBenefitPlanScope,
   convertibleBond: convertibleBondScope,
 };

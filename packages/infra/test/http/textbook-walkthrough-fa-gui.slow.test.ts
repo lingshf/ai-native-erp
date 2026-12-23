@@ -25,6 +25,7 @@
 // FAMA-79 (D1315): FA-39 follows FA-38, before FA-2.
 // FAMA-82 (D1321): FA-40 follows FA-39, before FA-2. With it the sixth case ran about 90 s
 // locally, so it splits at FA-36 / FA-38 into a seventh case: FA-38, FA-39, FA-40 and FA-2.
+// FAMA-84 (D1326): FA-41 follows FA-40 in the seventh case, before FA-2.
 import type { Page } from "playwright";
 import { test } from "vitest";
 import { runCase, type T } from "../support/business-events-gui.ts";
@@ -152,12 +153,13 @@ walkthroughCase(
   },
 );
 
-walkthroughCase("walkthrough-fa-7", "FA-38, FA-39, FA-40, FA-2", async (page, t, writes) => {
+walkthroughCase("walkthrough-fa-7", "FA-38, FA-39, FA-40, FA-41, FA-2", async (page, t, writes) => {
   const { address, hosts } = suite;
   const onFa2Host = { address, host: hosts["FA-2"] };
   await samples.walkFa38(page, writes, onFa2Host);
   await expectTheme(page, "red");
   await samples.walkFa39(page, writes, onFa2Host);
   await samples.walkFa40(page, writes, onFa2Host);
+  await samples.walkFa41(page, writes, onFa2Host);
   await fillFa2(page, t, writes, hosts["FA-2"]);
 });
