@@ -32,10 +32,23 @@ const chunksOutsideFirstScreen = (side) =>
     .filter(([key, chunk]) => chunk.file.endsWith(".js") && !side.firstScreen.has(key))
     .map(([key]) => key);
 
+// D1324: raw growth does not drift with the compression context, so --first-screen-raw judges the
+// first screen's raw bytes as an item of its own; base / head carry the raw bytes it is decided on.
+const firstScreenRawRow = ({ rawBase, rawHead }) => ({
+  kind: "first-screen-raw",
+  key: "first-screen-raw",
+  base: rawBase,
+  head: rawHead,
+  rawBase,
+  rawHead,
+});
+
 // Budget items: the first screen, every lazy route, every JS chunk outside the first screen, every CSS
 // file. base / head are masked gzip-9 (budgets decide on them); rawBase / rawHead are for reference.
+// Only with --first-screen-raw, the first screen's raw bytes follow as one more item (D1324).
 // D1276 ⑤: with a moved-off chunk, route totals and the all-chunk sum replace the route and JS chunk items.
-export function budgetItems(base, head, movedOff) {
+export function budgetItems(base, head, budgets) {
+  const { movedOff } = budgets;
   const sides = [measuredSide(base), measuredSide(head)];
   const [b, h] = sides;
   const row = (kind, key, value) => {
@@ -50,8 +63,12 @@ export function budgetItems(base, head, movedOff) {
         ...keysOf((side) => routeKeys(side.build)).map((key) => row("route", key, routeValue)),
         ...keysOf(chunksOutsideFirstScreen).map((key) => row("chunk", key, chunkValue)),
       ];
+  const firstScreen = row("first-screen", "first-screen", firstScreenValue);
+  const firstScreenRaw =
+    budgets["first-screen-raw"].size > 0 ? [firstScreenRawRow(firstScreen)] : [];
   return [
-    row("first-screen", "first-screen", firstScreenValue),
+    firstScreen,
+    ...firstScreenRaw,
     ...routesAndChunks,
     ...keysOf((side) => [...side.css.keys()]).map((key) => row("chunk", key, cssValue)),
   ];
@@ -66,6 +83,7 @@ export function parseLimit(text) {
 }
 
 // D454 / D460: each item passes within its limit (default ±0); --d454 also passes a D454 first screen.
+// The exemption is for the gzip item only: D454 itself requires raw ±0, so first-screen-raw is judged as is.
 export function checkBudgets(items, budgets, d454Pass = false) {
   const known = new Set(items.map((item) => `${item.kind}:${item.key}`));
   const requested = ["chunk", "route"].flatMap((kind) =>
@@ -85,6 +103,8 @@ export function checkBudgets(items, budgets, d454Pass = false) {
 const BUDGET_FLAGS = {
   "--first-screen": (budgets, value) =>
     budgets["first-screen"].set("first-screen", parseLimit(value)),
+  "--first-screen-raw": (budgets, value) =>
+    budgets["first-screen-raw"].set("first-screen-raw", parseLimit(value)),
   "--chunk": (budgets, value) => addKeyedLimit(budgets.chunk, "--chunk", value),
   "--route": (budgets, value) => addKeyedLimit(budgets.route, "--route", value),
   [MOVED_OFF_FLAG]: (budgets, value) => {
@@ -108,8 +128,11 @@ export const isBudgetFlag = (token) => token === "--d454" || Object.hasOwn(BUDGE
 const BUDGET_INPUT_WHITESPACE = /[ \t\n\r]+/;
 const BUDGET_INPUT_KEY = /^[A-Za-z0-9._/@][A-Za-z0-9._/@-]*$/;
 
+// Flags without a <key>= part: each names one item, so the flag itself identifies it.
+const UNKEYED_BUDGET_FLAGS = new Set(["--first-screen", "--first-screen-raw", MOVED_OFF_FLAG]);
+
 function budgetInputItem(flag, value) {
-  if (flag === "--first-screen" || flag === MOVED_OFF_FLAG) return flag;
+  if (UNKEYED_BUDGET_FLAGS.has(flag)) return flag;
   const { key } = splitKeyedLimit(flag, value);
   if (!BUDGET_INPUT_KEY.test(key)) {
     throw usageError(
@@ -140,6 +163,7 @@ export function parseBudgetArgs(argv) {
     d454: false,
     movedOff: undefined,
     "first-screen": new Map(),
+    "first-screen-raw": new Map(),
     chunk: new Map(),
     route: new Map(),
   };

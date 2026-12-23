@@ -47,7 +47,7 @@ D695 要的 Linux 证据用 GitHub Actions 的 `Bundle measure` 工作流（`.gi
 origin 抓取，如 `refs/pull/<n>/head`；只允许字母、数字和 `. _ / -`，须以字母或数字开头，
 有歧义或解析不出完整 SHA 时失败），再用 `bundle-measure.mjs` 各构建一次并比较。可选输入 `budgets` 是与
 `bundle-measure.mjs` 相同的预算参数（空格分隔，见“预算参数”），只经 `env:` 读入，整串作为 `--budget-input` 的一个参数
-交给脚本，不经 shell 拆词；脚本只接受 `--first-screen`、`--route`、`--chunk`、`--d454`、`--moved-off-first-screen`，键只能用 `A-Z a-z 0-9 . _ / @ -`
+交给脚本，不经 shell 拆词；脚本只接受 `--first-screen`、`--first-screen-raw`、`--route`、`--chunk`、`--d454`、`--moved-off-first-screen`，键只能用 `A-Z a-z 0-9 . _ / @ -`
 且不以 `-` 开头，同一项写两次或有其他记号都是用法错误（退出码 2），在建 worktree 之前失败。
 检出不保留凭据（`persist-credentials: false`），所选版本的 npm 脚本与构建运行时拿不到仓库令牌。
 完整报告作为工件 `bundle-measure-<base SHA>-<head SHA>` 上传，比较部分同时写进作业摘要；摘要还写出
@@ -78,7 +78,8 @@ gh run download <run id>                               # 下载工件
 | 参数                             | 含义                                                                                                               |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `--first-screen <limit>`         | 首屏屏蔽哈希后的 gzip-9 总字节                                                                                     |
-| `--d454`                         | 首屏只有预加载顺序不同、且满足 D454 四条时，首屏一项视同 ±0                                                        |
+| `--first-screen-raw <limit>`     | D1324：首屏的原始总字节，作为单独一项 `first-screen-raw` 判定；只在写了本参数时才有这一项                          |
+| `--d454`                         | 首屏只有预加载顺序不同、且满足 D454 四条时，首屏 gzip 一项视同 ±0；不豁免 `first-screen-raw`                       |
 | `--route <key>=<limit>`          | 某路由的“路由新增”字节，`key` 是 manifest 键，如 `src/TradeOrders.tsx`                                             |
 | `--chunk <key>=<limit>`          | 某个首屏以外 JS chunk 的字节（如 `src/TradeOrders.tsx`、`_useQuery.js`），或某个 CSS 文件（如 `assets/index.css`） |
 | `--moved-off-first-screen <key>` | D1276 ⑤：head 把白名单里的这一个共用 chunk 移出了首屏，按下文“移出首屏”判定路由与 JS chunk                         |
@@ -90,6 +91,10 @@ gh run download <run id>                               # 下载工件
 
 预算一律按**屏蔽哈希后**的 gzip-9（`zlib` level 9）字节判定；报告里每项同时列出原始字节，仅供参考。屏蔽规则：文本中 `名字-8位哈希.js|css`
 一律换成 `名字-HASH.js|css`（与 #288 相同），这样只因哈希不同而变化的引用不会算作体积变化。
+
+- **首屏原始字节（D1324）**：只在加 `--first-screen-raw` 时，预算表在 `first-screen` 之后多一行 `first-screen-raw`。
+  它与 `first-screen` 是同一个首屏闭包，只是按原始字节判定（原始增量不随压缩上下文漂移）；该行的 gzip 两列也填原始字节，
+  表前另有一句说明。`--d454` 不豁免这一项（D454 本身要求原始 ±0）。不加本参数时报告与以前逐字相同。
 
 - **首屏（D432、D454）**：`index.html` 里入口 `<script src>` 与 `<link rel="modulepreload">` 引用的
   `assets/*.js`，加上它们在 manifest 中的静态 `imports` 闭包。`<link rel="prefetch">` 等其他链接和动态导入

@@ -231,7 +231,7 @@ test("M7: bundle-measure refuses short SHAs, branch names, an existing --work an
 // D1239: budgets text with the M7 arguments; noPathCheck fails if a path is checked first.
 const MEASURE_ARGS = ["--base", FULL_SHA, "--head", FULL_SHA, "--work", "w"];
 const BUDGET_FLAGS = [
-  ...["--first-screen", "+84", "--route", "src/A.tsx=+201"],
+  ...["--first-screen", "+84", "--first-screen-raw", "600", "--route", "src/A.tsx=+201"],
   ...["--chunk", "_common.js=7", "--chunk", "assets/index.css=±3", "--d454"],
 ];
 const noPathCheck = (): boolean => {
@@ -250,7 +250,7 @@ function exitCodeOf(run: () => unknown) {
 
 test("B1: --budget-input gives the same budgets as the equivalent budget flags", () => {
   const text =
-    "--first-screen +84\t--route src/A.tsx=+201\n--chunk _common.js=7\r\n--chunk assets/index.css=±3 --d454";
+    "--first-screen +84 --first-screen-raw 600\t--route src/A.tsx=+201\n--chunk _common.js=7\r\n--chunk assets/index.css=±3 --d454";
   assert.deepEqual(parseBudgetInput(text), BUDGET_FLAGS);
   assert.deepEqual(parseBudgetArgs(parseBudgetInput(text)), parseBudgetArgs(BUDGET_FLAGS));
   assert.deepEqual(budgetsOf(withBudgetInput(text)), budgetsOf([...MEASURE_ARGS, ...BUDGET_FLAGS]));
@@ -277,6 +277,7 @@ test("B3: --budget-input refuses other flags, unsafe keys, bad limits and repeat
     ...["--route -x.tsx=+1", "--route src/A.tsx", "--first-screen 1kb"],
     ...["--route src/A.tsx=+1;echo", "--d454 --d454", "--first-screen +1 --first-screen 2"],
     "--route src/A.tsx=+1 --route src/A.tsx=+2",
+    "--first-screen-raw +600 --first-screen-raw +600",
   ];
   for (const text of refused) {
     const run = () => parseMeasureArgs(withBudgetInput(text), noPathCheck);
@@ -300,7 +301,65 @@ test("B4: --budget-input and direct budget flags together are a usage error befo
     exitCodeOf(() => parseMeasureArgs(twice, countPathChecks)),
     EXIT_CODES.usage,
   );
+  const rawBoth = [...withBudgetInput("--first-screen-raw +600"), "--first-screen-raw", "+600"];
+  assert.equal(
+    exitCodeOf(() => parseMeasureArgs(rawBoth, countPathChecks)),
+    EXIT_CODES.usage,
+  );
   assert.equal(pathChecks, 0);
+});
+
+// D1324: the first screen's raw bytes as an item of its own. `pad` adds that many raw bytes to the entry.
+const padded = (hash: string, pad: number) => `${chunkTexts(hash)["index.html"]}${";".repeat(pad)}`;
+const RAW_BUDGETS = parseBudgetArgs([
+  "--first-screen",
+  "+200",
+  "--first-screen-raw",
+  "+600",
+]).budgets;
+function rawBudgetReport(t, { basePad = 0, headPad = 0 }, budgets = RAW_BUDGETS) {
+  const baseDir = writeDist(t, BASE_HASH, { "index.html": padded(BASE_HASH, basePad) });
+  const headDir = writeDist(t, HEAD_HASH, { "index.html": padded(HEAD_HASH, headPad) });
+  const { lines, exitCode } = compareDists(baseDir, headDir, budgets);
+  const rawRow = lines.find((line) => line.startsWith("| first-screen-raw |"));
+  return { lines, exitCode, rawRow };
+}
+
+test("R1: --first-screen-raw +600 passes a raw Δ of +600 or less, fails +601 and passes any shrink", (t) => {
+  const atLimit = rawBudgetReport(t, { headPad: 600 });
+  assert.equal(atLimit.exitCode, EXIT_CODES.pass);
+  assert.match(atLimit.rawRow ?? "", /\| \+600 \| \+600 \| PASS \|$/);
+  const overLimit = rawBudgetReport(t, { headPad: 601 });
+  assert.equal(overLimit.exitCode, EXIT_CODES.budgetFail);
+  assert.match(overLimit.rawRow ?? "", /\| \+601 \| \+600 \| FAIL \|$/);
+  const shrunk = rawBudgetReport(t, { basePad: 2000 });
+  assert.equal(shrunk.exitCode, EXIT_CODES.pass);
+  assert.match(shrunk.rawRow ?? "", /\| -2000 \| \+600 \| PASS \|$/);
+  assert.ok(atLimit.lines.some((line) => line.startsWith("first-screen-raw is decided on raw B")));
+});
+
+test("R2: without --first-screen-raw there is no first-screen-raw item, row or note", (t) => {
+  const { lines } = rawBudgetReport(t, { headPad: 1 }, NO_BUDGETS);
+  assert.ok(!lines.some((line) => line.includes("first-screen-raw")));
+});
+
+test("R3: a passing --d454 exempts the gzip first screen but not first-screen-raw", () => {
+  const items = [
+    {
+      kind: "first-screen",
+      key: "first-screen",
+      base: 100,
+      head: 120,
+      rawBase: 1000,
+      rawHead: 1601,
+    },
+    { kind: "first-screen-raw", key: "first-screen-raw", base: 1000, head: 1601 },
+  ];
+  const { budgets } = parseBudgetArgs(["--d454", "--first-screen-raw", "+600"]);
+  assert.deepEqual(
+    checkBudgets(items, budgets, true).map((row) => row.pass),
+    [true, false],
+  );
 });
 
 // D1276 ⑤: head moves `payload` off the first screen (out of _shared) into _shell, which both routes load

@@ -43,6 +43,11 @@ function routeTotalLines(base, head, firstScreen) {
 }
 const budgetRow = (r) =>
   `| ${r.kind} | ${r.key} | ${r.rawBase} | ${r.rawHead} | ${r.base} | ${r.head} | ${signed(r.delta)} | ${r.limit} | ${r.pass ? "PASS" : "FAIL"} |`;
+// D1324: printed only with a first-screen-raw row, so a report without --first-screen-raw is unchanged.
+const FIRST_SCREEN_RAW_NOTE =
+  "first-screen-raw is decided on raw B (D1324): its gzip columns repeat the raw bytes.";
+const budgetNotes = (rows) =>
+  rows.some((row) => row.kind === "first-screen-raw") ? [FIRST_SCREEN_RAW_NOTE] : [];
 
 export function formatReport(base, head, rows, d454) {
   const firstScreen = { base: firstScreenClosure(base), head: firstScreenClosure(head) };
@@ -61,6 +66,7 @@ export function formatReport(base, head, rows, d454) {
     ...routeTotalLines(base, head, firstScreen),
     "",
     "## Budgets (decided on masked gzip-9 B; raw B for reference)",
+    ...budgetNotes(rows),
     "| kind | key | raw base | raw head | gzip base | gzip head | Δ gzip | limit | result |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows.map(budgetRow),
