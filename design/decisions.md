@@ -1374,3 +1374,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1342 | 表 | 修订 D1339 的 ✦ 搜索文件（TL 决定）：按 `demo-answer-search-scopes.ts:775`… | [design/tasks/S84.md:93](tasks/S84.md) |
 | D1343 | 表 | 修订 D1340 ⑦ 中 FA-44 结果表在 390 px 下的宽度（TL 代定）：列头可在词间换行，值单元格 `no`… | [design/tasks/S84.md:94](tasks/S84.md) |
 | D1344 | 表 | 修订 D1341 ⑦ 中 MA-42 在 390 px 下的宽度（TL 代定），与 D1343 是同一条通用规则，D13… | [design/tasks/S84.md:95](tasks/S84.md) |
+| D1345 | 表 | v0.54.0 的 tag 目标（TL 代 PO 决定）：为 #1230 head `102d7f41c9edaead5`… | [design/tasks/S84.md:96](tasks/S84.md) |
