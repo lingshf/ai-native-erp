@@ -83,5 +83,6 @@
 | [ui-shell-and-templates.md](ui-shell-and-templates.md) | UI-1 外壳、导航与页面模板 |
 | [migration-page-flow.md](migration-page-flow.md) | 迁移核对页与 D26 门禁 |
 | [lessor-lease-and-pricing-flow.md](lessor-lease-and-pricing-flow.md) | 企业价值评估（MA-32）、产品定价（MA-33）、出租人租赁（FA-38）（v0.51.0） |
+| [fair-value-portfolio-risk-flow.md](fair-value-portfolio-risk-flow.md) | 公允价值计量（FA-40）、投资组合的风险与报酬（MA-38）（v0.53.0 候选） |
 
 图以 Mermaid 编写。各行标注了版本的，以该版本的界面为准；未标注的是 v0.3.0 的界面，之后可能有变化，以[界面指南](../user/ui-guide.md)和代码为准。

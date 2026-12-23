@@ -6,7 +6,41 @@
 
 ## [Unreleased]
 
-`87af2e4e`（[#1187](https://github.com/lingshf/ai-native-erp/pull/1187)）之后尚无新的产品合并。
+`034e6464`（[#1191](https://github.com/lingshf/ai-native-erp/pull/1191)）之后尚无新的产品合并。
+
+## [0.53.0] - 2026-12-23
+
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 尚未运行**（需 TL 另批规则 16 窗口；运行后另开证据 PR）。产品终点是 [#1191](https://github.com/lingshf/ai-native-erp/pull/1191)（`034e64641527d580f28f6a831b19414ec320fb63`，开本 RC PR 时的 main）；**tag 目标是本 RC PR 的合并提交**，合并后在 Demo 证据 PR 中补写其 SHA，并核对其 `packages` 与 `034e6464` 无差异。tag 与 Release 须用户授权；v0.40.0 至 v0.52.0 也尚未打 tag（v0.52.0 目标 `c7a6b765`）。
+>
+> **版本号**：minor（0.52.0 → 0.53.0）：0.x 阶段，有新的用户可见功能（FA-40、MA-38），**没有数据库迁移**。
+>
+> **范围**：自 v0.52.0 tag 目标 `c7a6b765` 到 `034e6464`：`git log --first-parent --oneline c7a6b765..034e6464` 共 3 个提交，其中 [#1193](https://github.com/lingshf/ai-native-erp/pull/1193) 只是 v0.52.0 的 Demo 证据（文档）。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1192](https://github.com/lingshf/ai-native-erp/pull/1192) | FAMA-82 FA-40 公允价值计量（D1321） | `a434d6d8` |
+> | [#1191](https://github.com/lingshf/ai-native-erp/pull/1191) | FAMA-83 MA-38 投资组合的风险与报酬（D1322） | `034e6464` |
+>
+> **迁移与依赖**：**没有数据库迁移**（核对：`git diff --name-only c7a6b765 034e6464 -- packages/infra/migrations package.json package-lock.json` 无输出）。`packages/core/package.json` 只新增两组契约子路径导出。
+
+### Added（用户可见）
+
+- **公允价值计量 FA-40**（FAMA-82，[#1192](https://github.com/lingshf/ai-native-erp/pull/1192)，D1321）：财务会计专题 → 金融工具与长期投资（`#/fair-value-measurement`），在 FVOCI 权益之后，配新图标。7 个字段：主要市场（无 / A / B），以及市场 A、B 各自的价格、交易费用、运输费用。表“两个市场的比较”列出净额 N = P − T − C 与扣除运输费用后的价格 F = P − C；表“公允价值计量”给出所用市场与公允价值 FV；选了主要市场就用它，否则用净额较高的最有利市场；另有一句论断（四种依据）和 6 条固定说明。整组规则：某市场净额不为正，或无主要市场而两个市场净额相等时只显示“先修改输入”，✦ 阻断（HTTP 200 `invalid`，模型调用 0 次）。只在浏览器里算，不读账簿、不生成凭证。✦“解读公允价值计量”（范围 `fairValueMeasurement`）。样例 FA-40：NA 21、NB 22，选市场 B，FV 23。
+- **投资组合的风险与报酬 MA-38**（FAMA-83，[#1191](https://github.com/lingshf/ai-native-erp/pull/1191)，D1322）：管理会计 → 预算与规划（`#/management/portfolio-risk`），在可持续增长率之后，配新图标。6 个输入：证券 A、B 的预期报酬率与标准差、投资于 A 的比例（0–100 的百分数），以及相关系数（−1 到 1，可带负号）。结果表给出投资于 B 的比例、组合预期报酬率、组合标准差、加权平均标准差；一句方法句加论断判定三种情形（没有分散风险；低于两种证券中较低的标准差；分散了一部分风险），按精确值比较。没有整组规则。✦“解读投资组合的风险与报酬”（范围 `portfolioRisk`）。样例 MA-38：组合标准差 12.65，引用 14.00、12.65、16.00。
+- **教学样例**：FA 节新组“公允价值计量”（唯一一行 FA-40），MA 节新组“价值评估基础”（唯一一行 MA-38）；页面按钮“载入教学样例 FA-40 / MA-38”。
+- **计数**（来自 PR 正文，不是我方重新测量）：样例 76 → 78；✦ 范围 100 → 102；导航 96 → 98；FA 组 28 → 29，MA 组 20 → 21；UI-23 图标映射表新增两行（FA-40、MA-38）。
+- **用户文档与流程图**：[财务会计总账](docs/user/ledger.md)、[管理会计](docs/user/management-accounting.md)、[教学样例](docs/user/teaching-samples.md)、[界面指南](docs/user/ui-guide.md)、[AI 功能](docs/user/ai.md)已随两个 PR 更新；新增[流程图](docs/flows/fair-value-portfolio-risk-flow.md)。
+
+### 流程（无用户可见变化）
+
+- [#1193](https://github.com/lingshf/ai-native-erp/pull/1193)：v0.52.0 Demo 证据与 CHANGELOG、Release 说明定稿。S80 任务书与评审随 [#1189](https://github.com/lingshf/ai-native-erp/pull/1189) 在 v0.52.0 范围内已合入。
+
+### 已知限制
+
+- FA-40 与 MA-38 只在浏览器里计算，不读账簿、不生成凭证。
+- MA-38 只覆盖两种证券的组合；FA-40 只比较两个市场、不含公允价值层次与估值技术。
+- Demo 尚未运行，两页的真实浏览器截图证据待 Demo（RC 已带 `docs/demo/v0.53.0` 脚本，新场景 138–139b）。
+- MA-38 独立 QA 已通过（[#1191 评论](https://github.com/lingshf/ai-native-erp/pull/1191#issuecomment-7974439076)）；#1191 合并时正文里的 AC 15 没来得及勾，以评论为准。
 
 ## [0.52.0] - 2026-12-22
 
