@@ -569,6 +569,24 @@ export {
 } from "./ma39-convertible-bond.ts";
 export { ma39Contrasts } from "./ma39-convertible-bond-contrasts.ts";
 export { ma39Figures } from "./figures-ma39.ts";
+export type * from "./project-sensitivity-types.ts";
+export {
+  type Ma40Change,
+  type Ma40Coefficients,
+  type Ma40Summary,
+  hInputs as ma40HInputs,
+  kInputs as ma40KInputs,
+  ma40Claims,
+  ma40Contrast,
+  ma40Expectation,
+  ma40FieldErrors,
+  ma40Inputs,
+  ma40ProjectSensitivity,
+  ma40RuleBreaks,
+  withMa40,
+} from "./ma40-project-sensitivity.ts";
+export { ma40Contrasts } from "./ma40-project-sensitivity-contrasts.ts";
+export { ma40Figures } from "./figures-ma40.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

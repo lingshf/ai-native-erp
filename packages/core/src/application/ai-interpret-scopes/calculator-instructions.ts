@@ -63,6 +63,7 @@ import { fairValueMeasurementInstructions } from "./fair-value-measurement.ts";
 import { portfolioRiskInstructions } from "./portfolio-risk.ts";
 import { definedBenefitPlanInstructions } from "./defined-benefit-plan.ts";
 import { convertibleBondInstructions } from "./convertible-bond.ts";
+import { projectSensitivityInstructions } from "./project-sensitivity.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -139,5 +140,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     portfolioRisk: joined(portfolioRiskInstructions),
     definedBenefitPlan: joined(definedBenefitPlanInstructions),
     convertibleBond: joined(convertibleBondInstructions),
+    projectSensitivity: joined(projectSensitivityInstructions),
   };
 }

@@ -42,6 +42,14 @@ export const routes = [
     "CapitalBudgeting",
     "preferences",
   ],
+  // FAMA-87 (D1332): appended after capital-budgeting.
+  [
+    "/management/project-sensitivity",
+    "/management/project-sensitivity",
+    "../src/project-sensitivity/ProjectSensitivity.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/management/activity-costing",
     "/management/activity-costing",
@@ -899,6 +907,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.capitalBudgeting",
     "/management/capital-budgeting",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.projectSensitivity",
+    "/management/project-sensitivity",
     false,
   ],
   [

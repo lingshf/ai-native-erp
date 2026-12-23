@@ -1,0 +1,87 @@
+/* FAMA-87 (D1332): the project sensitivity page. Shared looks live in components.css; this lays
+ * out the eight inputs and the three result tables, and keeps every figure on one line: each table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28), though at most three columns fit 390 px. */
+.pjs,
+.pjs-inputs,
+.pjs-results,
+.pjs-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.pjs h3,
+.pjs h4,
+.pjs-note,
+.pjs-note p,
+.pjs-claim {
+  margin: 0;
+}
+.pjs-note {
+  color: var(--color-text-muted);
+}
+.pjs-assumptions,
+.pjs-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.pjs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.pjs-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.pjs-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
+   narrower than 8rem: main's inherited overflow-wrap: anywhere would otherwise split it into
+   letters at 390 px (D1253 ①). */
+.pjs-table th,
+.pjs-table td {
+  white-space: nowrap;
+}
+.pjs-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.pjs .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.pjs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pjs-claim,
+.pjs-stale {
+  font-weight: 600;
+}
+.pjs-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.pjs-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.pjs-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

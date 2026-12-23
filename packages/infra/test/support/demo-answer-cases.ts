@@ -70,6 +70,7 @@ import { fairValueMeasurementAnswerCases } from "./demo-answer-cases-fair-value-
 import { portfolioRiskAnswerCases } from "./demo-answer-cases-portfolio-risk.ts";
 import { definedBenefitPlanAnswerCases } from "./demo-answer-cases-defined-benefit-plan.ts";
 import { convertibleBondAnswerCases } from "./demo-answer-cases-convertible-bond.ts";
+import { projectSensitivityAnswerCases } from "./demo-answer-cases-project-sensitivity.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
@@ -156,6 +157,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...portfolioRiskAnswerCases,
   ...definedBenefitPlanAnswerCases,
   ...convertibleBondAnswerCases,
+  ...projectSensitivityAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

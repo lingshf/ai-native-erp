@@ -1284,5 +1284,21 @@
   "packages/web/test/convertible-bond-races.test.tsx": 2180,
   "packages/web/test/convertible-bond-state.test.tsx": 3813,
   "packages/web/test/convertible-bond-claim-list.test.tsx": 1400,
-  "packages/web/test/convertible-bond-state-paths.test.tsx": 1700
+  "packages/web/test/convertible-bond-state-paths.test.tsx": 1700,
+  "packages/core/test/application/project-sensitivity.test.ts": 18,
+  "packages/core/test/application/project-sensitivity-fields.test.ts": 12,
+  "packages/core/test/application/project-sensitivity-interpret.test.ts": 10,
+  "packages/core/test/application/project-sensitivity-properties.test.ts": 758,
+  "packages/infra/test/demo-ai-project-sensitivity.test.ts": 14,
+  "packages/infra/test/http/ai-interpret-ma-s82-project-sensitivity.test.ts": 2328,
+  "packages/infra/test/scenarios/textbook/ma40-project-sensitivity.test.ts": 199,
+  "packages/infra/test/http/textbook-sample-ma40-gui.slow.test.ts": 9500,
+  "packages/web/test/project-sensitivity.test.tsx": 1692,
+  "packages/web/test/project-sensitivity-fields.test.tsx": 4022,
+  "packages/web/test/project-sensitivity-claims.test.tsx": 2178,
+  "packages/web/test/project-sensitivity-loading.test.tsx": 2731,
+  "packages/web/test/project-sensitivity-races.test.tsx": 2180,
+  "packages/web/test/project-sensitivity-state.test.tsx": 3813,
+  "packages/web/test/project-sensitivity-claim-list.test.tsx": 1400,
+  "packages/web/test/project-sensitivity-state-paths.test.tsx": 1700
 }

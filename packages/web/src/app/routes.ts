@@ -38,6 +38,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/management/variance", Page.Variance],
   ["/management/flexible-budget", Page.FlexibleBudget],
   ["/management/capital-budgeting", Page.CapitalBudgeting],
+  ["/management/project-sensitivity", Page.ProjectSensitivity],
   ["/management/activity-costing", Page.ActivityCosting],
   ["/management/process-costing", Page.ProcessCosting],
   ["/management/job-costing", Page.JobCosting],

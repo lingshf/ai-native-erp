@@ -188,6 +188,9 @@ export const ShortTermFinancing = lazy(
   () => import("../short-term-financing/ShortTermFinancing.tsx"),
 );
 export const ConvertibleBond = lazy(() => import("../convertible-bond/ConvertibleBond.tsx"));
+export const ProjectSensitivity = lazy(
+  () => import("../project-sensitivity/ProjectSensitivity.tsx"),
+);
 export const FairValueMeasurement = lazy(
   () => import("../fair-value-measurement/FairValueMeasurement.tsx"),
 );

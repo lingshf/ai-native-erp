@@ -164,8 +164,9 @@
 | 115 | 菜单项 | `/management/portfolio-risk` | 投资组合的风险与报酬 | Portfolio risk and return | 两条相位相反的波浪叠成一条平线 = 投资组合分散风险（FAMA-83 追加） | 20 |
 | 116 | 菜单项 | `/management/convertible-bond` | 可转换债券筹资 | Convertible bond financing | 债券凭证经箭头变为上涨股价线 = 可转换债券在股价上涨后转为股票（FAMA-85 追加） | 20 |
 | 117 | 菜单项 | `/defined-benefit-plan` | 设定受益计划 | Defined benefit plan | 盾牌里一个人 = 为职工离职后提供的设定受益保障（FAMA-84 追加） | 20 |
+| 118 | 菜单项 | `/management/project-sensitivity` | 投资项目敏感分析 | Project sensitivity analysis | 龙卷风图 = 各变量按敏感程度排序的投资项目敏感分析（FAMA-87 追加） | 20 |
 
-计数：列表标题 2、菜单项 100、分组 7、小标题 8，共 117 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加；第 109 行为 FAMA-77 追加；第 110 行为 FAMA-78 追加；第 111 行为 FAMA-80 追加；第 112 行为 FAMA-79 追加；第 113 行为 FAMA-81 追加；第 114 行为 FAMA-82 追加；第 115 行为 FAMA-83 追加；第 116 行为 FAMA-85 追加；第 117 行为 FAMA-84 追加）。
+计数：列表标题 2、菜单项 101、分组 7、小标题 8，共 118 项，路径两两不同（第 106 行为 FAMA-73 #1156 追加；原为菜单项 88、共 105 项，#1156 评审 N3；第 107 行为 FAMA-76 追加；第 108 行为 FAMA-75 追加；第 109 行为 FAMA-77 追加；第 110 行为 FAMA-78 追加；第 111 行为 FAMA-80 追加；第 112 行为 FAMA-79 追加；第 113 行为 FAMA-81 追加；第 114 行为 FAMA-82 追加；第 115 行为 FAMA-83 追加；第 116 行为 FAMA-85 追加；第 117 行为 FAMA-84 追加；第 118 行为 FAMA-87 追加）。
 
 ### 显示规则
 
