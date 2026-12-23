@@ -16,7 +16,6 @@ import {
   radio,
   resetPage,
   rules,
-  shown,
   tables,
   tablesOf,
   type Text,
@@ -30,6 +29,12 @@ const sample = { inputs: fa43Inputs, expected: fa43SaleLeaseback.expected };
 const notSale = fa43Contrasts.notSale;
 /** The note line above the two tables. */
 const noteLine = () => document.querySelector(".slb-results-body > p.slb-note")?.textContent;
+/** The results' text without the fixed scope notes, which describe both branches on purpose. */
+function resultsWithoutScope() {
+  const results = document.querySelector(".slb-results")?.cloneNode(true) as Element;
+  results.querySelector(".slb-scope")?.remove();
+  return results.textContent ?? "";
+}
 
 const expected = {
   zh: [
@@ -102,7 +107,7 @@ describe("FAMA-88 not a sale (i)", () => {
   it("leaves no sale table, row or figure behind, and says both notSale sentences", async () => {
     await open("?sample=FA-43");
     choose("notSale");
-    const text = shown();
+    const text = resultsWithoutScope();
     for (const gone of [
       "租回付款额现值",
       "使用权资产与利得",
