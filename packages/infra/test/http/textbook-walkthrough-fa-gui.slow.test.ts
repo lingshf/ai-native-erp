@@ -1,7 +1,7 @@
 // FAMA-10 (D891, D892): the financial accounting textbook samples in real Chrome over a demo-AI
 // server, by keyboard only (zh, red); nothing is written (D859). The MA samples and teaching off:
-// textbook-walkthrough-ma-gui. Saving, the list and deep-link prefills: textbook-gui and
-// companies-textbook-gui tests.
+// textbook-walkthrough-ma-gui and textbook-walkthrough-ma-gui-2 (Backlog 43). Saving, the list and
+// deep-link prefills: textbook-gui and companies-textbook-gui tests.
 // FAMA-45 (D1134): split in two cases at FA-13 / FA-14, each well inside its deadline. A new FA
 // sample goes at the end of the last case, before FA-2; split again once a case passes 60 s.
 // FAMA-46 (D1135): FA-23 took the second case past 60 s, so it splits at FA-18 / FA-19.
