@@ -3,9 +3,9 @@ import type { EquityMethodTransitionScenario } from "./equity-method-transition-
 import type { TextbookFigure } from "./types.ts";
 
 /**
- * FA-42: the figures the ✦ demo answer quotes, each without a sign as the answer has none: the
- * three shares, the adjusted carrying amount, the cost-less-share difference, the disposal gain
- * and this year's investment income.
+ * FA-42: the figures the ✦ demo answer quotes, all positive in the sample: the three shares, the
+ * adjusted carrying amount, the cost-less-share difference, the disposal gain and this year's
+ * investment income.
  */
 export function fa42Figures({ expected }: EquityMethodTransitionScenario): TextbookFigure[] {
   return [
