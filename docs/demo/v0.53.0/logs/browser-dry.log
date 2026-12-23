@@ -1,0 +1,53 @@
+day=2026-12-23 start=2026-12-22 21:39:40 -08:00
+web-dist: ok <app>\packages\web\dist\index.html dist-index=2026-12-23T05:39:34.3149912Z head-commit=2026-12-23T02:40:09.0000000Z
+demo-account=erp-demo-b7ee64ba-03d9-4d55-9827-f5e35c1ca6ae (under TEMP)
+prepared %TEMP%\erp-demo-b7ee64ba-03d9-4d55-9827-f5e35c1ca6ae\demo.sqlite 2026
+ready port=4412 pid=27384 at=21:39:57
+ai-status provider=demo modes=draft,explain,intent,interpret,budget-draft,match
+posted PARTY AP-DEMO 11300
+posted PARTY2 AP-DEMO2 11300
+posted AP AP-STOCK34
+posted AR AR-STOCK34
+posted AR AR-ADJ37
+posted AR AR-LEDGER37A
+posted AR AR-LEDGER37B
+saved order PO-DEMO35
+saved quote QT-DEMO35
+confirmed event AI26-DEMO
+saved JPY rates 2026-03-10
+saved dimensions DEPT, COST
+saved payment terms N10W
+seeded forecast company FC27
+seeded bank company BKZH83 empty
+seeded bank company BKZH84 registered
+seeded bank company BKZH85 imported
+seeded bank company BKZH86 autoMatched
+seeded bank company BKZH87 matched
+seeded bank company BKZH88 matchedNoFee
+seeded bank company BKZH89 matched
+seeded bank company BKZH89V voided
+seeded bank company BKEN83 empty
+seeded bank company BKEN84 registered
+seeded bank company BKEN85 imported
+seeded bank company BKEN86 autoMatched
+seeded bank company BKEN87 matched
+seeded bank company BKEN88 matchedNoFee
+seeded bank company BKEN89 matched
+seeded bank company BKEN89V voided
+seeded accrual company ACPZH
+seeded accrual company ACYZH
+seeded accrual company ACAZH
+seeded accrual company ACBZH
+seeded accrual company ACPEN
+seeded accrual company ACYEN
+seeded accrual company ACAEN
+seeded accrual company ACBEN
+capture done shots=464
+capture exit 0
+account receipt: 8 files -> <evidence>\dry\account-receipt.txt
+cleanup ok
+cleanup evidence: helper exit=0
+cleanup evidence: receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=e78a299caa55d3abd445d9443528005de4af9a159f23fce0a463aaacfdb9274d
+cleanup evidence: account path=%TEMP%\erp-demo-b7ee64ba-03d9-4d55-9827-f5e35c1ca6ae exists=False
+cleanup evidence: port=4412 listening=False
+step=browser-dry exit=0 at=2026-12-22T22:21:37.6526172-08:00

@@ -10,7 +10,7 @@
 
 ## [0.53.0] - 2026-12-23
 
-> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 尚未运行**（需 TL 另批规则 16 窗口；运行后另开证据 PR）。产品终点是 [#1191](https://github.com/lingshf/ai-native-erp/pull/1191)（`034e64641527d580f28f6a831b19414ec320fb63`，开本 RC PR 时的 main）；**tag 目标是本 RC PR 的合并提交**，合并后在 Demo 证据 PR 中补写其 SHA，并核对其 `packages` 与 `034e6464` 无差异。tag 与 Release 须用户授权；v0.40.0 至 v0.52.0 也尚未打 tag（v0.52.0 目标 `c7a6b765`）。
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已运行**（2026-12-22 第 3 次正式运行通过，dry 与 slot 各 464 张截图，见 [Demo 证据](docs/demo/v0.53.0/run-through.md)；前 2 次失败原因都不在产品，已披露；目检由评审负责）。产品终点是 [#1191](https://github.com/lingshf/ai-native-erp/pull/1191)（`034e64641527d580f28f6a831b19414ec320fb63`，开本 RC PR 时的 main）；**tag 目标是 RC PR [#1194](https://github.com/lingshf/ai-native-erp/pull/1194) 的合并提交 `ff20fc8f94f0b9e9cd092976d296d7027b795b91`**；其 `packages/*/src` 与 `034e6464` 相同（`git diff --name-only 034e6464 ff20fc8f -- packages` 只有测试文件 `packages/infra/test/tooling/bundle-compare.test.ts`，来自 [#1197](https://github.com/lingshf/ai-native-erp/pull/1197)）。main 之后的提交不属本版，不能把 tag 打在 main 最新提交上。tag 与 Release 须用户授权；v0.40.0 至 v0.52.0 也尚未打 tag（v0.52.0 目标 `c7a6b765`）。
 >
 > **版本号**：minor（0.52.0 → 0.53.0）：0.x 阶段，有新的用户可见功能（FA-40、MA-38），**没有数据库迁移**。
 >
@@ -39,7 +39,7 @@
 
 - FA-40 与 MA-38 只在浏览器里计算，不读账簿、不生成凭证。
 - MA-38 只覆盖两种证券的组合；FA-40 只比较两个市场、不含公允价值层次与估值技术。
-- Demo 尚未运行，两页的真实浏览器截图证据待 Demo（RC 已带 `docs/demo/v0.53.0` 脚本，新场景 138–139b）。
+- 目检由评审负责；我只抽查了 138b、139b 的桌面截图，两者都显示阻断态（无结果、无 ✦ 解读结论）。
 - MA-38 独立 QA 已通过（[#1191 评论](https://github.com/lingshf/ai-native-erp/pull/1191#issuecomment-7974439076)）；#1191 合并时正文里的 AC 15 没来得及勾，以评论为准。
 
 ## [0.52.0] - 2026-12-22

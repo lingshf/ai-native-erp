@@ -1,7 +1,8 @@
-# v0.53.0 Demo（脚本已备好，Demo 尚未运行）
+# v0.53.0 Demo（已运行，正式运行通过）
 
-脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**Demo 尚未运行**：正式运行须 TL 另批规则 16 窗口（端口 4412，一次完整运行，不重试）。运行后在证据 PR 里补 `shots/`、`logs/`、`evidence-sha256.txt` 和 `run-through.md`。上一版的运行记录见 [v0.52.0 run-through](../v0.52.0/run-through.md)。
+脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。运行记录、截图与日志：[run-through.md](run-through.md)、`shots/`、`logs/`、`evidence-sha256.txt`。上一版的运行记录见 [v0.52.0 run-through](../v0.52.0/run-through.md)。
 
+**tag 目标**：RC [#1194](https://github.com/lingshf/ai-native-erp/pull/1194) 的合并提交 `ff20fc8f94f0b9e9cd092976d296d7027b795b91`；其 `packages/*/src` 与产品终点 `034e6464` 相同（`packages/` 下只多测试文件 `packages/infra/test/tooling/bundle-compare.test.ts`，来自 [#1197](https://github.com/lingshf/ai-native-erp/pull/1197)）。
 ## 范围
 
 - 全部场景（186 个场景函数、两种语言）重拍：基线 456 张 + 新场景 138–139b 共 8 张 = **464 张**（假浏览器自测的预期数；真 Chrome 实跑 dry 与 slot 各 464 张，须与之相等；运行后核对两种组合的张数）。
@@ -25,5 +26,5 @@ node --input-type=module -e "import('./packages/core/src/textbook/catalogue.ts')
 
 ## 已证明与未证明
 
-- 已证明：假浏览器自测（见 scripts/README.md）。
-- 未证明：两页的选择器（`.fvm-results-body`、`.ptf-results-body`、`#fvm-priceA`、`#ptf-correlation`）、答案中的关键数字（FA-40：21.00、22.00、23.00；MA-38：14.00、12.65、16.00）与阻断说明在真实浏览器里是否成立。138b 用“市场 A 价格 5”使净额为 0 来触发整组规则；若真实页面不把整组规则当作 ✦ 阻断理由，需改为清空必填字段。
+- 已证明：假浏览器自测；真实浏览器正式运行（dry 与 slot 各 464 张），两页的选择器、关键数字与 138b、139b 的阻断态均成立，见 run-through.md。
+- 未证明：全部 464 张的视觉验收（目检由评审负责）。
