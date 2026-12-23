@@ -78,6 +78,7 @@ import { sustainableGrowthInputSchema } from "./sustainable-growth-schema.ts";
 import { shortTermFinancingInputSchema } from "./short-term-financing-schema.ts";
 import { fairValueMeasurementInputSchema } from "./fair-value-measurement-schema.ts";
 import { portfolioRiskInputSchema } from "./portfolio-risk-schema.ts";
+import { convertibleBondInputSchema } from "./convertible-bond-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
 import {
@@ -225,6 +226,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-81 (D1319) swaps `shortTermFinancing`.
 // FAMA-82 (D1321) swaps `fairValueMeasurement`.
 // FAMA-83 (D1322) swaps `portfolioRisk`.
+// FAMA-85 (D1327) swaps `convertibleBond`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -381,6 +383,7 @@ const strictScopes = [
     input: fairValueMeasurementInputSchema,
   }),
   z.strictObject({ kind: z.literal("portfolioRisk"), input: portfolioRiskInputSchema }),
+  z.strictObject({ kind: z.literal("convertibleBond"), input: convertibleBondInputSchema }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(
   strictScopes.map((scope) => scope.shape.kind.value),

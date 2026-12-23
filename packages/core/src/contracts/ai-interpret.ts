@@ -439,6 +439,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("portfolioRisk"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-85 (D1327): MA-39's twelve convertible bond inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("convertibleBond"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

@@ -31,6 +31,7 @@ import { ma35Figures } from "./figures-ma35.ts";
 import { ma36Figures } from "./figures-ma36.ts";
 import { ma37Figures } from "./figures-ma37.ts";
 import { ma38Figures } from "./figures-ma38.ts";
+import { ma39Figures } from "./figures-ma39.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -80,6 +81,7 @@ import { ma35OptionValuation as ma35 } from "./ma35-option-valuation.ts";
 import { ma36SustainableGrowth as ma36 } from "./ma36-sustainable-growth.ts";
 import { ma37ShortTermFinancing as ma37 } from "./ma37-short-term-financing.ts";
 import { ma38PortfolioRisk as ma38 } from "./ma38-portfolio-risk.ts";
+import { ma39ConvertibleBond as ma39 } from "./ma39-convertible-bond.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -271,5 +273,11 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/portfolio-risk",
     figures: ma38Figures(ma38),
+  },
+  {
+    ...about(ma39),
+    ...calculator,
+    route: "/management/convertible-bond",
+    figures: ma39Figures(ma39),
   },
 ];

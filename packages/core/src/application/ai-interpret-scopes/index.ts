@@ -111,6 +111,7 @@ import type {
   ShortTermFinancingContext,
   FairValueMeasurementContext,
   PortfolioRiskContext,
+  ConvertibleBondContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -251,7 +252,8 @@ export type AiInterpretContext =
   | SustainableGrowthContext
   | ShortTermFinancingContext
   | FairValueMeasurementContext
-  | PortfolioRiskContext;
+  | PortfolioRiskContext
+  | ConvertibleBondContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

@@ -138,6 +138,8 @@ export type TextbookRoute =
   | "/lessor-lease"
   // FAMA-77 (D1311): MA-34 opens the long-term financing group.
   | "/management/lease-or-buy"
+  // FAMA-85 (D1327): MA-39 joins the long-term financing group; after MA-34.
+  | "/management/convertible-bond"
   // FAMA-78 (D1312): MA-35 opens the option valuation group; appended after MA-34.
   | "/management/option-valuation"
   // FAMA-79 (D1315): FA-39 opens the business combination group.
@@ -245,6 +247,7 @@ const order = [
   "MA-37",
   "FA-40",
   "MA-38",
+  "MA-39",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

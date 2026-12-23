@@ -555,6 +555,20 @@ export {
 } from "./ma38-portfolio-risk.ts";
 export { ma38Contrasts } from "./ma38-portfolio-risk-contrasts.ts";
 export { ma38Figures } from "./figures-ma38.ts";
+export type * from "./convertible-bond-types.ts";
+export {
+  type Ma39Change,
+  type Ma39Figures,
+  ma39ConvertibleBond,
+  ma39Contrast,
+  ma39Expectation,
+  ma39FieldErrors,
+  ma39Inputs,
+  ma39RuleBreaks,
+  withMa39,
+} from "./ma39-convertible-bond.ts";
+export { ma39Contrasts } from "./ma39-convertible-bond-contrasts.ts";
+export { ma39Figures } from "./figures-ma39.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

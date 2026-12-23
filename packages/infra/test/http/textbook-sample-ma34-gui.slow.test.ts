@@ -1,7 +1,8 @@
 // FAMA-77 (D1311) acceptance #9: the MA-34 teaching sample end to end in real Chrome over a
 // demo-AI server, once in Chinese (red) and once in English (green). "Open MA-34" in the companies
-// list, the only row of MA's new 长期筹资 group, lands on the lease-or-buy page with all eight
-// inputs filled and no `sample` left in the address; the three tables' fifteen rows match the
+// list, the first row of MA's 长期筹资 group (MA-39 follows it, FAMA-85), lands on the
+// lease-or-buy page with all eight inputs filled and no `sample` left in the address; the three
+// tables' fifteen rows match the
 // sample and the claims say leasing is better and no tax falls on the residual. ✦ opens by Enter
 // and its answer quotes 53,382.00, 848,234.25, 901,616.25, 225,000.00, 4.9173, both claim
 // sentences and the detail sentence verbatim; Esc returns focus to ✦. R → 400000 (d) turns both
@@ -47,7 +48,7 @@ const CHAPTER = "长期筹资";
 const ROUTE = "#/management/lease-or-buy";
 const OPENER = ".lb-head .ai-interpret-open";
 
-/** MA-34 is the only row of MA's 长期筹资 group; its link opens the filled page. */
+/** MA-34 opens MA's 长期筹资 group, MA-39 after it (FAMA-85); its link opens the filled page. */
 async function openFromCatalogue(page: Page, language: Language) {
   const company = language === "zh" ? companyZh : companyEn;
   await page.goto(companies());
@@ -59,7 +60,7 @@ async function openFromCatalogue(page: Page, language: Language) {
   const links = await chapter
     .getByRole("link")
     .evaluateAll((all) => all.map((a) => a.getAttribute("aria-label")));
-  assert.deepEqual(links, [open], `MA-34 alone in ${CHAPTER}`);
+  assert.deepEqual(links, [open, `${company["co.open"]} MA-39`], `MA-34 first in ${CHAPTER}`);
   await link.click();
   await page.waitForURL((url) => url.hash.startsWith(ROUTE) && !url.href.includes("sample="));
   await visible(discountTable(page, language));

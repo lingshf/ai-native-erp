@@ -20,6 +20,7 @@
 // FAMA-80 (D1316): MA-36, the sustainable growth rate, by keyboard in its own case walkthrough-ma-7 (D1134); 390 px w1 zh green, w2 en red, n3 in both.
 // FAMA-81 (D1319): MA-37, the short-term financing, by keyboard in its own case walkthrough-ma-8 (D1134); 390 px w1 zh green, w2 en red, n3 in both.
 // FAMA-83 (D1322): MA-38, the portfolio risk and return, by keyboard in its own case walkthrough-ma-9 (D1134); 390 px w1 zh green, w2 en red, n3 in both.
+// FAMA-85 (D1327): MA-39, the convertible bond financing, by keyboard in its own case walkthrough-ma-10 (D1134); 390 px wC in both, k10 en red, n3 in both.
 // It took the MA-13 case past 60 s, so (D1134) it splits again at MA-19 / MA-20.
 // MA-30 took the MA-20 case to 59 s, so (D1134) it splits again at MA-24 / MA-25.
 import assert from "node:assert/strict";
@@ -239,6 +240,10 @@ walkthroughCase("walkthrough-ma-8", "MA-37", async (page, writes) => {
 
 walkthroughCase("walkthrough-ma-9", "MA-38", async (page, writes) => {
   await samples.walkMa38(page, writes, companies());
+});
+
+walkthroughCase("walkthrough-ma-10", "MA-39", async (page, writes) => {
+  await samples.walkMa39(page, writes, companies());
 });
 
 test("teaching off: the MA-1 answer has no accounting principles (zh, red)", async () => {
