@@ -737,46 +737,54 @@ export const splitSearchScopes = {
     "highLow",
     "fairValueInvestment",
     "salesMix",
-    // FAMA-86 (rule 37): `slow` already passes 15 s, so FA-42 joins this file.
+    // FAMA-86 (rule 37): the former `slow` file had already passed 15 s, so FA-42 joined this one.
     "equityMethodTransition",
   ],
-  /**
-   * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73, FAMA-76, FAMA-75, FAMA-77, FAMA-78, FAMA-79, FAMA-80, FAMA-81, FAMA-82, FAMA-83, FAMA-84, FAMA-85 and FAMA-87 (rule 37) join it, as the main file is already near
-   * 10 s.
-   */
-  slow: [
+  // Backlog 39 (D1170, rule 37): the former `slow` list, split four ways by each scope's CI
+  // search time so each file takes about 7.5 s. A new scope joins the file that takes the
+  // least time; a file past 12 s is reported before anything else joins it.
+  /** `demo-ai-answer-search-slow-1.test.ts`. */
+  slow1: [
     "assetGroupImpairment",
-    "costOfCapital",
-    "economicValueAdded",
-    "shareBasedPayment",
-    "debtRestructuring",
-    "creditPolicy",
+    "subsequentEvents",
+    "fundingNeedForecast",
+    "productPricing",
+    "businessCombination",
+    "shortTermFinancing",
+    "projectSensitivity",
+  ],
+  /** `demo-ai-answer-search-slow-2.test.ts`. */
+  slow2: [
     "optimalCashBalance",
     "nonmonetaryExchange",
-    "fxStatementTranslation",
-    "heldForSale",
-    "financialLeverage",
-    "subsequentEvents",
-    "errorCorrection",
     "dividendPolicy",
-    "accountingPolicyChange",
-    "fundingNeedForecast",
-    "bondValuation",
-    "stockValuation",
-    "enterpriseValuation",
-    "productPricing",
     "lessorLease",
-    "leaseOrBuy",
-    "optionValuation",
-    "businessCombination",
     "sustainableGrowth",
-    "shortTermFinancing",
-    "fairValueMeasurement",
     "portfolioRisk",
     "definedBenefitPlan",
     "convertibleBond",
-    "projectSensitivity",
+  ],
+  /** `demo-ai-answer-search-slow-3.test.ts`. */
+  slow3: [
+    "economicValueAdded",
+    "shareBasedPayment",
+    "debtRestructuring",
+    "fxStatementTranslation",
+    "enterpriseValuation",
+    "leaseOrBuy",
+    "optionValuation",
+    "fairValueMeasurement",
+  ],
+  /** `demo-ai-answer-search-slow-4.test.ts`. */
+  slow4: [
+    "costOfCapital",
+    "creditPolicy",
+    "heldForSale",
+    "financialLeverage",
+    "errorCorrection",
+    "accountingPolicyChange",
+    "bondValuation",
+    "stockValuation",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

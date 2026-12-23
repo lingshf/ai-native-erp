@@ -1,6 +1,5 @@
 // AUDIT-13 (D1165, D1170): the D990 length guard's claim-preserving random search over every
-// registered scope not in `splitSearchScopes` (searched in demo-ai-answer-search-slowest.test.ts,
-// demo-ai-answer-search-slower.test.ts and demo-ai-answer-search-slow.test.ts),
+// registered scope not in `splitSearchScopes` (each list there has its own search file),
 // its coverage of the length guard's case table and the search's own rules.
 import type { AiInterpretContext } from "@erp/core/application";
 import { describe, expect, it } from "vitest";
