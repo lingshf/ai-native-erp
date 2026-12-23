@@ -107,11 +107,11 @@ function expectPrivate(
   for (const text of serialized) for (const name of unsent) expect(text).not.toContain(name);
 }
 
-it("convertibleBond is the 103rd interpret scope, right after portfolioRisk", () => {
+it("convertibleBond is the 104th interpret scope, right after definedBenefitPlan", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
   expect(kinds).toHaveLength(106);
   expect(kinds[103]).toBe("convertibleBond");
-  expect(kinds[101]).toBe("portfolioRisk");
+  expect(kinds[102]).toBe("definedBenefitPlan");
 });
 
 for (const mode of ["demo", "copilot"] as const)
