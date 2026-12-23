@@ -10,7 +10,7 @@
 
 ## [0.52.0] - 2026-12-22
 
-> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 尚未运行**（RC 合并后经 TL 开窗再跑，证据另行提交）。产品终点是 [#1187](https://github.com/lingshf/ai-native-erp/pull/1187)（`87af2e4ec44825a37eb26f2b696d2fa8cfd5acc3`）；**tag 目标是本 RC PR 的合并提交**，合并后在此补写其 SHA，并核对其 `packages` 与 `87af2e4e` 无差异。tag 与 Release 须用户授权；v0.40.0 至 v0.51.0 也尚未打 tag（v0.51.0 目标 `76051f09`）。
+> **状态：待发布（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已运行**（2026-12-22 正式运行通过，dry 与 slot 各 456 张截图，见 [Demo 证据](docs/demo/v0.52.0/run-through.md)；第 1 次因本机 `ERR_NO_BUFFER_SPACE` 使 MA-14 页面空白而失败，已披露；目检由评审负责）。产品终点是 [#1187](https://github.com/lingshf/ai-native-erp/pull/1187)（`87af2e4ec44825a37eb26f2b696d2fa8cfd5acc3`）；**tag 目标是 RC PR [#1188](https://github.com/lingshf/ai-native-erp/pull/1188) 的合并提交 `c7a6b765080bbb81c7bc48637f40d7c4751377c9`**；其 `packages` 与 `87af2e4e` 只差 [#1190](https://github.com/lingshf/ai-native-erp/pull/1190) 的重构（短期筹资常量 `ONE`、`DAYS_IN_YEAR` 只定义一次，无行为变化）。tag 与 Release 须用户授权；v0.40.0 至 v0.51.0 也尚未打 tag（v0.51.0 目标 `76051f09`）。
 >
 > **版本号**：minor（0.51.0 → 0.52.0）：0.x 阶段，有新的用户可见功能（MA-34、MA-35、MA-36、MA-37、FA-39），**没有数据库迁移**。
 >

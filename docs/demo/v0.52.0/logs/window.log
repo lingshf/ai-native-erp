@@ -1,0 +1,24 @@
+window start=2026-12-22T14:45:05.4765137-08:00 zone=Pacific Standard Time port=4412 app=<app> tool=<tool>
+entry-sha256=576ee97092a6534188d46a68d7211a9473611df96b123f61968b5e1ceec23bad
+node processes before step 1: 0 (node-processes-before.tsv)
+erp links: @erp/core -> <tool>\packages\core
+erp links: @erp/infra -> <tool>\packages\infra
+erp links: @erp/web -> <tool>\packages\web
+erp links: @erp/core -> <app>\packages\core
+erp links: @erp/infra -> <app>\packages\infra
+erp links: @erp/web -> <app>\packages\web
+listening node processes: UNAVAILABLE (Cannot find a process with the name "node". Verify the process name and call the cmdlet again.)
+listening node processes before step 1: 0 
+step=build exit=0 at=2026-12-22T14:45:10.0749148-08:00
+snapshot loop pid=76596 started=2026-12-22T14:45:10.1698472-08:00
+step=browser-dry exit=0 at=2026-12-22T15:24:27.1029016-08:00
+step=slot-run exit=0 at=2026-12-22T16:05:11.8166101-08:00
+step=snapshot-outer exit=0 at=2026-12-22T16:05:12.2436023-08:00
+cleanup evidence: dry receipt path=<evidence>\dry\account-receipt.txt lines=10 sha256=d043eb1f9fbcb6830a467037d0cf2bb0497701da9466dc514c44c44f1dcb55d5
+cleanup evidence: dry account path=%TEMP%\erp-demo-9f5f8bbb-67ac-4674-80e0-87e1ce85f7ad exists=False
+cleanup evidence: dry runner evidence bound=True path=<evidence>\dry\cleanup-evidence.txt
+cleanup evidence: slot receipt path=<evidence>\slot\account-receipt.txt lines=10 sha256=914eadc727be68e99d68391ca331c3cf5a744dc8221eee1d61ca11ebc54b9cda
+cleanup evidence: slot account path=%TEMP%\erp-demo-3b5a58d6-b76f-4972-bee1-36249c1bb918 exists=False
+cleanup evidence: slot runner evidence bound=True path=<evidence>\slot\cleanup-evidence.txt
+cleanup evidence: port=4412 listening=False
+window end=2026-12-22T16:05:12.3839947-08:00 failed=none nodeSnapshotBefore=ok
