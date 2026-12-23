@@ -36,7 +36,7 @@ function YearTable({ result, language, t }: Shown) {
     <>
       <h4>{t("cvb.years")}</h4>
       <div className="card grid-wrap scroll-hint">
-        <table className="grid cvb-table" aria-label={t("cvb.years")}>
+        <table className="grid cvb-table cvb-years" aria-label={t("cvb.years")}>
           <thead>
             <tr>
               <th scope="col">{t("cvb.yearEnd")}</th>

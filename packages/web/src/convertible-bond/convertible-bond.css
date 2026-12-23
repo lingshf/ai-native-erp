@@ -60,6 +60,11 @@
   white-space: normal;
   overflow-wrap: normal;
 }
+/* D1333: the year table's row heading is a year number, not an item's name, so it takes only
+   its own width and the table fits 390 px. */
+.cvb-years tbody th {
+  min-inline-size: auto;
+}
 .cvb .ui-error-text {
   display: block;
   margin: 0;
