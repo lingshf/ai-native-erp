@@ -213,6 +213,9 @@ const domainContracts = [
   "fair-value-measurement",
   "fair-value-measurement-claims",
   "fair-value-measurement-schema",
+  "portfolio-risk",
+  "portfolio-risk-claims",
+  "portfolio-risk-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

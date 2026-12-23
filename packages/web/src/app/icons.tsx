@@ -157,6 +157,7 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/management/funding-need-forecast":
     "M3 12a7 7 0 1 0 14 0a7 7 0 1 0 -14 0ZM10 9L10 15M7 12L13 12M20 20L20 5M17.5 7.5L20 5L22.5 7.5", // 带加号的硬币与上升箭头
   "/management/sustainable-growth": "M4 20h16M6 16l4-4 3 3 6-7M15 8h4v4", // 稳步上升的折线
+  "/management/portfolio-risk": "M3 9c3-4 6-4 9 0s6 4 9 0M3 9c3 4 6 4 9 0s6-4 9 0M3 19h18", // 两条反向波浪叠成平线
   "/management/bond-valuation":
     "M4.5 4H14.5A1.5 1.5 0 0 1 16 5.5V13.5A1.5 1.5 0 0 1 14.5 15H4.5A1.5 1.5 0 0 1 3 13.5V5.5A1.5 1.5 0 0 1 4.5 4ZM6 7.5L12 7.5M6 10.5L9.5 10.5M12.5 16a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0ZM18.5 18.5L21 21", // 债券加放大镜
   "/management/stock-valuation":

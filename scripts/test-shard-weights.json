@@ -1237,5 +1237,21 @@
   "packages/web/test/fair-value-measurement-loading.test.tsx": 2443,
   "packages/web/test/fair-value-measurement-races.test.tsx": 4329,
   "packages/web/test/fair-value-measurement-state.test.tsx": 3377,
-  "packages/web/test/fair-value-measurement-state-paths.test.tsx": 1700
+  "packages/web/test/fair-value-measurement-state-paths.test.tsx": 1700,
+  "packages/core/test/application/portfolio-risk.test.ts": 18,
+  "packages/core/test/application/portfolio-risk-fields.test.ts": 12,
+  "packages/core/test/application/portfolio-risk-interpret.test.ts": 10,
+  "packages/core/test/application/portfolio-risk-properties.test.ts": 758,
+  "packages/infra/test/demo-ai-portfolio-risk.test.ts": 14,
+  "packages/infra/test/http/ai-interpret-ma-s80-portfolio-risk.test.ts": 2328,
+  "packages/infra/test/scenarios/textbook/ma38-portfolio-risk.test.ts": 199,
+  "packages/infra/test/http/textbook-sample-ma38-gui.slow.test.ts": 8571,
+  "packages/web/test/portfolio-risk.test.tsx": 1692,
+  "packages/web/test/portfolio-risk-fields.test.tsx": 4022,
+  "packages/web/test/portfolio-risk-claims.test.tsx": 2178,
+  "packages/web/test/portfolio-risk-loading.test.tsx": 2731,
+  "packages/web/test/portfolio-risk-races.test.tsx": 2180,
+  "packages/web/test/portfolio-risk-state.test.tsx": 3813,
+  "packages/web/test/portfolio-risk-claim-list.test.tsx": 1400,
+  "packages/web/test/portfolio-risk-state-paths.test.tsx": 1700
 }

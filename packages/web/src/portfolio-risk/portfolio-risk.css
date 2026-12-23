@@ -1,0 +1,80 @@
+/* FAMA-83 (D1322): the portfolio-risk page. Shared looks live in components.css; this lays out
+ * the six inputs and the result table, and keeps every figure on one line: each table
+ * scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.ptf,
+.ptf-inputs,
+.ptf-results,
+.ptf-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ptf h3,
+.ptf h4,
+.ptf-note,
+.ptf-note p,
+.ptf-claim {
+  margin: 0;
+}
+.ptf-note {
+  color: var(--color-text-muted);
+}
+.ptf-assumptions,
+.ptf-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.ptf-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ptf-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ptf-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* A figure up to 100.00 stays on one line (rule 28); a row's label wraps instead, between words
+   only and never narrower than 8rem: main's inherited overflow-wrap: anywhere would otherwise
+   split it into letters at 390 px (D1253 ①), and the table scrolls in its wrapper. */
+.ptf-table th,
+.ptf-table td {
+  white-space: nowrap;
+}
+.ptf-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.ptf .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ptf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ptf-claim,
+.ptf-stale {
+  font-weight: 600;
+}
+.ptf-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ptf-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}

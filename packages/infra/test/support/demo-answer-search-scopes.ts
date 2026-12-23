@@ -155,6 +155,9 @@ import {
   type FairValueMeasurementInput,
   calculateFairValueMeasurement,
   fairValueMeasurementContextResult,
+  type PortfolioRiskInput,
+  calculatePortfolioRisk,
+  portfolioRiskContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -354,6 +357,12 @@ const shortTermFinancingClaims = (input: ShortTermFinancingInput) => {
 /** FA-40's one enum claim, decided inside the calculation (FAMA-82, D1321). */
 const fairValueMeasurementClaims = (input: FairValueMeasurementInput) => {
   const calculated = calculateFairValueMeasurement(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-38's one enum claim, decided inside the calculation (FAMA-83, D1322). */
+const portfolioRiskClaims = (input: PortfolioRiskInput) => {
+  const calculated = calculatePortfolioRisk(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -624,6 +633,10 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: fairValueMeasurementClaims,
   },
+  {
+    ...reshaped("portfolioRisk", "input", calculatePortfolioRisk, portfolioRiskContextResult),
+    claim: portfolioRiskClaims,
+  },
 ];
 
 /**
@@ -648,7 +661,7 @@ export const splitSearchScopes = {
   ],
   /**
    * demo-ai-answer-search-slow.test.ts: FAMA-55 (rule 37) would push the main file past 10 s;
-   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73, FAMA-76, FAMA-75, FAMA-77, FAMA-78, FAMA-79, FAMA-80, FAMA-81 and FAMA-82 (rule 37) join it, as the main file is already near
+   * FAMA-56, FAMA-57, FAMA-58, FAMA-59, FAMA-60, FAMA-61, FAMA-62, FAMA-63, FAMA-64, FAMA-65, FAMA-66, FAMA-67, FAMA-68, FAMA-69, FAMA-70, FAMA-71, FAMA-72, FAMA-73, FAMA-76, FAMA-75, FAMA-77, FAMA-78, FAMA-79, FAMA-80, FAMA-81, FAMA-82 and FAMA-83 (rule 37) join it, as the main file is already near
    * 10 s.
    */
   slow: [
@@ -679,6 +692,7 @@ export const splitSearchScopes = {
     "sustainableGrowth",
     "shortTermFinancing",
     "fairValueMeasurement",
+    "portfolioRisk",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

@@ -111,7 +111,7 @@ function expectPrivate(
 
 it("lessorLease is the 94th interpret scope", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(101);
+  expect(kinds).toHaveLength(102);
   expect(kinds[94]).toBe("lessorLease");
 });
 

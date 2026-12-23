@@ -67,6 +67,7 @@ import { businessCombinationAnswerCases } from "./demo-answer-cases-business-com
 import { sustainableGrowthAnswerCases } from "./demo-answer-cases-sustainable-growth.ts";
 import { shortTermFinancingAnswerCases } from "./demo-answer-cases-short-term-financing.ts";
 import { fairValueMeasurementAnswerCases } from "./demo-answer-cases-fair-value-measurement.ts";
+import { portfolioRiskAnswerCases } from "./demo-answer-cases-portfolio-risk.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
@@ -150,6 +151,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...sustainableGrowthAnswerCases,
   ...shortTermFinancingAnswerCases,
   ...fairValueMeasurementAnswerCases,
+  ...portfolioRiskAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

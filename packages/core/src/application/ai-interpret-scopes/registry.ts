@@ -128,6 +128,7 @@ import { businessCombinationScope } from "./business-combination.ts";
 import { sustainableGrowthScope } from "./sustainable-growth.ts";
 import { shortTermFinancingScope } from "./short-term-financing.ts";
 import { fairValueMeasurementScope } from "./fair-value-measurement.ts";
+import { portfolioRiskScope } from "./portfolio-risk.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -347,4 +348,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   sustainableGrowth: sustainableGrowthScope,
   shortTermFinancing: shortTermFinancingScope,
   fairValueMeasurement: fairValueMeasurementScope,
+  portfolioRisk: portfolioRiskScope,
 };
