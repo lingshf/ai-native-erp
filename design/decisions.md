@@ -1364,7 +1364,8 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1332 | 表 | FAMA-87 MA-40 投资项目敏感分析：最大最小法的临界值与敏感系数（S82 ②）（TL 分配编号 | [design/tasks/FAMA-87-project-sensitivity.md:459](tasks/FAMA-87-project-sensitivity.md)；[design/tasks/FAMA-86-equity-method-transition.md:597](tasks/FAMA-86-equity-method-transition.md) |
 | D1333 | 表 | MA-39 逐年表的年份行头不受 8rem 最窄宽度约束 | [design/tasks/S82.md:107](tasks/S82.md) |
 | D1334 | 表 | MA-40（#1207）的 ✦ 披露恢复原措辞，不为压进预算而缩短文案 | [design/tasks/S82.md:108](tasks/S82.md) |
-| D1335 | 表 | S83 目标、范围与顺序：首位为测试可信——③ Backlog 39 拆分 demo-answer `slow` 搜索文… | [design/tasks/S83.md:114](tasks/S83.md) |
+| D1335 | 表 | S83 目标、范围与顺序：首位为测试可信——③ Backlog 39 拆分 demo-answer `slow` 搜索文… | [design/tasks/S83.md:123](tasks/S83.md) |
 | D1336 | 表 | FAMA-88 FA-43 售后租回（S83 ①，位 B）（TL 分配编号 | [design/tasks/FAMA-88-sale-leaseback.md:857](tasks/FAMA-88-sale-leaseback.md) |
 | D1337 | 表 | FAMA-89 MA-41 管理用财务报表分析：改进的杜邦分析体系与连环替代（S83 ②）（TL 分配编号 | [design/tasks/FAMA-89-managerial-statement-analysis.md:494](tasks/FAMA-89-managerial-statement-analysis.md) |
-| D1338 | 表 | MA-41（#1221）的 interpret-panel 预算（TL 裁定）：route 与 chunk 各 ≤ +2… | [design/tasks/S83.md:115](tasks/S83.md) |
+| D1338 | 表 | MA-41（#1221）的 interpret-panel 预算（TL 裁定）：route 与 chunk 各 ≤ +2… | [design/tasks/S83.md:124](tasks/S83.md) |
+| D1339 | 表 | S84 目标、范围与顺序：首位为教材场景——① FA-44 可变对价 ∥ ② MA-42 营运资本筹资策略，任务书另开、… | [design/tasks/S84.md:92](tasks/S84.md) |
