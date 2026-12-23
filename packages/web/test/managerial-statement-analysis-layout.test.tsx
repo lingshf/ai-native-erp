@@ -83,6 +83,11 @@ describe("FAMA-89 managerial statement analysis layout, sources and English", ()
     expect(summary(en)).toEqual(summaryRowsOf(sample, en, "en"));
     expect(dupont(en)).toEqual(dupontRowsOf(sample, en, "en"));
     expect(substitution(en)).toEqual(substitutionRowsOf(sample, en, "en"));
+    const unbroken = [...document.querySelectorAll<HTMLElement>(".msa-table tbody th span")];
+    expect(unbroken.map((span) => [span.textContent, span.style.whiteSpace])).toContainEqual([
+      "after-tax",
+      "nowrap",
+    ]);
     expect(explain(en).getAttribute("aria-label")).toBe(
       "Interpret the managerial statement analysis",
     );

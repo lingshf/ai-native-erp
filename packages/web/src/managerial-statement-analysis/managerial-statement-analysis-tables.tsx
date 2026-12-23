@@ -31,6 +31,24 @@ export function grouped(value: string, language: Language) {
     : decimalText(value, language);
 }
 
+/**
+ * A row name that wraps between words only: Chrome may break after a hyphen, which split
+ * "after-tax" in the 8rem item column at 390 px (D1253 ①, Full 51372601023), so each hyphenated
+ * word is kept on one line.
+ */
+function RowName({ label }: { label: string }) {
+  return label.split(/(\S+-\S+)/).map((part, index) =>
+    index % 2 ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a fixed label.
+      <span key={index} style={{ whiteSpace: "nowrap" }}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** A three-column table with a header row; the first cell of each row heads the row. */
 export function Table({
   title,
@@ -60,7 +78,9 @@ export function Table({
           <tbody>
             {rows.map(([label, ...values]) => (
               <tr key={label}>
-                <th scope="row">{label}</th>
+                <th scope="row">
+                  <RowName label={label} />
+                </th>
                 {values.map((value, index) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: the columns are fixed.
                   <td key={index} className="num">
