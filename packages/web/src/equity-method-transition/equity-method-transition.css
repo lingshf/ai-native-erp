@@ -1,0 +1,99 @@
+/* FAMA-86 (D1331): the equity-method-transition page. Shared looks live in components.css; this lays
+ * out the four groups of amounts and the four result tables, and keeps every figure on one
+ * line: each table scrolls in its own .grid-wrap.scroll-hint (rule 28). */
+.emt,
+.emt-inputs,
+.emt-results,
+.emt-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.emt h3,
+.emt h4,
+.emt-note,
+.emt-note p,
+.emt-claim {
+  margin: 0;
+}
+.emt-note {
+  color: var(--color-text-muted);
+}
+.emt-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.emt-group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.emt-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+.emt-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.emt-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.emt-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* An amount up to −3,999,999,999.96 (17 characters) stays on one line (rule 28); a row's label
+   wraps instead, between words only and never narrower than 8rem: main's inherited
+   overflow-wrap: anywhere would otherwise split it into letters at 390 px (D1253 ①), and the
+   table scrolls in its wrapper. */
+.emt-table th,
+.emt-table td {
+  white-space: nowrap;
+}
+.emt-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.emt .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.emt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.emt-claim,
+.emt-stale {
+  font-weight: 600;
+}
+.emt-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.emt-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.emt-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

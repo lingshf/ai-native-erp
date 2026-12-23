@@ -94,6 +94,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/expected-credit-loss" },
           { to: "/bond-payable" },
           { to: "/equity-method" },
+          { to: "/equity-method-transition" },
           { to: "/business-combination" },
           { to: "/consolidation-elimination" },
           { to: "/fx-statement-translation" },

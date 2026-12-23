@@ -492,6 +492,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.expectedCreditLoss",
             "shell.bondPayable",
             "shell.equityMethod",
+            "shell.equityMethodTransition",
             "shell.businessCombination",
             "shell.consolidationElimination",
             "shell.fxStatementTranslation",

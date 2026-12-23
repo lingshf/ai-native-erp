@@ -119,6 +119,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-86 (D1331): appended after equity-method.
+  [
+    "/equity-method-transition",
+    "/equity-method-transition",
+    "../src/equity-method-transition/EquityMethodTransition.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-79 (D1315): appended after equity-method.
   [
     "/business-combination",
@@ -755,6 +763,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
   ],
   ["shell.nav.topics", "shell.nav.instruments", "shell.bondPayable", "/bond-payable", false],
   ["shell.nav.topics", "shell.nav.instruments", "shell.equityMethod", "/equity-method", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.instruments",
+    "shell.equityMethodTransition",
+    "/equity-method-transition",
+    false,
+  ],
   [
     "shell.nav.topics",
     "shell.nav.instruments",
