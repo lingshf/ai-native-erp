@@ -1,6 +1,6 @@
 /* FAMA-87 (D1332): the project sensitivity page. Shared looks live in components.css; this lays
  * out the eight inputs and the three result tables, and keeps every figure on one line: each table
- * scrolls in its own .grid-wrap.scroll-hint (rule 28), though at most three columns fit 390 px. */
+ * sits in its own .grid-wrap.scroll-hint (rule 28) and, its cells padded 8 px, fits 390 px. */
 .pjs,
 .pjs-inputs,
 .pjs-results,
@@ -47,6 +47,11 @@
 .pjs-table th,
 .pjs-table td {
   white-space: nowrap;
+}
+/* Linux Chrome's wider fallback font fits the widest witness's three columns in 390 px, the
+   English "Coefficient" heading among them, only with 8 px cell padding (as costing-posting.css). */
+.grid.pjs-table :is(th, td) {
+  padding-inline: var(--space-2);
 }
 .pjs-table tbody th {
   min-inline-size: 8rem;

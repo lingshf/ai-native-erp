@@ -175,7 +175,11 @@ export async function expectTablesUnscrolled(page: Page, at: string) {
   const frames = await page.locator(".pjs-table").evaluateAll((tables) =>
     tables.map((table) => {
       const wrap = table.closest(".grid-wrap") as HTMLElement;
-      return { scroll: wrap.scrollWidth, client: wrap.clientWidth };
+      return {
+        table: table.getAttribute("aria-label"),
+        scroll: wrap.scrollWidth,
+        client: wrap.clientWidth,
+      };
     }),
   );
   assert.equal(frames.length, tableKeys.length, `${at}: the three table frames`);

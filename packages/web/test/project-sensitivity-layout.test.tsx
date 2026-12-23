@@ -33,9 +33,12 @@ const pageCss = () =>
 
 describe("FAMA-87 project sensitivity layout, sources and English", () => {
   // D1253 ①: real Chrome measures the words at 390 px (the MA walkthrough slow test).
-  it("at 390 px wraps a row's label only between words and keeps every value on one line", () => {
+  it("at 390 px wraps a row's label only between words, keeps every value on one line and pads cells 8 px", () => {
     const css = source(`${pageDir}/project-sensitivity.css`);
     expect(css).toMatch(/\.pjs-table th,\s*\.pjs-table td \{\s*white-space: nowrap;\s*\}/u);
+    expect(css).toMatch(
+      /\.grid\.pjs-table :is\(th, td\) \{\s*padding-inline: var\(--space-2\);\s*\}/u,
+    );
     expect(css).toMatch(
       /\.pjs-table tbody th \{\s*min-inline-size: 8rem;\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,
     );
