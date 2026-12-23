@@ -74,6 +74,7 @@ import { saleLeasebackInterpretLabels } from "./interpret-labels-sale-leaseback.
 import { managerialStatementAnalysisInterpretLabels } from "./interpret-labels-managerial-statement-analysis.ts";
 import { variableConsiderationInterpretLabels } from "./interpret-labels-variable-consideration.ts";
 import { workingCapitalFinancingInterpretLabels } from "./interpret-labels-working-capital-financing.ts";
+import { customerLoyaltyPointsInterpretLabels } from "./interpret-labels-customer-loyalty-points.ts"
 import { safetyStockInterpretLabels } from "./interpret-labels-safety-stock.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
@@ -161,6 +162,7 @@ export const calculatorInterpretLabels = {
     managerialStatementAnalysis: managerialStatementAnalysisInterpretLabels.zh,
     variableConsideration: variableConsiderationInterpretLabels.zh,
     workingCapitalFinancing: workingCapitalFinancingInterpretLabels.zh,
+    customerLoyaltyPoints: customerLoyaltyPointsInterpretLabels.zh,
     safetyStock: safetyStockInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
@@ -247,6 +249,7 @@ export const calculatorInterpretLabels = {
     managerialStatementAnalysis: managerialStatementAnalysisInterpretLabels.en,
     variableConsideration: variableConsiderationInterpretLabels.en,
     workingCapitalFinancing: workingCapitalFinancingInterpretLabels.en,
+    customerLoyaltyPoints: customerLoyaltyPointsInterpretLabels.en,
     safetyStock: safetyStockInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,

@@ -161,7 +161,9 @@ export type TextbookRoute =
   // FAMA-88 (D1336): FA-43 joins the lease group with FA-14 and FA-38.
   | "/sale-leaseback"
   // FAMA-90 (D1340): FA-44 joins FA-21's group 收入.
-  | "/variable-consideration";
+  | "/variable-consideration"
+  // FAMA-92 (D1347): FA-45 joins group 收入 after FA-44.
+  | "/customer-loyalty-points";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -271,6 +273,7 @@ const order = [
   "MA-41",
   "FA-44",
   "MA-42",
+  "FA-45",
   "MA-43",
   "FA-37",
 ];

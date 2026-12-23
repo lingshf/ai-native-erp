@@ -3,39 +3,16 @@ import {
   variableConsiderationClaimValues,
 } from "@erp/core/application";
 import { expect } from "vitest";
-import { DemoAiAdapter } from "../../src/demo-ai.ts";
-import { aiHttpFixture } from "./ai-http.ts";
-import { type AiCall, copilotPort, recordingPort } from "./ai-intent.ts";
-import { trackSqliteConnections } from "./company-db-snapshot.ts";
+import type { AiCall } from "./ai-intent.ts";
+import { startInterpretFixture, stopInterpretFixture } from "./interpret-http-fixture.ts";
 import { fa44Sample } from "./variable-consideration-cases.ts";
 
 // S84 `variableConsideration` (FAMA-90, D1340): the HTTP fixture both FA-44 interpret test files
-// share, as sale-leaseback-http.ts does for FA-43: a demo or a recording Copilot adapter, the
-// request body, and the privacy check of the whole outbound context.
-let fixture: Awaited<ReturnType<typeof aiHttpFixture>> | undefined;
-let tracking: { stop(): void } | undefined;
-export async function stopVariableConsideration() {
-  await fixture?.close();
-  tracking?.stop();
-  fixture = tracking = undefined;
-}
-
-const modes = {
-  demo() {
-    return { ...recordingPort(new DemoAiAdapter()), provider: "demo" as const };
-  },
-  copilot() {
-    const copilot = copilotPort("Synthetic interpretation.");
-    const recorded = recordingPort(copilot.port);
-    return { ...recorded, provider: "copilot" as const, sent: copilot.payload };
-  },
-};
-export async function startVariableConsideration(mode: keyof typeof modes = "demo") {
-  tracking = trackSqliteConnections();
-  const adapter = modes[mode]();
-  fixture = await aiHttpFixture(adapter.port, adapter.provider);
-  return { target: fixture, adapter };
-}
+// share, as sale-leaseback-http.ts does for FA-43: a demo or a recording Copilot adapter
+// (interpret-http-fixture.ts), the request body, and the privacy check of the whole outbound
+// context.
+export const stopVariableConsideration = stopInterpretFixture;
+export const startVariableConsideration = startInterpretFixture;
 
 export const variableConsiderationBody = (input: object = fa44Sample, scope: object = {}) => ({
   company: "AI",

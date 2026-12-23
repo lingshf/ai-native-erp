@@ -479,6 +479,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("workingCapitalFinancing"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-92 (D1347): FA-45's eight loyalty-points inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("customerLoyaltyPoints"),
+    input: z.record(z.string(), z.unknown()),
+  }),
   // FAMA-93 (D1348): MA-43's thirteen safety stock inputs; the server swaps in its schema.
   z.strictObject({
     kind: z.literal("safetyStock"),

@@ -137,6 +137,7 @@ import { saleLeasebackScope } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisScope } from "./managerial-statement-analysis.ts";
 import { variableConsiderationScope } from "./variable-consideration.ts";
 import { workingCapitalFinancingScope } from "./working-capital-financing.ts";
+import { customerLoyaltyPointsScope } from "./customer-loyalty-points.ts"
 import { safetyStockScope } from "./safety-stock.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
@@ -366,5 +367,6 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   managerialStatementAnalysis: managerialStatementAnalysisScope,
   variableConsideration: variableConsiderationScope,
   workingCapitalFinancing: workingCapitalFinancingScope,
+  customerLoyaltyPoints: customerLoyaltyPointsScope,
   safetyStock: safetyStockScope,
 };

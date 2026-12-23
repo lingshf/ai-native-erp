@@ -86,6 +86,7 @@ import { saleLeasebackInputSchema } from "./sale-leaseback-schema.ts";
 import { managerialStatementAnalysisInputSchema } from "./managerial-statement-analysis-schema.ts";
 import { variableConsiderationInputSchema } from "./variable-consideration-schema.ts";
 import { workingCapitalFinancingInputSchema } from "./working-capital-financing-schema.ts";
+import { customerLoyaltyPointsInputSchema } from "./customer-loyalty-points-schema.ts"
 import { safetyStockInputSchema } from "./safety-stock-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";
@@ -242,6 +243,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-89 (D1337) swaps `managerialStatementAnalysis`.
 // FAMA-90 (D1340) swaps `variableConsideration`.
 // FAMA-91 (D1341) swaps `workingCapitalFinancing`.
+// FAMA-92 (D1347) swaps `customerLoyaltyPoints`.
 // FAMA-93 (D1348) swaps `safetyStock`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
@@ -418,6 +420,10 @@ const strictScopes = [
   z.strictObject({
     kind: z.literal("workingCapitalFinancing"),
     input: workingCapitalFinancingInputSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("customerLoyaltyPoints"),
+    input: customerLoyaltyPointsInputSchema,
   }),
   z.strictObject({
     kind: z.literal("safetyStock"),

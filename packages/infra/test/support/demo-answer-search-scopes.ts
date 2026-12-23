@@ -182,6 +182,9 @@ import {
   type WorkingCapitalFinancingInput,
   calculateWorkingCapitalFinancing,
   workingCapitalFinancingContextResult,
+  type CustomerLoyaltyPointsInput,
+  calculateCustomerLoyaltyPoints,
+  customerLoyaltyPointsContextResult,
   type SafetyStockInput,
   calculateSafetyStock,
   safetyStockContextResult,
@@ -445,6 +448,12 @@ const variableConsiderationClaims = (input: VariableConsiderationInput) => {
 /** MA-42's two enum claims, decided inside the calculation (FAMA-91, D1341). */
 const workingCapitalFinancingClaims = (input: WorkingCapitalFinancingInput) => {
   const calculated = calculateWorkingCapitalFinancing(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-45's two enum claims, decided inside the calculation (FAMA-92, D1347). */
+const customerLoyaltyPointsClaims = (input: CustomerLoyaltyPointsInput) => {
+  const calculated = calculateCustomerLoyaltyPoints(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -793,6 +802,15 @@ export const searchEntries: readonly SearchEntry[] = [
     claim: workingCapitalFinancingClaims,
   },
   {
+    ...reshaped(
+      "customerLoyaltyPoints",
+      "input",
+      calculateCustomerLoyaltyPoints,
+      customerLoyaltyPointsContextResult,
+    ),
+    claim: customerLoyaltyPointsClaims,
+  },
+  {
     ...reshaped("safetyStock", "input", calculateSafetyStock, safetyStockContextResult),
     claim: safetyStockClaims,
   },
@@ -848,6 +866,8 @@ export const splitSearchScopes = {
     "managerialStatementAnalysis",
     // FAMA-91 (D1342): MA-42 joins the end of this file, as the TL ruled from D1179-valid samples.
     "workingCapitalFinancing",
+    // FAMA-92 (D1347): FA-45 joins slow-2, the least valid CI time when S85 was planned.
+    "customerLoyaltyPoints",
   ],
   /** `demo-ai-answer-search-slow-3.test.ts`. */
   slow3: [

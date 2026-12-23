@@ -857,4 +857,23 @@ export {
 } from "./fa44-variable-consideration.ts";
 export { fa44Contrasts } from "./fa44-variable-consideration-contrasts.ts";
 export { fa44Figures } from "./figures-fa44.ts";
+export type * from "./customer-loyalty-points-types.ts";
+export {
+  type Fa45Allocation,
+  type Fa45Change,
+  type Fa45Claims,
+  type Fa45Revenue,
+  type Fa45Standalone,
+  fa45Allocation,
+  fa45Contrast,
+  fa45CustomerLoyaltyPoints,
+  fa45Expectation,
+  fa45FieldErrors,
+  fa45Inputs,
+  fa45RuleBreaks,
+  fa45Standalone,
+  withFa45,
+} from "./fa45-customer-loyalty-points.ts";
+export { fa45Contrasts } from "./fa45-customer-loyalty-points-contrasts.ts";
+export { fa45Figures } from "./figures-fa45.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

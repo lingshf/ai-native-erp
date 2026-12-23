@@ -69,6 +69,7 @@ import { saleLeasebackInstructions } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisInstructions } from "./managerial-statement-analysis.ts";
 import { variableConsiderationInstructions } from "./variable-consideration.ts";
 import { workingCapitalFinancingInstructions } from "./working-capital-financing.ts";
+import { customerLoyaltyPointsInstructions } from "./customer-loyalty-points.ts"
 import { safetyStockInstructions } from "./safety-stock.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
@@ -152,6 +153,7 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     managerialStatementAnalysis: joined(managerialStatementAnalysisInstructions),
     variableConsideration: joined(variableConsiderationInstructions),
     workingCapitalFinancing: joined(workingCapitalFinancingInstructions),
+    customerLoyaltyPoints: joined(customerLoyaltyPointsInstructions),
     safetyStock: joined(safetyStockInstructions),
   };
 }

@@ -235,6 +235,9 @@
     "./contracts/variable-consideration-schema": "./src/contracts/variable-consideration-schema.ts",
     "./contracts/working-capital-financing": "./src/contracts/working-capital-financing.ts",
     "./contracts/working-capital-financing-schema": "./src/contracts/working-capital-financing-schema.ts",
+    "./contracts/customer-loyalty-points": "./src/contracts/customer-loyalty-points.ts",
+    "./contracts/customer-loyalty-points-claims": "./src/contracts/customer-loyalty-points-claims.ts",
+    "./contracts/customer-loyalty-points-schema": "./src/contracts/customer-loyalty-points-schema.ts",
     "./contracts/safety-stock": "./src/contracts/safety-stock.ts",
     "./contracts/safety-stock-schema": "./src/contracts/safety-stock-schema.ts",
     "./textbook": "./src/textbook/index.ts"
