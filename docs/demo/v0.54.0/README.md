@@ -1,6 +1,6 @@
 # v0.54.0 Demo（第二次窗口通过）
 
-脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**运行结果（窗口 D1253，端口 4412，工具树 `88022ba9`）**：build 通过；browser-dry 通过（488 张，0 FAILED，含新场景 140–145b 共 24 张）；slot-run exit 1（193 张），失败场景为旧场景 ma29FundingNeedForecast zh-red-1440：等待“一键生成教学样例公司”超时，页面报 `Failed to fetch dynamically imported module`，控制台 `net::ERR_NO_BUFFER_SPACE`，判断为 Windows 本机套接字缓冲耗尽的环境问题（同场景 dry 通过）。按规则不重试；清理证据显示两个临时账套已删除、4412 未监听。TL 裁定先如实记录，之后再给一个 slot-run 窗口，结果追加到本记录。**第二次运行**（同窗口 D1253，同工具树，4412；`window.log` 为 `failed=none`）：build、browser-dry、slot-run 均 exit 0；dry 与 slot 各 488 张，0 FAILED；两个临时账套已删除、4412 未监听、Chrome 与 node 进程为 0。ma29 zh-red-1440 通过，未再出现 ERR_NO_BUFFER_SPACE。截图证据尚未入库，未经 QA 目检。上一版的运行记录见 [v0.53.0 run-through](../v0.53.0/run-through.md)。
+脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**运行结果（窗口 D1253，端口 4412，工具树 `88022ba9`）**：build 通过；browser-dry 通过（488 张，0 FAILED，含新场景 140–145b 共 24 张）；slot-run exit 1（193 张），失败场景为旧场景 ma29FundingNeedForecast zh-red-1440：等待“一键生成教学样例公司”超时，页面报 `Failed to fetch dynamically imported module`，控制台 `net::ERR_NO_BUFFER_SPACE`，判断为 Windows 本机套接字缓冲耗尽的环境问题（同场景 dry 通过）。按规则不重试；清理证据显示两个临时账套已删除、4412 未监听。TL 裁定先如实记录，之后再给一个 slot-run 窗口，结果追加到本记录。**第二次运行**（同窗口 D1253，同工具树，4412；`window.log` 为 `failed=none`）：build、browser-dry、slot-run 均 exit 0；dry 与 slot 各 488 张，0 FAILED；两个临时账套已删除、4412 未监听、Chrome 与 node 进程为 0。ma29 zh-red-1440 通过，未再出现 ERR_NO_BUFFER_SPACE。截图证据不入库，未经 QA 目检。上一版的运行记录见 [v0.53.0 run-through](../v0.53.0/run-through.md)。
 
 ## 范围
 

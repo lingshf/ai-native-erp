@@ -1386,3 +1386,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1354 | 表 | Backlog 47 改为新增两个慢搜索文件（TL 决定，修订 D1351 ③）：新增 `slow-5`、`slow-6`… | [design/tasks/S86.md:90](tasks/S86.md) |
 | D1355 | 表 | Backlog 47 门槛改为 ≤ 10 s（TL 决定，修订 D1354）：保留 6 个文件 | [design/tasks/S86.md:91](tasks/S86.md) |
 | D1356 | 表 | Backlog 47 门槛改为 ≤ 12 s（TL 决定，取代 D1354 的 8 s 门槛与 D1355 的 10 s… | [design/tasks/S86.md:92](tasks/S86.md) |
+| D1357 | 表 | v0.55.0 发布候选 #1239 的 Demo 结论（TL 决定）：接受 selftest 与真 Chrome br… | [design/tasks/S86.md:93](tasks/S86.md) |
