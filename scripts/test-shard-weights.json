@@ -1434,5 +1434,12 @@
   "packages/infra/test/demo-ai-customer-loyalty-points-bounds.test.ts": 1700,
   "packages/infra/test/http/ai-interpret-fa-s85-customer-loyalty-points.test.ts": 3288,
   "packages/infra/test/http/ai-interpret-fa-s85-customer-loyalty-points-rules.test.ts": 2000,
-  "packages/infra/test/scenarios/textbook/fa45-customer-loyalty-points.test.ts": 196
+  "packages/infra/test/scenarios/textbook/fa45-customer-loyalty-points.test.ts": 196,
+  "packages/web/test/customer-loyalty-points.test.tsx": 3405,
+  "packages/web/test/customer-loyalty-points-claims.test.tsx": 4255,
+  "packages/web/test/customer-loyalty-points-fields.test.tsx": 2358,
+  "packages/web/test/customer-loyalty-points-loading.test.tsx": 2443,
+  "packages/web/test/customer-loyalty-points-races.test.tsx": 4329,
+  "packages/web/test/customer-loyalty-points-state-paths.test.tsx": 1700,
+  "packages/web/test/customer-loyalty-points-state.test.tsx": 3377
 }

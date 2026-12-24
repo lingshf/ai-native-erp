@@ -231,6 +231,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-92 (D1347): appended after variable-consideration.
+  [
+    "/customer-loyalty-points",
+    "/customer-loyalty-points",
+    "../src/customer-loyalty-points/CustomerLoyaltyPoints.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-43 (D1129): appended after revenue-recognition.
   [
     "/intangible-assets",
@@ -902,6 +910,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.revenueTax",
     "shell.variableConsideration",
     "/variable-consideration",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.revenueTax",
+    "shell.customerLoyaltyPoints",
+    "/customer-loyalty-points",
     false,
   ],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.deferredTax", "/deferred-tax", false],

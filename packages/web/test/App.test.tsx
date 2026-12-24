@@ -519,6 +519,7 @@ describe("UI-14 sidebar navigation groups", () => {
           [
             "shell.revenueRecognition",
             "shell.variableConsideration",
+            "shell.customerLoyaltyPoints",
             "shell.deferredTax",
             "shell.badDebt",
           ],
