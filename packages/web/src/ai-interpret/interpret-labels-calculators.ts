@@ -74,7 +74,7 @@ import { saleLeasebackInterpretLabels } from "./interpret-labels-sale-leaseback.
 import { managerialStatementAnalysisInterpretLabels } from "./interpret-labels-managerial-statement-analysis.ts";
 import { variableConsiderationInterpretLabels } from "./interpret-labels-variable-consideration.ts";
 import { workingCapitalFinancingInterpretLabels } from "./interpret-labels-working-capital-financing.ts";
-import { customerLoyaltyPointsInterpretLabels } from "./interpret-labels-customer-loyalty-points.ts"
+import { customerLoyaltyPointsInterpretLabels } from "./interpret-labels-customer-loyalty-points.ts";
 import { safetyStockInterpretLabels } from "./interpret-labels-safety-stock.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";

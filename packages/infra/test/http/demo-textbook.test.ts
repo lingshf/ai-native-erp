@@ -202,7 +202,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(87);
+    expect(catalogue.samples).toHaveLength(88);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");

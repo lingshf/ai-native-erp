@@ -86,7 +86,7 @@ import { saleLeasebackInputSchema } from "./sale-leaseback-schema.ts";
 import { managerialStatementAnalysisInputSchema } from "./managerial-statement-analysis-schema.ts";
 import { variableConsiderationInputSchema } from "./variable-consideration-schema.ts";
 import { workingCapitalFinancingInputSchema } from "./working-capital-financing-schema.ts";
-import { customerLoyaltyPointsInputSchema } from "./customer-loyalty-points-schema.ts"
+import { customerLoyaltyPointsInputSchema } from "./customer-loyalty-points-schema.ts";
 import { safetyStockInputSchema } from "./safety-stock-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
 import { accountCodeSchema } from "./master-data.ts";

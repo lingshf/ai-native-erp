@@ -137,7 +137,7 @@ import { saleLeasebackScope } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisScope } from "./managerial-statement-analysis.ts";
 import { variableConsiderationScope } from "./variable-consideration.ts";
 import { workingCapitalFinancingScope } from "./working-capital-financing.ts";
-import { customerLoyaltyPointsScope } from "./customer-loyalty-points.ts"
+import { customerLoyaltyPointsScope } from "./customer-loyalty-points.ts";
 import { safetyStockScope } from "./safety-stock.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 

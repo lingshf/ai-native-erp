@@ -44,7 +44,7 @@ const expected = (prompt: string): AiCall => ({
 
 it("variableConsideration is the 109th interpret scope, right after managerialStatementAnalysis", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(111);
+  expect(kinds).toHaveLength(112);
   expect(kinds[108]).toBe("variableConsideration");
   expect(kinds[107]).toBe("managerialStatementAnalysis");
 });

@@ -76,7 +76,7 @@ import { saleLeasebackAnswerCases } from "./demo-answer-cases-sale-leaseback.ts"
 import { managerialStatementAnalysisAnswerCases } from "./demo-answer-cases-managerial-statement-analysis.ts";
 import { variableConsiderationAnswerCases } from "./demo-answer-cases-variable-consideration.ts";
 import { workingCapitalFinancingAnswerCases } from "./demo-answer-cases-working-capital-financing.ts";
-import { customerLoyaltyPointsAnswerCases } from "./demo-answer-cases-customer-loyalty-points.ts"
+import { customerLoyaltyPointsAnswerCases } from "./demo-answer-cases-customer-loyalty-points.ts";
 import { safetyStockAnswerCases } from "./demo-answer-cases-safety-stock.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";

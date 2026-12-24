@@ -69,7 +69,7 @@ import { saleLeasebackInstructions } from "./sale-leaseback.ts";
 import { managerialStatementAnalysisInstructions } from "./managerial-statement-analysis.ts";
 import { variableConsiderationInstructions } from "./variable-consideration.ts";
 import { workingCapitalFinancingInstructions } from "./working-capital-financing.ts";
-import { customerLoyaltyPointsInstructions } from "./customer-loyalty-points.ts"
+import { customerLoyaltyPointsInstructions } from "./customer-loyalty-points.ts";
 import { safetyStockInstructions } from "./safety-stock.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 

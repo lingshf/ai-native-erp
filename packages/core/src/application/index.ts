@@ -167,7 +167,7 @@ export * from "./sale-leaseback.ts";
 export * from "./managerial-statement-analysis.ts";
 export * from "./variable-consideration.ts";
 export * from "./working-capital-financing.ts";
-export * from "./customer-loyalty-points.ts"
+export * from "./customer-loyalty-points.ts";
 export * from "./safety-stock.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
