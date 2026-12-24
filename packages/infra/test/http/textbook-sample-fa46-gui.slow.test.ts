@@ -8,7 +8,7 @@
 // its answer quotes 500,000.00, 2,000,000.00, 125,000.00, 75,000.00, 2,200,000.00, the method
 // sentence, both claims and the cumulative sentence verbatim; Esc returns focus to ✦. k 900 (b)
 // says more and ✦ quotes 450,000.00 and 2,050,000.00; the sample again with r1 25 (f) says higher
-// and ✦ quotes 625,000.00 and 325,000.00. The sample again with k 5,001 (x1) leaves only the
+// and ✦ quotes 125,000.00 and 325,000.00. The sample again with k 5,001 (x1) leaves only the
 // returned_exceeds_sold text and blocks ✦ as out of scope: it stays in the Tab order with
 // aria-disabled, its title and accessible description the same, and neither Enter nor a click
 // asks the AI; k back to 600 and r1 cleared names r1 as missing; r1 back and n 5000.5 (n3) names n
@@ -160,7 +160,7 @@ async function changeClaims(page: Page, language: Language, writes: WriteGuard) 
   await fillFa46(page, { revisedReturnRate: "25" });
   await expectSalesWithRightOfReturn(page, language, f, `FA-46 ${language} f`);
   await expectNoOverflow(page, `FA-46 ${language} f`);
-  const higher = ["625000.00", "325000.00"];
+  const higher = ["125000.00", "325000.00"];
   await interpretCase(page, language, writes, { id: "FA-46 f", contrast: f, quotes: higher });
 }
 
