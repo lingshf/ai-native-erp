@@ -886,8 +886,8 @@ export const splitSearchScopes = {
     // FAMA-94 (D1351): slow-1 took the least time (3.9 s) in the latest D1179-valid sample, run
     // 51501034294 at 79dc1f12, so FA-46 joined it.
     "salesWithRightOfReturn",
-    // FAMA-95 (D1351): MA-44 joins slow-1, the least time in both of the latest D1179-valid CI
-    // samples after Backlog 47 (runs 51501034294 and 51499112767: 3.9 s and 4.5 s).
+    // FAMA-95 (D1351): MA-44 joins slow-1, the least time in the latest D1179-valid CI sample
+    // after Backlog 47 (run 51501034294: 3.9 s).
     "gradualSupply",
   ],
   /** `demo-ai-answer-search-slow-2.test.ts`. */
