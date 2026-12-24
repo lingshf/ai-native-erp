@@ -1,10 +1,10 @@
 // FAMA-93 (D1348) AC 4 and 5: the interpret scope's whitelist (four keys: meanDemand, options,
 // lowest and claims — no status, no tie, the thirteen inputs only in `input`), the whole-set rules
 // x1, x1′, x2, x2″ and x1+x2 refused before the model is asked (200 with invalid, no model call),
-// the request-scope wiring (registry right after `workingCapitalFinancing`, server schema, request
-// check), the claims instruction carrying the method and claim sentences, and each claim value's
-// words against the 三端措辞 table — what it says and what it never says, over every fixed case,
-// teaching included.
+// the request-scope wiring (registry right after `customerLoyaltyPoints`, D1347 ⑥; server schema;
+// request check), the claims instruction carrying the method and claim sentences, and each claim
+// value's words against the 三端措辞 table — what it says and what it never says, over every fixed
+// case, teaching included.
 import {
   AiInterpretService,
   readInterpretContext,
@@ -183,11 +183,11 @@ describe("MA-43 interpret scope (D1348)", () => {
 });
 
 describe("MA-43 request-scope wiring (D1348)", () => {
-  it("the registry's safetyStock entry is this scope, right after workingCapitalFinancing", () => {
+  it("the registry's safetyStock entry is this scope, right after customerLoyaltyPoints (D1347 ⑥)", () => {
     expect(interpretScopes.safetyStock).toBe(safetyStockScope);
     expect(checkedInterpretRequest(request(ma43.inputs) as never)).toBe(safetyStockScope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("safetyStock")).toBe(kinds.indexOf("workingCapitalFinancing") + 1);
+    expect(kinds.indexOf("safetyStock")).toBe(kinds.indexOf("customerLoyaltyPoints") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
