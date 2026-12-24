@@ -1321,11 +1321,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1289 | 表 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 … | [design/tasks/S75-signed-inputmode.md:139](tasks/S75-signed-inputmode.md)；[design/tasks/S75.md:161](tasks/S75.md) |
 | D1290 | 表 | FAMA-72 MA-31 股票价值评估（S75 ③）：<br>① **范围**：股利零增长或固定增长、永续持有的普通股 | [design/tasks/FAMA-72-stock-valuation.md:381](tasks/FAMA-72-stock-valuation.md)；[design/tasks/S75.md:160](tasks/S75.md) |
 | D1291 | 表 | PR CI 的 Affected tests 超时的过渡处理（TL 裁定，Backlog 26 修好之前有效）：<br>… | [design/tasks/S75.md:159](tasks/S75.md)；[design/tasks/S76.md:207](tasks/S76.md) |
-| D1292 | 表 | UI-23 站点图标与菜单图标（PO 提议 | [design/tasks/UI-23-site-and-nav-icons.md:427](tasks/UI-23-site-and-nav-icons.md) |
-| D1293 | 表 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+4… | [design/tasks/UI-23-site-and-nav-icons.md:426](tasks/UI-23-site-and-nav-icons.md) |
-| D1294 | 表 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowanc`… | [design/tasks/UI-23-site-and-nav-icons.md:425](tasks/UI-23-site-and-nav-icons.md) |
-| D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:424](tasks/UI-23-site-and-nav-icons.md) |
-| D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:266](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:423](tasks/UI-23-site-and-nav-icons.md) |
+| D1292 | 表 | UI-23 站点图标与菜单图标（PO 提议 | [design/tasks/UI-23-site-and-nav-icons.md:428](tasks/UI-23-site-and-nav-icons.md) |
+| D1293 | 表 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+4… | [design/tasks/UI-23-site-and-nav-icons.md:427](tasks/UI-23-site-and-nav-icons.md) |
+| D1294 | 表 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowanc`… | [design/tasks/UI-23-site-and-nav-icons.md:426](tasks/UI-23-site-and-nav-icons.md) |
+| D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:425](tasks/UI-23-site-and-nav-icons.md) |
+| D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:266](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:424](tasks/UI-23-site-and-nav-icons.md) |
 | D1297 | 表 | S76 目标、范围与顺序（TL 已裁定 | [design/tasks/S76.md:265](tasks/S76.md) |
 | D1298 | 表 | S76 ①a MA 计算器骨架 helper（TL 已批准）：<br>① 新模块 `packages/web/src/m`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:264](tasks/S76.md) |
 | D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（TL 已批准）：<br>① **范围**：实体现金流量折现模型，… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:263](tasks/S76.md) |
@@ -1353,7 +1353,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1321 | 表 | FAMA-82 FA-40 公允价值计量：主要市场与最有利市场（S80 ①）（待评审）：<br>① **范围**：一项资… | [design/tasks/FAMA-82-fair-value-measurement.md:383](tasks/FAMA-82-fair-value-measurement.md) |
 | D1322 | 表 | FAMA-83 MA-38 投资组合的风险与报酬：两种证券组合的预期报酬率、标准差与风险分散（S80 ②）（TL 分配编… | [design/tasks/FAMA-83-portfolio-risk.md:371](tasks/FAMA-83-portfolio-risk.md) |
 | D1323 | 表 | 月份一律按浏览器本地日期取“本月” | [design/tasks/S81.md:86](tasks/S81.md) |
-| D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:361](tasks/FAMA-94-sales-with-right-of-return.md) |
+| D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:362](tasks/FAMA-94-sales-with-right-of-return.md) |
 | D1325 | 表 | S81 目标、范围与顺序：① FA-41 设定受益计划（D1326）∥ ② MA-39 可转换债券筹资（D1327）∥ … | [design/tasks/S81.md:88](tasks/S81.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:341](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1326 | 表 | FAMA-84 FA-41 设定受益计划（S81 ①）（TL 分配编号 | [design/tasks/FAMA-84-defined-benefit-plan.md:414](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:433](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
@@ -1381,9 +1381,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1349 | 表 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk… | [design/tasks/BL-45-interpret-page-skeleton.md:248](tasks/BL-45-interpret-page-skeleton.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:11](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-95-gradual-supply-eoq.md:13](tasks/FAMA-95-gradual-supply-eoq.md) |
 | D1350 | 表 | 追认 FA-45 分摊表的窄屏内边距（TL 代 PO 决定）：`.grid.clp-allocation` 的单元格左右… | [design/tasks/S85.md:28](tasks/S85.md) |
 | D1351 | 表 | S86 目标、范围与顺序（TL 代 PO 定号）：首位为教材场景——① FA-46 附有销售退回条款的销售（FAMA-9… | [design/tasks/S86.md:89](tasks/S86.md) |
-| D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:400](tasks/FAMA-94-sales-with-right-of-return.md) |
+| D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:401](tasks/FAMA-94-sales-with-right-of-return.md) |
 | D1353 | 表 | FAMA-95 MA-44 陆续供应和使用的经济订货量与自制外购（S86 ②）（TL 分配编号 | [design/tasks/FAMA-95-gradual-supply-eoq.md:484](tasks/FAMA-95-gradual-supply-eoq.md) |
 | D1354 | 表 | Backlog 47 改为新增两个慢搜索文件（TL 决定，修订 D1351 ③）：新增 `slow-5`、`slow-6`… | [design/tasks/S86.md:90](tasks/S86.md) |
 | D1355 | 表 | Backlog 47 门槛改为 ≤ 10 s（TL 决定，修订 D1354）：保留 6 个文件 | [design/tasks/S86.md:91](tasks/S86.md) |
 | D1356 | 表 | Backlog 47 门槛改为 ≤ 12 s（TL 决定，取代 D1354 的 8 s 门槛与 D1355 的 10 s… | [design/tasks/S86.md:92](tasks/S86.md) |
 | D1357 | 表 | v0.55.0 发布候选 #1239 的 Demo 结论（TL 决定）：接受 selftest 与真 Chrome br… | [design/tasks/S86.md:93](tasks/S86.md) |
+| D1358 | 无 | | |
+| D1359 | 表 | FA-46 样例表按 D1350 同样处理（TL 批准，修订 D1352 ⑦ 与 AC 13）：`.grid.swr-t`… | [design/tasks/S86.md:94](tasks/S86.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:175](tasks/FAMA-94-sales-with-right-of-return.md) |

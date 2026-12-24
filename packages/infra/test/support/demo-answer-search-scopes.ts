@@ -188,6 +188,9 @@ import {
   type SafetyStockInput,
   calculateSafetyStock,
   safetyStockContextResult,
+  type SalesWithRightOfReturnInput,
+  calculateSalesWithRightOfReturn,
+  salesWithRightOfReturnContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -460,6 +463,12 @@ const customerLoyaltyPointsClaims = (input: CustomerLoyaltyPointsInput) => {
 /** MA-43's two enum claims, decided inside the calculation (FAMA-93, D1348). */
 const safetyStockClaims = (input: SafetyStockInput) => {
   const calculated = calculateSafetyStock(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-46's two enum claims, decided inside the calculation (FAMA-94, D1352). */
+const salesWithRightOfReturnClaims = (input: SalesWithRightOfReturnInput) => {
+  const calculated = calculateSalesWithRightOfReturn(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -814,6 +823,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("safetyStock", "input", calculateSafetyStock, safetyStockContextResult),
     claim: safetyStockClaims,
   },
+  {
+    ...reshaped(
+      "salesWithRightOfReturn",
+      "input",
+      calculateSalesWithRightOfReturn,
+      salesWithRightOfReturnContextResult,
+    ),
+    claim: salesWithRightOfReturnClaims,
+  },
 ];
 
 /**
@@ -852,6 +870,9 @@ export const splitSearchScopes = {
     "shortTermFinancing",
     "projectSensitivity",
     "saleLeaseback",
+    // FAMA-94 (D1351): slow-1 took the least time (3.9 s) in the latest D1179-valid sample, run
+    // 51501034294 at 79dc1f12, so FA-46 joined it.
+    "salesWithRightOfReturn",
   ],
   /** `demo-ai-answer-search-slow-2.test.ts`. */
   slow2: [

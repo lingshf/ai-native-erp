@@ -243,6 +243,9 @@ const domainContracts = [
   "customer-loyalty-points-schema",
   "safety-stock",
   "safety-stock-schema",
+  "sales-with-right-of-return",
+  "sales-with-right-of-return-claims",
+  "sales-with-right-of-return-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

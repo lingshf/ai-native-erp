@@ -155,4 +155,5 @@ export type AiInterpretScope =
   | { readonly kind: "variableConsideration"; readonly input: unknown }
   | { readonly kind: "workingCapitalFinancing"; readonly input: unknown }
   | { readonly kind: "customerLoyaltyPoints"; readonly input: unknown }
-  | { readonly kind: "safetyStock"; readonly input: unknown };
+  | { readonly kind: "safetyStock"; readonly input: unknown }
+  | { readonly kind: "salesWithRightOfReturn"; readonly input: unknown };

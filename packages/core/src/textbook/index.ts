@@ -876,4 +876,25 @@ export {
 } from "./fa45-customer-loyalty-points.ts";
 export { fa45Contrasts } from "./fa45-customer-loyalty-points-contrasts.ts";
 export { fa45Figures } from "./figures-fa45.ts";
+export type * from "./sales-with-right-of-return-types.ts";
+export {
+  type Fa46Change,
+  type Fa46Claims,
+  type Fa46RefundTable,
+  type Fa46RevenueTable,
+  type Fa46Row,
+  fa46AtSale,
+  fa46Contrast,
+  fa46Expectation,
+  fa46FieldErrors,
+  fa46Inputs,
+  fa46LowerBalance,
+  fa46RateDown,
+  fa46RevenueAtSale,
+  fa46RuleBreaks,
+  fa46SalesWithRightOfReturn,
+  withFa46,
+} from "./fa46-sales-with-right-of-return.ts";
+export { fa46Contrasts } from "./fa46-sales-with-right-of-return-contrasts.ts";
+export { fa46Figures } from "./figures-fa46.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

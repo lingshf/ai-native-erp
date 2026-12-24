@@ -71,6 +71,7 @@ import { variableConsiderationInstructions } from "./variable-consideration.ts";
 import { workingCapitalFinancingInstructions } from "./working-capital-financing.ts";
 import { customerLoyaltyPointsInstructions } from "./customer-loyalty-points.ts";
 import { safetyStockInstructions } from "./safety-stock.ts";
+import { salesWithRightOfReturnInstructions } from "./sales-with-right-of-return.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
 // FAMA-21 (D959): the calculator scopes whose instruction lives beside their scope, joined here with
@@ -155,5 +156,6 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     workingCapitalFinancing: joined(workingCapitalFinancingInstructions),
     customerLoyaltyPoints: joined(customerLoyaltyPointsInstructions),
     safetyStock: joined(safetyStockInstructions),
+    salesWithRightOfReturn: joined(salesWithRightOfReturnInstructions),
   };
 }

@@ -489,6 +489,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("safetyStock"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-94 (D1352): FA-46's six right-of-return inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("salesWithRightOfReturn"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

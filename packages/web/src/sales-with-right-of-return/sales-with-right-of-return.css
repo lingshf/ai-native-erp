@@ -1,0 +1,112 @@
+/* FAMA-94 (D1352): the right-of-return page. Shared looks live in components.css; this lays out
+ * the inputs, the two field groups and the two result tables, and keeps every figure on one
+ * line; each table sits in its own .grid-wrap.scroll-hint. At 390 px the sample's tables never
+ * scroll; only an extreme input (w) may scroll a table there (D1343 / D1344). */
+.swr,
+.swr-inputs,
+.swr-results,
+.swr-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.swr h3,
+.swr h4,
+.swr-note,
+.swr-note p,
+.swr-claim {
+  margin: 0;
+}
+.swr-note {
+  color: var(--color-text-muted);
+}
+.swr-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.swr-group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.swr-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+/* A group's fields sit side by side where they fit, one per row when too narrow. */
+.swr-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.swr-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.swr-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Every figure stays on one line (rule 28); a row's label wraps instead, between words only:
+   main's inherited overflow-wrap: anywhere would otherwise split it into letters at 390 px
+   (D1253 ①). Column headers wrap between words too (D1343). */
+.swr-table th,
+.swr-table td {
+  white-space: nowrap;
+}
+.swr-table tbody th,
+.swr-table thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.swr-table tbody th {
+  min-inline-size: 8rem;
+}
+.swr-strong :is(th, td) {
+  font-weight: 700;
+}
+/* Narrow side padding, as D1350 (D1359, TL-approved): in CI's fonts the zh sample's 收入与成本
+   table overflowed 390 px by 11 px with the shared 12 px (Full 51505810419); with 4 px every
+   browser shard passes (https://github.com/lingshf/ai-native-erp/actions/runs/51506757946). */
+.grid.swr-table :is(th, td) {
+  padding-inline: var(--space-1);
+}
+.swr .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.swr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.swr-claim,
+.swr-stale {
+  font-weight: 600;
+}
+.swr-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.swr-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.swr-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

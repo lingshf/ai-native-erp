@@ -139,6 +139,7 @@ import { variableConsiderationScope } from "./variable-consideration.ts";
 import { workingCapitalFinancingScope } from "./working-capital-financing.ts";
 import { customerLoyaltyPointsScope } from "./customer-loyalty-points.ts";
 import { safetyStockScope } from "./safety-stock.ts";
+import { salesWithRightOfReturnScope } from "./sales-with-right-of-return.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -369,4 +370,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   workingCapitalFinancing: workingCapitalFinancingScope,
   customerLoyaltyPoints: customerLoyaltyPointsScope,
   safetyStock: safetyStockScope,
+  salesWithRightOfReturn: salesWithRightOfReturnScope,
 };

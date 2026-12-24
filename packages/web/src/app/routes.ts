@@ -64,6 +64,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/revenue-recognition", Page.RevenueRecognition],
   ["/variable-consideration", Page.VariableConsideration],
   ["/customer-loyalty-points", Page.CustomerLoyaltyPoints],
+  ["/sales-with-right-of-return", Page.SalesWithRightOfReturn],
   ["/intangible-assets", Page.IntangibleAssets],
   ["/earnings-per-share", Page.EarningsPerShare],
   ["/management/investment-center", Page.InvestmentCenter],
