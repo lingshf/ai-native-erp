@@ -1,9 +1,9 @@
 // FAMA-95 (D1353) AC 5: the interpret scope's whitelist (three keys: make, buy and claims — no
 // status, the eight inputs only in `input`), the whole-set rule x1 and x2 refused before the model
 // is asked (200 with invalid, no model call), the request-scope wiring (registry right after
-// `salesWithRightOfReturn`, FA-46 having merged first; server schema; request check), the claims instruction carrying the method and
-// claim sentences, and each claim value's words against the 三端措辞 table — what it says and what
-// it never says, over every fixed case, teaching included.
+// `salesWithRightOfReturn`, FA-46 having merged first; server schema; request check), the claims
+// instruction carrying the method and claim sentences, and each claim value's words against the
+// 三端措辞 table — what it says and what it never says, over every fixed case, teaching included.
 import {
   AiInterpretService,
   type GradualSupplyInput,

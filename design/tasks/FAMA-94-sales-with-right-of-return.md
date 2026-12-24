@@ -172,7 +172,7 @@
 - 两张表都是 3 列（项目 + 2 个金额列），比 FA-45 的分摊表少 1 列。样例与 a–h 最宽值 12 字符（`2,000,000.00`）；w 最宽 15 字符（`−999,989,000.01`）。
 - **本地按 CI 字体量测**：开发在本地量 390 px 前，临时把 `"Noto Sans SC"` 加到 `packages/web/src/theme/tokens.css:8` 的 `--font-sans` 最前，并以 `ERP_E2E_BROWSER_CHANNEL=chrome` 跑；量完即还原，**不提交**。PR 写出本地量得的两张表宽度（样例中英、w 中英）与 CI 结果。
 - **样例在任一字体下有表格横向滚动，即停下报 TL/PO**。不得预先压缩内边距：FA-45 在 CI 字体下超宽 37 px 后，由 TL 批准把 `.grid.clp-allocation` 的单元格内边距改为 `var(--space-1)`（D1350，`customer-loyalty-points.css:72`–`:75` 的注释与规则，CI Full 51472781105）；那是 TL 的个案批准，**本项不得先行照做**，须报告实测再由 TL 定。
-- **实测结果（D1359）**：本地 Noto Sans SC 量得样例两张表都不滚动，但 CI 字体下样例中文表“收入与成本”超宽 11 px（scroll 367 / client 356，Full 51505810419）；已报 TL，TL 批准与 D1350 同样处理，`.grid.swr-table :is(th, td)` 用 `padding-inline: var(--space-1)`（CSS 注释写明 D1359 与 Full 51506757946），守卫单测改为要求有这条规则。
+- **实测结果（D1359）**：本地 Noto Sans SC 量得样例两张表都不滚动，但 CI 字体下样例中文表“收入与成本”超宽 11 px（scroll 367 / client 356，Full 51505810419）；已报 TL，TL 批准与 D1350 同样处理，`.grid.swr-table :is(th, td)` 用 `padding-inline: var(--space-1)`（CSS 注释写明 D1359 与 Full 51510128336），守卫单测改为要求有这条规则。
 
 ### 论断清单
 

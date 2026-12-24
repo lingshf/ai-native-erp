@@ -131,8 +131,8 @@ export function safetyStockFigures(
   if (rule) return { status: "invalid", issues: [{ path: [], code: rule }] };
   const mean = meanDemandUnits(units);
   const exact = reorderPoints(units, mean).map((point) => optionUnits(units, mean, point));
-  // No seed is needed: the points are NonEmpty. Strict `<` keeps the first lowest exact total,
-  // i.e. the smaller safety stock on a tie.
+  // No seed is needed: exact maps reorderPoints, which is NonEmpty. Strict `<` keeps the first
+  // lowest exact total, i.e. the smaller safety stock on a tie.
   const lowest = exact.reduce((low, option) => (option.totalCost < low.totalCost ? option : low));
   const lowestIndex = exact.indexOf(lowest);
   const options = exact.map(optionFigures);

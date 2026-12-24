@@ -74,7 +74,7 @@
 }
 /* Narrow side padding, as D1350 (D1359, TL-approved): in CI's fonts the zh sample's 收入与成本
    table overflowed 390 px by 11 px with the shared 12 px (Full 51505810419); with 4 px every
-   browser shard passes (https://github.com/lingshf/ai-native-erp/actions/runs/51506757946). */
+   browser shard passes (https://github.com/lingshf/ai-native-erp/actions/runs/51510128336). */
 .grid.swr-table :is(th, td) {
   padding-inline: var(--space-1);
 }
