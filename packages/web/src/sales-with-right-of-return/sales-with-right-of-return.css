@@ -69,11 +69,6 @@
 .swr-table tbody th {
   min-inline-size: 8rem;
 }
-/* Narrow side padding (as MA-41): in CI's fonts the zh sample's 收入与成本 table overflowed
-   390 px by 11 px with the shared 12 px (Full 51505810419). */
-.grid.swr-table :is(th, td) {
-  padding-inline: var(--space-1);
-}
 .swr-strong :is(th, td) {
   font-weight: 700;
 }
