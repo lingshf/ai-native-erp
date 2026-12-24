@@ -6,7 +6,7 @@
 
 - 场景 146 / 146b（FA-44 可变对价：样例；清空限制上限后 ✦ 阻断）、147 / 147b（MA-42 营运资本筹资策略：清空股东权益后阻断）、148 / 148b（FA-45 奖励积分：清空合同价款后阻断）、149 / 149b（MA-43 保险储备：清空年订货次数后阻断）；`capture/s85-scenes.mjs`。
 - 目录行数 84 → 88（`CATALOGUE_ROWS`）；共 206 个场景函数、假浏览器自测 504 张 = 488 + 8 × 2。场景 110 的两组之和须等于 88（预期 FA 45、MA 43）。
-- 选择器与字段 id（`.vc-/wcf-/clp-/ss-results-body`、`#vc-constraintAmount`、`#wcf-equity`、`#clp-contractPrice`、`#ss-ordersPerYear`）与文案来自 `packages/web/src/{variable-consideration,working-capital-financing,customer-loyalty-points,safety-stock}`；数字取自 `packages/infra/test/support/textbook-walkthrough-{fa44,ma42,fa45,ma43}.ts` 的说明。这些选择器和数字已在 2026-12-23 窗口的真 Chrome browser-dry（504 张）中证明；slot-run 未证明（见 [../README.md](../README.md)）。
+- 选择器与字段 id（`.vc-/wcf-/clp-/ss-results-body`、`#vc-constraintAmount`、`#wcf-equity`、`#clp-contractPrice`、`#ss-ordersPerYear`）与文案来自 `packages/web/src/{variable-consideration,working-capital-financing,customer-loyalty-points,safety-stock}`；数字取自 `packages/infra/test/support/textbook-walkthrough-{fa44,ma42,fa45,ma43}.ts` 的说明。这些选择器和数字已在 2026-12-23 窗口的真 Chrome browser-dry（504 张）中证明；slot-run 504 张已在整机静默窗口补证通过（见 [../README.md](../README.md)）。
 - 其余逻辑与 v0.54.0 相同。
 
 ## v0.54.0 的增量（场景 140–145）
