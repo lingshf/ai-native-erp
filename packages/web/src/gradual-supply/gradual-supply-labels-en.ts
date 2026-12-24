@@ -7,7 +7,7 @@ export const gradualSupplyEn = {
   "gs.noJournal":
     "Calculated in your browser only: nothing is read from the company's books and no journal is created.",
   "gs.privacy":
-    "Sent to AI: the annual demand, daily usage, carrying rate, making's setup cost, unit cost and daily output, buying's order cost and unit price, and this page's results. No company name, ledger balances, journals, register data or sample id.",
+    "Sent to AI: the demand, usage, cost, rate and output inputs, and this page's results. No company name, ledger balances, journals, register data or sample id.",
   "gs.teachingTitle": "Teaching tip",
   "gs.inputs": "Inputs",
   "gs.assume.units":
