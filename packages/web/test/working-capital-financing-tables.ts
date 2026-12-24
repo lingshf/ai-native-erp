@@ -1,12 +1,10 @@
 // FAMA-91 (D1341): the working capital financing page's result as the tests read it — the
 // long-term sources and the trough and peak tables, the claim sentences and the rule texts — and
-// the rows a contrast should show, amounts grouped by language (no figure is negative). As
-// FAMA-89's managerial-statement-analysis-tables.ts; re-exported by
-// working-capital-financing-support.tsx.
-import {
-  workingCapitalFinancingFieldText,
-  workingCapitalFinancingSourceFields,
-} from "@erp/core/contracts/working-capital-financing";
+// the rows a contrast should show, amounts grouped by language (no figure is negative). The rows'
+// items and order are written out from the task book's sample tables, so a page that reorders or
+// renames a row fails (BL-46 46-2). As FAMA-89's managerial-statement-analysis-tables.ts;
+// re-exported by working-capital-financing-support.tsx.
+import { workingCapitalFinancingFieldText } from "@erp/core/contracts/working-capital-financing";
 import {
   ma42WorkingCapitalFinancing,
   type WorkingCapitalFinancingContrast,
@@ -34,53 +32,84 @@ export const tables = () => [...sourcesTable(), ...pointsTable()];
 export const groupedText = (value: string, language: Language = "zh") =>
   decimalText(value, language);
 
-/** The trough and peak table's rows after long-term assets, in the sample table's order. */
-const pointKeys = [
-  "operatingCurrentAssets",
-  "totalAssets",
-  "lessSources",
-  "temporaryDebt",
-  "idleFunds",
-  "ratio",
-] as const;
+type Contrast = WorkingCapitalFinancingContrast;
 const points = ["trough", "peak"] as const;
+type Point = (typeof points)[number];
+/** A row's item in both languages, word for word as FAMA-91's sample tables (样例 MA-42). */
+type Item = Readonly<Record<Language, string>>;
+/** A sources row: its item and its amount. */
+interface SourceRow {
+  readonly item: Item;
+  readonly amount: (contrast: Contrast) => string;
+}
+/** A trough and peak row: its item and its figure at either point. */
+interface PointRow {
+  readonly item: Item;
+  readonly figure: (contrast: Contrast, point: Point) => string;
+}
 
-/** A contrast's long-term sources: the three sources as typed, to two places, then the total. */
-export const sourceRowsOf = (
-  { inputs, expected }: WorkingCapitalFinancingContrast,
-  t: Text = zh,
-  language: Language = "zh",
-) => [
-  ...workingCapitalFinancingSourceFields.map((field) => [
-    t[`wcf.${field}`],
-    groupedText(workingCapitalFinancingFieldText(inputs[field]), language),
-  ]),
-  [t["wcf.row.totalSources"], groupedText(expected.longTermSources, language)],
+/** The long-term sources table, rows in the task book's order (not the page's). */
+const sourceRows: readonly SourceRow[] = [
+  {
+    item: { zh: "股东权益", en: "Equity" },
+    amount: ({ inputs }) => workingCapitalFinancingFieldText(inputs.equity),
+  },
+  {
+    item: { zh: "长期债务", en: "Long-term debt" },
+    amount: ({ inputs }) => workingCapitalFinancingFieldText(inputs.longTermDebt),
+  },
+  {
+    item: { zh: "经营性流动负债", en: "Spontaneous current liabilities" },
+    amount: ({ inputs }) => workingCapitalFinancingFieldText(inputs.operatingCurrentLiabilities),
+  },
+  {
+    item: { zh: "长期资金来源合计", en: "Total long-term sources" },
+    amount: ({ expected }) => expected.longTermSources,
+  },
 ];
 
-/** A contrast's trough and peak: long-term assets as typed, then each point's figures. */
-export const pointRowsOf = (
-  { inputs, expected }: WorkingCapitalFinancingContrast,
-  t: Text = zh,
-  language: Language = "zh",
-) => {
-  const longTermAssets = groupedText(
-    workingCapitalFinancingFieldText(inputs.longTermAssets),
-    language,
-  );
-  return [
-    [t["wcf.longTermAssets"], longTermAssets, longTermAssets],
-    ...pointKeys.map((key) => [
-      t[`wcf.row.${key}`],
-      ...points.map((point) =>
-        groupedText(
-          key === "lessSources" ? expected.longTermSources : expected[point][key],
-          language,
-        ),
-      ),
-    ]),
-  ];
-};
+/** The trough and peak table, rows in the task book's order (not the page's). */
+const pointRows: readonly PointRow[] = [
+  {
+    item: { zh: "长期资产", en: "Long-term assets" },
+    figure: ({ inputs }) => workingCapitalFinancingFieldText(inputs.longTermAssets),
+  },
+  {
+    item: { zh: "经营性流动资产", en: "Operating current assets" },
+    figure: ({ expected }, point) => expected[point].operatingCurrentAssets,
+  },
+  {
+    item: { zh: "资产合计", en: "Total assets" },
+    figure: ({ expected }, point) => expected[point].totalAssets,
+  },
+  {
+    item: { zh: "减：长期资金来源", en: "Less: long-term sources" },
+    figure: ({ expected }) => expected.longTermSources,
+  },
+  {
+    item: { zh: "临时性负债", en: "Temporary debt" },
+    figure: ({ expected }, point) => expected[point].temporaryDebt,
+  },
+  {
+    item: { zh: "闲置资金", en: "Idle funds" },
+    figure: ({ expected }, point) => expected[point].idleFunds,
+  },
+  {
+    item: { zh: "易变现率", en: "Long-term funding ratio" },
+    figure: ({ expected }, point) => expected[point].ratio,
+  },
+];
+
+/** A contrast's long-term sources as [item, amount] rows. */
+export const sourceRowsOf = (contrast: Contrast, language: Language = "zh") =>
+  sourceRows.map(({ item, amount }) => [item[language], groupedText(amount(contrast), language)]);
+
+/** A contrast's trough and peak as [item, trough, peak] rows. */
+export const pointRowsOf = (contrast: Contrast, language: Language = "zh") =>
+  pointRows.map(({ item, figure }) => [
+    item[language],
+    ...points.map((point) => groupedText(figure(contrast, point), language)),
+  ]);
 
 /** MA-42's two tables in Chinese. */
 export const sampleSources = sourceRowsOf(ma42WorkingCapitalFinancing);

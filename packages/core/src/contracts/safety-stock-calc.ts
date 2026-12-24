@@ -79,8 +79,11 @@ interface OptionUnits {
 const meanDemandUnits = (units: SafetyStockUnits) =>
   units.levels.reduce((sum, level) => sum + level.demand * level.probability, 0n);
 
+/** A list with at least one item, so its first item needs no fallback. */
+type NonEmpty<T> = readonly [T, ...T[]];
+
 /** The candidate reorder points, rising: the mean, then each likely level above it. */
-function reorderPoints(units: SafetyStockUnits, mean: bigint): bigint[] {
+function reorderPoints(units: SafetyStockUnits, mean: bigint): NonEmpty<bigint> {
   const above = units.levels
     .filter((level) => level.probability > 0n)
     .map((level) => level.demand * STOCK_SCALE)
@@ -121,10 +124,11 @@ function optionFigures(option: OptionUnits): SafetyStockOptionFigures {
 }
 
 /** The first option with the lowest exact total, i.e. the smaller safety stock on a tie. */
-function lowestIndexOf(options: readonly OptionUnits[]): number {
-  return options.reduce(
-    (best, option, index) => (option.totalCost < (options[best]?.totalCost ?? 0n) ? index : best),
-    0,
+function lowestOf([first, ...rest]: NonEmpty<OptionUnits>) {
+  return rest.reduce(
+    (best, option, at) =>
+      option.totalCost < best.option.totalCost ? { option, index: at + 1 } : best,
+    { option: first, index: 0 },
   );
 }
 
@@ -135,9 +139,10 @@ export function safetyStockFigures(
   const rule = safetyStockRule(units);
   if (rule) return { status: "invalid", issues: [{ path: [], code: rule }] };
   const mean = meanDemandUnits(units);
-  const exact = reorderPoints(units, mean).map((point) => optionUnits(units, mean, point));
-  const lowestIndex = lowestIndexOf(exact);
-  const lowest = exact[lowestIndex] ?? optionUnits(units, mean, mean);
+  const atPoint = (point: bigint) => optionUnits(units, mean, point);
+  const [meanPoint, ...abovePoints] = reorderPoints(units, mean);
+  const exact: NonEmpty<OptionUnits> = [atPoint(meanPoint), ...abovePoints.map(atPoint)];
+  const { option: lowest, index: lowestIndex } = lowestOf(exact);
   const options = exact.map(optionFigures);
   return {
     status: "calculated",
