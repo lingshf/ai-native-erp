@@ -197,6 +197,9 @@ import {
   type ContractCostsInput,
   calculateContractCosts,
   contractCostsContextResult,
+  type UnequalLifeProjectsInput,
+  calculateUnequalLifeProjects,
+  unequalLifeProjectsContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -487,6 +490,12 @@ const gradualSupplyClaims = (input: GradualSupplyInput) => {
 /** FA-47's two enum claims, decided inside the calculation (FAMA-96, D1361). */
 const contractCostsClaims = (input: ContractCostsInput) => {
   const calculated = calculateContractCosts(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-45's two enum claims, decided inside the calculation (FAMA-97, D1362). */
+const unequalLifeProjectsClaims = (input: UnequalLifeProjectsInput) => {
+  const calculated = calculateUnequalLifeProjects(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -858,6 +867,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("contractCosts", "input", calculateContractCosts, contractCostsContextResult),
     claim: contractCostsClaims,
   },
+  {
+    ...reshaped(
+      "unequalLifeProjects",
+      "input",
+      calculateUnequalLifeProjects,
+      unequalLifeProjectsContextResult,
+    ),
+    claim: unequalLifeProjectsClaims,
+  },
 ];
 
 /**
@@ -937,6 +955,9 @@ export const splitSearchScopes = {
     "errorCorrection",
     "accountingPolicyChange",
     "bondValuation",
+    // FAMA-97 (D1362, S85 action 5): MA-45 joins slow-4, the least two-sample sum (8.5 s)
+    // in the two latest D1179-valid samples, runs 51542617397 and 51541233586.
+    "unequalLifeProjects",
   ],
   // Backlog 47 (D1354–D1356): slow-5 and slow-6 take scopes moved out of slow-1 to slow-4,
   // chosen by each scope's median CI search time.

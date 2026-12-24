@@ -79,6 +79,7 @@ import { safetyStockInterpretLabels } from "./interpret-labels-safety-stock.ts";
 import { salesWithRightOfReturnInterpretLabels } from "./interpret-labels-sales-with-right-of-return.ts";
 import { gradualSupplyInterpretLabels } from "./interpret-labels-gradual-supply.ts";
 import { contractCostsInterpretLabels } from "./interpret-labels-contract-costs.ts";
+import { unequalLifeProjectsInterpretLabels } from "./interpret-labels-unequal-life-projects.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -170,6 +171,7 @@ export const calculatorInterpretLabels = {
     salesWithRightOfReturn: salesWithRightOfReturnInterpretLabels.zh,
     gradualSupply: gradualSupplyInterpretLabels.zh,
     contractCosts: contractCostsInterpretLabels.zh,
+    unequalLifeProjects: unequalLifeProjectsInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -260,6 +262,7 @@ export const calculatorInterpretLabels = {
     salesWithRightOfReturn: salesWithRightOfReturnInterpretLabels.en,
     gradualSupply: gradualSupplyInterpretLabels.en,
     contractCosts: contractCostsInterpretLabels.en,
+    unequalLifeProjects: unequalLifeProjectsInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

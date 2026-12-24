@@ -504,6 +504,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("contractCosts"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-97 (D1362): MA-45's seven unequal-life project inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("unequalLifeProjects"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

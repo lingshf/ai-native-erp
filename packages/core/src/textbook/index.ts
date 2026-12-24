@@ -659,6 +659,23 @@ export {
 } from "./ma44-gradual-supply.ts";
 export { ma44Contrasts } from "./ma44-gradual-supply-contrasts.ts";
 export { ma44Figures } from "./figures-ma44.ts";
+export type * from "./unequal-life-projects-types.ts";
+export {
+  type Ma45Change,
+  type Ma45Project,
+  ma45Claims,
+  ma45Contrast,
+  ma45Expectation,
+  ma45FieldErrors,
+  ma45Inputs,
+  ma45Project,
+  ma45RuleBreaks,
+  ma45SampleA,
+  ma45UnequalLifeProjects,
+  withMa45,
+} from "./ma45-unequal-life-projects.ts";
+export { ma45Contrasts } from "./ma45-unequal-life-projects-contrasts.ts";
+export { ma45Figures } from "./figures-ma45.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

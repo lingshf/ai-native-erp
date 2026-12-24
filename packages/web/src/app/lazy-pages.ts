@@ -195,6 +195,9 @@ export const ConvertibleBond = lazy(() => import("../convertible-bond/Convertibl
 export const ProjectSensitivity = lazy(
   () => import("../project-sensitivity/ProjectSensitivity.tsx"),
 );
+export const UnequalLifeProjects = lazy(
+  () => import("../unequal-life-projects/UnequalLifeProjects.tsx"),
+);
 export const ManagerialStatementAnalysis = lazy(
   () => import("../managerial-statement-analysis/ManagerialStatementAnalysis.tsx"),
 );

@@ -242,11 +242,11 @@
   1. 生成教学公司，公司页样例目录 MA 节“投资项目资本预算”组的 MA-45 行（MA-40 之后）“打开”；落在 `#/management/unequal-life-projects`，7 个字段已填，地址里没有 `sample`。
   2. `ulp.commonLife` 为“共同年限：6 年”；结果表 5 行 × 2 列与样例逐值相符；`projectA`、`misleads` 的本语言句子；舍入脚注可见。
   3. ✦ 可见、可聚焦、`aria-disabled` 不为 `true`；Enter 打开：面板依次有隐私摘要、“演示 AI”徽标与回答；回答以本语言引用 **11,908.34、14,210.43、4,788.52、3,262.82、20,855.25**，含方法句、两句 Claim 原文与收尾句；教学开时有原理段，关时没有；Esc 关闭，焦点回 ✦。
-  4. **改变论断**：IB 改为 `140000`（b）→ `choice` 变 `projectB`；再开 ✦，回答引用 **34,210.43** 与 **7,854.97**。再载入样例后 IA 改为 `115000`、IB 改为 `179000`（g）→ `choice` 变 `neither`；再开 ✦，回答引用 **−3,091.66** 或 **-3,091.66**（以页面 `decimalText` 与回答实际写法为准，PR 写出）与“两个都不可取” / “neither project is acceptable”。
+  4. **改变论断**：IB 改为 `140000`（b）→ `choice` 变 `projectB`；再开 ✦，回答引用 **34,210.43** 与 **7,854.97**。再载入样例后 IA 改为 `115000`、IB 改为 `179000`（g）→ `choice` 变 `neither`；再开 ✦，回答引用 **-3,091.66**（ASCII `-`，与复算输出一致；页面 `decimalText` 显示为 “−3,091.66”）与“两个都不可取” / “neither project is acceptable”。
   5. **整组规则阻断**：再载入样例后 nB 改为 `3`（x1）：表格与共同年限行消失，显示规则说明；✦ 在 Tab 序列中，`aria-disabled="true"`，`title` 为“不在本页范围，先修改输入”；点击与 Enter 都不发 `/ai/interpret`。
   6. **点名字段**：nB 改回后清空 IA → 原因点名“项目 A 原始投资”；补回后 nA 改为 `3.5`（n3）→ 原因“先修正“项目 A 寿命（年）”。”，字段下方为整数提示。
   7. 每步 `expectInView` 与 `expectNoOverflow`。
-- **MA 走查 GUI 用例**：`packages/infra/test/http/textbook-walkthrough-ma-gui-2.slow.test.ts`（`5c2e5a22` 上 62 行）。新增 `infra/test/support/textbook-walkthrough-ma45.ts`（照 `textbook-walkthrough-ma44.ts`），在 `textbook-walkthrough-samples.ts` 的 `walkMa44` 导出（`:83`）之后导出 `walkMa45`；在文件末尾（`walkthrough-ma-15` 用例 `:60`–`:62` 之后）新建用例 **`walkthrough-ma-16`**，标题 “MA-45”（D1134，每个用例远低于 60 s）；文件头 FAMA-95 说明（`:14`）之后加一行 `// FAMA-97 (D1362): MA-45, the unequal-life projects, by keyboard in its own case walkthrough-ma-16 (D1134); 390 px w zh green, w″ en red, the sample and n3 in both.`（≤ 100 列时折行）。步骤（只用键盘）：打开 MA-45 → 核对结果表 → ✦ 回答 → IB 改 140,000（b）→ 再载入并改 nB 3（x1）→ 再载入并清空 IA。390 px 矩阵：w 中文 / 绿、w″ 英文 / 红、样例与 n3 中英各一次。金额比较按 D1228 调用 `money()`。加后约 67 行，仍须 ≤ 250 行（PR 写出实际行数）。
+- **MA 走查 GUI 用例**：`packages/infra/test/http/textbook-walkthrough-ma-gui-2.slow.test.ts`（`5c2e5a22` 上 62 行）。新增 `infra/test/support/textbook-walkthrough-ma45.ts`（照 `textbook-walkthrough-ma44.ts`），在 `textbook-walkthrough-samples.ts` 的 `walkMa44` 导出（`:83`）之后导出 `walkMa45`；在文件末尾（`walkthrough-ma-15` 用例 `:60`–`:62` 之后）新建用例 **`walkthrough-ma-16`**，标题 “MA-45”（D1134，每个用例远低于 60 s）；文件头 FAMA-95 说明（`:14`）之后加一行 `// FAMA-97 (D1362): MA-45, the unequal-life projects, by keyboard in its own case walkthrough-ma-16 (D1134); 390 px w zh green, w″ en red, the sample and n3 in both.`（折行至每行 ≤ 100 列）。步骤（只用键盘）：打开 MA-45 → 核对结果表 → ✦ 回答 → IB 改 140,000（b）→ 再载入并改 nB 3（x1）→ 再载入并清空 IA。390 px 矩阵：w 中文 / 绿、w″ 英文 / 红、样例与 n3 中英各一次。金额比较按 D1228 调用 `money()`。加后约 67 行，仍须 ≤ 250 行（PR 写出实际行数）。
 - **HTTP 端到端**：`ai-interpret-ma-s87-unequal-life-projects.test.ts`（照 MA-44 的 `ai-interpret-ma-s86-gradual-supply.test.ts`；预计超 200 行时开工即拆出 `-rules.test.ts`）：样例、a–i、w、w″、w′ 得到完整回答且只含对应取值的说法；x1、x1′ → 200 与 `invalid`、规则码 `same_life`，模型调用 0 次；n1–n11 → 400，模型调用 0 次；隐私断言。
 - **场景测试**：`infra/test/scenarios/textbook/ma45-unequal-life-projects.test.ts`（照 `ma44-gradual-supply.test.ts`）：样例 11 个值与全部对照用例。
 
@@ -259,7 +259,7 @@
 | P3′ | `git grep -n -I -e "toHaveLength(114)" <rev> -- packages/infra/test` | 范围数 +1 | **17 行**（见 rebase 自查） |
 | P4 | `git grep -n -I -e "project-sensitivity" -e "cost-of-capital" <rev> -- packages/core/src/textbook packages/core/src/contracts/demo-textbook.ts packages/web/src/app` | 目录、导航、图标位置 | PR 逐文件回应 |
 | P5 | `git grep -n -I -w -e "MA-44" -e "MA-40" -e "FA-37" <rev> -- packages/infra/test` | 顺序串、路由表、分组表、来源表、MA 走查 | PR 逐文件回应 |
-| P6 | `git grep -n -I -e "function blockedReason" -e "function answeredKey" -e "function Workspace" -e "capital-budgeting-exact" -e "projectSensitivityAnnuity" <rev> -- packages/core/src/contracts/unequal-life-projects* packages/web/src/unequal-life-projects` | 不新增骨架函数；不导入 MA-6、MA-40 的系数（D1328） | head 上 0 行 |
+| P6 | `git grep -n -I -E -e "function \w*([Bb]lockedReason|[Aa]nsweredKey|Workspace)\b" -e "capital-budgeting-exact" -e "projectSensitivityAnnuity" <rev> -- packages/core/src/contracts/unequal-life-projects* packages/web/src/unequal-life-projects` | 不新增骨架函数；不导入 MA-6、MA-40 的系数（D1328） | head 上 0 行 |
 
 | 计数 | `5c2e5a22` | 只有本项合并 | ①② 都合并 | 位置 / 命令 |
 | --- | --- | --- | --- | --- |

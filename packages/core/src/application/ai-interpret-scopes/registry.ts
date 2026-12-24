@@ -142,6 +142,7 @@ import { safetyStockScope } from "./safety-stock.ts";
 import { salesWithRightOfReturnScope } from "./sales-with-right-of-return.ts";
 import { gradualSupplyScope } from "./gradual-supply.ts";
 import { contractCostsScope } from "./contract-costs.ts";
+import { unequalLifeProjectsScope } from "./unequal-life-projects.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
 // SPLIT-S44 (D977): the scope registry, moved out of index.ts.
@@ -375,4 +376,5 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   salesWithRightOfReturn: salesWithRightOfReturnScope,
   gradualSupply: gradualSupplyScope,
   contractCosts: contractCostsScope,
+  unequalLifeProjects: unequalLifeProjectsScope,
 };

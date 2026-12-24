@@ -125,7 +125,7 @@ function expectPrivate(
 
 it("projectSensitivity is the 106th interpret scope, right after equityMethodTransition", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(115);
+  expect(kinds).toHaveLength(116);
   expect(kinds[105]).toBe("projectSensitivity");
   expect(kinds[104]).toBe("equityMethodTransition");
 });

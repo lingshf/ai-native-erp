@@ -25,6 +25,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/capital-budgeting",
     // FAMA-87 (D1332): MA-40 joins MA-6's capital budgeting group; after MA-6.
     "/management/project-sensitivity",
+    // FAMA-97 (D1362): MA-45 joins MA-40's group; after MA-40's page.
+    "/management/unequal-life-projects",
     // FAMA-14 (D922 ⑩): FA-5's page and MA-7's, added together; FAMA-14 is the only editor.
     "/ledger-reports",
     "/management/activity-costing",
