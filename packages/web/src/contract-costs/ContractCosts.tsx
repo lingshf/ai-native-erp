@@ -48,7 +48,7 @@ type CalculatorProps = {
   t: ContractCostsText;
 };
 
-/** The inputs card and the shared results area; no Calculate button: the result follows the inputs. */
+/** The inputs card and the shared results area; no Calculate button, the result follows inputs. */
 function ContractCostsCalculator({ company, preferences, t }: CalculatorProps) {
   const { language } = preferences;
   const state = useContractCosts();
