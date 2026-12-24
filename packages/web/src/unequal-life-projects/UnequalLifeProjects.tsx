@@ -39,21 +39,25 @@ export default function UnequalLifeProjects({ preferences }: { preferences: Pref
           <TeachingTip teaching={teaching} title={t("ulp.teachingTitle")}>
             {unequalLifeProjectsTeaching(language).join(language === "zh" ? "" : " ")}
           </TeachingTip>
-          <Workspace company={company} preferences={preferences} t={t} />
+          <UnequalLifeProjectsWorkspace company={company} preferences={preferences} t={t} />
         </section>
       )}
     />
   );
 }
 
-type WorkspaceProps = {
+type UnequalLifeProjectsWorkspaceProps = {
   company: string;
   preferences: Preferences;
   t: UnequalLifeProjectsText;
 };
 
 /** No Calculate button: the result follows the inputs. */
-function Workspace({ company, preferences, t }: WorkspaceProps) {
+function UnequalLifeProjectsWorkspace({
+  company,
+  preferences,
+  t,
+}: UnequalLifeProjectsWorkspaceProps) {
   const { language } = preferences;
   const state = useUnequalLifeProjects();
   return (
