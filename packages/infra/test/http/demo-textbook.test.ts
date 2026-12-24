@@ -188,8 +188,8 @@ describe("/api/v1/demo/textbook", () => {
       ["FA-45", "/customer-loyalty-points"],
       ["MA-43", "/management/safety-stock"],
       ["FA-46", "/sales-with-right-of-return"],
-      ["FA-47", "/contract-costs"],
       ["MA-44", "/management/gradual-supply"],
+      ["FA-47", "/contract-costs"],
     ];
     // FA-37 (D1304), a ledger sample, follows the calculators.
     const first = -tail.length - 1;
