@@ -1447,5 +1447,10 @@
   "packages/infra/test/demo-ai-answer-search-slow-6.test.ts": 5761,
   "packages/core/test/application/sales-with-right-of-return.test.ts": 9,
   "packages/core/test/application/sales-with-right-of-return-fields.test.ts": 5,
-  "packages/core/test/application/sales-with-right-of-return-properties.test.ts": 1400
+  "packages/core/test/application/sales-with-right-of-return-properties.test.ts": 1400,
+  "packages/core/test/application/sales-with-right-of-return-interpret.test.ts": 12,
+  "packages/infra/test/demo-ai-sales-with-right-of-return.test.ts": 42,
+  "packages/infra/test/demo-ai-sales-with-right-of-return-bounds.test.ts": 1700,
+  "packages/infra/test/http/ai-interpret-fa-s86-sales-with-right-of-return.test.ts": 3288,
+  "packages/infra/test/http/ai-interpret-fa-s86-sales-with-right-of-return-rules.test.ts": 2000
 }

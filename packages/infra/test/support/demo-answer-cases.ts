@@ -78,6 +78,7 @@ import { variableConsiderationAnswerCases } from "./demo-answer-cases-variable-c
 import { workingCapitalFinancingAnswerCases } from "./demo-answer-cases-working-capital-financing.ts";
 import { customerLoyaltyPointsAnswerCases } from "./demo-answer-cases-customer-loyalty-points.ts";
 import { safetyStockAnswerCases } from "./demo-answer-cases-safety-stock.ts";
+import { salesWithRightOfReturnAnswerCases } from "./demo-answer-cases-sales-with-right-of-return.ts";
 import { stockValuationAnswerCases } from "./demo-answer-cases-stock-valuation.ts";
 import { ledgerAccountAnswerCases } from "./demo-answer-cases-ledger-account.ts";
 import { businessEventAnswerCases } from "./demo-answer-cases-business-event.ts";
@@ -172,6 +173,7 @@ export const demoAnswerCases: readonly AnswerCase[] = [
   ...workingCapitalFinancingAnswerCases,
   ...customerLoyaltyPointsAnswerCases,
   ...safetyStockAnswerCases,
+  ...salesWithRightOfReturnAnswerCases,
   ...ledgerAccountAnswerCases,
   ...businessEventAnswerCases,
   ...fxRateAnswerCases,

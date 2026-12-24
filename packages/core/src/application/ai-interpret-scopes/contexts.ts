@@ -121,3 +121,4 @@ export type { VariableConsiderationContext } from "./variable-consideration.ts";
 export type { WorkingCapitalFinancingContext } from "./working-capital-financing.ts";
 export type { CustomerLoyaltyPointsContext } from "./customer-loyalty-points.ts";
 export type { SafetyStockContext } from "./safety-stock.ts";
+export type { SalesWithRightOfReturnContext } from "./sales-with-right-of-return.ts";
