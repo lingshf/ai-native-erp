@@ -8,8 +8,7 @@ export const unequalLifeProjectsClaimValues = {
   choice: ["projectA", "projectB", "tie", "neither"],
   naive: ["agrees", "misleads"],
 } as const;
-export type UnequalLifeProjectsChoice =
-  (typeof unequalLifeProjectsClaimValues)["choice"][number];
+export type UnequalLifeProjectsChoice = (typeof unequalLifeProjectsClaimValues)["choice"][number];
 export type UnequalLifeProjectsNaive = (typeof unequalLifeProjectsClaimValues)["naive"][number];
 
 export interface UnequalLifeProjectsClaims {

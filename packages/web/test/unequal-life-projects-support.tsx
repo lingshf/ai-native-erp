@@ -87,8 +87,7 @@ export const invalidMarks = () => document.querySelectorAll("[aria-invalid='true
 
 export const explain = (t: Text = zh) =>
   screen.getByRole("button", { name: t["ulp.explain"] }) as HTMLButtonElement;
-export const sampleButton = (t: Text = zh) =>
-  screen.getByRole("button", { name: t["ulp.sample"] });
+export const sampleButton = (t: Text = zh) => screen.getByRole("button", { name: t["ulp.sample"] });
 /** Opens the panel with this page's ✦ and sends. */
 export async function openAndSend(fetcher: Fetcher) {
   fireEvent.click(explain());

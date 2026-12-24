@@ -87,7 +87,7 @@ describe("MA-45 claim sentences per value", () => {
     expect(claimsOf("en", contrast(name))).toEqual([choice, naive]);
   });
 
-  it("e: a life of 1 is \"1 year\", a life of 2 \"2 years\"", () => {
+  it('e: a life of 1 is "1 year", a life of 2 "2 years"', () => {
     expect(sentences("en", contrast("e"))[0]).toBe(
       "Cost of capital 10.00%; project A: investment 100,000.00, 120,000.00 a year for 1 year; project B: investment 210,000.00, 131,000.00 a year for 2 years.",
     );

@@ -109,7 +109,9 @@ export function unequalLifeProjectsFieldIssues(
 export type UnequalLifeProjectsUnits = Readonly<Record<UnequalLifeProjectsField, bigint>>;
 
 /** The input as whole units; only for input without field issues. */
-export function unequalLifeProjectsUnits(input: UnequalLifeProjectsInput): UnequalLifeProjectsUnits {
+export function unequalLifeProjectsUnits(
+  input: UnequalLifeProjectsInput,
+): UnequalLifeProjectsUnits {
   const entries = unequalLifeProjectsFields.map((field) => [
     field,
     unequalLifeProjectsFieldUnits(field, input[field]),

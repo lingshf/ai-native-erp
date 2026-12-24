@@ -17,7 +17,10 @@ import {
 } from "@erp/core/textbook";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { businessKey, fieldCodes } from "../src/unequal-life-projects/unequal-life-projects-form.ts";
+import {
+  businessKey,
+  fieldCodes,
+} from "../src/unequal-life-projects/unequal-life-projects-form.ts";
 import { unequalLifeProjectsZh as zh } from "../src/unequal-life-projects/unequal-life-projects-labels.ts";
 import {
   answered,

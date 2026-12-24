@@ -1,9 +1,7 @@
 // FAMA-97 (D1362) AC 1 and 3: MA-45's calculation on the task book's sample, its contrasts and
 // width cases (样例 MA-45, 对照用例, 宽度), each figure as the PO's recompute script
 // (recompute-fama97.py) prints it. The whole-set rule is in unequal-life-projects-fields.test.ts.
-import {
-  calculateUnequalLifeProjects as calculate,
-} from "@erp/core/contracts/unequal-life-projects";
+import { calculateUnequalLifeProjects as calculate } from "@erp/core/contracts/unequal-life-projects";
 import { describe, expect, it } from "vitest";
 import {
   type ContrastName,

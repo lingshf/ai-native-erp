@@ -34,7 +34,11 @@ export default function UnequalLifeProjects({ preferences }: { preferences: Pref
       t={t}
       render={(selector, company) => (
         <section className="page ulp">
-          <PageHeader title={t("ulp.title")} description={t("ulp.description")} context={selector} />
+          <PageHeader
+            title={t("ulp.title")}
+            description={t("ulp.description")}
+            context={selector}
+          />
           <MessageBar tone="info">{t("ulp.noJournal")}</MessageBar>
           <TeachingTip teaching={teaching} title={t("ulp.teachingTitle")}>
             {unequalLifeProjectsTeaching(language).join(language === "zh" ? "" : " ")}

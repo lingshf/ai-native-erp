@@ -133,17 +133,21 @@ describe("FAMA-97 unequal-life projects Tab order, keyboards and keys", () => {
     expect(sampleButton().textContent).toBe("载入教学样例 MA-45");
   });
 
-  it.each(["lifeA", "lifeB"] as const)("%s, a whole number, takes the numeric keyboard", async (name) => {
-    await open();
-    expect(input(name).getAttribute("inputmode")).toBe("numeric");
-  });
+  it.each(["lifeA", "lifeB"] as const)(
+    "%s, a whole number, takes the numeric keyboard",
+    async (name) => {
+      await open();
+      expect(input(name).getAttribute("inputmode")).toBe("numeric");
+    },
+  );
 
-  it.each(
-    unequalLifeProjectsFields.filter((name) => !name.startsWith("life")),
-  )("%s takes the decimal keyboard", async (name) => {
-    await open();
-    expect(input(name).getAttribute("inputmode")).toBe("decimal");
-  });
+  it.each(unequalLifeProjectsFields.filter((name) => !name.startsWith("life")))(
+    "%s takes the decimal keyboard",
+    async (name) => {
+      await open();
+      expect(input(name).getAttribute("inputmode")).toBe("decimal");
+    },
+  );
 
   it("names the same ulp.* keys in Chinese and English (code readability)", () => {
     const keys = (text: Text) => Object.keys(text).sort();
@@ -173,11 +177,7 @@ describe("FAMA-97 unequal-life projects field reasons", () => {
 
   it.each([
     ["an empty field before it", { investmentA: "", discountRate: "10.001" }, "discountRate"],
-    [
-      "a later marked field",
-      { investmentA: "", lifeA: "-1", lifeB: "1e3" },
-      "lifeA",
-    ],
+    ["a later marked field", { investmentA: "", lifeA: "-1", lifeB: "1e3" }, "lifeA"],
   ] as const)("names the first marked field despite %s", async (_case, change, field) => {
     await open();
     fill(withMa45(change));

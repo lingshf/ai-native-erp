@@ -11,9 +11,7 @@ import {
   unequalLifeProjectsFieldText,
   unequalLifeProjectsFieldWhole,
 } from "@erp/core/contracts/unequal-life-projects";
-import {
-  unequalLifeProjectsInputSchema as schema,
-} from "@erp/core/contracts/unequal-life-projects-schema";
+import { unequalLifeProjectsInputSchema as schema } from "@erp/core/contracts/unequal-life-projects-schema";
 import { ma45FieldErrors } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
 import { codesOf, contrast, sample, variant } from "../support/unequal-life-projects.ts";

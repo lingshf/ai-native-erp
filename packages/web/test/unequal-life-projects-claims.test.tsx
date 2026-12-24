@@ -123,7 +123,14 @@ const naive = {
 type Choice = keyof typeof choice;
 type Naive = keyof typeof naive;
 const branches: [string, UnequalLifeProjectsContrast, Choice, Naive, string, string][] = [
-  ["projectA, misleads (sample)", ma45UnequalLifeProjects, "projectA", "misleads", "4,788.52", "3,262.82"],
+  [
+    "projectA, misleads (sample)",
+    ma45UnequalLifeProjects,
+    "projectA",
+    "misleads",
+    "4,788.52",
+    "3,262.82",
+  ],
   ["projectA, agrees (a)", c.agreesA, "projectA", "agrees", "4,788.52", "966.75"],
   ["projectB, agrees (b)", c.agreesB, "projectB", "agrees", "4,788.52", "7,854.97"],
   ["projectB, misleads (c)", c.swapped, "projectB", "misleads", "3,262.82", "4,788.52"],
