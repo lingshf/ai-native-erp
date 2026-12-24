@@ -1,6 +1,6 @@
 # BL-46 / BL-47：慢搜索文件再平衡与 S84–S85 评审 nit 清扫（S86 ③）
 
-- Sprint：S86 ③（`design/tasks/S86.md`，D1351）。照 S82 ④、S83 ③–⑥、S84 ③ 的先例，不另占决定号。
+- Sprint：S86 ③（`design/tasks/S86.md`，D1351）。照 S82 ④、S83 ③–⑥、S84 ③ 的先例，不另占决定号；文件数与耗时门槛的修订是 D1354–D1356。
 - 基线：main `836feb54`（S85 ①②③ 全部合并）。下文的 `path:line` 都在 `836feb54` 上核对（规则 18）；开工时在实际 base 上重核。
 - 顺序：**先 47，后 46**，分两个 PR。47 须先于 S86 ①② 往 `splitSearchScopes` 加行的提交合并（见 S86.md“搜索文件”）。
 - 两项都只改测试、注释、证据截图与一个合约文件内的死分支；页面行为、✦ 原文、现有断言都不变；不加迁移；首屏 +0。
@@ -25,18 +25,18 @@
 ### 要做的
 
 1. **先判样本**：按 D1179 判定上表三个 run 与开工时最新的 CI run 是否有效（套件总耗时 ≤ 基线 × 1.3，约 360 s）。PR 正文列出每个 run 的套件总耗时与是否有效；无效 run 不作依据，但照 D1179 记下各文件耗时。
-2. **新增一个文件**：`packages/infra/test/demo-ai-answer-search-slow-5.test.ts`，写法照 `demo-ai-answer-search-slow-3.test.ts:1`–`:5`；`splitSearchScopes` 加 `slow5`，带同样格式的文档注释；`scripts/test-shard-weights.json` 追加新键（追加在末尾），并按实测调整 `slow-1`–`slow-4` 的权重（现为 10200 / 8385 / 9000 / 9000）。
-3. **再平衡**：只在 `slow1`–`slow5` 之间搬范围，不动 `slowest`、`slower` 与主文件。目标：在开工后最新的两个有效 CI 样本中，`slow-1`–`slow-5` 每个文件都 ≤ 8 s，给 S86 ①② 留出加入余量（设计目标约 ≤ 10 s 不变，12 s 报告线不变）。先从 `slow3`、`slow2` 末尾搬出 S84–S85 加入的范围（FA-44、MA-43、MA-42、FA-45）；仍不够再按单范围耗时调整。
-4. **更新规则注释**（`:841`–`:844`）：写明文件数变为 5 个，其余规则不变；搬动的范围原有的 `// FAMA-…` 注释跟着范围走，并补一句“Backlog 47 搬入”。
+2. **新增两个文件**：`packages/infra/test/demo-ai-answer-search-slow-5.test.ts` 与 `-slow-6.test.ts`（D1354），写法照 `demo-ai-answer-search-slow-3.test.ts:1`–`:5`；`splitSearchScopes` 加 `slow5`、`slow6`，带同样格式的文档注释；`scripts/test-shard-weights.json` 追加新键（追加在末尾），并按实测调整 `slow-1`–`slow-4` 的权重（现为 10200 / 8385 / 9000 / 9000）。
+3. **再平衡**：只在 `slow1`–`slow6` 之间搬范围，不动 `slowest`、`slower` 与主文件。目标：在开工后最新的两个有效 CI 样本中，`slow-5`、`slow-6` 两个新文件与 `slow-1`–`slow-4` 各文件都 ≤ 12 s（D1356，取代原定的 ≤ 8 s 与 D1355 的 ≤ 10 s；12 s 报告线不变）。先从 `slow3`、`slow2` 末尾搬出 S84–S85 加入的范围（FA-44、MA-43、MA-42、FA-45）；仍不够再按单范围耗时调整。
+4. **更新规则注释**（`:841`–`:844`）：写明文件数变为 6 个，其余规则不变；搬动的范围原有的 `// FAMA-…` 注释跟着范围走，并补一句“Backlog 47 搬入”。
 5. **不改**：搜索框架语义、覆盖、每起点每模式轮数、`searchFileOf`、`entriesSearchedIn`（D1170 / D1176：拆分只改变范围在文件间的分布）。覆盖断言（全部文件之并集）照常通过。
 
 ### 验收
 
 | # | 标准 | 证据 |
 | --- | --- | --- |
-| 47-1 | 新文件与 `slow5` 列表存在，分片权重键与 Vitest 收集的文件一一对应 | `node scripts/ci.ts weights-check` 在 CI 通过（本地不跑 Vitest） |
+| 47-1 | 两个新文件与 `slow5`、`slow6` 列表存在，分片权重键与 Vitest 收集的文件一一对应 | `node scripts/ci.ts weights-check` 在 CI 通过（本地不跑 Vitest） |
 | 47-2 | 搬动前后范围集合相同：`splitSearchScopes` 的并集不变，主文件搜索的范围不变 | PR 正文贴 `git diff` 与并集比对结果 |
-| 47-3 | 至少两个有效 CI 样本中 `slow-1`–`slow-5` 都 ≤ 8 s；无效 run 照 D1179 记录 | PR 正文耗时表，附 run 号与套件总耗时 |
+| 47-3 | 最新两个有效 CI 样本中 `slow-1`–`slow-6` 各文件都 ≤ 12 s（D1356）；无效 run 照 D1179 记录 | PR 正文耗时表，附 run 号与套件总耗时 |
 | 47-4 | 规则注释更新；搬动范围的注释跟着走 | diff |
 | 47-5 | 页面、合约、✦ 原文 0 改动；首屏 +0 | `git diff --stat` 只含测试支持文件、新测试文件、权重文件 |
 

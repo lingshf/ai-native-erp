@@ -839,12 +839,12 @@ export const splitSearchScopes = {
     "equityMethodTransition",
   ],
   // Backlog 39 (D1170, rule 37): the former `slow` list, split four ways by each scope's CI
-  // search time so each file takes about 7.5 s. A new scope joins the file that takes the
+  // search time; Backlog 47 (D1354–D1356) split it six ways, so each file takes about 6.5 s on
+  // a fast runner and stays under 12 s on a slow one. A new scope joins the file that takes the
   // least time; a file past 12 s is reported before anything else joins it. Those times count
   // only samples from ci.yml's `test shards` jobs that D1179 accepts as valid.
   /** `demo-ai-answer-search-slow-1.test.ts`. */
   slow1: [
-    "assetGroupImpairment",
     "subsequentEvents",
     "fundingNeedForecast",
     "productPricing",
@@ -862,8 +862,6 @@ export const splitSearchScopes = {
     "sustainableGrowth",
     "portfolioRisk",
     "definedBenefitPlan",
-    "convertibleBond",
-    "managerialStatementAnalysis",
     // FAMA-91 (D1342): MA-42 joins the end of this file, as the TL ruled from D1179-valid samples.
     "workingCapitalFinancing",
     // FAMA-92 (D1347): FA-45 joins slow-2, the least valid CI time when S85 was planned.
@@ -874,25 +872,42 @@ export const splitSearchScopes = {
     "economicValueAdded",
     "shareBasedPayment",
     "debtRestructuring",
-    "fxStatementTranslation",
     "enterpriseValuation",
     "leaseOrBuy",
     "optionValuation",
-    "fairValueMeasurement",
-    // FAMA-90 (D1342, revising D1339): slow-3 took the least valid CI time, so FA-44 joins here.
-    "variableConsideration",
-    // FAMA-93 (D1348): slow-3 took the second least valid CI time after slow-2, which FA-45 joins.
-    "safetyStock",
   ],
   /** `demo-ai-answer-search-slow-4.test.ts`. */
   slow4: [
     "costOfCapital",
     "creditPolicy",
     "heldForSale",
-    "financialLeverage",
     "errorCorrection",
     "accountingPolicyChange",
     "bondValuation",
+  ],
+  // Backlog 47 (D1354–D1356): slow-5 and slow-6 take scopes moved out of slow-1 to slow-4,
+  // chosen by each scope's median CI search time.
+  /** `demo-ai-answer-search-slow-5.test.ts`. */
+  slow5: [
+    // Backlog 47 moved these in: the first two from slow-2, the next two from slow-3,
+    // financialLeverage from slow-4.
+    "convertibleBond",
+    "managerialStatementAnalysis",
+    "fxStatementTranslation",
+    "fairValueMeasurement",
+    "financialLeverage",
+  ],
+  /** `demo-ai-answer-search-slow-6.test.ts`. */
+  slow6: [
+    // Backlog 47 moved this in from slow-1.
+    "assetGroupImpairment",
+    // FAMA-90 (D1342, revising D1339): slow-3 took the least valid CI time, so FA-44 joined it.
+    // Backlog 47 moved it in from slow-3.
+    "variableConsideration",
+    // FAMA-93 (D1348): slow-3 took the second least valid CI time after slow-2, which FA-45 joined.
+    // Backlog 47 moved it in from slow-3.
+    "safetyStock",
+    // Backlog 47 moved this in from slow-4.
     "stockValuation",
   ],
 } as const satisfies Record<string, readonly string[]>;
