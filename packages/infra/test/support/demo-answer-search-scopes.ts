@@ -839,10 +839,10 @@ export const splitSearchScopes = {
     "equityMethodTransition",
   ],
   // Backlog 39 (D1170, rule 37): the former `slow` list, split four ways by each scope's CI
-  // search time; Backlog 47 (D1354) split it six ways, so each file takes about 6.5 s. A new
-  // scope joins the file that takes the least time; a file past 12 s is reported before
-  // anything else joins it. Those times count only samples from ci.yml's `test shards` jobs
-  // that D1179 accepts as valid.
+  // search time; Backlog 47 (D1354, D1355) split it six ways, so each file takes about 6.5 s on
+  // a fast runner and at most 10 s on a slow one. A new scope joins the file that takes the least
+  // time; a file past 12 s is reported before anything else joins it. Those times count only
+  // samples from ci.yml's `test shards` jobs that D1179 accepts as valid.
   /** `demo-ai-answer-search-slow-1.test.ts`. */
   slow1: [
     "subsequentEvents",
@@ -862,7 +862,6 @@ export const splitSearchScopes = {
     "sustainableGrowth",
     "portfolioRisk",
     "definedBenefitPlan",
-    "managerialStatementAnalysis",
     // FAMA-91 (D1342): MA-42 joins the end of this file, as the TL ruled from D1179-valid samples.
     "workingCapitalFinancing",
     // FAMA-92 (D1347): FA-45 joins slow-2, the least valid CI time when S85 was planned.
@@ -886,13 +885,14 @@ export const splitSearchScopes = {
     "accountingPolicyChange",
     "bondValuation",
   ],
-  // Backlog 47 (D1354): slow-5 and slow-6 take scopes moved out of slow-1 to slow-4, chosen by
-  // each scope's median CI search time so that no file takes more than about 6.5 s.
+  // Backlog 47 (D1354, D1355): slow-5 and slow-6 take scopes moved out of slow-1 to slow-4,
+  // chosen by each scope's median CI search time.
   /** `demo-ai-answer-search-slow-5.test.ts`. */
   slow5: [
-    // Backlog 47 moved these in: convertibleBond from slow-2, the next two from slow-3,
+    // Backlog 47 moved these in: the first two from slow-2, the next two from slow-3,
     // financialLeverage from slow-4.
     "convertibleBond",
+    "managerialStatementAnalysis",
     "fxStatementTranslation",
     "fairValueMeasurement",
     "financialLeverage",
