@@ -640,6 +640,25 @@ export {
 } from "./ma43-safety-stock.ts";
 export { ma43Contrasts } from "./ma43-safety-stock-contrasts.ts";
 export { ma43Figures } from "./figures-ma43.ts";
+export type * from "./gradual-supply-types.ts";
+export {
+  type Ma44Buy,
+  type Ma44Change,
+  type Ma44Make,
+  ma44Buy,
+  ma44Claims,
+  ma44Contrast,
+  ma44Expectation,
+  ma44FieldErrors,
+  ma44GradualSupply,
+  ma44Inputs,
+  ma44Make,
+  ma44RuleBreaks,
+  ma44SampleBuy,
+  withMa44,
+} from "./ma44-gradual-supply.ts";
+export { ma44Contrasts } from "./ma44-gradual-supply-contrasts.ts";
+export { ma44Figures } from "./figures-ma44.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,

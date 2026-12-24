@@ -1,0 +1,100 @@
+/* FAMA-95 (D1353): the gradual supply page. Shared looks live in components.css; this lays out
+ * the three field groups and the one result table, and keeps every figure on one line: the table
+ * sits in its own .grid-wrap.scroll-hint (D1343, D1344). Unlike MA-43 its cells keep the shared
+ * padding: the task book adds no 4 px narrowing in advance. */
+.gs,
+.gs-inputs,
+.gs-results,
+.gs-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.gs h3,
+.gs h4,
+.gs-note,
+.gs-note p,
+.gs-claim,
+.gs .ui-error-text {
+  margin: 0;
+}
+.gs-note {
+  color: var(--color-text-muted);
+}
+.gs-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.gs-group {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gs-group legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.gs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.gs-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.gs-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
+   narrower than 8rem (D1253 ①). Column heads may wrap between words. */
+.gs-table td {
+  white-space: nowrap;
+}
+.gs-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.gs .ui-error-text {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.gs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* The total cost, the table's last row, is bold as in the sample table. */
+.gs-claim,
+.gs-stale,
+.gs-table tbody tr:last-child :is(th, td) {
+  font-weight: 600;
+}
+.gs-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.gs-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.gs-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

@@ -156,6 +156,7 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/management/economic-order-quantity":
     "M4 6H13A1 1 0 0 1 14 7V15A1 1 0 0 1 13 16H4A1 1 0 0 1 3 15V7A1 1 0 0 1 4 6ZM14 10h4l3 3v3h-7M5.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0ZM15.2 18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z", // 货车
   "/management/safety-stock": "M3 19h18M3 15h18M5 15V5l5 10V5l5 10V5l4 8", // 锯齿与储备带
+  "/management/gradual-supply": "M3 19h18M3 19l4-11l7 11l4-11l3 5", // 斜升的锯齿
   "/management/credit-policy":
     "M5 5.5H19A2 2 0 0 1 21 7.5V16.5A2 2 0 0 1 19 18.5H5A2 2 0 0 1 3 16.5V7.5A2 2 0 0 1 5 5.5ZM3 10L21 10M6.5 14.5L10 14.5", // 信用卡
   "/management/optimal-cash-balance":

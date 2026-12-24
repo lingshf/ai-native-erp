@@ -95,6 +95,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/economic-order-quantity",
     // FAMA-93 (D1348): MA-43 joins MA-20's group; after MA-20's page.
     "/management/safety-stock",
+    // FAMA-95 (D1353): MA-44 joins MA-43's group; after MA-43's page.
+    "/management/gradual-supply",
     // FAMA-50 (D1149): FA-25's page alone; appended after MA-20.
     "/borrowing-costs",
     // FAMA-51 (D1166): MA-21's page alone; appended after FA-25.

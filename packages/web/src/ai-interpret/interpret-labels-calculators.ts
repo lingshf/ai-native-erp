@@ -77,6 +77,7 @@ import { workingCapitalFinancingInterpretLabels } from "./interpret-labels-worki
 import { customerLoyaltyPointsInterpretLabels } from "./interpret-labels-customer-loyalty-points.ts";
 import { safetyStockInterpretLabels } from "./interpret-labels-safety-stock.ts";
 import { salesWithRightOfReturnInterpretLabels } from "./interpret-labels-sales-with-right-of-return.ts";
+import { gradualSupplyInterpretLabels } from "./interpret-labels-gradual-supply.ts";
 import { tradeActionInterpretLabels } from "./interpret-labels-trade-action.ts";
 import { ledgerAccountInterpretLabels } from "./interpret-labels-ledger-account.ts";
 import { businessEventInterpretLabels } from "./interpret-labels-business-event.ts";
@@ -166,6 +167,7 @@ export const calculatorInterpretLabels = {
     customerLoyaltyPoints: customerLoyaltyPointsInterpretLabels.zh,
     safetyStock: safetyStockInterpretLabels.zh,
     salesWithRightOfReturn: salesWithRightOfReturnInterpretLabels.zh,
+    gradualSupply: gradualSupplyInterpretLabels.zh,
     tradeAction: tradeActionInterpretLabels.zh,
     ledgerAccount: ledgerAccountInterpretLabels.zh,
     businessEvent: businessEventInterpretLabels.zh,
@@ -254,6 +256,7 @@ export const calculatorInterpretLabels = {
     customerLoyaltyPoints: customerLoyaltyPointsInterpretLabels.en,
     safetyStock: safetyStockInterpretLabels.en,
     salesWithRightOfReturn: salesWithRightOfReturnInterpretLabels.en,
+    gradualSupply: gradualSupplyInterpretLabels.en,
     tradeAction: tradeActionInterpretLabels.en,
     ledgerAccount: ledgerAccountInterpretLabels.en,
     businessEvent: businessEventInterpretLabels.en,

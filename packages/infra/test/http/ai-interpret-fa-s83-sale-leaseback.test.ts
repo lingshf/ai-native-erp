@@ -41,7 +41,7 @@ const expected = (prompt: string): AiCall => ({
 
 it("saleLeaseback is the 107th interpret scope, right after projectSensitivity", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(113);
+  expect(kinds).toHaveLength(114);
   expect(kinds[106]).toBe("saleLeaseback");
   expect(kinds[105]).toBe("projectSensitivity");
 });

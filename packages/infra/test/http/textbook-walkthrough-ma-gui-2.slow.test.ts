@@ -11,6 +11,7 @@
 // FAMA-89 (D1337): MA-41, the managerial statement analysis, by keyboard in its own case walkthrough-ma-12 (D1134); 390 px w zh green, w en red, the sample and n4 in both.
 // FAMA-91 (D1341): MA-42, the working capital financing, by keyboard in its own case walkthrough-ma-13 (D1134); 390 px w zh green, w2 en red, the sample and n4 in both.
 // FAMA-93 (D1348): MA-43, the safety stock, by keyboard in its own case walkthrough-ma-14 (D1134); 390 px w zh green, w en red, the sample and n3 in both.
+// FAMA-95 (D1353): MA-44, the gradual supply and make-or-buy, by keyboard in its own case walkthrough-ma-15 (D1134); 390 px w zh green, w2 en red, the sample and n3 in both.
 import * as samples from "../support/textbook-walkthrough-samples.ts";
 import { maWalkthrough } from "../support/textbook-walkthrough-ma-case.ts";
 
@@ -54,4 +55,8 @@ walkthroughCase("walkthrough-ma-13", "MA-42", async (page, writes) => {
 
 walkthroughCase("walkthrough-ma-14", "MA-43", async (page, writes) => {
   await samples.walkMa43(page, writes, companies());
+});
+
+walkthroughCase("walkthrough-ma-15", "MA-44", async (page, writes) => {
+  await samples.walkMa44(page, writes, companies());
 });

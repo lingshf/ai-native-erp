@@ -243,6 +243,8 @@
     "./contracts/sales-with-right-of-return": "./src/contracts/sales-with-right-of-return.ts",
     "./contracts/sales-with-right-of-return-claims": "./src/contracts/sales-with-right-of-return-claims.ts",
     "./contracts/sales-with-right-of-return-schema": "./src/contracts/sales-with-right-of-return-schema.ts",
+    "./contracts/gradual-supply": "./src/contracts/gradual-supply.ts",
+    "./contracts/gradual-supply-schema": "./src/contracts/gradual-supply-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {

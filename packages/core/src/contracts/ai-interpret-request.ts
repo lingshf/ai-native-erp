@@ -87,6 +87,7 @@ import { managerialStatementAnalysisInputSchema } from "./managerial-statement-a
 import { variableConsiderationInputSchema } from "./variable-consideration-schema.ts";
 import { workingCapitalFinancingInputSchema } from "./working-capital-financing-schema.ts";
 import { customerLoyaltyPointsInputSchema } from "./customer-loyalty-points-schema.ts";
+import { gradualSupplyInputSchema } from "./gradual-supply-schema.ts";
 import { safetyStockInputSchema } from "./safety-stock-schema.ts";
 import { salesWithRightOfReturnInputSchema } from "./sales-with-right-of-return-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
@@ -247,6 +248,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-92 (D1347) swaps `customerLoyaltyPoints`.
 // FAMA-93 (D1348) swaps `safetyStock`.
 // FAMA-94 (D1352) swaps `salesWithRightOfReturn`.
+// FAMA-95 (D1353) swaps `gradualSupply`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -434,6 +436,10 @@ const strictScopes = [
   z.strictObject({
     kind: z.literal("salesWithRightOfReturn"),
     input: salesWithRightOfReturnInputSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("gradualSupply"),
+    input: gradualSupplyInputSchema,
   }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

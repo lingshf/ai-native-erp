@@ -191,6 +191,9 @@ import {
   type SalesWithRightOfReturnInput,
   calculateSalesWithRightOfReturn,
   salesWithRightOfReturnContextResult,
+  type GradualSupplyInput,
+  calculateGradualSupply,
+  gradualSupplyContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -469,6 +472,12 @@ const safetyStockClaims = (input: SafetyStockInput) => {
 /** FA-46's two enum claims, decided inside the calculation (FAMA-94, D1352). */
 const salesWithRightOfReturnClaims = (input: SalesWithRightOfReturnInput) => {
   const calculated = calculateSalesWithRightOfReturn(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-44's two enum claims, decided inside the calculation (FAMA-95, D1353). */
+const gradualSupplyClaims = (input: GradualSupplyInput) => {
+  const calculated = calculateGradualSupply(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -831,6 +840,10 @@ export const searchEntries: readonly SearchEntry[] = [
       salesWithRightOfReturnContextResult,
     ),
     claim: salesWithRightOfReturnClaims,
+  },
+  {
+    ...reshaped("gradualSupply", "input", calculateGradualSupply, gradualSupplyContextResult),
+    claim: gradualSupplyClaims,
   },
 ];
 
