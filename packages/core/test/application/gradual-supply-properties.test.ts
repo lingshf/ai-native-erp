@@ -10,6 +10,7 @@
 // claims module is also checked directly where the totals tie or differ only beyond any display.
 import {
   calculateGradualSupply as calculate,
+  type GradualSupplyBuyFigures,
   type GradualSupplyInput,
 } from "@erp/core/contracts/gradual-supply";
 import { describe, expect, it } from "vitest";
@@ -106,13 +107,13 @@ const width = (value: string) => grouped(value).length;
 const cents = (value: string) => BigInt(value.replace(".", ""));
 
 /** Every root value in a column is its exact square's root, half up to 0.01. */
-function expectRoots(shown: Record<keyof Squares, string>, squares: Squares, at: string) {
+function expectRoots(shown: GradualSupplyBuyFigures, squares: Squares, at: string) {
   for (const key of Object.keys(squares) as (keyof Squares)[])
     expect(roundsTo(shown[key], squares[key]), `${key} ${at}`).toBe(true);
 }
 
 /** Each total is the two shown costs added, and every figure fits the task book's 21 characters. */
-function expectTotals(column: Readonly<Record<string, string>>, at: string) {
+function expectTotals(column: GradualSupplyBuyFigures, at: string) {
   const sum = cents(column.acquisitionCost) + cents(column.inventoryCost);
   expect(column.totalCost, at).toBe(twoPlaces(sum));
   for (const value of Object.values(column)) expect(width(value), at).toBeLessThanOrEqual(21);
