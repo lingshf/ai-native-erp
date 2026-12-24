@@ -112,7 +112,6 @@ describe("FAMA-96 contract costs field rules", () => {
     expect(issueOf("incrementalCost")).toBe(zh["ccs.issue.invalid"]);
     expectNoResult(fixReason("incrementalCost"));
   });
-
 });
 
 describe("FAMA-96 contract costs invalid values and bounds", () => {

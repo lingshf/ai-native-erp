@@ -118,7 +118,10 @@ export const fa47ContractCosts: ContractCostsScenario = {
 /** Cases n1–n10: every issue they raise, in Tab order. */
 export const fa47FieldErrors: readonly ContractCostsIssueCase[] = [
   { inputs: withFa47({ incrementalCost: "" }), issues: ["incrementalCost required"] },
-  { inputs: withFa47({ remainingConsideration: "   " }), issues: ["remainingConsideration required"] },
+  {
+    inputs: withFa47({ remainingConsideration: "   " }),
+    issues: ["remainingConsideration required"],
+  },
   { inputs: withFa47({ amortisationMonths: "60.5" }), issues: ["amortisationMonths invalid"] },
   { inputs: withFa47({ otherAcquisitionCost: "-0" }), issues: ["otherAcquisitionCost invalid"] },
   { inputs: withFa47({ costsToCome: "1e3" }), issues: ["costsToCome invalid"] },

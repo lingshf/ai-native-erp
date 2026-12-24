@@ -30,7 +30,7 @@
     "test:boundaries": "vitest run packages/infra/test/tooling/boundaries.test.ts",
     "verify": "npm run check && npm run typecheck && npm run check:boundaries && npm test && npm run build",
     "verify:sqlite": "vitest run packages/infra/test/storage-sqlite.test.ts packages/infra/test/storage-admin-cli.test.ts",
-    "check": "biome ci --diagnostic-level=error --max-diagnostics=200",
+    "check": "biome ci",
     "bench": "node packages/infra/bench/sqlite.ts",
     "bench:generate-ledger": "node packages/infra/bench/generate-ledger.ts"
   },

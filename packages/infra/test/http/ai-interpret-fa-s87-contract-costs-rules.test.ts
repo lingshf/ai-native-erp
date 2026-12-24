@@ -1,10 +1,5 @@
 import type { ContractCostsInput } from "@erp/core/application";
-import {
-  fa47ContractCosts,
-  fa47FieldErrors,
-  fa47RuleBreaks,
-  withFa47,
-} from "@erp/core/textbook";
+import { fa47ContractCosts, fa47FieldErrors, fa47RuleBreaks, withFa47 } from "@erp/core/textbook";
 import { afterEach, expect, it } from "vitest";
 import { askInterpret } from "../support/ai-interpret.ts";
 import {

@@ -64,7 +64,13 @@ export const fa47Contrasts: Readonly<Record<string, ContractCostsContrast>> = {
   ),
   c: fa47Contrast(
     { amortisationMonths: "12", elapsedMonths: "6" },
-    [...expensedHead, fulfilOnly, ["0.00", "30000.00"], ["0.00", "180000.00"], ["0.00", "180000.00"]],
+    [
+      ...expensedHead,
+      fulfilOnly,
+      ["0.00", "30000.00"],
+      ["0.00", "180000.00"],
+      ["0.00", "180000.00"],
+    ],
     ["180000.00", left, "700000.00", "300000.00", "0.00", "180000.00"],
     ["applied", "none"],
   ),
@@ -79,12 +85,10 @@ export const fa47Contrasts: Readonly<Record<string, ContractCostsContrast>> = {
     ["36923.08", left, "700000.00", "300000.00", "0.00", "36923.08"],
     ["capitalised", "none"],
   ),
-  e: fa47Contrast(
-    { elapsedMonths: "60" },
-    fullyAmortised,
-    fullyAmortisedTest,
-    ["capitalised", "nothingToTest"],
-  ),
+  e: fa47Contrast({ elapsedMonths: "60" }, fullyAmortised, fullyAmortisedTest, [
+    "capitalised",
+    "nothingToTest",
+  ]),
   f: fa47Contrast(
     { amortisationMonths: "12", elapsedMonths: "0", qualifyingFulfilmentCost: "0" },
     [["145000.00", "50000.00"], ["145000.00", "50000.00"], zero, zero, zero, zero],
@@ -110,12 +114,10 @@ export const fa47Contrasts: Readonly<Record<string, ContractCostsContrast>> = {
     ["capitalised", "partial"],
   ),
   // m = T is allowed.
-  "x1′": fa47Contrast(
-    { elapsedMonths: "60" },
-    fullyAmortised,
-    fullyAmortisedTest,
-    ["capitalised", "nothingToTest"],
-  ),
+  "x1′": fa47Contrast({ elapsedMonths: "60" }, fullyAmortised, fullyAmortisedTest, [
+    "capitalised",
+    "nothingToTest",
+  ]),
   // Each carrying amount is exactly 0.00538… and shows 0.01, yet the total shows 0.01, not 0.02.
   r1: fa47Contrast(
     {

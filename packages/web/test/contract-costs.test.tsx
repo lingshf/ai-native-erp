@@ -141,7 +141,6 @@ describe("FAMA-96 contract costs page", () => {
       expect(strongRows()).toEqual(bold);
     },
   );
-
 });
 
 describe("FAMA-96 contract costs groups, notes and disclosure", () => {

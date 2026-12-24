@@ -126,9 +126,7 @@ function TestTable({ result, ...shown }: Shown) {
  */
 export function ContractCostsResult(shown: Shown) {
   const { result, input, language, t } = shown;
-  const figures = contractCostsClaimFigures(result, input, (value) =>
-    decimalText(value, language),
-  );
+  const figures = contractCostsClaimFigures(result, input, (value) => decimalText(value, language));
   return (
     <div className="ccs-results-body">
       <CostTable {...shown} />

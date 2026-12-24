@@ -184,7 +184,9 @@ describe("FAMA-96 ✦ state table: a′ and legal edits", () => {
     expect(stale()).toBe(zh["ccs.stale"]);
     expect(tables()).toEqual(tablesOf(fa47Contrasts.c ?? sample));
     expect(tables()[0]?.[1][2]).toEqual([zh["ccs.row.asset"], "0.00", "360,000.00"]);
-    expect(claims()[0]).toMatch(/^摊销期 12 个月，不超过一年：增量取得成本 120,000\.00 采用简化处理/u);
+    expect(claims()[0]).toMatch(
+      /^摊销期 12 个月，不超过一年：增量取得成本 120,000\.00 采用简化处理/u,
+    );
     type(input("amortisationMonths"), fa47Inputs.amortisationMonths);
     overElapsed();
     expect(rules()).toEqual([zh["ccs.rule.elapsed_exceeds_period"]]);

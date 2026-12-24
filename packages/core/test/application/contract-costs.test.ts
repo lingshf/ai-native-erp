@@ -35,10 +35,7 @@ const claimsOf = (change: Partial<ContractCostsInput>) => figuresOf(withFa47(cha
 /** A contrast's inputs by its task book name; "sample" is the sample. */
 const inputsOf = (name: string) => fa47Contrasts[name]?.inputs ?? sample;
 const grouped = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/gu, ",");
-const groupedFigure = (value: string) => {
-  const [whole = "", fraction] = value.split(".");
-  return fraction === undefined ? grouped(whole) : `${grouped(whole)}.${fraction}`;
-};
+const groupedFigure = (value: string) => value.replace(/\d+/u, grouped);
 /** A carrying total of 1/120 of a cent, shown 0.00, against R − E of 0.01 or 0.00. */
 const tinyCarrying = (costsToCome: string) =>
   withFa47({
@@ -167,7 +164,11 @@ describe("FA-47 whole-set rule", () => {
 
   it("x1 is m 61 against T 60; m = T is allowed (x1′), also at 1 and 120 months", () => {
     expect(calculate(withFa47({ elapsedMonths: "61" })).status).toBe("invalid");
-    const edges = [["60", "60"], ["1", "1"], ["120", "120"]] as const;
+    const edges = [
+      ["60", "60"],
+      ["1", "1"],
+      ["120", "120"],
+    ] as const;
     for (const [amortisationMonths, elapsedMonths] of edges)
       expect(calculate(withFa47({ amortisationMonths, elapsedMonths })).status).toBe("calculated");
   });
