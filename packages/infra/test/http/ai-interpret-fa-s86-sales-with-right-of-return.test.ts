@@ -1,7 +1,7 @@
 import { interpretInstruction } from "@erp/core/application";
 import { aiInterpretScopeSchema } from "@erp/core/contracts/ai-interpret";
+import { fa46SalesWithRightOfReturn } from "@erp/core/textbook";
 import { afterEach, expect, it } from "vitest";
-import { fa46Sample as sample } from "../../../core/test/support/sales-with-right-of-return-cases.ts";
 import type { AiCall } from "../support/ai-intent.ts";
 import { askInterpret } from "../support/ai-interpret.ts";
 import { expectNoWritesTo } from "../support/company-db-snapshot.ts";
@@ -27,6 +27,8 @@ import {
 // are answered with their own claims only. Nothing is written. The rule, field issues and page
 // spellings: ai-interpret-fa-s86-sales-with-right-of-return-rules.test.ts.
 afterEach(stopInterpretFixture);
+
+const sample = fa46SalesWithRightOfReturn.inputs;
 
 /** The sample's method, claims and total: the rate revised down, fewer units back. */
 const sampleClaims =

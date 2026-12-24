@@ -20,9 +20,11 @@ import { describe, expect, it } from "vitest";
 import {
   fa46FieldErrors,
   fa46RuleBreaks,
-  fa46Sample as sample,
+  fa46SalesWithRightOfReturn,
   withFa46,
-} from "../support/sales-with-right-of-return-cases.ts";
+} from "../../src/textbook/fa46-sales-with-right-of-return.ts";
+
+const sample = fa46SalesWithRightOfReturn.inputs;
 
 const codesOf = (input: SalesWithRightOfReturnInput) => {
   const result = calculate(input);
@@ -154,7 +156,7 @@ describe("FA-46 wire schema", () => {
   });
 
   it("the whole-set rule is not the schema's", () => {
-    for (const inputs of fa46RuleBreaks) expect(messages(inputs)).toEqual([]);
+    for (const { inputs } of fa46RuleBreaks) expect(messages(inputs)).toEqual([]);
   });
 
   it("exactly the six text keys: none missing, none extra, none a number", () => {

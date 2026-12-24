@@ -4,7 +4,7 @@ import {
   type SalesWithRightOfReturnInput,
   salesWithRightOfReturnContextResult,
 } from "@erp/core/application";
-import { fa46Contrasts } from "../../../core/test/support/sales-with-right-of-return-cases.ts";
+import { fa46Contrasts, fa46SalesWithRightOfReturn } from "@erp/core/textbook";
 import type { AnswerCase } from "./demo-answer-cases-calculators.ts";
 
 // FAMA-94 (D1352, D990): the `salesWithRightOfReturn` scope's cases for the demo answer length
@@ -36,9 +36,10 @@ export const salesWithRightOfReturnContext = (
     result: salesWithRightOfReturnResult(input),
   }) satisfies AiInterpretContext;
 
-export const salesWithRightOfReturnAnswerCases: readonly AnswerCase[] = Object.entries(
-  fa46Contrasts,
-).map(([name, { inputs }]) => ({
-  name: name === "sample" ? "FA-46" : `FA-46 ${name}`,
-  context: salesWithRightOfReturnContext(inputs),
-}));
+export const salesWithRightOfReturnAnswerCases: readonly AnswerCase[] = [
+  { name: "FA-46", context: salesWithRightOfReturnContext(fa46SalesWithRightOfReturn.inputs) },
+  ...Object.entries(fa46Contrasts).map(([name, { inputs }]) => ({
+    name: `FA-46 ${name}`,
+    context: salesWithRightOfReturnContext(inputs),
+  })),
+];

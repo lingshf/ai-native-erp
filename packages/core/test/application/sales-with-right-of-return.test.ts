@@ -18,13 +18,13 @@ import {
 import { describe, expect, it } from "vitest";
 import { salesWithRightOfReturnContextResult } from "../../src/application/sales-with-right-of-return.ts";
 import {
-  fa46Contrasts,
-  fa46Expected,
   fa46RuleBreaks,
-  fa46Sample as sample,
-  figureOrder,
+  fa46SalesWithRightOfReturn,
   withFa46,
-} from "../support/sales-with-right-of-return-cases.ts";
+} from "../../src/textbook/fa46-sales-with-right-of-return.ts";
+import { fa46Contrasts } from "../../src/textbook/fa46-sales-with-right-of-return-contrasts.ts";
+
+const { inputs: sample, expected: fa46Expected } = fa46SalesWithRightOfReturn;
 
 const figuresOf = (input: SalesWithRightOfReturnInput): SalesWithRightOfReturnFigures => {
   const result = calculate(input);
@@ -72,8 +72,8 @@ describe("FA-46 sample", () => {
 
   it("the model's result: exactly the 16 figures and the claims, in the whitelist's order", () => {
     const context = salesWithRightOfReturnContextResult(figuresOf(sample));
-    expect(Object.keys(context)).toEqual([...figureOrder, "claims"]);
     const { status: _, ...expected } = fa46Expected;
+    expect(Object.keys(context)).toEqual(Object.keys(expected));
     expect(context).toEqual(expected);
   });
 });
@@ -111,7 +111,7 @@ describe("FA-46 claims", () => {
 });
 
 describe("FA-46 whole-set rule", () => {
-  it.each(fa46RuleBreaks.map((inputs) => [JSON.stringify(inputs), inputs] as const))(
+  it.each(fa46RuleBreaks.map(({ inputs }) => [JSON.stringify(inputs), inputs] as const))(
     "%s: returned_exceeds_sold",
     (_, inputs) => {
       expect(calculate(inputs)).toEqual({

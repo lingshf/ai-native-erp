@@ -165,6 +165,8 @@ export const textbookSampleSchema = z.strictObject({
     "/variable-consideration",
     // FAMA-92 (D1347): FA-45's page, after FA-44 in group 收入.
     "/customer-loyalty-points",
+    // FAMA-94 (D1352): FA-46's page, after FA-45 in group 收入.
+    "/sales-with-right-of-return",
     // FAMA-77 (D1311): MA-34's page, opening the long-term financing group; appended after FA-38.
     "/management/lease-or-buy",
     // FAMA-85 (D1327): MA-39's page, in MA-34's long-term financing group; after MA-34's page.

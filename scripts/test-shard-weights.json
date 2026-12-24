@@ -1452,5 +1452,6 @@
   "packages/infra/test/demo-ai-sales-with-right-of-return.test.ts": 42,
   "packages/infra/test/demo-ai-sales-with-right-of-return-bounds.test.ts": 1700,
   "packages/infra/test/http/ai-interpret-fa-s86-sales-with-right-of-return.test.ts": 3288,
-  "packages/infra/test/http/ai-interpret-fa-s86-sales-with-right-of-return-rules.test.ts": 2000
+  "packages/infra/test/http/ai-interpret-fa-s86-sales-with-right-of-return-rules.test.ts": 2000,
+  "packages/infra/test/scenarios/textbook/fa46-sales-with-right-of-return.test.ts": 196
 }

@@ -3,7 +3,7 @@ import {
   type SalesWithRightOfReturnInput,
   salesWithRightOfReturnTeaching,
 } from "@erp/core/application";
-import { fa46Contrasts } from "../../../core/test/support/sales-with-right-of-return-cases.ts";
+import { fa46Contrasts, fa46SalesWithRightOfReturn } from "@erp/core/textbook";
 import { demoInterpretAnswer } from "../../src/demo-ai-interpret.ts";
 import { salesWithRightOfReturnContext } from "./demo-answer-cases-sales-with-right-of-return.ts";
 
@@ -30,7 +30,10 @@ export const everyAnswer = (input: SalesWithRightOfReturnInput) =>
   );
 
 /** The sample, then every fixed contrast, with its expected claims. */
-export const answered = Object.entries(fa46Contrasts).map(
+export const answered = [
+  ["sample", fa46SalesWithRightOfReturn] as const,
+  ...Object.entries(fa46Contrasts),
+].map(
   ([name, { inputs, expected }]) =>
     [name, inputs, [expected.claims.reestimate, expected.claims.settlement]] as [
       string,

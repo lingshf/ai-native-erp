@@ -7,8 +7,8 @@ import {
   salesWithRightOfReturnMethodText,
   salesWithRightOfReturnTotalText,
 } from "@erp/core/application";
+import { fa46SalesWithRightOfReturn } from "@erp/core/textbook";
 import { expect, it } from "vitest";
-import { figureOrder } from "../../core/test/support/sales-with-right-of-return-cases.ts";
 import { salesWithRightOfReturnResult } from "./support/demo-answer-cases-sales-with-right-of-return.ts";
 import { searchEntries } from "./support/demo-answer-search-scopes.ts";
 import { startsOf } from "./support/demo-answer-search-suite.ts";
@@ -34,9 +34,10 @@ const boundOf = (language: "zh" | "en", teaching: boolean) =>
   bounds[`${language}${teaching ? "+principles" : ""}` as keyof typeof bounds];
 
 type Figures = Parameters<typeof salesWithRightOfReturnFactsText>[1];
+const { status: _, claims: __, ...sampleFigures } = fa46SalesWithRightOfReturn.expected;
 /** Every placeholder at its widest: amounts 14, price and cost 8, rates 6, units 6 characters. */
 const widest = {
-  ...Object.fromEntries(figureOrder.map((key) => [key, "999,999,999.99"])),
+  ...Object.fromEntries(Object.keys(sampleFigures).map((key) => [key, "999,999,999.99"])),
   quantitySold: "99,999",
   unitsReturned: "99,999",
   unitPrice: "9,999.99",

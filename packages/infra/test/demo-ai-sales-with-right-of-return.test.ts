@@ -1,9 +1,5 @@
+import { fa46Contrasts, fa46SalesWithRightOfReturn, withFa46 } from "@erp/core/textbook";
 import { describe, expect, it } from "vitest";
-import {
-  fa46Contrasts,
-  fa46Sample,
-  withFa46,
-} from "../../core/test/support/sales-with-right-of-return-cases.ts";
 import {
   NEVER,
   salesWithRightOfReturnResult,
@@ -25,6 +21,7 @@ import {
 // S84 action 3). The nine combinations and the D990 bounds:
 // demo-ai-sales-with-right-of-return-bounds.test.ts.
 
+const fa46Sample = fa46SalesWithRightOfReturn.inputs;
 /** A contrast's inputs by its task book name. */
 function inputsOf(name: string) {
   const contrast = fa46Contrasts[name];

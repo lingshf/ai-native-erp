@@ -18,12 +18,12 @@ import { checkedInterpretRequest } from "../../src/application/ai-interpret-scop
 import { interpretScopes } from "../../src/application/ai-interpret-scopes/registry.ts";
 import { aiInterpretServerRequestSchema } from "../../src/contracts/ai-interpret-request.ts";
 import {
-  fa46Contrasts,
   fa46FieldErrors,
   fa46RuleBreaks,
-  fa46Sample as sample,
+  fa46SalesWithRightOfReturn,
   withFa46,
-} from "../support/sales-with-right-of-return-cases.ts";
+} from "../../src/textbook/fa46-sales-with-right-of-return.ts";
+import { fa46Contrasts } from "../../src/textbook/fa46-sales-with-right-of-return-contrasts.ts";
 
 type Language = "zh" | "en";
 const request = (input: unknown, language: Language = "zh") =>
@@ -41,10 +41,13 @@ const refused = { status: "invalid", issues: [{ path: [], code: "returned_exceed
 /** The task book's NEVER list (D1352 三端措辞 · 不说), 21 words, case-insensitive. */
 const NEVER =
   /分录|一定|保证|应当|建议|可变对价|期望值|积分|预计负债|增值税|坏账|journal|guarantee|should|recommend|variable consideration|expected value|loyalty|provision|\bvat\b|bad debt/iu;
+const sample = fa46SalesWithRightOfReturn.inputs;
 const fieldErrors = fa46FieldErrors.map(({ inputs }) => inputs);
-const answered = Object.entries(fa46Contrasts).map(
-  ([name, { inputs }]): [string, SalesWithRightOfReturnInput] => [name, inputs],
-);
+const ruleBreaks = fa46RuleBreaks.map(({ inputs }) => inputs);
+const answered = [
+  ["sample", fa46SalesWithRightOfReturn] as const,
+  ...Object.entries(fa46Contrasts),
+].map(([name, { inputs }]): [string, SalesWithRightOfReturnInput] => [name, inputs]);
 const atSale =
   "At sale: refund liability 500000.00, return asset 400000.00, revenue 2000000.00, cost 1600000.00.";
 
@@ -90,10 +93,10 @@ describe("FA-46 interpret scope (D1352)", () => {
     expect(accepts({ ...sample, result: {} })).toBe(false);
     expect(accepts({ ...sample, unitsReturned: 600 })).toBe(false);
     for (const input of fieldErrors) expect(accepts(input), JSON.stringify(input)).toBe(false);
-    for (const input of fa46RuleBreaks) expect(accepts(input)).toBe(true);
+    for (const input of ruleBreaks) expect(accepts(input)).toBe(true);
   });
 
-  it.each(fa46RuleBreaks.map((input) => [JSON.stringify(input), input] as const))(
+  it.each(ruleBreaks.map((input) => [JSON.stringify(input), input] as const))(
     "%s: refused with its rule, no claims",
     async (_, input) => {
       const context = await read(input);
@@ -116,7 +119,7 @@ describe("FA-46 interpret scope (D1352)", () => {
       const reads = { context: () => readInterpretContext(undefined as never, sent as never) };
       return new AiInterpretService(reads, port as never).interpret(sent as never);
     };
-    for (const input of fa46RuleBreaks) expect(await interpret(input)).toEqual(refused);
+    for (const input of ruleBreaks) expect(await interpret(input)).toEqual(refused);
     expect(calls.count).toBe(0);
     for (const [name, input] of answered)
       expect(await interpret(input), name).toEqual({ status: "answer", text: "answer" });
@@ -164,7 +167,7 @@ describe("FA-46 request-scope wiring (D1352)", () => {
     const parses = (input: unknown) =>
       aiInterpretServerRequestSchema.safeParse(request(input)).success;
     expect(parses(sample)).toBe(true);
-    for (const input of fa46RuleBreaks) expect(parses(input)).toBe(true);
+    for (const input of ruleBreaks) expect(parses(input)).toBe(true);
     expect(parses({ ...sample, result: {} })).toBe(false);
     expect(parses({ ...sample, note: "" })).toBe(false);
     const { unitsReturned: _, ...missing } = sample;

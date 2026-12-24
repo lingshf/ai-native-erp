@@ -2,12 +2,13 @@ import {
   type SalesWithRightOfReturnInput,
   salesWithRightOfReturnClaimValues,
 } from "@erp/core/application";
+import { fa46SalesWithRightOfReturn } from "@erp/core/textbook";
 import { expect } from "vitest";
-import { fa46Sample } from "../../../core/test/support/sales-with-right-of-return-cases.ts";
 import type { AiCall } from "./ai-intent.ts";
 
 // FAMA-94 `salesWithRightOfReturn` (D1352): the request body and the privacy check of the whole
 // outbound context both FA-46 interpret test files share; the server is interpret-http-fixture.ts.
+const fa46Sample: SalesWithRightOfReturnInput = fa46SalesWithRightOfReturn.inputs;
 export const salesWithRightOfReturnBody = (input: object = fa46Sample, scope: object = {}) => ({
   company: "AI",
   month: "2026-02",

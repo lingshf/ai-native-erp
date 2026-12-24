@@ -1,11 +1,11 @@
 import type { SalesWithRightOfReturnInput } from "@erp/core/application";
-import { afterEach, expect, it } from "vitest";
 import {
   fa46FieldErrors,
   fa46RuleBreaks,
-  fa46Sample as sample,
+  fa46SalesWithRightOfReturn,
   withFa46,
-} from "../../../core/test/support/sales-with-right-of-return-cases.ts";
+} from "@erp/core/textbook";
+import { afterEach, expect, it } from "vitest";
 import { askInterpret } from "../support/ai-interpret.ts";
 import { salesWithRightOfReturnResult } from "../support/demo-answer-cases-sales-with-right-of-return.ts";
 import {
@@ -26,6 +26,7 @@ import {
 // whitelist.
 afterEach(stopInterpretFixture);
 
+const sample = fa46SalesWithRightOfReturn.inputs;
 const spellings: [string, SalesWithRightOfReturnInput][] = [
   ["padded with leading zeros", withFa46({ quantitySold: " 05000 ", unitPrice: " 0500.5 " })],
   ["decimals", withFa46({ unitCost: "400.00", expectedReturnRate: "20.0" })],
@@ -51,7 +52,7 @@ it.each(["demo", "copilot"] as const)(
   "%s: x1, x1″ and x1‴ return more units than sold: 200 with invalid, no model asked",
   async (mode) => {
     const { target, adapter } = await start(mode);
-    for (const inputs of fa46RuleBreaks)
+    for (const { inputs } of fa46RuleBreaks)
       expect(await askInterpret(target, body(inputs)), JSON.stringify(inputs)).toEqual({
         status: "invalid",
         issues: [{ path: [], code: "returned_exceeds_sold" }],
