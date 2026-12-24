@@ -114,5 +114,9 @@ export function column(input: UnequalLifeProjectsInput, side: "projectA" | "proj
   ];
 }
 
-/** "-3091.66" → "-3,091.66", as the answers group. */
-export const grouped = (value: string) => value.replace(/\B(?=(\d{3})+(?!\d))/gu, ",");
+/** "-3091.66" → "-3,091.66", as the answers group; the places ("2.4869") stay ungrouped. */
+export function grouped(value: string): string {
+  const [whole = "", fraction] = value.split(".");
+  const digits = whole.replace(/\B(?=(\d{3})+$)/gu, ",");
+  return fraction === undefined ? digits : `${digits}.${fraction}`;
+}
