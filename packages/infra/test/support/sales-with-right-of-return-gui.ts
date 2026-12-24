@@ -82,7 +82,11 @@ export async function expectSalesWithRightOfReturn(
   for (const [index, key] of TABLES.entries()) {
     const body = table(page, language, key).locator("tbody");
     const rows = await body.locator("th[scope=row]").allTextContents();
-    assert.deepEqual(rows, ROWS[key].map((row) => t[row]), `${at}: ${t[key]} rows`);
+    assert.deepEqual(
+      rows,
+      ROWS[key].map((row) => t[row]),
+      `${at}: ${t[key]} rows`,
+    );
     const cells = await body.locator("td.num").allTextContents();
     assert.deepEqual(cells, expected[index], `${at}: ${t[key]}`);
   }
