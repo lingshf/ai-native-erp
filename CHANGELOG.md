@@ -6,7 +6,54 @@
 
 ## [Unreleased]
 
-`fb1ceef1`（[#1220](https://github.com/lingshf/ai-native-erp/pull/1220)）之后尚无新的产品合并。
+`836feb54`（[#1237](https://github.com/lingshf/ai-native-erp/pull/1237)）之后尚无新的产品合并。
+
+## [0.55.0] - 待定
+
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 部分通过（D1357）**：四个 selftest 文件（capture、screen、shoot-guard、window-commands）修正脚本后通过；browser-dry 通过（端口 4412，504 张，含新场景 146–149b，选择器与数字已在真 Chrome 中证明，截图不入库）；**未证明的只剩 slot-run 504 张与视觉目检**。slot-run 失败 3 次：①工具树未 `npm ci`，exit 4；②漏设 `ERP_DEMO_PORT`，exit 4；③运行约 12 分钟后被 SR-C2 门中止（检测到外部 node 进程），exit 2。slot 补证在打 tag 之前，在全机静默窗口里进行（见 [Demo 记录](docs/demo/v0.55.0/README.md)）。产品终点是 [#1237](https://github.com/lingshf/ai-native-erp/pull/1237)（`836feb54`）。
+>
+> **版本号**：minor（0.54.0 → 0.55.0）：0.x 阶段，有新的用户可见功能（FA-44、FA-45、MA-42、MA-43），**没有数据库迁移**。**TL 已确认（D1357）**：S84 没有单独出 RC（v0.54.0 的 tag 目标是 `fb1ceef1` 之前的 #1230 head `102d7f41`，见 D1345），所以本版一次覆盖 Sprint S84 与 S85。
+>
+> **范围**：自 v0.54.0 产品终点 `fb1ceef1` 到 `836feb54`：`git log --first-parent --oneline fb1ceef1..836feb54` 共 16 个提交。产品提交如下；[#1224](https://github.com/lingshf/ai-native-erp/pull/1224)、[#1227](https://github.com/lingshf/ai-native-erp/pull/1227)、[#1236](https://github.com/lingshf/ai-native-erp/pull/1236) 是测试或内部重构，其余是文档与任务书。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1231](https://github.com/lingshf/ai-native-erp/pull/1231) | FAMA-90 FA-44 可变对价（D1340、D1343） | `3a591547` |
+> | [#1228](https://github.com/lingshf/ai-native-erp/pull/1228) | FAMA-91 MA-42 营运资本筹资策略（D1341、D1344） | `d0b3dae7` |
+> | [#1236](https://github.com/lingshf/ai-native-erp/pull/1236) | ✦ 解读页骨架抽取（Backlog 45，D1349） | `952f8505` |
+> | [#1238](https://github.com/lingshf/ai-native-erp/pull/1238) | FAMA-93 MA-43 保险储备（D1348） | `d48586f3` |
+> | [#1237](https://github.com/lingshf/ai-native-erp/pull/1237) | FAMA-92 FA-45 奖励积分（D1347） | `836feb54` |
+>
+> **迁移与依赖**：**没有数据库迁移**（仍是 039；核对：`git diff --name-only fb1ceef1 836feb54 -- packages/infra/migrations package.json package-lock.json` 无输出）。
+>
+> **tag 目标（建议，待 TL 定）**：产品终点 `836feb54`。本 RC 的 docs PR 合并后，若 main 上没有更晚的 `packages/*/src` 改动，可用该合并提交；否则沿用 D1345 的做法，用 PR head（须保留 `lingshf-v0.55.0-rc` 分支）。判据：`git diff --name-only 836feb54 <目标> -- packages` 无输出。
+
+### Added（用户可见）
+
+四个新页面都只在浏览器里计算，不读账簿、不生成凭证；每页有 ✦ 解读（阻断态下不调用模型）和教学样例，改输入后提示“输入已更改”。字段与样例数字见用户文档；数字来自 PR 正文和代码里的 walkthrough 注释，不是本 RC 重新测量。
+
+- **可变对价 FA-44**（[#1231](https://github.com/lingshf/ai-native-erp/pull/1231)，D1340、D1343）：财务会计专题 → 收入、所得税与坏账（`#/variable-consideration`），在收入确认之后。9 个输入（固定对价、三个结果的金额与概率、估计方法、限制上限），2 条整组规则（概率之和须为 100%；最大概率的金额须唯一）；样例引用期望值 130,000.00、最可能金额 200,000.00、计入 100,000.00、交易价格 1,100,000.00。独立 QA 通过（[#1231 评论](https://github.com/lingshf/ai-native-erp/pull/1231#issuecomment-8008003597)）。
+- **营运资本筹资策略 MA-42**（[#1228](https://github.com/lingshf/ai-native-erp/pull/1228)，D1341、D1344）：管理会计 → 预算与规划（`#/management/working-capital-financing`），在短期筹资之后。6 个输入、2 张表、2 条整组规则（长期资产须被长期资金来源覆盖；易变现率不超过 100）；样例引用长期资金来源 7,500,000.00、易变现率 1.25 / 0.50、闲置资金 500,000.00、高峰临时负债 2,500,000.00。本页只判断类型，不推荐策略。独立 QA 通过（[#1228 评论](https://github.com/lingshf/ai-native-erp/pull/1228#issuecomment-8008123088)）。
+- **奖励积分 FA-45**（[#1237](https://github.com/lingshf/ai-native-erp/pull/1237)，D1347）：财务会计专题 → 收入、所得税与坏账（`#/customer-loyalty-points`），在可变对价之后。8 个输入（合同与分摊、期末兑换两组）、2 张表、3 条整组规则（预计兑换总数不超过授予数；已兑换不超过预计总数；以前期间收入不超过累计应确认）；样例引用已兑换 9,500.00、分摊至商品 91,324.20 / 积分 8,675.80、本期积分收入 4,109.59、合同负债 4,566.21。浏览器 QA（AC 15）由评审在 PR 评审中完成（中文红 1440、英文绿 1440、中文绿 390、英文红 390）。
+- **保险储备 MA-43**（[#1238](https://github.com/lingshf/ai-native-erp/pull/1238)，D1348）：管理会计 → 预算与规划（`#/management/safety-stock`），在经济订货量之后。13 个输入（订货与成本三项、五档需求与概率）、2 张表、2 条整组规则（五档概率之和须为 100%；需求量须严格递增）；样例引用平均需求 100.00、再订货点 110.00、年缺货成本 24.00、年储存成本 30.00、总成本 54.00、保险储备 10.00；总成本并列时取保险储备较小者并加脚注。浏览器 QA（AC 15）由评审在 PR 评审中完成。
+- **教学样例与计数**（核对自代码与测试）：样例 84 → 88（`packages/infra/test/http/demo-textbook.test.ts` 断言 88），✦ 范围 108 → 112，导航 104 → 108（`packages/web/src/app/navigation.ts` 共 108 项）。
+- **用户文档与流程图**：[财务会计总账](docs/user/ledger.md)、[管理会计](docs/user/management-accounting.md)、[教学样例](docs/user/teaching-samples.md)、[界面指南](docs/user/ui-guide.md)、[AI 功能](docs/user/ai.md)已随各 PR 更新；新增流程图[总览](docs/flows/s84-s85-calculators-overview.md)、[财务会计两页](docs/flows/s84-s85-fa-calculators-flow.md)、[管理会计两页](docs/flows/s84-s85-ma-calculators-flow.md)。
+
+### Changed
+
+- **✦ 解读页骨架抽取**（[#1236](https://github.com/lingshf/ai-native-erp/pull/1236)，Backlog 45，D1349）：15 个计算器页共用 `management/calculator-results.tsx` 的结果区骨架，新页面直接复用；纯重构，没有用户可见变化。
+
+### 流程与内部（无用户可见变化）
+
+- [#1224](https://github.com/lingshf/ai-native-erp/pull/1224)（Backlog 43，拆分 MA walkthrough 慢测试）、[#1227](https://github.com/lingshf/ai-native-erp/pull/1227)（Backlog 44，S83 评审 nit）。
+- 文档与任务书：[#1223](https://github.com/lingshf/ai-native-erp/pull/1223)、[#1225](https://github.com/lingshf/ai-native-erp/pull/1225)、[#1226](https://github.com/lingshf/ai-native-erp/pull/1226)、[#1229](https://github.com/lingshf/ai-native-erp/pull/1229)、[#1232](https://github.com/lingshf/ai-native-erp/pull/1232)、[#1234](https://github.com/lingshf/ai-native-erp/pull/1234)、[#1235](https://github.com/lingshf/ai-native-erp/pull/1235)；v0.54.0 的发布材料 [#1230](https://github.com/lingshf/ai-native-erp/pull/1230)、[#1233](https://github.com/lingshf/ai-native-erp/pull/1233)。
+- 文档措辞：v0.54.0 Demo README 第 3 行“截图证据尚未入库”改为“不入库”（Demo 截图本来就不入库）。
+
+### 已知限制
+
+- 四个新页面只在浏览器里计算，不读账簿、不生成凭证。
+- **Demo**：dry 通过，slot-run 未证明（见状态）；截图不入库，也无 QA 目检。
+- 版本归属：本版同时覆盖 S84 与 S85（TL 已确认，D1357）。
 
 ## [0.54.0] - 待定
 
