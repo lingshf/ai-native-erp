@@ -239,6 +239,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-94 (D1352): appended after customer-loyalty-points.
+  [
+    "/sales-with-right-of-return",
+    "/sales-with-right-of-return",
+    "../src/sales-with-right-of-return/SalesWithRightOfReturn.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-43 (D1129): appended after revenue-recognition.
   [
     "/intangible-assets",
@@ -917,6 +925,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.revenueTax",
     "shell.customerLoyaltyPoints",
     "/customer-loyalty-points",
+    false,
+  ],
+  [
+    "shell.nav.topics",
+    "shell.nav.revenueTax",
+    "shell.salesWithRightOfReturn",
+    "/sales-with-right-of-return",
     false,
   ],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.deferredTax", "/deferred-tax", false],

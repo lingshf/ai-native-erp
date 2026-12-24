@@ -204,6 +204,9 @@ export const VariableConsideration = lazy(
 export const CustomerLoyaltyPoints = lazy(
   () => import("../customer-loyalty-points/CustomerLoyaltyPoints.tsx"),
 );
+export const SalesWithRightOfReturn = lazy(
+  () => import("../sales-with-right-of-return/SalesWithRightOfReturn.tsx"),
+);
 export const WorkingCapitalFinancing = lazy(
   () => import("../working-capital-financing/WorkingCapitalFinancing.tsx"),
 );
