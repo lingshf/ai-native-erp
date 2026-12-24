@@ -13,7 +13,6 @@
 // overflowing, ✦ opened there covering the page (D947); n4 (p1 "12.345") in Chinese and in English
 // names it to fix, the same in ✦'s title and the page's note. Every amount is written by `money()`
 // (D1228). Nothing is written.
-import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import {
   type VariableConsiderationContrast,
@@ -40,6 +39,7 @@ import {
 import { claimSentences, estimatesSentence } from "./variable-consideration-gui-cells.ts";
 import { activate, interpretStatements, openFromList } from "./textbook-walkthrough-keys.ts";
 import { expectTheme, money, type WriteGuard } from "./textbook-walkthrough.ts";
+import { expectTextWhole } from "./textbook-walkthrough-layout.ts";
 import { expectItemLayout } from "./textbook-walkthrough-ma27-layout.ts";
 
 const sample = fa44VariableConsideration;
@@ -84,28 +84,7 @@ const matrix: readonly (Narrow & {
 ];
 
 /** Every field label, the claims and the footnote: nothing cut off, no English word broken. */
-async function expectTextWhole(page: Page, at: string) {
-  const texts = await page
-    .locator(".vc-field > label, .vc-group > legend, .vc-claim, .vc-results-body > p.vc-note")
-    .evaluateAll((all) =>
-      all.map((element) => {
-        const broken: string[] = [];
-        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-          for (const word of (node.textContent ?? "").matchAll(/[A-Za-z()%]+/g)) {
-            const range = document.createRange();
-            range.setStart(node, word.index);
-            range.setEnd(node, word.index + word[0].length);
-            if (range.getClientRects().length !== 1) broken.push(word[0]);
-          }
-        }
-        const clipped = element.scrollWidth > element.clientWidth + 1;
-        return { text: element.textContent ?? "", broken, clipped };
-      }),
-    );
-  const cut = texts.filter(({ clipped, broken }) => clipped || broken.length);
-  assert.deepEqual(cut, [], `${at}: labels, claims and footnote whole`);
-}
+const WHOLE_TEXT = ".vc-field > label, .vc-group > legend, .vc-claim, .vc-results-body > p.vc-note";
 
 /** The case's figures whole, the item column wide, only w's outcomes scrolling, ✦ covering. */
 async function expectWidest(
@@ -120,7 +99,7 @@ async function expectWidest(
   await expectVariableConsideration(page, language, contrast, at);
   await expectItemLayout(page, RESULT_TABLES, 2, at);
   await expectTableFrames(page, at, contrast === w);
-  await expectTextWhole(page, at);
+  await expectTextWhole(page, WHOLE_TEXT, at);
   await expectNoOverflow(page, `${at} at 390 px`);
   await withPanel(page, writes, { language, at: `${at} with ✦` }, (panel) =>
     expectOverlay(page, panel, NARROW),
@@ -130,7 +109,7 @@ async function expectWidest(
 /** n4: outcome 1's probability to fix, the same in ✦'s title and the page's note. */
 async function expectFix(page: Page, language: Language, at: string) {
   await expectBlockedReason(page, language, fieldReason(language, "fix", "probability1"), at);
-  await expectTextWhole(page, at);
+  await expectTextWhole(page, WHOLE_TEXT, at);
   await expectNoOverflow(page, `${at} at 390 px`);
 }
 

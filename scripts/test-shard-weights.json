@@ -1435,6 +1435,7 @@
   "packages/infra/test/http/ai-interpret-fa-s85-customer-loyalty-points.test.ts": 3288,
   "packages/infra/test/http/ai-interpret-fa-s85-customer-loyalty-points-rules.test.ts": 2000,
   "packages/infra/test/scenarios/textbook/fa45-customer-loyalty-points.test.ts": 196,
+  "packages/infra/test/http/textbook-sample-fa45-gui.slow.test.ts": 8142,
   "packages/web/test/customer-loyalty-points.test.tsx": 3405,
   "packages/web/test/customer-loyalty-points-claims.test.tsx": 4255,
   "packages/web/test/customer-loyalty-points-fields.test.tsx": 2358,
