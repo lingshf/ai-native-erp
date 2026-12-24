@@ -1379,7 +1379,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1347 | 表 | FAMA-92 FA-45 客户额外购买选择权（奖励积分）：交易价格分摊与积分收入（S85 ①）（TL 分配编号 | [design/tasks/FAMA-92-customer-loyalty-points.md:481](tasks/FAMA-92-customer-loyalty-points.md) |
 | D1348 | 表 | FAMA-93 MA-43 保险储备：缺货成本与储存成本的权衡（S85 ②）（TL 分配编号 | [design/tasks/FAMA-93-safety-stock.md:495](tasks/FAMA-93-safety-stock.md) |
 | D1349 | 表 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk… | [design/tasks/BL-45-interpret-page-skeleton.md:248](tasks/BL-45-interpret-page-skeleton.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:11](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-95-gradual-supply-eoq.md:13](tasks/FAMA-95-gradual-supply-eoq.md) |
-| D1350 | 提及 | | [design/tasks/FAMA-94-sales-with-right-of-return.md](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-95-gradual-supply-eoq.md](tasks/FAMA-95-gradual-supply-eoq.md)；[design/tasks/S86.md](tasks/S86.md) |
+| D1350 | 表 | 追认 FA-45 分摊表的窄屏内边距（TL 代 PO 决定）：`.grid.clp-allocation` 的单元格左右… | [design/tasks/S85.md:28](tasks/S85.md) |
 | D1351 | 表 | S86 目标、范围与顺序（TL 代 PO 定号）：首位为教材场景——① FA-46 附有销售退回条款的销售（FAMA-9… | [design/tasks/S86.md:89](tasks/S86.md) |
 | D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:400](tasks/FAMA-94-sales-with-right-of-return.md) |
 | D1353 | 表 | FAMA-95 MA-44 陆续供应和使用的经济订货量与自制外购（S86 ②）（TL 分配编号 | [design/tasks/FAMA-95-gradual-supply-eoq.md:484](tasks/FAMA-95-gradual-supply-eoq.md) |
