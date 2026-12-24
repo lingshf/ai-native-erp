@@ -1,7 +1,7 @@
 // FAMA-95 (D1353) AC 5: the interpret scope's whitelist (three keys: make, buy and claims — no
 // status, the eight inputs only in `input`), the whole-set rule x1 and x2 refused before the model
 // is asked (200 with invalid, no model call), the request-scope wiring (registry right after
-// `safetyStock`; server schema; request check), the claims instruction carrying the method and
+// `salesWithRightOfReturn`, FA-46 having merged first; server schema; request check), the claims instruction carrying the method and
 // claim sentences, and each claim value's words against the 三端措辞 table — what it says and what
 // it never says, over every fixed case, teaching included.
 import {
@@ -178,11 +178,11 @@ describe("MA-44 interpret scope (D1353)", () => {
 });
 
 describe("MA-44 request-scope wiring (D1353)", () => {
-  it("the registry's gradualSupply entry is this scope, right after safetyStock", () => {
+  it("the registry's gradualSupply entry is this scope, right after salesWithRightOfReturn", () => {
     expect(interpretScopes.gradualSupply).toBe(gradualSupplyScope);
     expect(checkedInterpretRequest(request(ma44.inputs) as never)).toBe(gradualSupplyScope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("gradualSupply")).toBe(kinds.indexOf("safetyStock") + 1);
+    expect(kinds.indexOf("gradualSupply")).toBe(kinds.indexOf("salesWithRightOfReturn") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
