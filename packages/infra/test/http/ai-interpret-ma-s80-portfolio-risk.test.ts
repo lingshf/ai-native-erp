@@ -97,7 +97,7 @@ function expectPrivate(
 
 it("portfolioRisk is the 102nd interpret scope, right after fairValueMeasurement", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(113);
+  expect(kinds).toHaveLength(114);
   expect(kinds[101]).toBe("portfolioRisk");
   expect(kinds[100]).toBe("fairValueMeasurement");
 });

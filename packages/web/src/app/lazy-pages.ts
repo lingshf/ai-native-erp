@@ -211,6 +211,7 @@ export const WorkingCapitalFinancing = lazy(
   () => import("../working-capital-financing/WorkingCapitalFinancing.tsx"),
 );
 export const SafetyStock = lazy(() => import("../safety-stock/SafetyStock.tsx"));
+export const GradualSupply = lazy(() => import("../gradual-supply/GradualSupply.tsx"));
 export const FairValueMeasurement = lazy(
   () => import("../fair-value-measurement/FairValueMeasurement.tsx"),
 );

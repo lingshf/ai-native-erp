@@ -494,6 +494,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("salesWithRightOfReturn"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-95 (D1353): MA-44's eight gradual supply and make-or-buy inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("gradualSupply"),
+    input: z.record(z.string(), z.unknown()),
+  }),
 ]);
 export const aiInterpretRequestSchema = z.strictObject({
   company: companyCodeSchema,

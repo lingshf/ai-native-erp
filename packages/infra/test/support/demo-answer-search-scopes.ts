@@ -191,6 +191,9 @@ import {
   type SalesWithRightOfReturnInput,
   calculateSalesWithRightOfReturn,
   salesWithRightOfReturnContextResult,
+  type GradualSupplyInput,
+  calculateGradualSupply,
+  gradualSupplyContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -469,6 +472,12 @@ const safetyStockClaims = (input: SafetyStockInput) => {
 /** FA-46's two enum claims, decided inside the calculation (FAMA-94, D1352). */
 const salesWithRightOfReturnClaims = (input: SalesWithRightOfReturnInput) => {
   const calculated = calculateSalesWithRightOfReturn(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-44's two enum claims, decided inside the calculation (FAMA-95, D1353). */
+const gradualSupplyClaims = (input: GradualSupplyInput) => {
+  const calculated = calculateGradualSupply(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -832,6 +841,10 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: salesWithRightOfReturnClaims,
   },
+  {
+    ...reshaped("gradualSupply", "input", calculateGradualSupply, gradualSupplyContextResult),
+    claim: gradualSupplyClaims,
+  },
 ];
 
 /**
@@ -873,6 +886,9 @@ export const splitSearchScopes = {
     // FAMA-94 (D1351): slow-1 took the least time (3.9 s) in the latest D1179-valid sample, run
     // 51501034294 at 79dc1f12, so FA-46 joined it.
     "salesWithRightOfReturn",
+    // FAMA-95 (D1351): MA-44 joins slow-1, the least time in the latest D1179-valid CI sample
+    // after Backlog 47 (run 51501034294: 3.9 s).
+    "gradualSupply",
   ],
   /** `demo-ai-answer-search-slow-2.test.ts`. */
   slow2: [

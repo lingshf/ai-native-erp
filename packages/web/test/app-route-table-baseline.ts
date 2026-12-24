@@ -329,6 +329,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-95 (D1353): appended after safety-stock.
+  [
+    "/management/gradual-supply",
+    "/management/gradual-supply",
+    "../src/gradual-supply/GradualSupply.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-50 (D1149): appended after economic-order-quantity.
   [
     "/borrowing-costs",
@@ -1028,6 +1036,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.safetyStock",
     "/management/safety-stock",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.gradualSupply",
+    "/management/gradual-supply",
     false,
   ],
   [

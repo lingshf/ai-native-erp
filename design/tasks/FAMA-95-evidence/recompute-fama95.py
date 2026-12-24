@@ -7,6 +7,9 @@ from decimal import Decimal, getcontext, ROUND_HALF_UP
 from fractions import Fraction as Fr
 from math import isqrt
 import random
+import sys
+
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
 
 getcontext().prec = 60
 CENT_MAX = 99_999_999

@@ -82,6 +82,8 @@ export type TextbookRoute =
   | "/management/economic-order-quantity"
   // FAMA-93 (D1348): MA-43 joins MA-20's group; after MA-20's page.
   | "/management/safety-stock"
+  // FAMA-95 (D1353): MA-44 joins MA-43's group; after MA-43's page.
+  | "/management/gradual-supply"
   // FAMA-50 (D1149): FA-25 alone; appended after MA-20.
   | "/borrowing-costs"
   // FAMA-51 (D1166): MA-21 alone; appended after FA-25.
@@ -278,6 +280,7 @@ const order = [
   "FA-45",
   "MA-43",
   "FA-46",
+  "MA-44",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
