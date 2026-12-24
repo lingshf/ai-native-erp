@@ -1353,7 +1353,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1321 | 表 | FAMA-82 FA-40 公允价值计量：主要市场与最有利市场（S80 ①）（待评审）：<br>① **范围**：一项资… | [design/tasks/FAMA-82-fair-value-measurement.md:383](tasks/FAMA-82-fair-value-measurement.md) |
 | D1322 | 表 | FAMA-83 MA-38 投资组合的风险与报酬：两种证券组合的预期报酬率、标准差与风险分散（S80 ②）（TL 分配编… | [design/tasks/FAMA-83-portfolio-risk.md:371](tasks/FAMA-83-portfolio-risk.md) |
 | D1323 | 表 | 月份一律按浏览器本地日期取“本月” | [design/tasks/S81.md:86](tasks/S81.md) |
-| D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:361](tasks/FAMA-94-sales-with-right-of-return.md) |
+| D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:362](tasks/FAMA-94-sales-with-right-of-return.md) |
 | D1325 | 表 | S81 目标、范围与顺序：① FA-41 设定受益计划（D1326）∥ ② MA-39 可转换债券筹资（D1327）∥ … | [design/tasks/S81.md:88](tasks/S81.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:341](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1326 | 表 | FAMA-84 FA-41 设定受益计划（S81 ①）（TL 分配编号 | [design/tasks/FAMA-84-defined-benefit-plan.md:414](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:433](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
@@ -1381,9 +1381,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1349 | 表 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk… | [design/tasks/BL-45-interpret-page-skeleton.md:248](tasks/BL-45-interpret-page-skeleton.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:11](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-95-gradual-supply-eoq.md:13](tasks/FAMA-95-gradual-supply-eoq.md) |
 | D1350 | 表 | 追认 FA-45 分摊表的窄屏内边距（TL 代 PO 决定）：`.grid.clp-allocation` 的单元格左右… | [design/tasks/S85.md:28](tasks/S85.md) |
 | D1351 | 表 | S86 目标、范围与顺序（TL 代 PO 定号）：首位为教材场景——① FA-46 附有销售退回条款的销售（FAMA-9… | [design/tasks/S86.md:89](tasks/S86.md) |
-| D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:400](tasks/FAMA-94-sales-with-right-of-return.md) |
+| D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:401](tasks/FAMA-94-sales-with-right-of-return.md) |
 | D1353 | 表 | FAMA-95 MA-44 陆续供应和使用的经济订货量与自制外购（S86 ②）（TL 分配编号 | [design/tasks/FAMA-95-gradual-supply-eoq.md:484](tasks/FAMA-95-gradual-supply-eoq.md) |
 | D1354 | 表 | Backlog 47 改为新增两个慢搜索文件（TL 决定，修订 D1351 ③）：新增 `slow-5`、`slow-6`… | [design/tasks/S86.md:90](tasks/S86.md) |
 | D1355 | 表 | Backlog 47 门槛改为 ≤ 10 s（TL 决定，修订 D1354）：保留 6 个文件 | [design/tasks/S86.md:91](tasks/S86.md) |
 | D1356 | 表 | Backlog 47 门槛改为 ≤ 12 s（TL 决定，取代 D1354 的 8 s 门槛与 D1355 的 10 s… | [design/tasks/S86.md:92](tasks/S86.md) |
 | D1357 | 表 | v0.55.0 发布候选 #1239 的 Demo 结论（TL 决定）：接受 selftest 与真 Chrome br… | [design/tasks/S86.md:93](tasks/S86.md) |
+| D1358 | 无 | | |
+| D1359 | 表 | FA-46 样例表按 D1350 同样处理（TL 批准，修订 D1352 ⑦ 与 AC 13）：`.grid.swr-t`… | [design/tasks/S86.md:94](tasks/S86.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:175](tasks/FAMA-94-sales-with-right-of-return.md) |

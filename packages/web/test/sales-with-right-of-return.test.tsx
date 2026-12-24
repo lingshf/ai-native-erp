@@ -191,14 +191,16 @@ describe("FAMA-94 right-of-return page", () => {
 });
 
 describe("FAMA-94 right-of-return layout, sources and English", () => {
-  it("at 390 px wraps labels and heads only between words, keeps figures on one line; no D1350 padding", () => {
+  it("at 390 px wraps labels and heads only between words, keeps figures on one line; D1359 padding", () => {
     const css = source(`${pageDir}/sales-with-right-of-return.css`);
     expect(css).toMatch(/\.swr-table th,\s*\.swr-table td \{\s*white-space: nowrap;\s*\}/u);
     expect(css).toMatch(
       /\.swr-table tbody th,\s*\.swr-table thead th \{\s*white-space: normal;\s*overflow-wrap: normal;\s*\}/u,
     );
     expect(css).toMatch(/\.swr-table tbody th \{\s*min-inline-size: 8rem;\s*\}/u);
-    expect(pageCss()).not.toContain("padding-inline: var(--space-1)");
+    expect(css).toMatch(
+      /\.grid\.swr-table :is\(th, td\) \{\s*padding-inline: var\(--space-1\);\s*\}/u,
+    );
   });
 
   it("colours only with the theme's variables (可读性 3)", () => {
