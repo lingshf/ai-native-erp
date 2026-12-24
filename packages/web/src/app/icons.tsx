@@ -120,6 +120,8 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/customer-loyalty-points":
     "M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 7v2M14 11v2M14 15v2", // 带撕线的兑换券
   "/sales-with-right-of-return": "M4 11h16v10H4zM4 14.5h16M10 17.5h4M19 6.5H6M8.5 4L6 6.5L8.5 9", // 带回程箭头的货箱
+  "/contract-costs":
+    "M5 3H15L19 7V21H5ZM15 3V7H19M8 1.5V7.5a1.5 1.5 0 0 0 3 0V4M8 11.5H10.5V14.5H13V17.5H16", // 带回形针的合同页与向下台阶
   "/deferred-tax":
     "M5.5 5H18.5A2 2 0 0 1 20.5 7V18.5A2 2 0 0 1 18.5 20.5H5.5A2 2 0 0 1 3.5 18.5V7A2 2 0 0 1 5.5 5ZM8 3L8 7M16 3L16 7M8.3 11a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM13.3 16a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0ZM15 10.5L9 16.5", // 日历里的百分号
   "/bad-debt-allowance":

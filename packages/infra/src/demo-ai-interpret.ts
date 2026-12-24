@@ -102,6 +102,7 @@ import { demoCustomerLoyaltyPoints } from "./demo-ai-customer-loyalty-points.ts"
 import { demoSafetyStock } from "./demo-ai-safety-stock.ts";
 import { demoSalesWithRightOfReturn } from "./demo-ai-sales-with-right-of-return.ts";
 import { demoGradualSupply } from "./demo-ai-gradual-supply.ts";
+import { demoContractCosts } from "./demo-ai-contract-costs.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -253,6 +254,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "safetyStock") return demoSafetyStock(context);
   if (context.scope === "salesWithRightOfReturn") return demoSalesWithRightOfReturn(context);
   if (context.scope === "gradualSupply") return demoGradualSupply(context);
+  if (context.scope === "contractCosts") return demoContractCosts(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

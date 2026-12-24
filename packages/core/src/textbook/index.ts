@@ -916,4 +916,24 @@ export {
 } from "./fa46-sales-with-right-of-return.ts";
 export { fa46Contrasts } from "./fa46-sales-with-right-of-return-contrasts.ts";
 export { fa46Figures } from "./figures-fa46.ts";
+export type * from "./contract-costs-types.ts";
+export {
+  type Fa47Change,
+  type Fa47Claims,
+  type Fa47CostTable,
+  type Fa47Row,
+  type Fa47TestTable,
+  fa47Capitalised,
+  fa47ContractCosts,
+  fa47Contrast,
+  fa47CostTable,
+  fa47Expectation,
+  fa47FieldErrors,
+  fa47Inputs,
+  fa47Monthly,
+  fa47RuleBreaks,
+  withFa47,
+} from "./fa47-contract-costs.ts";
+export { fa47Contrasts } from "./fa47-contract-costs-contrasts.ts";
+export { fa47Figures } from "./figures-fa47.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

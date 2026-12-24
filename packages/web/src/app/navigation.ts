@@ -123,6 +123,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/variable-consideration" },
           { to: "/customer-loyalty-points" },
           { to: "/sales-with-right-of-return" },
+          { to: "/contract-costs" },
           { to: "/deferred-tax" },
           { to: "/bad-debt-allowance", label: "shell.badDebt" },
         ],

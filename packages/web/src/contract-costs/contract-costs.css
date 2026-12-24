@@ -1,0 +1,106 @@
+/* FAMA-96 (D1361): the contract costs page. Shared looks live in components.css; this lays out
+ * the inputs, the three field groups and the two result tables, and keeps every figure on one
+ * line; each table sits in its own .grid-wrap.scroll-hint. At 390 px the sample's tables never
+ * scroll; only an extreme input (w) may scroll a table there. */
+.ccs,
+.ccs-inputs,
+.ccs-results,
+.ccs-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.ccs h3,
+.ccs h4,
+.ccs-note,
+.ccs-note p,
+.ccs-claim {
+  margin: 0;
+}
+.ccs-note {
+  color: var(--color-text-muted);
+}
+.ccs-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.ccs-group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ccs-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+/* A group's fields sit side by side where they fit, one per row when too narrow. */
+.ccs-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.ccs-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.ccs-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Every figure stays on one line (rule 28); a row's label wraps instead, between words only:
+   main's inherited overflow-wrap: anywhere would otherwise split it into letters at 390 px
+   (D1253 ①). Column headers wrap between words too (D1343). */
+.ccs-table th,
+.ccs-table td {
+  white-space: nowrap;
+}
+.ccs-table tbody th,
+.ccs-table thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.ccs-table tbody th {
+  min-inline-size: 8rem;
+}
+.ccs-strong :is(th, td) {
+  font-weight: 700;
+}
+.ccs .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.ccs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ccs-claim,
+.ccs-stale {
+  font-weight: 600;
+}
+.ccs-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.ccs-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.ccs-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}
