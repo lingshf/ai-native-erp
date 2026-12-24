@@ -50,6 +50,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-97 (D1362): appended after project-sensitivity.
+  [
+    "/management/unequal-life-projects",
+    "/management/unequal-life-projects",
+    "../src/unequal-life-projects/UnequalLifeProjects.tsx",
+    "default",
+    "preferences",
+  ],
   [
     "/management/activity-costing",
     "/management/activity-costing",
@@ -1024,6 +1032,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.projectSensitivity",
     "/management/project-sensitivity",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.unequalLifeProjects",
+    "/management/unequal-life-projects",
     false,
   ],
   [

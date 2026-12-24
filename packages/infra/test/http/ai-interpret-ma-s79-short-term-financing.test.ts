@@ -105,7 +105,7 @@ function expectPrivate(
 
 it("shortTermFinancing is the 100th interpret scope, right after sustainableGrowth", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(115);
+  expect(kinds).toHaveLength(116);
   expect(kinds[99]).toBe("shortTermFinancing");
   expect(kinds[98]).toBe("sustainableGrowth");
 });

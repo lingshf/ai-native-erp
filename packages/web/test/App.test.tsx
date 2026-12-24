@@ -552,6 +552,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.cashBudget",
             "shell.capitalBudgeting",
             "shell.projectSensitivity",
+            "shell.unequalLifeProjects",
             "shell.costOfCapital",
             "shell.economicOrderQuantity",
             "shell.safetyStock",

@@ -251,6 +251,8 @@ const domainContracts = [
   "contract-costs",
   "contract-costs-claims",
   "contract-costs-schema",
+  "unequal-life-projects",
+  "unequal-life-projects-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

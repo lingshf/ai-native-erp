@@ -361,6 +361,10 @@
    "d": "M12 3v18M5 6h14M7 10h10M8.5 14h7M10 18h4",
    "meaning": "龙卷风图 = 各变量按敏感程度排序的投资项目敏感分析"
   },
+  "/management/unequal-life-projects": {
+   "d": "M3 8h9M3 14h15M20 5v14",
+   "meaning": "长短不同的两条横条与共同终点竖线 = 寿命期不同的两个互斥项目放到共同年限上比较"
+  },
   "/management/cost-of-capital": {
    "d": "M6.5 9h11l2 11h-15zM9.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",
    "meaning": "砝码 = 加权平均资本成本"

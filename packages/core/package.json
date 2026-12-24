@@ -248,6 +248,8 @@
     "./contracts/contract-costs": "./src/contracts/contract-costs.ts",
     "./contracts/contract-costs-claims": "./src/contracts/contract-costs-claims.ts",
     "./contracts/contract-costs-schema": "./src/contracts/contract-costs-schema.ts",
+    "./contracts/unequal-life-projects": "./src/contracts/unequal-life-projects.ts",
+    "./contracts/unequal-life-projects-schema": "./src/contracts/unequal-life-projects-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
