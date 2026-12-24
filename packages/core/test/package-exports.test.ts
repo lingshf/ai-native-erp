@@ -248,6 +248,9 @@ const domainContracts = [
   "sales-with-right-of-return-schema",
   "gradual-supply",
   "gradual-supply-schema",
+  "contract-costs",
+  "contract-costs-claims",
+  "contract-costs-schema",
 ];
 const contractSubpaths = {
   "./contracts/openapi": "./src/contracts/openapi/index.ts",

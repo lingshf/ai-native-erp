@@ -109,7 +109,7 @@ function expectPrivate(
 
 it("convertibleBond is the 104th interpret scope, right after definedBenefitPlan", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(114);
+  expect(kinds).toHaveLength(115);
   expect(kinds[103]).toBe("convertibleBond");
   expect(kinds[102]).toBe("definedBenefitPlan");
 });

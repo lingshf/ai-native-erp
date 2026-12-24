@@ -247,6 +247,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-96 (D1361): appended after sales-with-right-of-return.
+  [
+    "/contract-costs",
+    "/contract-costs",
+    "../src/contract-costs/ContractCosts.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-43 (D1129): appended after revenue-recognition.
   [
     "/intangible-assets",
@@ -942,6 +950,7 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "/sales-with-right-of-return",
     false,
   ],
+  ["shell.nav.topics", "shell.nav.revenueTax", "shell.contractCosts", "/contract-costs", false],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.deferredTax", "/deferred-tax", false],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.badDebt", "/bad-debt-allowance", false],
   [

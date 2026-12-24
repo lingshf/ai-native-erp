@@ -194,6 +194,9 @@ import {
   type GradualSupplyInput,
   calculateGradualSupply,
   gradualSupplyContextResult,
+  type ContractCostsInput,
+  calculateContractCosts,
+  contractCostsContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -478,6 +481,12 @@ const salesWithRightOfReturnClaims = (input: SalesWithRightOfReturnInput) => {
 /** MA-44's two enum claims, decided inside the calculation (FAMA-95, D1353). */
 const gradualSupplyClaims = (input: GradualSupplyInput) => {
   const calculated = calculateGradualSupply(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-47's two enum claims, decided inside the calculation (FAMA-96, D1361). */
+const contractCostsClaims = (input: ContractCostsInput) => {
+  const calculated = calculateContractCosts(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -845,6 +854,10 @@ export const searchEntries: readonly SearchEntry[] = [
     ...reshaped("gradualSupply", "input", calculateGradualSupply, gradualSupplyContextResult),
     claim: gradualSupplyClaims,
   },
+  {
+    ...reshaped("contractCosts", "input", calculateContractCosts, contractCostsContextResult),
+    claim: contractCostsClaims,
+  },
 ];
 
 /**
@@ -912,6 +925,9 @@ export const splitSearchScopes = {
     "enterpriseValuation",
     "leaseOrBuy",
     "optionValuation",
+    // FAMA-96 (D1361): the two latest D1179-valid samples disagree (slow-4 least in 51513882505,
+    // slow-6 in 51510485780), so FA-47 joins slow-3, the least sum (5,417 + 5,190 ms).
+    "contractCosts",
   ],
   /** `demo-ai-answer-search-slow-4.test.ts`. */
   slow4: [

@@ -123,3 +123,4 @@ export type { CustomerLoyaltyPointsContext } from "./customer-loyalty-points.ts"
 export type { SafetyStockContext } from "./safety-stock.ts";
 export type { SalesWithRightOfReturnContext } from "./sales-with-right-of-return.ts";
 export type { GradualSupplyContext } from "./gradual-supply.ts";
+export type { ContractCostsContext } from "./contract-costs.ts";

@@ -167,7 +167,9 @@ export type TextbookRoute =
   // FAMA-92 (D1347): FA-45 joins group 收入 after FA-44.
   | "/customer-loyalty-points"
   // FAMA-94 (D1352): FA-46 joins group 收入 after FA-45.
-  | "/sales-with-right-of-return";
+  | "/sales-with-right-of-return"
+  // FAMA-96 (D1361): FA-47 joins group 收入 after FA-46.
+  | "/contract-costs";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -281,6 +283,7 @@ const order = [
   "MA-43",
   "FA-46",
   "MA-44",
+  "FA-47",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));
