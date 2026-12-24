@@ -35,6 +35,7 @@ import { ma39Figures } from "./figures-ma39.ts";
 import { ma40Figures } from "./figures-ma40.ts";
 import { ma41Figures } from "./figures-ma41.ts";
 import { ma42Figures } from "./figures-ma42.ts";
+import { ma43Figures } from "./figures-ma43.ts";
 import {
   ma1Figures,
   ma2Figures,
@@ -88,6 +89,7 @@ import { ma39ConvertibleBond as ma39 } from "./ma39-convertible-bond.ts";
 import { ma40ProjectSensitivity as ma40 } from "./ma40-project-sensitivity.ts";
 import { ma41ManagerialStatementAnalysis as ma41 } from "./ma41-managerial-statement-analysis.ts";
 import { ma42WorkingCapitalFinancing as ma42 } from "./ma42-working-capital-financing.ts";
+import { ma43SafetyStock as ma43 } from "./ma43-safety-stock.ts";
 
 /** The MA samples, in id order. */
 export const managementEntries: readonly TextbookCatalogueEntry[] = [
@@ -303,5 +305,11 @@ export const managementEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/management/working-capital-financing",
     figures: ma42Figures(ma42),
+  },
+  {
+    ...about(ma43),
+    ...calculator,
+    route: "/management/safety-stock",
+    figures: ma43Figures(ma43),
   },
 ];

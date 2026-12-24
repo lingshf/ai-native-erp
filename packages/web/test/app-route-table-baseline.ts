@@ -305,6 +305,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-93 (D1348): appended after economic-order-quantity.
+  [
+    "/management/safety-stock",
+    "/management/safety-stock",
+    "../src/safety-stock/SafetyStock.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-50 (D1149): appended after economic-order-quantity.
   [
     "/borrowing-costs",
@@ -983,6 +991,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.economicOrderQuantity",
     "/management/economic-order-quantity",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.safetyStock",
+    "/management/safety-stock",
     false,
   ],
   [

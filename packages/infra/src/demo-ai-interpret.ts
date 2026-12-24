@@ -98,6 +98,7 @@ import { demoSaleLeaseback } from "./demo-ai-sale-leaseback.ts";
 import { demoManagerialStatementAnalysis } from "./demo-ai-managerial-statement-analysis.ts";
 import { demoVariableConsideration } from "./demo-ai-variable-consideration.ts";
 import { demoWorkingCapitalFinancing } from "./demo-ai-working-capital-financing.ts";
+import { demoSafetyStock } from "./demo-ai-safety-stock.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -245,6 +246,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
     return demoManagerialStatementAnalysis(context);
   if (context.scope === "variableConsideration") return demoVariableConsideration(context);
   if (context.scope === "workingCapitalFinancing") return demoWorkingCapitalFinancing(context);
+  if (context.scope === "safetyStock") return demoSafetyStock(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

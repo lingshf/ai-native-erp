@@ -551,6 +551,7 @@ describe("UI-14 sidebar navigation groups", () => {
             "shell.projectSensitivity",
             "shell.costOfCapital",
             "shell.economicOrderQuantity",
+            "shell.safetyStock",
             "shell.creditPolicy",
             "shell.optimalCashBalance",
             "shell.shortTermFinancing",

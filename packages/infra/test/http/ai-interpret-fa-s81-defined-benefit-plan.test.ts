@@ -125,7 +125,7 @@ function expectPrivate(
 
 it("definedBenefitPlan is the 103rd interpret scope, right after portfolioRisk", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(110);
+  expect(kinds).toHaveLength(111);
   expect(kinds[102]).toBe("definedBenefitPlan");
   expect(kinds[101]).toBe("portfolioRisk");
 });

@@ -622,6 +622,24 @@ export {
 } from "./ma42-working-capital-financing.ts";
 export { ma42Contrasts } from "./ma42-working-capital-financing-contrasts.ts";
 export { ma42Figures } from "./figures-ma42.ts";
+export type * from "./safety-stock-types.ts";
+export {
+  type Ma43Change,
+  type Ma43Option,
+  ma43Claims,
+  ma43Contrast,
+  ma43Distribution,
+  ma43Expectation,
+  ma43FieldErrors,
+  ma43Inputs,
+  ma43Option,
+  ma43RuleBreaks,
+  ma43SafetyStock,
+  ma43Tied,
+  withMa43,
+} from "./ma43-safety-stock.ts";
+export { ma43Contrasts } from "./ma43-safety-stock-contrasts.ts";
+export { ma43Figures } from "./figures-ma43.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,
