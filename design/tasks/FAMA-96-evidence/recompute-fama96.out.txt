@@ -1,0 +1,106 @@
+== 样例 FA-47 ==
+  样例: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 24,000.00 / 72,000.00；减值前账面价值 96,000.00 / 288,000.00
+      表 2 合计 384,000.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 84,000.00；减值后 300,000.00；论断 capitalised / partial
+== 对照用例 ==
+  a: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 24,000.00 / 72,000.00；减值前账面价值 96,000.00 / 288,000.00
+      表 2 合计 384,000.00；剩余对价 1,000,000.00；估计成本 500,000.00；差额 500,000.00；减值 0.00；减值后 384,000.00；论断 capitalised / none
+  a′: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 24,000.00 / 72,000.00；减值前账面价值 96,000.00 / 288,000.00
+      表 2 合计 384,000.00；剩余对价 1,000,000.00；估计成本 616,000.00；差额 384,000.00；减值 0.00；减值后 384,000.00；论断 capitalised / none
+  b: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 24,000.00 / 72,000.00；减值前账面价值 96,000.00 / 288,000.00
+      表 2 合计 384,000.00；剩余对价 1,000,000.00；估计成本 1,000,000.00；差额 0.00；减值 384,000.00；减值后 0.00；论断 capitalised / full
+  b′: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 24,000.00 / 72,000.00；减值前账面价值 96,000.00 / 288,000.00
+      表 2 合计 384,000.00；剩余对价 1,000,000.00；估计成本 1,200,000.00；差额 -200,000.00；减值 384,000.00；减值后 0.00；论断 capitalised / full
+  c: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 145,000.00 / 50,000.00；确认为资产 0.00 / 360,000.00；每月摊销 0.00 / 30,000.00；累计摊销 0.00 / 180,000.00；减值前账面价值 0.00 / 180,000.00
+      表 2 合计 180,000.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 0.00；减值后 180,000.00；论断 applied / none
+  d: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 9,230.77 / 27,692.31；累计摊销 110,769.23 / 332,307.69；减值前账面价值 9,230.77 / 27,692.31
+      表 2 合计 36,923.08；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 0.00；减值后 36,923.08；论断 capitalised / none
+  e: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 120,000.00 / 360,000.00；减值前账面价值 0.00 / 0.00
+      表 2 合计 0.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 0.00；减值后 0.00；论断 capitalised / nothingToTest
+  f: 表 1 支出 145,000.00 / 50,000.00；计入当期损益 145,000.00 / 50,000.00；确认为资产 0.00 / 0.00；每月摊销 0.00 / 0.00；累计摊销 0.00 / 0.00；减值前账面价值 0.00 / 0.00
+      表 2 合计 0.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 0.00；减值后 0.00；论断 applied / nothingToTest
+  g: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 145,000.00 / 50,000.00；确认为资产 0.00 / 360,000.00；每月摊销 0.00 / 30,000.00；累计摊销 0.00 / 0.00；减值前账面价值 0.00 / 360,000.00
+      表 2 合计 360,000.00；剩余对价 1,000,000.00；估计成本 1,000,000.00；差额 0.00；减值 360,000.00；减值后 0.00；论断 applied / full
+  h: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 145,000.00 / 50,000.00；确认为资产 0.00 / 360,000.00；每月摊销 0.00 / 60,000.00；累计摊销 0.00 / 0.00；减值前账面价值 0.00 / 360,000.00
+      表 2 合计 360,000.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 60,000.00；减值后 300,000.00；论断 applied / partial
+  z: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 0.00 / 0.00；减值前账面价值 120,000.00 / 360,000.00
+      表 2 合计 480,000.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 180,000.00；减值后 300,000.00；论断 capitalised / partial
+  r1: 表 1 支出 0.01 / 0.01；计入当期损益 0.00 / 0.00；确认为资产 0.01 / 0.01；每月摊销 0.00 / 0.00；累计摊销 0.00 / 0.00；减值前账面价值 0.01 / 0.01
+      表 2 合计 0.01；剩余对价 1.00；估计成本 0.00；差额 1.00；减值 0.00；减值后 0.01；论断 capitalised / none
+  r2: 表 1 支出 0.02 / 0.02；计入当期损益 0.00 / 0.00；确认为资产 0.02 / 0.02；每月摊销 0.00 / 0.00；累计摊销 0.01 / 0.01；减值前账面价值 0.01 / 0.01
+      表 2 合计 0.03；剩余对价 0.02；估计成本 0.00；差额 0.02；减值 0.01；减值后 0.02；论断 capitalised / partial
+  w: 表 1 支出 19,999,999.98 / 19,999,999.98；计入当期损益 9,999,999.99 / 9,999,999.99；确认为资产 9,999,999.99 / 9,999,999.99；每月摊销 83,333.33 / 83,333.33；累计摊销 0.00 / 0.00；减值前账面价值 9,999,999.99 / 9,999,999.99
+      表 2 合计 19,999,999.98；剩余对价 0.00；估计成本 9,999,999.99；差额 -9,999,999.99；减值 19,999,999.98；减值后 0.00；论断 capitalised / full
+  r1：两项账面价值精确 0.00538… 各显示 0.01，两者之和 0.02 与合计 0.01（精确 0.01077…）相差 0.01
+  r2：合计精确 0.02769… 显示 0.03，差额 0.02，减值精确 0.00769… 显示 0.01，减值后 0.02
+== 整组规则 ==
+  x1: 整组规则 elapsed_exceeds_period
+  x1″: 整组规则 elapsed_exceeds_period
+  x1‴: 整组规则 elapsed_exceeds_period
+  x1′（m = T）: 表 1 支出 145,000.00 / 410,000.00；计入当期损益 25,000.00 / 50,000.00；确认为资产 120,000.00 / 360,000.00；每月摊销 2,000.00 / 6,000.00；累计摊销 120,000.00 / 360,000.00；减值前账面价值 0.00 / 0.00
+      表 2 合计 0.00；剩余对价 1,000,000.00；估计成本 700,000.00；差额 300,000.00；减值 0.00；减值后 0.00；论断 capitalised / nothingToTest
+== 字段错误 ==
+  n1: incrementalCost = '' -> required
+  n2: remainingConsideration = '   ' -> required
+  n3: amortisationMonths = '60.5' -> invalid
+  n4: otherAcquisitionCost = '-0' -> invalid
+  n5: costsToCome = '1e3' -> invalid
+  n6: qualifyingFulfilmentCost = '111111111111111111111' -> invalid
+  n7: incrementalCost = '10000000' -> out_of_range
+  n8: amortisationMonths = '0' -> out_of_range
+  n9: elapsedMonths = '121' -> out_of_range
+  n10: otherFulfilmentCost = '1.234' -> invalid
+== 宽度 ==
+  w 最宽值： 13 字符（ 19,999,999.98 与 -9,999,999.99 ）；样例最宽 12 字符
+== 随机段（4,000 组，种子 96）==
+  applied × full: 728
+  applied × none: 543
+  applied × nothingToTest: 289
+  applied × partial: 152
+  capitalised × full: 887
+  capitalised × none: 609
+  capitalised × nothingToTest: 41
+  capitalised × partial: 299
+  整组规则: {'elapsed_exceeds_period': 452}
+  显示差（确认为资产 − 累计摊销 − 账面价值；两项账面价值之和 − 合计）: {'gapA': {-1: 35, 0: 3513}, 'gapP': {-1: 172, 0: 3376}, 'gapCA': {-1: 228, 0: 3101, 1: 219}}
+  宽度越界: 0
+== D990 结构上界 ==
+  各占位最宽：输入金额 12、算得金额按 13 字符取宽（实际最宽 19,999,999.98）、月数 3 字符；论断句中的差额只在 none / partial 出现，此时为正，不带符号
+  zh: 515（最宽格 expedient=capitalised impairment=partial）
+  zh + 原理: 686（最宽格 expedient=capitalised impairment=partial）
+  en: 720（最宽格 expedient=capitalised impairment=partial）
+  en + 原理: 1166（最宽格 expedient=capitalised impairment=partial）
+  余量: 34
+  NEVER 清单（23 项）在 8 个组合 × 中英 × 回答全文（开头句、事实句、方法句、两句论断、收尾句与原理段）中 0 处
+== 样例 回答（zh + 原理，624 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。增量取得成本 120,000.00，其他取得支出 25,000.00；满足条件的履约成本 360,000.00，其他履约支出 50,000.00；摊销期 60 个月，已摊销 12 个月；剩余对价 1,000,000.00，估计将要发生的成本 700,000.00。计入当期损益 25,000.00 与 50,000.00；确认为合同取得成本 120,000.00、合同履约成本 360,000.00，累计摊销 24,000.00 与 72,000.00。摊销期 60 个月，超过一年：增量取得成本 120,000.00 确认为合同取得成本，每月摊销 2,000.00。减值前账面价值 384,000.00 高于剩余对价 1,000,000.00 减估计将要发生的成本 700,000.00 后的差额 300,000.00：计提减值 84,000.00，减值后账面价值为 300,000.00。减值后合同成本账面价值合计 300,000.00。
+
+会计原理：为取得合同发生的增量成本预期能够收回的，确认为合同取得成本；摊销期不超过一年的，可以在发生时计入当期损益。为履行合同发生的成本，与合同直接相关、增加了未来用于履约的资源且预期能够收回的，确认为合同履约成本。两项资产按与相关收入确认相同的基础摊销；账面价值高于剩余对价减估计将要发生的成本的，超出部分计提减值。本页只计算，不记账。
+== 样例 回答（en + 原理，1104 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. To obtain: incremental 120,000.00, other 25,000.00; to fulfil: qualifying 360,000.00, other 50,000.00; 60 months, 12 elapsed; consideration left 1,000,000.00, costs to come 700,000.00. Expensed 25,000.00 and 50,000.00; assets 120,000.00 and 360,000.00, amortised so far 24,000.00 and 72,000.00. 60 months is over a year: the incremental cost 120,000.00 is an asset, amortised 2,000.00 a month. The carrying amount 384,000.00 exceeds 1,000,000.00 less 700,000.00, which is 300,000.00: an impairment of 84,000.00 leaves 300,000.00. After impairment the assets total 300,000.00.
+
+Accounting principles: Incremental costs of obtaining a contract are an asset if expected to be recovered; with a period of a year or less they may be expensed. Costs to fulfil a contract are an asset if directly related, adding resources for future performance and expected to be recovered. Both are amortised in line with the related revenue; any carrying amount above the consideration left less costs to come is impaired. Nothing is posted.
+== a 回答（zh + 原理，596 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。增量取得成本 120,000.00，其他取得支出 25,000.00；满足条件的履约成本 360,000.00，其他履约支出 50,000.00；摊销期 60 个月，已摊销 12 个月；剩余对价 1,000,000.00，估计将要发生的成本 500,000.00。计入当期损益 25,000.00 与 50,000.00；确认为合同取得成本 120,000.00、合同履约成本 360,000.00，累计摊销 24,000.00 与 72,000.00。摊销期 60 个月，超过一年：增量取得成本 120,000.00 确认为合同取得成本，每月摊销 2,000.00。减值前账面价值 384,000.00 不高于剩余对价 1,000,000.00 减估计将要发生的成本 500,000.00 后的差额 500,000.00：不计提减值。减值后合同成本账面价值合计 384,000.00。
+
+会计原理：为取得合同发生的增量成本预期能够收回的，确认为合同取得成本；摊销期不超过一年的，可以在发生时计入当期损益。为履行合同发生的成本，与合同直接相关、增加了未来用于履约的资源且预期能够收回的，确认为合同履约成本。两项资产按与相关收入确认相同的基础摊销；账面价值高于剩余对价减估计将要发生的成本的，超出部分计提减值。本页只计算，不记账。
+== a 回答（en + 原理，1081 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. To obtain: incremental 120,000.00, other 25,000.00; to fulfil: qualifying 360,000.00, other 50,000.00; 60 months, 12 elapsed; consideration left 1,000,000.00, costs to come 500,000.00. Expensed 25,000.00 and 50,000.00; assets 120,000.00 and 360,000.00, amortised so far 24,000.00 and 72,000.00. 60 months is over a year: the incremental cost 120,000.00 is an asset, amortised 2,000.00 a month. The carrying amount 384,000.00 does not exceed 1,000,000.00 less 500,000.00, which is 500,000.00: no impairment. After impairment the assets total 384,000.00.
+
+Accounting principles: Incremental costs of obtaining a contract are an asset if expected to be recovered; with a period of a year or less they may be expensed. Costs to fulfil a contract are an asset if directly related, adding resources for future performance and expected to be recovered. Both are amortised in line with the related revenue; any carrying amount above the consideration left less costs to come is impaired. Nothing is posted.
+== c 回答（zh + 原理，588 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。增量取得成本 120,000.00，其他取得支出 25,000.00；满足条件的履约成本 360,000.00，其他履约支出 50,000.00；摊销期 12 个月，已摊销 6 个月；剩余对价 1,000,000.00，估计将要发生的成本 700,000.00。计入当期损益 145,000.00 与 50,000.00；确认为合同取得成本 0.00、合同履约成本 360,000.00，累计摊销 0.00 与 180,000.00。摊销期 12 个月，不超过一年：增量取得成本 120,000.00 采用简化处理，在发生时计入当期损益，不确认为资产。减值前账面价值 180,000.00 不高于剩余对价 1,000,000.00 减估计将要发生的成本 700,000.00 后的差额 300,000.00：不计提减值。减值后合同成本账面价值合计 180,000.00。
+
+会计原理：为取得合同发生的增量成本预期能够收回的，确认为合同取得成本；摊销期不超过一年的，可以在发生时计入当期损益。为履行合同发生的成本，与合同直接相关、增加了未来用于履约的资源且预期能够收回的，确认为合同履约成本。两项资产按与相关收入确认相同的基础摊销；账面价值高于剩余对价减估计将要发生的成本的，超出部分计提减值。本页只计算，不记账。
+== c 回答（en + 原理，1058 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. To obtain: incremental 120,000.00, other 25,000.00; to fulfil: qualifying 360,000.00, other 50,000.00; 12 months, 6 elapsed; consideration left 1,000,000.00, costs to come 700,000.00. Expensed 145,000.00 and 50,000.00; assets 0.00 and 360,000.00, amortised so far 0.00 and 180,000.00. 12 months is a year or less: the incremental cost 120,000.00 is expensed as incurred. The carrying amount 180,000.00 does not exceed 1,000,000.00 less 700,000.00, which is 300,000.00: no impairment. After impairment the assets total 180,000.00.
+
+Accounting principles: Incremental costs of obtaining a contract are an asset if expected to be recovered; with a period of a year or less they may be expensed. Costs to fulfil a contract are an asset if directly related, adding resources for future performance and expected to be recovered. Both are amortised in line with the related revenue; any carrying amount above the consideration left less costs to come is impaired. Nothing is posted.
+== e 回答（zh + 原理，530 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。增量取得成本 120,000.00，其他取得支出 25,000.00；满足条件的履约成本 360,000.00，其他履约支出 50,000.00；摊销期 60 个月，已摊销 60 个月；剩余对价 1,000,000.00，估计将要发生的成本 700,000.00。计入当期损益 25,000.00 与 50,000.00；确认为合同取得成本 120,000.00、合同履约成本 360,000.00，累计摊销 120,000.00 与 360,000.00。摊销期 60 个月，超过一年：增量取得成本 120,000.00 确认为合同取得成本，每月摊销 2,000.00。减值前账面价值为 0.00，不需要减值测试。减值后合同成本账面价值合计 0.00。
+
+会计原理：为取得合同发生的增量成本预期能够收回的，确认为合同取得成本；摊销期不超过一年的，可以在发生时计入当期损益。为履行合同发生的成本，与合同直接相关、增加了未来用于履约的资源且预期能够收回的，确认为合同履约成本。两项资产按与相关收入确认相同的基础摊销；账面价值高于剩余对价减估计将要发生的成本的，超出部分计提减值。本页只计算，不记账。
+== e 回答（en + 原理，1034 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. To obtain: incremental 120,000.00, other 25,000.00; to fulfil: qualifying 360,000.00, other 50,000.00; 60 months, 60 elapsed; consideration left 1,000,000.00, costs to come 700,000.00. Expensed 25,000.00 and 50,000.00; assets 120,000.00 and 360,000.00, amortised so far 120,000.00 and 360,000.00. 60 months is over a year: the incremental cost 120,000.00 is an asset, amortised 2,000.00 a month. The carrying amount is 0.00; there is nothing to test for impairment. After impairment the assets total 0.00.
+
+Accounting principles: Incremental costs of obtaining a contract are an asset if expected to be recovered; with a period of a year or less they may be expensed. Costs to fulfil a contract are an asset if directly related, adding resources for future performance and expected to be recovered. Both are amortised in line with the related revenue; any carrying amount above the consideration left less costs to come is impaired. Nothing is posted.
+ALL MATCH
