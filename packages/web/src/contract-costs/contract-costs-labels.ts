@@ -57,7 +57,7 @@ export const contractCostsZh = {
   "ccs.row.difference": "差额",
   "ccs.row.impairmentLoss": "减值损失",
   "ccs.row.carryingAfter": "减值后账面价值",
-  "ccs.rounding": "各值由精确值分别舍入，同一列相加可能与小计或合计相差 0.01。",
+  "ccs.rounding": "各值由精确值分别舍入，同一列相加可能与小计或累计相差 0.01。",
   "ccs.scope": "本页口径：",
   "ccs.scope.incremental":
     "增量取得成本指不取得合同就不会发生的成本（如销售佣金）；无论是否取得合同都会发生的支出（如尽职调查、差旅、投标费）填“其他取得支出”，计入当期损益。",
