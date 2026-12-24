@@ -870,6 +870,9 @@ export const splitSearchScopes = {
     "shortTermFinancing",
     "projectSensitivity",
     "saleLeaseback",
+    // FAMA-94 (D1351): slow-1 took the least time (3.9 s) in the latest D1179-valid sample, run
+    // 51501034294 at 79dc1f12, so FA-46 joined it.
+    "salesWithRightOfReturn",
   ],
   /** `demo-ai-answer-search-slow-2.test.ts`. */
   slow2: [
