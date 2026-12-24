@@ -920,9 +920,6 @@ export const splitSearchScopes = {
     // FAMA-95 (D1351): MA-44 joins slow-1, the least time in the latest D1179-valid CI sample
     // after Backlog 47 (run 51501034294: 3.9 s).
     "gradualSupply",
-    // FAMA-97 (D1362): MA-45 joins slow-1 after MA-44, pending the two latest D1179-valid
-    // samples (S85 action 5) that the PR cites.
-    "unequalLifeProjects",
   ],
   /** `demo-ai-answer-search-slow-2.test.ts`. */
   slow2: [
@@ -958,6 +955,9 @@ export const splitSearchScopes = {
     "errorCorrection",
     "accountingPolicyChange",
     "bondValuation",
+    // FAMA-97 (D1362, S85 action 5): MA-45 joins slow-4, the least two-sample sum (8.5 s)
+    // in the two latest D1179-valid samples, runs 51542617397 and 51541233586.
+    "unequalLifeProjects",
   ],
   // Backlog 47 (D1354–D1356): slow-5 and slow-6 take scopes moved out of slow-1 to slow-4,
   // chosen by each scope's median CI search time.

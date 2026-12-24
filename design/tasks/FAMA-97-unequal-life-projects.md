@@ -259,7 +259,7 @@
 | P3′ | `git grep -n -I -e "toHaveLength(114)" <rev> -- packages/infra/test` | 范围数 +1 | **17 行**（见 rebase 自查） |
 | P4 | `git grep -n -I -e "project-sensitivity" -e "cost-of-capital" <rev> -- packages/core/src/textbook packages/core/src/contracts/demo-textbook.ts packages/web/src/app` | 目录、导航、图标位置 | PR 逐文件回应 |
 | P5 | `git grep -n -I -w -e "MA-44" -e "MA-40" -e "FA-37" <rev> -- packages/infra/test` | 顺序串、路由表、分组表、来源表、MA 走查 | PR 逐文件回应 |
-| P6 | `git grep -n -I -e "function blockedReason" -e "function answeredKey" -e "function Workspace" -e "capital-budgeting-exact" -e "projectSensitivityAnnuity" <rev> -- packages/core/src/contracts/unequal-life-projects* packages/web/src/unequal-life-projects` | 不新增骨架函数；不导入 MA-6、MA-40 的系数（D1328） | head 上 0 行 |
+| P6 | `git grep -n -I -E -e "function \w*([Bb]lockedReason|[Aa]nsweredKey|Workspace)\b" -e "capital-budgeting-exact" -e "projectSensitivityAnnuity" <rev> -- packages/core/src/contracts/unequal-life-projects* packages/web/src/unequal-life-projects` | 不新增骨架函数；不导入 MA-6、MA-40 的系数（D1328） | head 上 0 行 |
 
 | 计数 | `5c2e5a22` | 只有本项合并 | ①② 都合并 | 位置 / 命令 |
 | --- | --- | --- | --- | --- |
