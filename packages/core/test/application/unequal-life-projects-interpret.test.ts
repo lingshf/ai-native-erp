@@ -1,7 +1,7 @@
 // FAMA-97 (D1362) AC 4 and 5: the interpret scope's whitelist (four keys: projectA, projectB,
 // commonLife and claims — no status, the seven inputs only in `input`), the whole-set rule x1 and
 // x1′ refused before the model is asked (200 with invalid, no model call), the request-scope
-// wiring (registry right after `gradualSupply`; server schema; request check), the claims
+// wiring (registry right after `contractCosts`; server schema; request check), the claims
 // instruction carrying the method, claim and closing sentences, and each claim value's words
 // against the 三端措辞 table — what it says and what it never says (the 19-word NEVER list), over
 // every fixed case, teaching included.
@@ -185,11 +185,11 @@ describe("MA-45 interpret scope (D1362)", () => {
 });
 
 describe("MA-45 request-scope wiring (D1362)", () => {
-  it("the registry's unequalLifeProjects entry is this scope, right after gradualSupply", () => {
+  it("the registry's unequalLifeProjects entry is this scope, right after contractCosts", () => {
     expect(interpretScopes.unequalLifeProjects).toBe(scope);
     expect(checkedInterpretRequest(request(ma45.inputs) as never)).toBe(scope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("unequalLifeProjects")).toBe(kinds.indexOf("gradualSupply") + 1);
+    expect(kinds.indexOf("unequalLifeProjects")).toBe(kinds.indexOf("contractCosts") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {
