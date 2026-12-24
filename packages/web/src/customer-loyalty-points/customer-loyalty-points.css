@@ -69,6 +69,11 @@
 .clp-table tbody th {
   min-inline-size: 8rem;
 }
+/* Narrow side padding (as FA-44): in CI's fonts the zh sample's four allocation columns
+   overflowed 390 px by 37 px with the shared 12 px (Full 51472781105). */
+.grid.clp-allocation :is(th, td) {
+  padding-inline: var(--space-1);
+}
 .clp-strong :is(th, td) {
   font-weight: 700;
 }

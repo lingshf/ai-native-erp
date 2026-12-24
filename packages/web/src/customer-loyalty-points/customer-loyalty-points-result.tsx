@@ -41,6 +41,7 @@ function FigureTable({
   columns,
   rows,
   strong = [],
+  className,
   language,
   t,
 }: Pick<Shown, "language" | "t"> & {
@@ -48,12 +49,13 @@ function FigureTable({
   columns: readonly CustomerLoyaltyPointsKey[];
   rows: readonly Row[];
   strong?: readonly CustomerLoyaltyPointsKey[];
+  className?: string;
 }) {
   return (
     <>
       <h4>{t(title)}</h4>
       <div className="card grid-wrap scroll-hint">
-        <table className="grid clp-table" aria-label={t(title)}>
+        <table className={`grid clp-table ${className ?? ""}`.trimEnd()} aria-label={t(title)}>
           <thead>
             <tr>
               <th scope="col">{t("clp.item")}</th>
@@ -95,7 +97,15 @@ function AllocationTable({ result, input, ...shown }: Shown) {
     ["clp.row.total", result.standaloneTotal, WHOLE_RATIO, contractPrice],
   ];
   const columns = ["clp.col.standalone", "clp.col.ratio", "clp.col.allocated"] as const;
-  return <FigureTable {...shown} title="clp.allocation" columns={columns} rows={rows} />;
+  return (
+    <FigureTable
+      {...shown}
+      title="clp.allocation"
+      columns={columns}
+      rows={rows}
+      className="clp-allocation"
+    />
+  );
 }
 
 /** The revenue table: this period's points revenue, then the contract liability at period end. */
