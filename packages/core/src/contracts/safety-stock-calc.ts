@@ -79,7 +79,7 @@ interface OptionUnits {
 const meanDemandUnits = (units: SafetyStockUnits) =>
   units.levels.reduce((sum, level) => sum + level.demand * level.probability, 0n);
 
-/** A list with at least one item, so its first item needs no fallback. */
+/** A list with at least one item, so taking its lowest item needs no fallback. */
 type NonEmpty<T> = readonly [T, ...T[]];
 
 /** The candidate reorder points, rising: the mean, then each likely level above it. */
@@ -123,15 +123,6 @@ function optionFigures(option: OptionUnits): SafetyStockOptionFigures {
   };
 }
 
-/** The first option with the lowest exact total, i.e. the smaller safety stock on a tie. */
-function lowestOf([first, ...rest]: NonEmpty<OptionUnits>) {
-  return rest.reduce(
-    (best, option, at) =>
-      option.totalCost < best.option.totalCost ? { option, index: at + 1 } : best,
-    { option: first, index: 0 },
-  );
-}
-
 /** MA-43's shown figures and claims from valid input, or the first whole-set rule it breaks. */
 export function safetyStockFigures(
   units: SafetyStockUnits,
@@ -139,10 +130,11 @@ export function safetyStockFigures(
   const rule = safetyStockRule(units);
   if (rule) return { status: "invalid", issues: [{ path: [], code: rule }] };
   const mean = meanDemandUnits(units);
-  const atPoint = (point: bigint) => optionUnits(units, mean, point);
-  const [meanPoint, ...abovePoints] = reorderPoints(units, mean);
-  const exact: NonEmpty<OptionUnits> = [atPoint(meanPoint), ...abovePoints.map(atPoint)];
-  const { option: lowest, index: lowestIndex } = lowestOf(exact);
+  const exact = reorderPoints(units, mean).map((point) => optionUnits(units, mean, point));
+  // No seed is needed: the points are NonEmpty. Strict `<` keeps the first lowest exact total,
+  // i.e. the smaller safety stock on a tie.
+  const lowest = exact.reduce((low, option) => (option.totalCost < low.totalCost ? option : low));
+  const lowestIndex = exact.indexOf(lowest);
   const options = exact.map(optionFigures);
   return {
     status: "calculated",
