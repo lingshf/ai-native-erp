@@ -1444,5 +1444,8 @@
   "packages/web/test/customer-loyalty-points-state-paths.test.tsx": 1700,
   "packages/web/test/customer-loyalty-points-state.test.tsx": 3377,
   "packages/infra/test/demo-ai-answer-search-slow-5.test.ts": 7670,
-  "packages/infra/test/demo-ai-answer-search-slow-6.test.ts": 5761
+  "packages/infra/test/demo-ai-answer-search-slow-6.test.ts": 5761,
+  "packages/core/test/application/sales-with-right-of-return.test.ts": 9,
+  "packages/core/test/application/sales-with-right-of-return-fields.test.ts": 5,
+  "packages/core/test/application/sales-with-right-of-return-properties.test.ts": 1400
 }

@@ -240,6 +240,9 @@
     "./contracts/customer-loyalty-points-schema": "./src/contracts/customer-loyalty-points-schema.ts",
     "./contracts/safety-stock": "./src/contracts/safety-stock.ts",
     "./contracts/safety-stock-schema": "./src/contracts/safety-stock-schema.ts",
+    "./contracts/sales-with-right-of-return": "./src/contracts/sales-with-right-of-return.ts",
+    "./contracts/sales-with-right-of-return-claims": "./src/contracts/sales-with-right-of-return-claims.ts",
+    "./contracts/sales-with-right-of-return-schema": "./src/contracts/sales-with-right-of-return-schema.ts",
     "./textbook": "./src/textbook/index.ts"
   },
   "dependencies": {
