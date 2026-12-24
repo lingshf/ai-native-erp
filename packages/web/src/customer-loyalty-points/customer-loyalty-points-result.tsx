@@ -55,7 +55,10 @@ function FigureTable({
     <>
       <h4>{t(title)}</h4>
       <div className="card grid-wrap scroll-hint">
-        <table className={`grid clp-table ${className ?? ""}`.trimEnd()} aria-label={t(title)}>
+        <table
+          className={`grid clp-table${className ? ` ${className}` : ""}`}
+          aria-label={t(title)}
+        >
           <thead>
             <tr>
               <th scope="col">{t("clp.item")}</th>

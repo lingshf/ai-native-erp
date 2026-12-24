@@ -80,8 +80,8 @@ describe("FAMA-91 working capital financing layout, sources and English", () => 
     await open("?sample=MA-42", [], en);
     expect(screen.getByRole("heading", { name: en["wcf.results"], level: 3 })).toBeTruthy();
     const sample = ma42WorkingCapitalFinancing;
-    expect(sourcesTable(en)).toEqual(sourceRowsOf(sample, en, "en"));
-    expect(pointsTable(en)).toEqual(pointRowsOf(sample, en, "en"));
+    expect(sourcesTable(en)).toEqual(sourceRowsOf(sample, "en"));
+    expect(pointsTable(en)).toEqual(pointRowsOf(sample, "en"));
     const unbroken = [...document.querySelectorAll<HTMLElement>(".wcf-table tbody th span")];
     expect(unbroken.map((span) => [span.textContent, span.className])).toContainEqual([
       "Long-term",

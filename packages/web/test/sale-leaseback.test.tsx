@@ -1,6 +1,7 @@
 // FAMA-88 (D1336): the sale-and-leaseback page — FA-43's deep link, its three tables and every row
 // label word for word in zh/en, the off-market row, the input groups, claims then notes, disclosure,
-// layout, theme colours, shared helpers and the English keys. Other behaviour: sale-leaseback-*.test.
+// layout, theme colours, shared helpers, the English notes and keys. Other behaviour:
+// sale-leaseback-*.test.
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { saleLeasebackNumberFields as fields } from "@erp/core/contracts/sale-leaseback";
@@ -249,6 +250,17 @@ describe("FAMA-88 sale-and-leaseback layout, sources and English", () => {
     expect(explain(en).getAttribute("aria-label")).toBe("Interpret the sale and leaseback");
     expect(sampleButton(en).textContent).toBe("Load teaching sample FA-43");
     screen.getByRole("heading", { level: 2, name: "Sale and leaseback (seller-lessee)" });
+  });
+
+  it("shows the six scope notes in English, the sale's in six parts, each word for word", async () => {
+    await open("?sample=FA-43", [], en);
+    const items = [...document.querySelectorAll(".slb-scope > li")];
+    const notes = items.map((li) => li.firstChild?.textContent);
+    expect(notes).toHaveLength(6);
+    expect(notes).toEqual(noteKeys.map((key) => en[key]));
+    const parts = [...(items[2]?.querySelectorAll(".slb-scope-parts > li") ?? [])];
+    expect(parts).toHaveLength(6);
+    expect(parts.map((li) => li.textContent)).toEqual(saleNoteKeys.map((key) => en[key]));
   });
 
   it("names the same slb.* keys in Chinese and English (code readability)", () => {

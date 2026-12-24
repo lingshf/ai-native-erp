@@ -79,8 +79,11 @@ interface OptionUnits {
 const meanDemandUnits = (units: SafetyStockUnits) =>
   units.levels.reduce((sum, level) => sum + level.demand * level.probability, 0n);
 
+/** A list with at least one item, so taking its lowest item needs no fallback. */
+type NonEmpty<T> = readonly [T, ...T[]];
+
 /** The candidate reorder points, rising: the mean, then each likely level above it. */
-function reorderPoints(units: SafetyStockUnits, mean: bigint): bigint[] {
+function reorderPoints(units: SafetyStockUnits, mean: bigint): NonEmpty<bigint> {
   const above = units.levels
     .filter((level) => level.probability > 0n)
     .map((level) => level.demand * STOCK_SCALE)
@@ -120,14 +123,6 @@ function optionFigures(option: OptionUnits): SafetyStockOptionFigures {
   };
 }
 
-/** The first option with the lowest exact total, i.e. the smaller safety stock on a tie. */
-function lowestIndexOf(options: readonly OptionUnits[]): number {
-  return options.reduce(
-    (best, option, index) => (option.totalCost < (options[best]?.totalCost ?? 0n) ? index : best),
-    0,
-  );
-}
-
 /** MA-43's shown figures and claims from valid input, or the first whole-set rule it breaks. */
 export function safetyStockFigures(
   units: SafetyStockUnits,
@@ -136,8 +131,10 @@ export function safetyStockFigures(
   if (rule) return { status: "invalid", issues: [{ path: [], code: rule }] };
   const mean = meanDemandUnits(units);
   const exact = reorderPoints(units, mean).map((point) => optionUnits(units, mean, point));
-  const lowestIndex = lowestIndexOf(exact);
-  const lowest = exact[lowestIndex] ?? optionUnits(units, mean, mean);
+  // No seed is needed: the points are NonEmpty. Strict `<` keeps the first lowest exact total,
+  // i.e. the smaller safety stock on a tie.
+  const lowest = exact.reduce((low, option) => (option.totalCost < low.totalCost ? option : low));
+  const lowestIndex = exact.indexOf(lowest);
   const options = exact.map(optionFigures);
   return {
     status: "calculated",
