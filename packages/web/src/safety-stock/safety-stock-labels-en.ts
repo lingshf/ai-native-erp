@@ -7,7 +7,7 @@ export const safetyStockEn = {
   "ss.noJournal":
     "Calculated in your browser only: nothing is read from the company's books and no journal is created.",
   "ss.privacy":
-    "Sent to AI: the orders per year, the two unit costs, the five demand levels and their probabilities, and this page's results. No company name, ledger balances, journals, register data or sample id.",
+    "Sent to AI: orders per year, the stockout and carrying costs per unit and the lead-time demand distribution, and this page's results. No company name, ledger balances, journals, register data or sample id.",
   "ss.teachingTitle": "Teaching tip",
   "ss.inputs": "Inputs",
   "ss.assume.units":
