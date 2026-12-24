@@ -27,7 +27,7 @@
 >
 > **迁移与依赖**：**没有数据库迁移**（核对：`git diff --name-only 836feb54 5c2e5a22 -- packages/infra/migrations` 无输出）。
 >
-> **QA 说明**：#1244、#1242 的 AC 15（独立浏览器 QA）在 PR 正文里是“待 QA”，我没有找到 QA 评论，**此处不声称已有独立 QA**。可引用的是 CI 里的真浏览器慢测：FA-46 Full 运行 51510128336（`0d26294c`）；MA-44 Full 运行 51513878462（`9f0d5acf`）。
+> **QA 说明**：独立 QA：[#1244 评审（APPROVE @ `0d26294c`）](https://github.com/lingshf/ai-native-erp/pull/1244#pullrequestreview-6491065540)与 [#1242 评审（APPROVE @ `9f0d5acf`）](https://github.com/lingshf/ai-native-erp/pull/1242#pullrequestreview-6491349761)均有评审者 QA 结论，基于代码、CI 与 390 px 截图；**未做实时浏览器走查**。 可引用的 CI 真浏览器慢测：FA-46 Full 运行 51510128336（`0d26294c`）；MA-44 Full 运行 51513878462（`9f0d5acf`）。
 >
 > **tag 目标（建议，TL 定）**：产品终点 `5c2e5a22`。若本 RC 的文档 PR 合并前 main 又有 `packages/*/src` 改动，则按 D1345 的方法改用本 PR 的 head，并保留分支 `lingshf-v0.56.0-rc`；判据 `git diff --name-only 5c2e5a22 <目标> -- 'packages/*/src'` 无输出（测试与支持文件可能不同）。打 tag 等用户授权。
 
@@ -35,14 +35,10 @@
 
 两个新页面都只在浏览器里计算，不读账簿、不生成凭证；每页有 ✦ 解读（阻断态下不调用模型）和教学样例，改输入后提示“输入已更改”。数字来自 PR 正文、用户文档和代码里的 walkthrough 注释，不是本 RC 重新测量。
 
-- **附退货条款的销售 FA-46**（[#1244](https://github.com/lingshf/ai-native-erp/pull/1244)，D1352）：财务会计专题 → 收入、所得税与坏账（`#/sales-with-right-of-return`），在奖励积分之后、递延所得税之前。6 个输入（销售数量、单位售价、单位成本、预计退货率、修订退货率、实际退货数量），两张表（应付退货款与应收退货成本；收入与成本）、重估与结算两句论断、舍入脚注；1 条整组规则（实际退货数量不超过销售数量，命中时 ✦ 阻断）。样例（5,000 件、售价 500、成本 400，退货率 20% 改 15%、实际退 600 件）：销售时应付退货款 500,000.00、应收退货成本 400,000.00；累计收入 2,200,000.00、成本 1,760,000.00。
+- **附退货条款的销售 FA-46**（[#1244](https://github.com/lingshf/ai-native-erp/pull/1244)，D1352）：财务会计专题 → 收入、所得税与坏账（`#/sales-with-right-of-return`），在奖励积分之后、递延所得税之前。6 个输入（销售数量、单位售价、单位成本、预计退货率、修订退货率、实际退货数量），两张表（应付退货款与应收退货成本；收入与成本）、重估与结算两句论断、舍入脚注；1 条整组规则（实际退货数量不超过销售数量，命中时 ✦ 阻断）。样例（5,000 件、售价 500、成本 400，退货率 20% 改 15%、实际退 600 件）：销售时应付退货款 500,000.00、应收退货成本 400,000.00；累计收入 2,200,000.00、成本 1,760,000.00。 窄屏（390 px）下表格单元格左右内边距收窄为 `var(--space-1)`，避免 CI 字体下溢出（D1359）。
 - **陆续供应与自制外购 MA-44**（[#1242](https://github.com/lingshf/ai-native-erp/pull/1242)，D1353、D1358）：管理会计 → 预算与规划（`#/management/gradual-supply`），在保险储备之后。8 个输入，一张“自制 / 外购”对照表（经济批量、最高库存、平均库存、年批次、每批送货天数、存货相关总成本、购置成本、总成本），两句论断（只说“低于 / 相同”，不说“最优”）；1 条整组规则（日产量须高于每日耗用量）。样例：自制总成本 12,240.00，外购 14,640.00；自制的存货相关总成本 1,440.00，外购 240.00。D1358：✦ 只发送输入与结果，不含公司名、余额、凭证或登记簿数据。
 - **教学样例与计数**（核对自代码与测试）：样例 88 → 90（FA 46、MA 44），✦ 范围 112 → 114，导航 108 → 110。
 - **用户文档与流程图**：[财务会计总账](docs/user/ledger.md)、[管理会计](docs/user/management-accounting.md)、[教学样例](docs/user/teaching-samples.md)、[界面指南](docs/user/ui-guide.md)、[AI 功能](docs/user/ai.md)已随各 PR 更新；新增流程图[总览](docs/flows/s86-calculators-overview.md)、[财务会计一页](docs/flows/s86-fa-calculator-flow.md)、[管理会计一页](docs/flows/s86-ma-calculator-flow.md)。
-
-### Changed
-
-- 窄屏（390 px）下 FA-46 表格单元格的左右内边距收窄为 `var(--space-1)`，避免 CI 字体下溢出（D1359）。
 
 ### 内部（无用户可见变化）
 
@@ -51,12 +47,12 @@
 
 ### 已知限制 / 未证明
 
-- 独立浏览器 QA 未记录（见上）；Demo 的 browser-dry、slot-run 与视觉目检待本 PR 之后补记。
+- 未做实时浏览器走查（见 QA 说明）；Demo 的 browser-dry、slot-run 与视觉目检待本 PR 之后补记。
 - v0.55.0 的 tag 目标是 `b7a296a7`（见 `[0.55.0]`），v0.56.0 的 Release 说明草稿：[docs/release/v0.56.0-release-notes.md](docs/release/v0.56.0-release-notes.md)。
 
 ## [0.55.0] - 待定
 
-> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已证明（D1357，整机静默窗口补证，2026-12-23）**：四个 selftest 文件（capture、screen、shoot-guard、window-commands）通过；browser-dry 通过（端口 4412，504 张）；**slot-run 补证通过**：exit 0，约 53 分钟，504 张 PNG，`counted-after=0`，门快照 `errors=0`（运行在 `b7a296a7`，即本 RC 的 PR head；新场景 146–149b 的选择器与数字已在真 Chrome 中证明，截图不入库）。此前 3 次失败（工具树未 `npm ci`、漏设 `ERP_docs/demo/v0.55.0/README.md_PORT`、被 SR-C2 中止）见 [Demo 记录](docs/demo/v0.55.0/README.md)。**仍未做：视觉目检**（截图不入库，没有 QA 目检）。 产品终点是 [#1237](https://github.com/lingshf/ai-native-erp/pull/1237)（`836feb54`）。
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 已证明（D1357，整机静默窗口补证，2026-12-23）**：四个 selftest 文件（capture、screen、shoot-guard、window-commands）通过；browser-dry 通过（端口 4412，504 张）；**slot-run 补证通过**：exit 0，约 53 分钟，504 张 PNG，`counted-after=0`，门快照 `errors=0`（应用树 `836feb54`、工具树 `b7a296a7`（即本 RC 的 PR head）；新场景 146–149b 的选择器与数字已在真 Chrome 中证明，截图不入库）。此前 3 次失败（工具树未 `npm ci`、漏设 `ERP_DEMO_PORT`、被 SR-C2 中止）见 [Demo 记录](docs/demo/v0.55.0/README.md)。**仍未做：视觉目检**（截图不入库，没有 QA 目检）。产品终点是 [#1237](https://github.com/lingshf/ai-native-erp/pull/1237)（`836feb54`）。
 >
 > **版本号**：minor（0.54.0 → 0.55.0）：0.x 阶段，有新的用户可见功能（FA-44、FA-45、MA-42、MA-43），**没有数据库迁移**。**TL 已确认（D1357）**：S84 没有单独出 RC（v0.54.0 的 tag 目标是 `fb1ceef1` 之前的 #1230 head `102d7f41`，见 D1345），所以本版一次覆盖 Sprint S84 与 S85。
 >

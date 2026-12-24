@@ -28,6 +28,7 @@ node --input-type=module -e "import('./packages/core/src/textbook/catalogue.ts')
 
 - **已证明**：四个 selftest 文件（capture、screen、shoot-guard、window-commands）；真 Chrome browser-dry 504 张（新场景 146–149b 的选择器、数字和阻断态，以及场景 01 / 110 的目录 88 行）。
 - **slot-run 已补证**：504 张 PNG，exit 0（见“第 3 次窗口记录”）。前 3 次失败见下，不删。
+- **未做**：视觉目检（截图不入库，没有 QA 目检）。
 
 ## 第 1 次窗口记录（2026-12-23，端口 4412，应用树 836feb54，工具树 62bab1a6）
 
