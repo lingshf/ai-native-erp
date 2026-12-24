@@ -46,3 +46,28 @@ export async function expectTableFits(table: Locator, at: string) {
   });
   assert.ok(fit.scroll <= fit.client, `${at}: ${JSON.stringify(fit)}: the table scrolls sideways`);
 }
+
+/**
+ * The elements `selector` matches (field labels, claims, footnotes): none cut off, and no English
+ * word in them drawn on more than one rect.
+ */
+export async function expectTextWhole(page: Page, selector: string, at: string) {
+  const texts = await page.locator(selector).evaluateAll((all) =>
+    all.map((element) => {
+      const broken: string[] = [];
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of (node.textContent ?? "").matchAll(/[A-Za-z()%]+/g)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          if (range.getClientRects().length !== 1) broken.push(word[0]);
+        }
+      }
+      const clipped = element.scrollWidth > element.clientWidth + 1;
+      return { text: element.textContent ?? "", broken, clipped };
+    }),
+  );
+  const cut = texts.filter(({ clipped, broken }) => clipped || broken.length);
+  assert.deepEqual(cut, [], `${at}: labels, claims and footnote whole`);
+}

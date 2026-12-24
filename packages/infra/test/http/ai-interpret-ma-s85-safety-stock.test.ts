@@ -109,9 +109,9 @@ function expectPrivate(
   for (const text of serialized) for (const name of unsent) expect(text).not.toContain(name);
 }
 
-it("safetyStock is the interpret scope right after workingCapitalFinancing", () => {
+it("safetyStock is the interpret scope right after customerLoyaltyPoints (D1347 ⑥)", () => {
   const kinds = aiInterpretScopeSchema.options.map((scope) => scope.shape.kind.value);
-  expect(kinds[kinds.indexOf("safetyStock") - 1]).toBe("workingCapitalFinancing");
+  expect(kinds[kinds.indexOf("safetyStock") - 1]).toBe("customerLoyaltyPoints");
 });
 
 for (const mode of ["demo", "copilot"] as const)

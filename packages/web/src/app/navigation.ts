@@ -121,6 +121,7 @@ export const navigation: readonly NavGroup[] = [
         links: [
           { to: "/revenue-recognition" },
           { to: "/variable-consideration" },
+          { to: "/customer-loyalty-points" },
           { to: "/deferred-tax" },
           { to: "/bad-debt-allowance", label: "shell.badDebt" },
         ],

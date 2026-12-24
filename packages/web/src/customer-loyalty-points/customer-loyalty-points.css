@@ -1,0 +1,111 @@
+/* FAMA-92 (D1347): the loyalty-points page. Shared looks live in components.css; this lays out
+ * the inputs, the two field groups and the two result tables, and keeps every figure on one
+ * line; each table sits in its own .grid-wrap.scroll-hint. At 390 px the sample's tables never
+ * scroll; only an extreme input (w) may scroll a table there (D1343 / D1344). */
+.clp,
+.clp-inputs,
+.clp-results,
+.clp-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.clp h3,
+.clp h4,
+.clp-note,
+.clp-note p,
+.clp-claim {
+  margin: 0;
+}
+.clp-note {
+  color: var(--color-text-muted);
+}
+.clp-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.clp-group {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.clp-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+/* A group's fields sit side by side where they fit, one per row when too narrow. */
+.clp-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.clp-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.clp-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Every figure stays on one line (rule 28); a row's label wraps instead, between words only:
+   main's inherited overflow-wrap: anywhere would otherwise split it into letters at 390 px
+   (D1253 ①). Column headers wrap between words too (D1343). */
+.clp-table th,
+.clp-table td {
+  white-space: nowrap;
+}
+.clp-table tbody th,
+.clp-table thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.clp-table tbody th {
+  min-inline-size: 8rem;
+}
+/* Narrow side padding (as FA-44): in CI's fonts the zh sample's four allocation columns
+   overflowed 390 px by 37 px with the shared 12 px (Full 51472781105). */
+.grid.clp-allocation :is(th, td) {
+  padding-inline: var(--space-1);
+}
+.clp-strong :is(th, td) {
+  font-weight: 700;
+}
+.clp .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.clp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.clp-claim,
+.clp-stale {
+  font-weight: 600;
+}
+.clp-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.clp-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* The broken whole-set rule replaces the result: one line, never a table. */
+.clp-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

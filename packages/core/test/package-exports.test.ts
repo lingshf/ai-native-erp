@@ -238,6 +238,9 @@ const domainContracts = [
   "variable-consideration-schema",
   "working-capital-financing",
   "working-capital-financing-schema",
+  "customer-loyalty-points",
+  "customer-loyalty-points-claims",
+  "customer-loyalty-points-schema",
   "safety-stock",
   "safety-stock-schema",
 ];

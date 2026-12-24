@@ -1425,5 +1425,22 @@
   "packages/web/test/safety-stock-state-paths.test.tsx": 1700,
   "packages/web/test/safety-stock-layout.test.tsx": 600,
   "packages/web/test/safety-stock-inputs.test.tsx": 1000,
-  "packages/infra/test/http/textbook-sample-ma43-gui.slow.test.ts": 9500
+  "packages/infra/test/http/textbook-sample-ma43-gui.slow.test.ts": 9500,
+  "packages/core/test/application/customer-loyalty-points.test.ts": 9,
+  "packages/core/test/application/customer-loyalty-points-fields.test.ts": 5,
+  "packages/core/test/application/customer-loyalty-points-interpret.test.ts": 12,
+  "packages/core/test/application/customer-loyalty-points-properties.test.ts": 1400,
+  "packages/infra/test/demo-ai-customer-loyalty-points.test.ts": 42,
+  "packages/infra/test/demo-ai-customer-loyalty-points-bounds.test.ts": 1700,
+  "packages/infra/test/http/ai-interpret-fa-s85-customer-loyalty-points.test.ts": 3288,
+  "packages/infra/test/http/ai-interpret-fa-s85-customer-loyalty-points-rules.test.ts": 2000,
+  "packages/infra/test/scenarios/textbook/fa45-customer-loyalty-points.test.ts": 196,
+  "packages/infra/test/http/textbook-sample-fa45-gui.slow.test.ts": 8142,
+  "packages/web/test/customer-loyalty-points.test.tsx": 3405,
+  "packages/web/test/customer-loyalty-points-claims.test.tsx": 4255,
+  "packages/web/test/customer-loyalty-points-fields.test.tsx": 2358,
+  "packages/web/test/customer-loyalty-points-loading.test.tsx": 2443,
+  "packages/web/test/customer-loyalty-points-races.test.tsx": 4329,
+  "packages/web/test/customer-loyalty-points-state-paths.test.tsx": 1700,
+  "packages/web/test/customer-loyalty-points-state.test.tsx": 3377
 }

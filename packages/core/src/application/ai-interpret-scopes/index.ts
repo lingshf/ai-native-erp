@@ -119,6 +119,7 @@ import type {
   ManagerialStatementAnalysisContext,
   VariableConsiderationContext,
   WorkingCapitalFinancingContext,
+  CustomerLoyaltyPointsContext,
   SafetyStockContext,
 } from "./contexts.ts";
 
@@ -269,6 +270,7 @@ export type AiInterpretContext =
   | ManagerialStatementAnalysisContext
   | VariableConsiderationContext
   | WorkingCapitalFinancingContext
+  | CustomerLoyaltyPointsContext
   | SafetyStockContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

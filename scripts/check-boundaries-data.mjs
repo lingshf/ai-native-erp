@@ -279,6 +279,9 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/variable-consideration-schema": "contracts",
   "@erp/core/contracts/working-capital-financing": "contracts",
   "@erp/core/contracts/working-capital-financing-schema": "contracts",
+  "@erp/core/contracts/customer-loyalty-points": "contracts",
+  "@erp/core/contracts/customer-loyalty-points-claims": "contracts",
+  "@erp/core/contracts/customer-loyalty-points-schema": "contracts",
   "@erp/core/contracts/safety-stock": "contracts",
   "@erp/core/contracts/safety-stock-schema": "contracts",
 });
@@ -502,6 +505,9 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/variable-consideration-schema",
   "@erp/core/contracts/working-capital-financing",
   "@erp/core/contracts/working-capital-financing-schema",
+  "@erp/core/contracts/customer-loyalty-points",
+  "@erp/core/contracts/customer-loyalty-points-claims",
+  "@erp/core/contracts/customer-loyalty-points-schema",
   "@erp/core/contracts/safety-stock",
   "@erp/core/contracts/safety-stock-schema",
 ]);
