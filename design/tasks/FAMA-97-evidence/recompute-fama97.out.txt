@@ -1,0 +1,85 @@
+== 样例 MA-45 ==
+  样例: 系数 2.4869 / 4.3553；净现值 11,908.34 / 14,210.43；等额年金 4,788.52 / 3,262.82；共同年限 6 年（2 次 / 1 次）净现值 20,855.25 / 14,210.43；论断 projectA / misleads
+== 对照用例 ==
+  a: 系数 2.4869 / 4.3553；净现值 11,908.34 / 4,210.43；等额年金 4,788.52 / 966.75；共同年限 6 年（2 次 / 1 次）净现值 20,855.25 / 4,210.43；论断 projectA / agrees
+  b: 系数 2.4869 / 4.3553；净现值 11,908.34 / 34,210.43；等额年金 4,788.52 / 7,854.97；共同年限 6 年（2 次 / 1 次）净现值 20,855.25 / 34,210.43；论断 projectB / agrees
+  c: 系数 4.3553 / 2.4869；净现值 14,210.43 / 11,908.34；等额年金 3,262.82 / 4,788.52；共同年限 6 年（1 次 / 2 次）净现值 14,210.43 / 20,855.25；论断 projectB / misleads
+  d: 系数 0.9091 / 1.7355；净现值 0.00 / 0.00；等额年金 0.00 / 0.00；共同年限 2 年（2 次 / 1 次）净现值 0.00 / 0.00；论断 tie / agrees
+  e: 系数 0.9091 / 1.7355；净现值 9,090.91 / 17,355.37；等额年金 10,000.00 / 10,000.00；共同年限 2 年（2 次 / 1 次）净现值 17,355.37 / 17,355.37；论断 tie / misleads
+  f: 系数 2.4869 / 4.3553；净现值 -8,091.66 / -5,789.57；等额年金 -3,253.78 / -1,329.33；共同年限 6 年（2 次 / 1 次）净现值 -14,171.04 / -5,789.57；论断 neither / agrees
+  g: 系数 2.4869 / 4.3553；净现值 -3,091.66 / -4,789.57；等额年金 -1,243.20 / -1,099.72；共同年限 6 年（2 次 / 1 次）净现值 -5,414.47 / -4,789.57；论断 neither / misleads
+  h: 系数 2.4869 / 4.3553；净现值 11,908.34 / 0.00；等额年金 4,788.52 / 0.00；共同年限 6 年（2 次 / 1 次）净现值 20,855.25 / 0.00；论断 projectA / agrees
+  i: 系数 2.4869 / 4.3553；净现值 -0.01 / 14,210.43；等额年金 0.00 / 3,262.82；共同年限 6 年（2 次 / 1 次）净现值 -0.02 / 14,210.43；论断 projectB / agrees
+  w: 系数 18.0456 / 17.2260；净现值 180,455,529.47 / -9,999,999.82；等额年金 9,999,999.99 / -580,517.53；共同年限 380 年（19 次 / 20 次）净现值 977,202,985.14 / -56,728,345.90；论断 projectA / agrees
+  w″: 系数 10.3676 / 0.9901；净现值 103,676,282.37 / -9,999,999.98；等额年金 9,999,999.99 / -10,099,999.98；共同年限 11 年（1 次 / 11 次）净现值 103,676,282.37 / -104,713,045.10；论断 projectA / agrees
+  w′: 系数 0.6667 / 1.1111；净现值 -9,999,999.98 / 0.00；等额年金 -14,999,999.98 / 0.00；共同年限 2 年（2 次 / 1 次）净现值 -16,666,666.64 / 0.00；论断 projectB / agrees
+  h：项目 B 净现值恰为 0，仍可接受（只有两者都小于 0 才是 neither）
+  i：项目 A 净现值 -0.01（等额年金精确 -0.004… 显示 0.00），只有 A 为负，选 B
+  w′：项目 B 净现值精确 0.00111… 显示 0.00，大于零，选 B
+== 整组规则 ==
+  x1: 整组规则 same_life
+  x1′: 整组规则 same_life
+== 字段错误 ==
+  n1: investmentA = '' -> required
+  n2: annualCashFlowB = '   ' -> required
+  n3: lifeA = '3.5' -> invalid
+  n4: investmentB = '-100' -> invalid
+  n5: discountRate = '10%' -> invalid
+  n6: annualCashFlowA = '111111111111111111111' -> invalid
+  n7: investmentA = '0' -> out_of_range
+  n8: lifeB = '21' -> out_of_range
+  n9: discountRate = '0.99' -> out_of_range
+  n10: discountRate = '50.01' -> out_of_range
+  n11: annualCashFlowB = '1.234' -> invalid
+== 宽度（金额两端 × 资本成本两端 × 全部 380 对不同寿命）==
+  最宽显示值： 15 字符 ('chainB', '-104,713,045.10', 1, 999999999, 100, 11, 1)
+== 随机段（4,000 组，种子 97）==
+  neither × agrees: 212
+  neither × misleads: 29
+  projectA × agrees: 1560
+  projectA × misleads: 93
+  projectB × agrees: 1477
+  projectB × misleads: 118
+  整组规则: {'same_life': 511}
+  等额年金显示相同但论断为 projectA / projectB: 0
+== D990 结构上界 ==
+  各占位最宽：输入金额 12、算得金额按 15 字符取宽、系数 7、年限 3、次数 2 字符
+  zh: 432（最宽格 choice=projectB naive=misleads）
+  zh + 原理: 564（最宽格 choice=projectB naive=misleads）
+  en: 751（最宽格 choice=projectB naive=misleads）
+  en + 原理: 1165（最宽格 choice=projectB naive=misleads）
+  余量: 35
+  NEVER 清单（19 项）在 8 个组合 × 中英 × 回答全文（开头句、事实句、方法句、两句论断、收尾句与原理段）中 0 处
+== 样例 回答（zh + 原理，494 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。资本成本 10.00%；项目 A 原始投资 100,000.00，每年现金净流量 45,000.00，寿命 3 年；项目 B 原始投资 160,000.00，每年现金净流量 40,000.00，寿命 6 年。年金现值系数分别为 2.4869 与 4.3553，净现值分别为 11,908.34 与 14,210.43，等额年金分别为 4,788.52 与 3,262.82。项目 A 的等额年金 4,788.52 高于项目 B 的 3,262.82：选择项目 A。直接比较净现值会得出不同的排序：寿命期不同，净现值不能直接比较。按共同年限 6 年重复投资（A 2 次，B 1 次），净现值分别为 20,855.25 与 14,210.43，排序与等额年金相同。
+
+管理会计原理：互斥项目寿命期相同时，直接比较净现值。寿命期不同时，可以用共同年限法：把项目重复投资到相同的年限，再比较净现值；也可以用等额年金法：净现值除以年金现值系数，比较每年相当的金额。两种方法的排序相同，都假设项目可以按原样重复投资。本页只计算，不记账。
+== 样例 回答（en + 原理，1095 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost of capital 10.00%; project A: investment 100,000.00, 45,000.00 a year for 3 years; project B: investment 160,000.00, 40,000.00 a year for 6 years. Annuity factors 2.4869 and 4.3553; net present values 11,908.34 and 14,210.43; equivalent annuities 4,788.52 and 3,262.82. Project A's equivalent annuity 4,788.52 is higher than B's 3,262.82: choose project A. Comparing net present values directly gives a different ranking: with unequal lives they are not comparable. Repeated over a common 6 years (A × 2, B × 1), the net present values are 20,855.25 and 14,210.43, ranked as the annuities are.
+
+Management accounting principles: When mutually exclusive projects have equal lives, compare net present values directly. With unequal lives, either repeat each project over a common period and compare net present values, or divide each net present value by its annuity factor and compare the equivalent annuities. Both rank the projects the same way and assume each can be repeated unchanged. Nothing is posted.
+== a 回答（zh + 原理，476 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。资本成本 10.00%；项目 A 原始投资 100,000.00，每年现金净流量 45,000.00，寿命 3 年；项目 B 原始投资 170,000.00，每年现金净流量 40,000.00，寿命 6 年。年金现值系数分别为 2.4869 与 4.3553，净现值分别为 11,908.34 与 4,210.43，等额年金分别为 4,788.52 与 966.75。项目 A 的等额年金 4,788.52 高于项目 B 的 966.75：选择项目 A。直接比较净现值得出的排序与等额年金相同。按共同年限 6 年重复投资（A 2 次，B 1 次），净现值分别为 20,855.25 与 4,210.43，排序与等额年金相同。
+
+管理会计原理：互斥项目寿命期相同时，直接比较净现值。寿命期不同时，可以用共同年限法：把项目重复投资到相同的年限，再比较净现值；也可以用等额年金法：净现值除以年金现值系数，比较每年相当的金额。两种方法的排序相同，都假设项目可以按原样重复投资。本页只计算，不记账。
+== a 回答（en + 原理，1042 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost of capital 10.00%; project A: investment 100,000.00, 45,000.00 a year for 3 years; project B: investment 170,000.00, 40,000.00 a year for 6 years. Annuity factors 2.4869 and 4.3553; net present values 11,908.34 and 4,210.43; equivalent annuities 4,788.52 and 966.75. Project A's equivalent annuity 4,788.52 is higher than B's 966.75: choose project A. Comparing net present values directly gives the same ranking. Repeated over a common 6 years (A × 2, B × 1), the net present values are 20,855.25 and 4,210.43, ranked as the annuities are.
+
+Management accounting principles: When mutually exclusive projects have equal lives, compare net present values directly. With unequal lives, either repeat each project over a common period and compare net present values, or divide each net present value by its annuity factor and compare the equivalent annuities. Both rank the projects the same way and assume each can be repeated unchanged. Nothing is posted.
+== e 回答（zh + 原理，487 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。资本成本 10.00%；项目 A 原始投资 100,000.00，每年现金净流量 120,000.00，寿命 1 年；项目 B 原始投资 210,000.00，每年现金净流量 131,000.00，寿命 2 年。年金现值系数分别为 0.9091 与 1.7355，净现值分别为 9,090.91 与 17,355.37，等额年金分别为 10,000.00 与 10,000.00。两个项目的等额年金相等，都是 10,000.00：按等额年金无法区分。直接比较净现值会得出不同的排序：寿命期不同，净现值不能直接比较。按共同年限 2 年重复投资（A 2 次，B 1 次），净现值分别为 17,355.37 与 17,355.37，排序与等额年金相同。
+
+管理会计原理：互斥项目寿命期相同时，直接比较净现值。寿命期不同时，可以用共同年限法：把项目重复投资到相同的年限，再比较净现值；也可以用等额年金法：净现值除以年金现值系数，比较每年相当的金额。两种方法的排序相同，都假设项目可以按原样重复投资。本页只计算，不记账。
+== e 回答（en + 原理，1086 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost of capital 10.00%; project A: investment 100,000.00, 120,000.00 a year for 1 year; project B: investment 210,000.00, 131,000.00 a year for 2 years. Annuity factors 0.9091 and 1.7355; net present values 9,090.91 and 17,355.37; equivalent annuities 10,000.00 and 10,000.00. Both equivalent annuities are 10,000.00: the method cannot tell them apart. Comparing net present values directly gives a different ranking: with unequal lives they are not comparable. Repeated over a common 2 years (A × 2, B × 1), the net present values are 17,355.37 and 17,355.37, ranked as the annuities are.
+
+Management accounting principles: When mutually exclusive projects have equal lives, compare net present values directly. With unequal lives, either repeat each project over a common period and compare net present values, or divide each net present value by its annuity factor and compare the equivalent annuities. Both rank the projects the same way and assume each can be repeated unchanged. Nothing is posted.
+== g 回答（zh + 原理，471 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。资本成本 10.00%；项目 A 原始投资 115,000.00，每年现金净流量 45,000.00，寿命 3 年；项目 B 原始投资 179,000.00，每年现金净流量 40,000.00，寿命 6 年。年金现值系数分别为 2.4869 与 4.3553，净现值分别为 -3,091.66 与 -4,789.57，等额年金分别为 -1,243.20 与 -1,099.72。两个项目的净现值都小于零：两个都不可取。直接比较净现值会得出不同的排序：寿命期不同，净现值不能直接比较。按共同年限 6 年重复投资（A 2 次，B 1 次），净现值分别为 -5,414.47 与 -4,789.57，排序与等额年金相同。
+
+管理会计原理：互斥项目寿命期相同时，直接比较净现值。寿命期不同时，可以用共同年限法：把项目重复投资到相同的年限，再比较净现值；也可以用等额年金法：净现值除以年金现值系数，比较每年相当的金额。两种方法的排序相同，都假设项目可以按原样重复投资。本页只计算，不记账。
+== g 回答（en + 原理，1081 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Cost of capital 10.00%; project A: investment 115,000.00, 45,000.00 a year for 3 years; project B: investment 179,000.00, 40,000.00 a year for 6 years. Annuity factors 2.4869 and 4.3553; net present values -3,091.66 and -4,789.57; equivalent annuities -1,243.20 and -1,099.72. Both net present values are below zero: neither project is acceptable. Comparing net present values directly gives a different ranking: with unequal lives they are not comparable. Repeated over a common 6 years (A × 2, B × 1), the net present values are -5,414.47 and -4,789.57, ranked as the annuities are.
+
+Management accounting principles: When mutually exclusive projects have equal lives, compare net present values directly. With unequal lives, either repeat each project over a common period and compare net present values, or divide each net present value by its annuity factor and compare the equivalent annuities. Both rank the projects the same way and assume each can be repeated unchanged. Nothing is posted.
+ALL MATCH
