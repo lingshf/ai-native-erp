@@ -1383,3 +1383,6 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1351 | 表 | S86 目标、范围与顺序（TL 代 PO 定号）：首位为教材场景——① FA-46 附有销售退回条款的销售（FAMA-9… | [design/tasks/S86.md:89](tasks/S86.md) |
 | D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:400](tasks/FAMA-94-sales-with-right-of-return.md) |
 | D1353 | 表 | FAMA-95 MA-44 陆续供应和使用的经济订货量与自制外购（S86 ②）（TL 分配编号 | [design/tasks/FAMA-95-gradual-supply-eoq.md:484](tasks/FAMA-95-gradual-supply-eoq.md) |
+| D1354 | 表 | Backlog 47 改为新增两个慢搜索文件（TL 决定，修订 D1351 ③）：新增 `slow-5`、`slow-6`… | [design/tasks/S86.md:90](tasks/S86.md) |
+| D1355 | 表 | Backlog 47 门槛改为 ≤ 10 s（TL 决定，修订 D1354）：保留 6 个文件 | [design/tasks/S86.md:91](tasks/S86.md) |
+| D1356 | 表 | Backlog 47 门槛改为 ≤ 12 s（TL 决定，取代 D1354 的 8 s 门槛与 D1355 的 10 s… | [design/tasks/S86.md:92](tasks/S86.md) |
