@@ -18,11 +18,14 @@ export type Shown = {
 type Row = readonly [string, ...string[]];
 
 /**
- * A row name that wraps between words only: Chrome may break after a hyphen (D1253 ①), so each
- * hyphenated word ("lead-time") is kept on one line by `.ss-unbroken`.
+ * A row name that wraps between words only (D1253 ①), each kept on one line by `.ss-unbroken`:
+ * a hyphenated word ("lead-time"), after whose hyphen Chrome may break, and a figure with its
+ * Chinese lowest marker ("10.00（最低）"), before whose full-width bracket Chrome may break.
  */
+const UNBROKEN = /(\S+-\S+|\S+（[^）]*）)/;
+
 function RowName({ label }: { label: string }) {
-  return label.split(/(\S+-\S+)/).map((part, index) =>
+  return label.split(UNBROKEN).map((part, index) =>
     index % 2 ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: the parts of a fixed label.
       <span key={index} className="ss-unbroken">

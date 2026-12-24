@@ -96,4 +96,12 @@ describe("FAMA-93 safety stock layout, sources and English", () => {
     expect(screen.getByText(en["ss.privacy"])).toBeTruthy();
     expect(screen.getByText(en["ss.rounding"])).toBeTruthy();
   });
+
+  it("keeps the Chinese lowest marker with its figure on one line (D1253 ①)", async () => {
+    await open("?sample=MA-43");
+    const unbroken = [...document.querySelectorAll<HTMLElement>(".ss-table tbody th span")];
+    expect(unbroken.map((span) => [span.textContent, span.className])).toEqual([
+      ["10.00（最低）", "ss-unbroken"],
+    ]);
+  });
 });

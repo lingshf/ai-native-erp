@@ -60,8 +60,9 @@
   text-align: end;
 }
 /* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
-   narrower than 8rem (D1253 ①). RowName's hyphenated word ("lead-time") stays whole too: Chrome
-   may break after a hyphen. */
+   narrower than 8rem (D1253 ①). RowName's hyphenated word ("lead-time") and a figure with its
+   Chinese lowest marker ("10.00（最低）") stay whole too: Chrome may break after a hyphen and
+   before a full-width bracket. */
 .ss-table :is(th, td),
 .ss-unbroken {
   white-space: nowrap;
