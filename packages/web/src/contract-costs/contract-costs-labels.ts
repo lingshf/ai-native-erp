@@ -69,7 +69,7 @@ export const contractCostsZh = {
     "两项资产合并测试一次减值，不在两者之间分配，不做转回；亏损合同的预计负债不在本页。",
   "ccs.scope.netOfTax": "金额不含增值税；本页不生成凭证。",
   "ccs.scope.rounding":
-    "每个值由精确值各自舍入一次：同一列相加可能与小计或合计相差 0.01；论断按精确值判定。",
+    "每个值由精确值各自舍入一次：同一列相加可能与小计或累计相差 0.01；论断按精确值判定。",
 } as const satisfies Record<ContractCostsKey, string>;
 
 export type ContractCostsText = PageText<ContractCostsKey>;
