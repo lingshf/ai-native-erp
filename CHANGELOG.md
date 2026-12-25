@@ -10,7 +10,7 @@
 
 ## [0.56.0] - 待定
 
-> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 尚未完成**：脚本与四个 selftest 文件（capture 94、screen 22、shoot-guard 3、window-commands 22）在本地通过；真 Chrome 的 browser-dry 与 slot-run 在本 PR 之后的窗口里进行，结果记入 [Demo 记录](docs/demo/v0.56.0/README.md)。视觉目检未做。
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 部分证明（D1366 修复后的正式窗口，端口 4412）**：四个 selftest 文件（capture 94、screen 22、shoot-guard 3、window-commands 24）通过；build 通过；browser-dry 通过（512 张 PNG）。**slot-run 未证明**：precheck 15 分钟超时，原因是 4393 部署被门禁按 SR-C2 计数（SR-C2 规则不改）；打 tag 前补证。结果记入 [Demo 记录](docs/demo/v0.56.0/README.md)。视觉目检未做。
 >
 > **版本号**：minor（0.55.0 → 0.56.0）：0.x 阶段，有新的用户可见功能（FA-46、MA-44），**没有数据库迁移**（仍是 039）。本版覆盖 Sprint S86。
 >
@@ -47,7 +47,7 @@
 
 ### 已知限制 / 未证明
 
-- 未做实时浏览器走查（见 QA 说明）；Demo 的 browser-dry、slot-run 与视觉目检待本 PR 之后补记。
+- 未做实时浏览器走查（见 QA 说明）；Demo 的 slot-run（4393 被 SR-C2 计数，precheck 超时，打 tag 前补证）与视觉目检未证明；build 与 browser-dry（512 张）已证明。
 - v0.55.0 的 tag 目标是 `b7a296a7`（见 `[0.55.0]`），v0.56.0 的 Release 说明草稿：[docs/release/v0.56.0-release-notes.md](docs/release/v0.56.0-release-notes.md)。
 
 ## [0.55.0] - 待定

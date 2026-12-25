@@ -6,7 +6,7 @@
 
 - 场景 150 / 150b（FA-46 附退货条款的销售：样例；清空退货期满实际退货数量后 ✦ 阻断）、151 / 151b（MA-44 陆续供应与自制外购：清空年需要量后阻断）；`capture/s86-scenes.mjs`。
 - 目录行数 88 → 90（`CATALOGUE_ROWS`）；共 210 个场景函数、假浏览器自测 512 张 = 504 + 4 × 2。场景 110 的两组之和须等于 90（预期 FA 46、MA 44）。
-- 选择器与字段 id（`.swr-/gs-results-body`、`#swr-unitsReturned`、`#gs-annualDemand`）与文案来自 `packages/web/src/{sales-with-right-of-return,gradual-supply}`（两页都用共享的 `management/calculator-results.tsx` 骨架，类名规则与 S85 相同）；数字取自 `packages/infra/test/support/textbook-walkthrough-{fa46,ma44}.ts` 的说明与 PR 正文。**这些选择器与数字尚待真 Chrome 的 browser-dry 证明**（见 [../README.md](../README.md)）。
+- 选择器与字段 id（`.swr-/gs-results-body`、`#swr-unitsReturned`、`#gs-annualDemand`）与文案来自 `packages/web/src/{sales-with-right-of-return,gradual-supply}`（两页都用共享的 `management/calculator-results.tsx` 骨架，类名规则与 S85 相同）；数字取自 `packages/infra/test/support/textbook-walkthrough-{fa46,ma44}.ts` 的说明与 PR 正文。**这些选择器与数字已由真 Chrome 的 browser-dry 证明（512 张，exit 0）；slot-run 尚未证明**（见 [../README.md](../README.md)）。
 - `fake-browser.mjs` 为新页补了：✦ 按钮名与阻断路由（`sales-with-right-of-return` 不在 `management/` 之下，`gradual-supply` 在其下）、样例链接、演示回答、阻断字段、目录分组计数 46 / 44。
 - 其余逻辑与 v0.55.0 相同。
 ## v0.55.0 的增量（场景 146–149）
