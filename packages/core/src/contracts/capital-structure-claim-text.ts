@@ -42,9 +42,7 @@ const figureKeys = [
   "leverageGain",
 ] as const;
 /** The quoted inputs and results, formatted for the language. */
-export type CapitalStructureClaimFigures = Readonly<
-  Record<(typeof figureKeys)[number], string>
->;
+export type CapitalStructureClaimFigures = Readonly<Record<(typeof figureKeys)[number], string>>;
 type Say = (figures: CapitalStructureClaimFigures) => string;
 type Plan = Exclude<CapitalStructureBest, "tie">;
 interface Language {

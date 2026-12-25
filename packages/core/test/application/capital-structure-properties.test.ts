@@ -109,8 +109,7 @@ const plansAt = (values: readonly Fraction[], top: Fraction) =>
 
 /** One plan's column agrees with its exact values; money fits 24 characters, rates 6. */
 function expectPlan(shown: CapitalStructurePlanFigures, exact: Plan, at: string) {
-  for (const key of planKeys)
-    expect(unitsOf(shown[key]), `${key} ${at}`).toBe(rounded(exact[key]));
+  for (const key of planKeys) expect(unitsOf(shown[key]), `${key} ${at}`).toBe(rounded(exact[key]));
   expect(unitsOf(shown.enterpriseValue), `V = D + S ${at}`).toBe(
     exact.debt + unitsOf(shown.equityValue),
   );
@@ -213,20 +212,68 @@ describe("MA-46 claims on exact values", () => {
   const billion = 1_000_000_000n;
 
   it.each([
-    ["three equal values", [[0n, 5n], [1n, 5n], [2n, 5n]], planNames, "tie", "none"],
-    ["two least-debt plans", [[0n, 5n], [0n, 7n], [9n, 6n]], ["plan2"], "plan2", "none"],
-    ["a tie above the base", [[0n, 1n], [5n, 2n], [9n, 2n]], ["plan2", "plan3"], "tie", "adds"],
-    ["the base plan ties", [[3n, 4n], [5n, 4n], [7n, 1n]], ["plan1", "plan2"], "tie", "none"],
+    [
+      "three equal values",
+      [
+        [0n, 5n],
+        [1n, 5n],
+        [2n, 5n],
+      ],
+      planNames,
+      "tie",
+      "none",
+    ],
+    [
+      "two least-debt plans",
+      [
+        [0n, 5n],
+        [0n, 7n],
+        [9n, 6n],
+      ],
+      ["plan2"],
+      "plan2",
+      "none",
+    ],
+    [
+      "a tie above the base",
+      [
+        [0n, 1n],
+        [5n, 2n],
+        [9n, 2n],
+      ],
+      ["plan2", "plan3"],
+      "tie",
+      "adds",
+    ],
+    [
+      "the base plan ties",
+      [
+        [3n, 4n],
+        [5n, 4n],
+        [7n, 1n],
+      ],
+      ["plan1", "plan2"],
+      "tie",
+      "none",
+    ],
     [
       "values apart only beyond any display",
-      [[0n, 1n, 3n], [5n, third, billion], [9n, 0n]],
+      [
+        [0n, 1n, 3n],
+        [5n, third, billion],
+        [9n, 0n],
+      ],
       ["plan1"],
       "plan1",
       "none",
     ],
     [
       "the most-debt plan ahead only beyond any display",
-      [[0n, third, billion], [5n, 0n], [9n, 1n, 3n]],
+      [
+        [0n, third, billion],
+        [5n, 0n],
+        [9n, 1n, 3n],
+      ],
       ["plan3"],
       "plan3",
       "adds",

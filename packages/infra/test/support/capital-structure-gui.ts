@@ -123,9 +123,7 @@ export async function expectResult(page: Page, language: Language, contrast: Ma4
     const rows = await planTable(page, language, plan)
       .locator("tbody tr")
       .evaluateAll((all) =>
-        all.map((row) =>
-          [...row.querySelectorAll("th, td")].map((cell) => cell.textContent ?? ""),
-        ),
+        all.map((row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent ?? "")),
       );
     assert.deepEqual(rows, planRows(language, contrast, plan), `${at}: ${t[`csd.${plan}`]}`);
   }

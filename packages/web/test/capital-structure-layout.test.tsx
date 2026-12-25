@@ -27,8 +27,7 @@ afterEach(() => {
 
 const source = (file: string) => readFileSync(resolve(import.meta.dirname, file), "utf8");
 const pageDir = "../src/capital-structure";
-const pageCss = () =>
-  source(`${pageDir}/capital-structure.css`).replace(/\/\*[\s\S]*?\*\//gu, "");
+const pageCss = () => source(`${pageDir}/capital-structure.css`).replace(/\/\*[\s\S]*?\*\//gu, "");
 
 describe("FAMA-99 capital structure layout, sources and English", () => {
   // D1253 ①: real Chrome measures the words at 390 px (the MA walkthrough slow test).

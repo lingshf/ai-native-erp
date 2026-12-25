@@ -173,4 +173,3 @@ export const ma46Contrasts = {
     claims("plan2", "adds"),
   ),
 };
-

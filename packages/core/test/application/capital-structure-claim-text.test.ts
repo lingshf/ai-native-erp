@@ -21,8 +21,7 @@ const zhBest = (k: string) =>
   `方案${k}的企业价值最高、加权平均资本成本最低：两种方法都选方案${k}。`;
 const zhAdds = (gain: string) =>
   `最高的企业价值比债务最少的方案高出 ${gain}：这组数字下，举债提高了企业价值。`;
-const zhNone =
-  "没有方案的企业价值高于债务最少的方案：这组数字下，增加债务没有提高企业价值。";
+const zhNone = "没有方案的企业价值高于债务最少的方案：这组数字下，增加债务没有提高企业价值。";
 const zhTie = (names: string) =>
   `${names}的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。`;
 const enBest = (k: string) =>
