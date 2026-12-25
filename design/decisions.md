@@ -1392,3 +1392,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1360 | 表 | S87 计划（TL 批准，不做替换）：① FA-47 合同取得成本与合同履约成本（D1361，`FAMA-96-cont`… | [design/tasks/S87.md:117](tasks/S87.md)；[design/tasks/S87.md:6](tasks/S87.md) |
 | D1361 | 表 | FAMA-96 FA-47 合同取得成本与合同履约成本：资本化、摊销与减值测试（S87 ①）（TL 分配编号 | [design/tasks/FAMA-96-contract-costs.md:403](tasks/FAMA-96-contract-costs.md)；[design/tasks/S87.md:7](tasks/S87.md) |
 | D1362 | 表 | FAMA-97 MA-45 寿命期不同的互斥项目：共同年限法与等额年金法（S87 ②）（TL 分配编号 | [design/tasks/FAMA-97-unequal-life-projects.md:393](tasks/FAMA-97-unequal-life-projects.md)；[design/tasks/S87.md:8](tasks/S87.md) |
+| D1363 | 无 | | |
+| D1364 | 无 | | |
+| D1365 | 无 | | |
+| D1366 | 表 | Demo 脚本 stderr 容错（TL 决定）：`window-commands.ps1` 的三个原生步骤（build… | [design/tasks/S86.md:96](tasks/S86.md) |

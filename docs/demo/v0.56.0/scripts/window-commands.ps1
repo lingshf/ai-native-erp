@@ -34,6 +34,12 @@ $logFile = Join-Path $OutDir "window.log"
 
 function Write-Log([string]$Line) { [IO.File]::AppendAllText($logFile, "$Line`n", $utf8); $Line }
 # The step's own raw log, window.log and the .exit original are written immediately after the step, in this process.
+# D1366: a native step succeeds or fails by its exit code only. Under $ErrorActionPreference = "Stop", Windows PowerShell 5.1 turns any stderr line of a native command (e.g. Vite's [PLUGIN_TIMINGS] notice) into a terminating error; stderr is still captured in the step's raw log.
+function Invoke-Native([scriptblock]$Command, [string]$LogFile) {
+  $previous = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try { & $Command *>> $LogFile; return $LASTEXITCODE } finally { $ErrorActionPreference = $previous }
+}
 function Save-Exit([string]$Step, [int]$Code, [string]$RawLog) {
   $stamp = [DateTimeOffset]::Now.ToString("o")
   [IO.File]::AppendAllText((Join-Path $OutDir $RawLog), "step=$Step exit=$Code at=$stamp`n", $utf8)
@@ -148,7 +154,7 @@ $phasesRun = [Collections.Generic.List[string]]::new()
 try {
   # 1. rebuild dist in the app tree, then start the snapshot loop
   Push-Location $AppRoot
-  try { npm run build *>> (Join-Path $OutDir "build.log"); $code = $LASTEXITCODE } finally { Pop-Location }
+  try { $code = Invoke-Native { npm run build } (Join-Path $OutDir "build.log") } finally { Pop-Location }
   Save-Exit "build" $code "build.log"
   if ($code) { $failed = "build"; exit 1 }
   $snapshot = Start-Process pwsh -PassThru -WindowStyle Hidden -ArgumentList @("-NoProfile", "-File", (Join-Path $scripts "snapshot-loop.ps1"), "-OutFile", (Join-Path $OutDir "snapshot.tsv"), "-Ports", "$Port,4173", "-StopFile", $stop, "-IntervalSeconds", "$SnapshotSeconds")
@@ -179,7 +185,7 @@ try {
   # 2. browser dry run: a re-check of the real-browser rehearsal; a failure stops the window and is reported (no script edits inside the window)
   $env:ERP_DEMO_PORT = "$Port"
   Push-Location $AppRoot
-  try { & pwsh -NoProfile -File (Join-Path $scripts "run-v0.56.0.ps1") -Shots (Join-Path $OutDir "dry/shots") -Port $Port *>> (Join-Path $OutDir "browser-dry.log"); $code = $LASTEXITCODE } finally { Pop-Location }
+  try { $code = Invoke-Native { & pwsh -NoProfile -File (Join-Path $scripts "run-v0.56.0.ps1") -Shots (Join-Path $OutDir "dry/shots") -Port $Port } (Join-Path $OutDir "browser-dry.log") } finally { Pop-Location }
   Save-Exit "browser-dry" $code "browser-dry.log"; $phasesRun.Add("dry")
   if ($code) { $failed = "browser-dry"; exit 1 }
   $snapshot.Refresh()
@@ -191,8 +197,7 @@ try {
   # 3. formal run through the exclusive slot
   Push-Location $AppRoot
   try {
-    & pwsh -NoProfile -File (Join-Path $ToolRoot "scripts/slot/slot-run.ps1") -OutDir (Join-Path $OutDir "slot") -StepsFile (Join-Path $scripts "steps-v0.56.0.ps1") -Ports $Port -BaseRoot $ToolRoot *>> (Join-Path $OutDir "slot-run.log")
-    $code = $LASTEXITCODE
+    $code = Invoke-Native { & pwsh -NoProfile -File (Join-Path $ToolRoot "scripts/slot/slot-run.ps1") -OutDir (Join-Path $OutDir "slot") -StepsFile (Join-Path $scripts "steps-v0.56.0.ps1") -Ports $Port -BaseRoot $ToolRoot } (Join-Path $OutDir "slot-run.log")
   } finally { Pop-Location }
   Save-Exit "slot-run" $code "slot-run.log"; $phasesRun.Add("slot")
   if ($code) { $failed = "slot-run" }

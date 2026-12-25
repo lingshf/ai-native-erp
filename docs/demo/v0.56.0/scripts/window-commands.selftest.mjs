@@ -101,6 +101,30 @@ test("a good run records each step's exit in its raw log and a timed .exit", () 
   }
 });
 
+// D1366: Windows PowerShell 5.1 (the host the window may be started from) turns a native command's stderr line into a terminating error under $ErrorActionPreference = "Stop"; the build step is judged by its exit code only.
+for (const [name, buildCode, expectedExit, expectedLog] of [
+  ["a build that only writes to stderr still passes (exit 0)", "console.error('[PLUGIN_TIMINGS] notice')", 0, /failed=none/u],
+  ["a build that writes to stderr and exits 3 fails the window with exit=3", "console.error('boom');process.exit(3)", 3, /failed=build/u],
+]) {
+  test(name, () => {
+    const { root, app, tool, out } = setup();
+    mkdirSync(join(root, "temp"));
+    try {
+      writeFileSync(join(app, "package.json"), JSON.stringify({ name: "stub", version: "0.0.0", scripts: { build: `node -e "${buildCode.replaceAll('"', '\\"')}"` } }));
+      const result = spawnSync(
+        "powershell",
+        ["-NoProfile", "-File", join(tool, "docs", "demo", "v0.56.0", "scripts", "window-commands.ps1"), "-AppRoot", app, "-ToolRoot", tool, "-OutDir", out, "-Port", "6798", "-SnapshotSeconds", "1", "-SnapshotStartSeconds", "45"],
+        { encoding: "utf8", env: { ...process.env, STUB_SNAP: "ok", TEMP: join(root, "temp"), TMP: join(root, "temp") } },
+      );
+      const log = readFileSync(join(out, "window.log"), "utf8");
+      assert.match(log, expectedLog, result.stderr + result.stdout + log);
+      assert.match(readFileSync(join(out, "build.log"), "utf8"), new RegExp(`step=build exit=${expectedExit} at=`, "u"));
+      assert.equal(result.status === 0, expectedExit === 0, result.stderr + result.stdout + log);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
 test("a failed CIM node enumeration is recorded as unavailable, not as zero processes", () => {
   const { root, app, tool, out } = setup();
   mkdirSync(join(root, "temp"));
