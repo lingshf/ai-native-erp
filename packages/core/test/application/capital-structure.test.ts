@@ -205,3 +205,15 @@ describe("MA-46 textbook cases", () => {
     expect(ma46RuleBreaks.map(({ inputs }) => inputs)).toEqual(breaks);
   });
 });
+
+describe("MA-46 performance", () => {
+  it("calculates the widest case w in under 50 ms", () => {
+    calculate(contrast("w"));
+    const started = performance.now();
+    const result = calculate(contrast("w"));
+    const ms = performance.now() - started;
+    console.log(`capitalStructure w: ${ms.toFixed(3)} ms`);
+    expect(result.status).toBe("calculated");
+    expect(ms).toBeLessThan(50);
+  });
+});
