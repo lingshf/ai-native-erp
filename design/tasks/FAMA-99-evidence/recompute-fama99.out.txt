@@ -1,0 +1,107 @@
+== 样例 MA-46 ==
+  样例: 股权资本成本 10.80% / 11.20% / 13.20%；股权价值 34,722,222.22 / 28,125,000.00 / 17,045,454.55；企业价值 34,722,222.22 / 38,125,000.00 / 37,045,454.55；加权平均资本成本 10.80% / 9.84% / 10.12%；税后息税前利润 3,750,000.00；高出 3,402,777.78；论断 plan2 / adds
+== 对照用例 ==
+  a: 股权资本成本 10.80% / 14.00% / 16.00%；股权价值 34,722,222.22 / 22,500,000.00 / 14,062,500.00；企业价值 34,722,222.22 / 32,500,000.00 / 34,062,500.00；加权平均资本成本 10.80% / 11.54% / 11.01%；税后息税前利润 3,750,000.00；高出 0.00；论断 plan1 / none
+  b: 股权资本成本 10.80% / 11.20% / 12.00%；股权价值 34,722,222.22 / 28,125,000.00 / 18,750,000.00；企业价值 34,722,222.22 / 38,125,000.00 / 38,750,000.00；加权平均资本成本 10.80% / 9.84% / 9.68%；税后息税前利润 3,750,000.00；高出 4,027,777.78；论断 plan3 / adds
+  c: 股权资本成本 10.80% / 11.20% / 10.80%；股权价值 34,722,222.22 / 28,125,000.00 / 28,125,000.00；企业价值 34,722,222.22 / 38,125,000.00 / 38,125,000.00；加权平均资本成本 10.80% / 9.84% / 9.84%；税后息税前利润 3,750,000.00；高出 3,402,777.78；论断 tie / adds
+  d: 股权资本成本 10.80% / 10.80% / 16.00%；股权价值 34,722,222.22 / 34,722,222.22 / 14,062,500.00；企业价值 34,722,222.22 / 34,722,222.22 / 34,062,500.00；加权平均资本成本 10.80% / 10.80% / 11.01%；税后息税前利润 3,750,000.00；高出 0.00；论断 tie / none
+  e: 股权资本成本 11.20% / 10.80% / 13.20%；股权价值 28,125,000.00 / 34,722,222.22 / 17,045,454.55；企业价值 38,125,000.00 / 34,722,222.22 / 37,045,454.55；加权平均资本成本 9.84% / 10.80% / 10.12%；税后息税前利润 3,750,000.00；高出 3,402,777.78；论断 plan1 / adds
+  f: 股权资本成本 14.00% / 10.80% / 16.00%；股权价值 22,500,000.00 / 34,722,222.22 / 14,062,500.00；企业价值 32,500,000.00 / 34,722,222.22 / 34,062,500.00；加权平均资本成本 11.54% / 10.80% / 11.01%；税后息税前利润 3,750,000.00；高出 0.00；论断 plan2 / none
+  g: 股权资本成本 14.00% / 16.00% / 10.80%；股权价值 22,500,000.00 / 14,062,500.00 / 34,722,222.22；企业价值 32,500,000.00 / 34,062,500.00 / 34,722,222.22；加权平均资本成本 11.54% / 11.01% / 10.80%；税后息税前利润 3,750,000.00；高出 0.00；论断 plan3 / none
+  h: 股权资本成本 13.20% / 10.80% / 11.20%；股权价值 17,045,454.55 / 34,722,222.22 / 28,125,000.00；企业价值 37,045,454.55 / 34,722,222.22 / 38,125,000.00；加权平均资本成本 10.12% / 10.80% / 9.84%；税后息税前利润 3,750,000.00；高出 3,402,777.78；论断 plan3 / adds
+  r: 股权资本成本 10.80% / 11.20% / 11.28%；股权价值 34,722,222.22 / 28,125,000.00 / 27,698,863.63；企业价值 34,722,222.22 / 38,125,000.00 / 38,125,000.00；加权平均资本成本 10.80% / 9.84% / 9.84%；税后息税前利润 3,750,000.00；高出 3,402,777.78；论断 plan3 / adds
+  k: 股权资本成本 10.80% / 11.20% / 13.20%；股权价值 32,986,111.11 / 28,125,000.00 / 17,045,454.55；企业价值 37,986,111.11 / 38,125,000.00 / 37,045,454.55；加权平均资本成本 9.87% / 9.84% / 10.12%；税后息税前利润 3,750,000.00；高出 138,888.89；论断 plan2 / adds
+  w: 股权资本成本 0.00% / 0.00% / 0.05%；股权价值 999,999,999,990,000.00 / 999,999,999,990,000.00 / 1,399,999,999,986.00；企业价值 1,000,000,999,989,999.99 / 999,999,999,990,000.00 / 1,400,999,999,985.99；加权平均资本成本 0.00% / 0.00% / 0.07%；税后息税前利润 999,999,999.99；高出 999,999,999.99；论断 plan1 / adds
+  w′: 股权资本成本 120.00% / 20.20% / 120.00%；股权价值 0.00 / 0.02 / 0.00；企业价值 0.00 / 0.02 / 0.01；加权平均资本成本 120.00% / 20.20% / 38.71%；税后息税前利润 0.01；高出 0.00；论断 plan2 / none
+  r：方案三比方案二精确高出 0.2979 分，两者都显示 38,125,000.00，加权平均资本成本都显示 9.84%，论断选方案三
+  c：方案二、三债务都是 10,000,000.00，税前债务资本成本 8% / 9.5%、β 1.30 / 1.20，企业价值精确相等
+  k：方案一借 5,000,000（5%）而 β 仍为 1.20：股权资本成本不变，企业价值升到 37,986,111.11；β 必须随债务调高，否则债务越多价值越高，论断只照所填数字判定
+  w′：方案一企业价值精确 0.416667 分，显示 0.00
+== 整组规则 ==
+  x1: 整组规则 market_not_above_risk_free
+  x2: 整组规则 market_not_above_risk_free
+  x3: 整组规则 interest_not_below_ebit
+  x4: 整组规则 interest_not_below_ebit
+  x5: 整组规则 market_not_above_risk_free
+  x3′: 股权资本成本 10.80% / 11.20% / 13.20%；股权价值 34,722,222.22 / 28,125,000.00 / 11,363.64；企业价值 34,722,222.22 / 38,125,000.00 / 20,011,363.64；加权平均资本成本 10.80% / 9.84% / 18.74%；税后息税前利润 3,750,000.00；高出 3,402,777.78；论断 plan2 / adds
+== 字段错误 ==
+  n1: ebit = '' -> required
+  n2: beta2 = '   ' -> required
+  n3: taxRate = '25%' -> invalid
+  n4: debt3 = '-100' -> invalid
+  n5: beta1 = '1.205' -> invalid
+  n6: debt2 = '111111111111111111111' -> invalid
+  n7: ebit = '0' -> out_of_range
+  n8: beta3 = '0' -> out_of_range
+  n9: riskFree = '20.01' -> out_of_range
+  n10: debtRate1 = '30.01' -> out_of_range
+  n11: taxRate = '50.01' -> out_of_range
+  n12: marketReturn = '40.01' -> out_of_range
+== 宽度（各字段两端，Rm 取 Rf + 0.01 与 40.00）==
+  最宽金额： 24 字符 ('v1', '1,000,000,999,989,999.99', 99999999999, 0, 0, 1, 99999999999, 0, 1)
+  最宽百分数（不含 %）： 6 字符 ('ks1', '200.00', 1, 0, 0, 4000, 0, 0, 500)
+== 随机段（4,000 组，种子 99）==
+  plan1 × adds: 735
+  plan1 × none: 153
+  plan2 × adds: 669
+  plan2 × none: 166
+  plan3 × adds: 732
+  plan3 × none: 158
+  tie × none: 1
+  整组规则: {'interest_not_below_ebit': 1198, 'market_not_above_risk_free': 188}
+  企业价值显示相同但论断为单一方案: 0
+== D990 结构上界 ==
+  各占位最宽：输入金额 14、算得金额 24、税后息税前利润 14、百分数 6、β 4 字符；并列取三方并列
+  zh: 433（最宽格 best=tie leverage=adds）
+  zh + 原理: 575（最宽格 best=tie leverage=adds）
+  en: 753（最宽格 best=tie leverage=adds）
+  en + 原理: 1146（最宽格 best=tie leverage=adds）
+  余量: 54
+  NEVER 清单（23 项）在 8 个组合 × 中英 × 回答全文（开头句、事实句、方法句、两句论断、收尾句与原理段）中 0 处
+  zh best=plan1: 方案一的企业价值最高、加权平均资本成本最低：两种方法都选方案一。
+  zh best=plan2: 方案二的企业价值最高、加权平均资本成本最低：两种方法都选方案二。
+  zh best=plan3: 方案三的企业价值最高、加权平均资本成本最低：两种方法都选方案三。
+  zh tie [1, 2]: 方案一与方案二的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。
+  zh tie [1, 3]: 方案一与方案三的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。
+  zh tie [2, 3]: 方案二与方案三的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。
+  zh tie [1, 2, 3]: 方案一、方案二与方案三的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。
+  en best=plan1: Plan 1 has the highest enterprise value and the lowest weighted average cost of capital: both methods choose plan 1.
+  en best=plan2: Plan 2 has the highest enterprise value and the lowest weighted average cost of capital: both methods choose plan 2.
+  en best=plan3: Plan 3 has the highest enterprise value and the lowest weighted average cost of capital: both methods choose plan 3.
+  en tie [1, 2]: Plans 1 and 2 tie on enterprise value and on weighted average cost of capital: neither method can tell them apart.
+  en tie [1, 3]: Plans 1 and 3 tie on enterprise value and on weighted average cost of capital: neither method can tell them apart.
+  en tie [2, 3]: Plans 2 and 3 tie on enterprise value and on weighted average cost of capital: neither method can tell them apart.
+  en tie [1, 2, 3]: Plans 1, 2 and 3 tie on enterprise value and on weighted average cost of capital: neither method can tell them apart.
+== 样例 回答（zh + 原理，500 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。息税前利润 5,000,000.00，所得税税率 25.00%，无风险报酬率 6.00%，市场平均报酬率 10.00%；三个方案的债务分别为 0.00、10,000,000.00 与 20,000,000.00。企业价值分别为 34,722,222.22、38,125,000.00 与 37,045,454.55，加权平均资本成本分别为 10.80%、9.84% 与 10.12%。方案二的企业价值最高、加权平均资本成本最低：两种方法都选方案二。最高的企业价值比债务最少的方案高出 3,402,777.78：这组数字下，举债提高了企业价值。每个方案的加权平均资本成本都等于税后息税前利润 3,750,000.00 除以企业价值，所以两种方法结论相同。
+
+管理会计原理：企业价值比较法：息税前利润永续不变、利润全部分配时，股权价值等于净利润除以股权资本成本，加上债务得企业价值，最高者最佳。资本成本比较法：加权平均资本成本最低者最佳；按市场价值加权时两法结论相同。多借债可多得利息抵税，但会推高股权与债务的资本成本。本页只计算，不记账。
+== 样例 回答（en + 原理，1079 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. EBIT 5,000,000.00, tax rate 25.00%, risk-free rate 6.00%, market return 10.00%; debt 0.00, 10,000,000.00 and 20,000,000.00 in plans 1 to 3. Enterprise values are 34,722,222.22, 38,125,000.00 and 37,045,454.55; weighted average costs of capital are 10.80%, 9.84% and 10.12%. Plan 2 has the highest enterprise value and the lowest weighted average cost of capital: both methods choose plan 2. The highest value exceeds the least-debt plan's by 3,402,777.78: here, borrowing adds value. Each weighted average cost of capital is the after-tax EBIT, 3,750,000.00, over enterprise value, so the methods agree.
+
+Management accounting principles: Enterprise value method: with EBIT constant and all earnings paid out, equity is net income over the cost of equity; plus debt, that is enterprise value, and the highest is best. Cost of capital method: the lowest weighted average cost is best; at market weights both agree. Debt adds a tax shield but raises the costs of equity and debt. Nothing is posted.
+== a 回答（zh + 原理，492 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。息税前利润 5,000,000.00，所得税税率 25.00%，无风险报酬率 6.00%，市场平均报酬率 10.00%；三个方案的债务分别为 0.00、10,000,000.00 与 20,000,000.00。企业价值分别为 34,722,222.22、32,500,000.00 与 34,062,500.00，加权平均资本成本分别为 10.80%、11.54% 与 11.01%。方案一的企业价值最高、加权平均资本成本最低：两种方法都选方案一。没有方案的企业价值高于债务最少的方案：这组数字下，增加债务没有提高企业价值。每个方案的加权平均资本成本都等于税后息税前利润 3,750,000.00 除以企业价值，所以两种方法结论相同。
+
+管理会计原理：企业价值比较法：息税前利润永续不变、利润全部分配时，股权价值等于净利润除以股权资本成本，加上债务得企业价值，最高者最佳。资本成本比较法：加权平均资本成本最低者最佳；按市场价值加权时两法结论相同。多借债可多得利息抵税，但会推高股权与债务的资本成本。本页只计算，不记账。
+== a 回答（en + 原理，1065 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. EBIT 5,000,000.00, tax rate 25.00%, risk-free rate 6.00%, market return 10.00%; debt 0.00, 10,000,000.00 and 20,000,000.00 in plans 1 to 3. Enterprise values are 34,722,222.22, 32,500,000.00 and 34,062,500.00; weighted average costs of capital are 10.80%, 11.54% and 11.01%. Plan 1 has the highest enterprise value and the lowest weighted average cost of capital: both methods choose plan 1. No plan's value exceeds the least-debt plan's: here, more debt adds no value. Each weighted average cost of capital is the after-tax EBIT, 3,750,000.00, over enterprise value, so the methods agree.
+
+Management accounting principles: Enterprise value method: with EBIT constant and all earnings paid out, equity is net income over the cost of equity; plus debt, that is enterprise value, and the highest is best. Cost of capital method: the lowest weighted average cost is best; at market weights both agree. Debt adds a tax shield but raises the costs of equity and debt. Nothing is posted.
+== c 回答（zh + 原理，504 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。息税前利润 5,000,000.00，所得税税率 25.00%，无风险报酬率 6.00%，市场平均报酬率 10.00%；三个方案的债务分别为 0.00、10,000,000.00 与 10,000,000.00。企业价值分别为 34,722,222.22、38,125,000.00 与 38,125,000.00，加权平均资本成本分别为 10.80%、9.84% 与 9.84%。方案二与方案三的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。最高的企业价值比债务最少的方案高出 3,402,777.78：这组数字下，举债提高了企业价值。每个方案的加权平均资本成本都等于税后息税前利润 3,750,000.00 除以企业价值，所以两种方法结论相同。
+
+管理会计原理：企业价值比较法：息税前利润永续不变、利润全部分配时，股权价值等于净利润除以股权资本成本，加上债务得企业价值，最高者最佳。资本成本比较法：加权平均资本成本最低者最佳；按市场价值加权时两法结论相同。多借债可多得利息抵税，但会推高股权与债务的资本成本。本页只计算，不记账。
+== c 回答（en + 原理，1076 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. EBIT 5,000,000.00, tax rate 25.00%, risk-free rate 6.00%, market return 10.00%; debt 0.00, 10,000,000.00 and 10,000,000.00 in plans 1 to 3. Enterprise values are 34,722,222.22, 38,125,000.00 and 38,125,000.00; weighted average costs of capital are 10.80%, 9.84% and 9.84%. Plans 2 and 3 tie on enterprise value and on weighted average cost of capital: neither method can tell them apart. The highest value exceeds the least-debt plan's by 3,402,777.78: here, borrowing adds value. Each weighted average cost of capital is the after-tax EBIT, 3,750,000.00, over enterprise value, so the methods agree.
+
+Management accounting principles: Enterprise value method: with EBIT constant and all earnings paid out, equity is net income over the cost of equity; plus debt, that is enterprise value, and the highest is best. Cost of capital method: the lowest weighted average cost is best; at market weights both agree. Debt adds a tax shield but raises the costs of equity and debt. Nothing is posted.
+== d 回答（zh + 原理，488 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。息税前利润 5,000,000.00，所得税税率 25.00%，无风险报酬率 6.00%，市场平均报酬率 10.00%；三个方案的债务分别为 0.00、0.00 与 20,000,000.00。企业价值分别为 34,722,222.22、34,722,222.22 与 34,062,500.00，加权平均资本成本分别为 10.80%、10.80% 与 11.01%。方案一与方案二的企业价值相等、加权平均资本成本也相等：两种方法都无法区分。没有方案的企业价值高于债务最少的方案：这组数字下，增加债务没有提高企业价值。每个方案的加权平均资本成本都等于税后息税前利润 3,750,000.00 除以企业价值，所以两种方法结论相同。
+
+管理会计原理：企业价值比较法：息税前利润永续不变、利润全部分配时，股权价值等于净利润除以股权资本成本，加上债务得企业价值，最高者最佳。资本成本比较法：加权平均资本成本最低者最佳；按市场价值加权时两法结论相同。多借债可多得利息抵税，但会推高股权与债务的资本成本。本页只计算，不记账。
+== d 回答（en + 原理，1054 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. EBIT 5,000,000.00, tax rate 25.00%, risk-free rate 6.00%, market return 10.00%; debt 0.00, 0.00 and 20,000,000.00 in plans 1 to 3. Enterprise values are 34,722,222.22, 34,722,222.22 and 34,062,500.00; weighted average costs of capital are 10.80%, 10.80% and 11.01%. Plans 1 and 2 tie on enterprise value and on weighted average cost of capital: neither method can tell them apart. No plan's value exceeds the least-debt plan's: here, more debt adds no value. Each weighted average cost of capital is the after-tax EBIT, 3,750,000.00, over enterprise value, so the methods agree.
+
+Management accounting principles: Enterprise value method: with EBIT constant and all earnings paid out, equity is net income over the cost of equity; plus debt, that is enterprise value, and the highest is best. Cost of capital method: the lowest weighted average cost is best; at market weights both agree. Debt adds a tax shield but raises the costs of equity and debt. Nothing is posted.
+ALL MATCH

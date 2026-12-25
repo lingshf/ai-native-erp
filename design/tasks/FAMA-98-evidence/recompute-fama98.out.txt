@@ -1,0 +1,171 @@
+== 样例 FA-48 ==
+  样例: deferred K 1,210,000.00 n 2 r 10.00% -> 交易价格 1,000,000.00；融资成分 210,000.00；论断 notApplied / below
+      第 1 年  期初 1,000,000.00  利息 100,000.00  期末 1,100,000.00
+      第 2 年  期初 1,100,000.00  利息 110,000.00  期末 1,210,000.00
+      合计利息 210,000.00（逐行显示值相加 210,000.00）
+== 对照用例 ==
+  a: advance K 1,000,000.00 n 2 r 10.00% -> 交易价格 1,210,000.00；融资成分 210,000.00；论断 notApplied / above
+      第 1 年  期初 1,000,000.00  利息 100,000.00  期末 1,100,000.00
+      第 2 年  期初 1,100,000.00  利息 110,000.00  期末 1,210,000.00
+      合计利息 210,000.00（逐行显示值相加 210,000.00）
+  b: deferred K 1,210,000.00 n 1 r 10.00% -> 交易价格 1,210,000.00；融资成分 0.00；论断 applied / equal
+  b′: advance K 1,000,000.00 n 1 r 10.00% -> 交易价格 1,000,000.00；融资成分 0.00；论断 applied / equal
+  c: deferred K 1,210,000.00 n 2 r 0.00% -> 交易价格 1,210,000.00；融资成分 0.00；论断 notApplied / equal
+      第 1 年  期初 1,210,000.00  利息 0.00  期末 1,210,000.00
+      第 2 年  期初 1,210,000.00  利息 0.00  期末 1,210,000.00
+      合计利息 0.00（逐行显示值相加 0.00）
+  c′: advance K 1,000,000.00 n 2 r 0.00% -> 交易价格 1,000,000.00；融资成分 0.00；论断 notApplied / equal
+      第 1 年  期初 1,000,000.00  利息 0.00  期末 1,000,000.00
+      第 2 年  期初 1,000,000.00  利息 0.00  期末 1,000,000.00
+      合计利息 0.00（逐行显示值相加 0.00）
+  d: deferred K 1,000,000.00 n 3 r 6.00% -> 交易价格 839,619.28；融资成分 160,380.72；论断 notApplied / below
+      第 1 年  期初 839,619.28  利息 50,377.16  期末 889,996.44
+      第 2 年  期初 889,996.44  利息 53,399.79  期末 943,396.23
+      第 3 年  期初 943,396.23  利息 56,603.77  期末 1,000,000.00
+      合计利息 160,380.72（逐行显示值相加 160,380.72）
+  d′: advance K 1,000,000.00 n 3 r 6.00% -> 交易价格 1,191,016.00；融资成分 191,016.00；论断 notApplied / above
+      第 1 年  期初 1,000,000.00  利息 60,000.00  期末 1,060,000.00
+      第 2 年  期初 1,060,000.00  利息 63,600.00  期末 1,123,600.00
+      第 3 年  期初 1,123,600.00  利息 67,416.00  期末 1,191,016.00
+      合计利息 191,016.00（逐行显示值相加 191,016.00）
+  e: deferred K 1,000,000.00 n 10 r 10.00% -> 交易价格 385,543.29；融资成分 614,456.71；论断 notApplied / below
+      第 1 年  期初 385,543.29  利息 38,554.33  期末 424,097.62
+      第 2 年  期初 424,097.62  利息 42,409.76  期末 466,507.38
+      第 3 年  期初 466,507.38  利息 46,650.74  期末 513,158.12
+      第 4 年  期初 513,158.12  利息 51,315.81  期末 564,473.93
+      第 5 年  期初 564,473.93  利息 56,447.39  期末 620,921.32
+      第 6 年  期初 620,921.32  利息 62,092.14  期末 683,013.46
+      第 7 年  期初 683,013.46  利息 68,301.34  期末 751,314.80
+      第 8 年  期初 751,314.80  利息 75,131.48  期末 826,446.28
+      第 9 年  期初 826,446.28  利息 82,644.63  期末 909,090.91
+      第 10 年  期初 909,090.91  利息 90,909.09  期末 1,000,000.00
+      合计利息 614,456.71（逐行显示值相加 614,456.71）
+  r1: deferred K 1,000,000.00 n 2 r 12.00% -> 交易价格 797,193.88；融资成分 202,806.12；论断 notApplied / below
+      第 1 年  期初 797,193.88  利息 95,663.26  期末 892,857.14
+      第 2 年  期初 892,857.14  利息 107,142.86  期末 1,000,000.00
+      合计利息 202,806.12（逐行显示值相加 202,806.12）
+  r2: deferred K 81.92 n 2 r 2.40% -> 交易价格 78.13；融资成分 3.80；论断 notApplied / below
+      第 1 年  期初 78.13  利息 1.87  期末 80.00
+      第 2 年  期初 80.00  利息 1.92  期末 81.92
+      合计利息 3.80（逐行显示值相加 3.79）
+  r3: deferred K 0.01 n 10 r 30.00% -> 交易价格 0.00；融资成分 0.01；论断 notApplied / below
+      第 1 年  期初 0.00  利息 0.00  期末 0.00
+      第 2 年  期初 0.00  利息 0.00  期末 0.00
+      第 3 年  期初 0.00  利息 0.00  期末 0.00
+      第 4 年  期初 0.00  利息 0.00  期末 0.00
+      第 5 年  期初 0.00  利息 0.00  期末 0.00
+      第 6 年  期初 0.00  利息 0.00  期末 0.00
+      第 7 年  期初 0.00  利息 0.00  期末 0.00
+      第 8 年  期初 0.00  利息 0.01  期末 0.01
+      第 9 年  期初 0.01  利息 0.00  期末 0.01
+      第 10 年  期初 0.01  利息 0.00  期末 0.01
+      合计利息 0.01（逐行显示值相加 0.01）
+  w: advance K 9,999,999.99 n 10 r 30.00% -> 交易价格 137,858,491.71；融资成分 127,858,491.72；论断 notApplied / above
+      第 1 年  期初 9,999,999.99  利息 3,000,000.00  期末 12,999,999.99
+      第 2 年  期初 12,999,999.99  利息 3,899,999.99  期末 16,899,999.98
+      第 3 年  期初 16,899,999.98  利息 5,070,000.00  期末 21,969,999.98
+      第 4 年  期初 21,969,999.98  利息 6,590,999.99  期末 28,560,999.97
+      第 5 年  期初 28,560,999.97  利息 8,568,299.99  期末 37,129,299.96
+      第 6 年  期初 37,129,299.96  利息 11,138,789.99  期末 48,268,089.95
+      第 7 年  期初 48,268,089.95  利息 14,480,426.99  期末 62,748,516.94
+      第 8 年  期初 62,748,516.94  利息 18,824,555.08  期末 81,573,072.02
+      第 9 年  期初 81,573,072.02  利息 24,471,921.60  期末 106,044,993.62
+      第 10 年  期初 106,044,993.62  利息 31,813,498.09  期末 137,858,491.71
+      合计利息 127,858,491.72（逐行显示值相加 127,858,491.72）
+  w′: deferred K 9,999,999.99 n 10 r 30.00% -> 交易价格 725,381.50；融资成分 9,274,618.49；论断 notApplied / below
+      第 1 年  期初 725,381.50  利息 217,614.45  期末 942,995.95
+      第 2 年  期初 942,995.95  利息 282,898.79  期末 1,225,894.74
+      第 3 年  期初 1,225,894.74  利息 367,768.42  期末 1,593,663.16
+      第 4 年  期初 1,593,663.16  利息 478,098.95  期末 2,071,762.11
+      第 5 年  期初 2,071,762.11  利息 621,528.63  期末 2,693,290.74
+      第 6 年  期初 2,693,290.74  利息 807,987.22  期末 3,501,277.96
+      第 7 年  期初 3,501,277.96  利息 1,050,383.39  期末 4,551,661.35
+      第 8 年  期初 4,551,661.35  利息 1,365,498.41  期末 5,917,159.76
+      第 9 年  期初 5,917,159.76  利息 1,775,147.92  期末 7,692,307.68
+      第 10 年  期初 7,692,307.68  利息 2,307,692.31  期末 9,999,999.99
+      合计利息 9,274,618.49（逐行显示值相加 9,274,618.49）
+== 舍入见证 ==
+  样例: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [0, 0]
+  d: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [0, 0, 0]
+  r1: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [-1, 0]
+  r2: 利息列相加 − 合计 -1 分；表 1 价格差 +1 分；显示利息 − 精确利息单独舍入 [-1, 0]
+  r3: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+  w: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [0, -1, 1, 0, 0, 0, 0, 0, -1, 0]
+  w′: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [0, 0, 0, 0, 0, 0, 0, 0, -1, 0]
+  e: 利息列相加 − 合计 +0 分；表 1 价格差 +0 分；显示利息 − 精确利息单独舍入 [0, 0, 0, 0, 0, 1, -1, 0, 0, 0]
+  r1：第 1 年精确利息 95,663.265… 单独舍入为 95,663.27，但期末 892,857.142… 显示 892,857.14、期初显示 797,193.88，显示利息取二者之差 95,663.26；两行相加 202,806.12 = 合计
+  r2：交易价格精确 78.125 显示 78.13，融资成分精确 3.795 显示 3.80，表 1 相加 81.93 与合同对价 81.92 相差 0.01；利息列 1.87 + 1.92 = 3.79 与合计 3.80 相差 0.01（两处都来自 .5 分的进位，只有延期收款可能出现）
+  r3：交易价格精确 0.0026… 显示 0.00，论断仍按精确值为 below；第 8 年显示利息 0.01，其余各年 0.00，相加 0.01 = 合计
+  e：第 6 年显示利息 62,092.14（精确 62,092.132… 单独舍入为 62,092.13），第 7 年 68,301.34（精确 68,301.345… 单独舍入为 68,301.35）
+  d：交易价格精确 839,619.2830…
+  可达组合（付款方式 × expedient × price）6 个，各有见证： [('advance', 'applied', 'equal'), ('advance', 'notApplied', 'above'), ('advance', 'notApplied', 'equal'), ('deferred', 'applied', 'equal'), ('deferred', 'notApplied', 'below'), ('deferred', 'notApplied', 'equal')]
+== 整组规则 ==
+  无：4 个字段各自有效即可计算，✦ 不返回 invalid
+== 字段错误 ==
+  n1: consideration = '' -> required
+  n2: years = '   ' -> required
+  n3: years = '2.5' -> invalid
+  n4: consideration = '0' -> out_of_range
+  n5: discountRate = '30.01' -> out_of_range
+  n6: discountRate = '-0' -> invalid
+  n7: consideration = '1e3' -> invalid
+  n8: discountRate = '10%' -> invalid
+  n9: years = '11' -> out_of_range
+  n10: years = '0' -> out_of_range
+  n11: consideration = '111111111111111111111' -> invalid
+  n12: consideration = '1.234' -> invalid
+  n13: timing = 'other' -> invalid
+  n14: timing = '' -> required
+  边界 14 条与规范值 " 01210000 " -> 1,210,000.00 都已断言
+== 宽度 ==
+  样例最宽 12 字符；a 最宽 12 字符；w 最宽 14 字符（ 137,858,491.71 ）
+== 随机段（4,000 组，种子 98）==
+  advance × applied × equal: 361
+  advance × notApplied × above: 1505
+  advance × notApplied × equal: 149
+  deferred × applied × equal: 394
+  deferred × notApplied × below: 1442
+  deferred × notApplied × equal: 149
+  显示差（表 1 价格差；利息列相加 − 合计；显示利息 − 精确利息单独舍入）: {'gapPrice': {0: 4000}, 'gapColumn': {0: 3245}, 'gapInterest': {-1: 1858, 0: 15855, 1: 1828}}
+  最宽值: 13 字符；宽度越界: 0
+== D990 结构上界 ==
+  各占位最宽：合同对价 12 字符、算得金额按 14 字符取宽（实际最宽 137,858,491.71）、年数 2 字符、折现率 5 字符
+  zh: 391（最宽格 deferred / notApplied / below）
+  zh + 原理: 547（最宽格 deferred / notApplied / below）
+  en: 759（最宽格 advance / notApplied / above）
+  en + 原理: 1164（最宽格 advance / notApplied / above）
+  余量: 36
+  NEVER 清单（25 项）在 6 个组合 × 中英 × 回答全文（开头句、事实句、方法句、两句论断、收尾句与原理段）中 0 处
+== 样例 回答（zh + 原理，518 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。延期收款（先转让商品，后一次收款）：合同对价 1,210,000.00，间隔 2 年，年折现率 10.00%。第 1 年利息收入 100,000.00，期末摊余成本 1,100,000.00；第 2 年利息收入 110,000.00，期末摊余成本 1,210,000.00。间隔 2 年，超过一年：按年折现率 10.00% 计算重大融资成分，逐年按实际利率法确认利息。交易价格 1,000,000.00 是合同对价 1,210,000.00 按 10.00% 折现 2 年的现值，低于合同对价：差额 210,000.00 为未实现融资收益，在 2 年内按实际利率法确认为利息收入。收入按交易价格 1,000,000.00 确认；融资成分 210,000.00。
+
+会计原理：合同中存在重大融资成分的，按假定客户在取得商品控制权时即以现金支付的应付金额（现销价格）确定交易价格。交易价格与合同对价之间的差额，在合同期间内采用实际利率法摊销，确认为利息收入或利息费用。合同开始日预计客户付款与商品转让的间隔不超过一年的，可以不考虑合同中存在的重大融资成分。本页只计算，不记账。
+== 样例 回答（en + 原理，1097 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Deferred payment (goods first, paid later): consideration 1,210,000.00, interval (years) 2, rate 10.00% a year. Year 1: interest income 100,000.00, amortised cost 1,100,000.00; year 2: interest income 110,000.00, amortised cost 1,210,000.00. An interval of 2 years is over a year: the financing component is measured at 10.00% by the effective interest method. The price 1,000,000.00 is 1,210,000.00 discounted at 10.00% for 2 years, below the consideration: the difference 210,000.00 is interest income over the 2 years. Revenue is recognised at the price 1,000,000.00; the financing component is 210,000.00.
+
+Accounting principles: With a significant financing component, the price is the cash selling price when control of the goods passes. The difference between the price and the consideration is spread over the contract by the effective interest method as interest income or expense. If payment and transfer are expected to be a year or less apart, the financing component may be ignored. Nothing is posted.
+== a 回答（zh + 原理，516 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。预收款（先一次收款，后转让商品）：合同对价 1,000,000.00，间隔 2 年，年折现率 10.00%。第 1 年利息费用 100,000.00，期末合同负债 1,100,000.00；第 2 年利息费用 110,000.00，期末合同负债 1,210,000.00。间隔 2 年，超过一年：按年折现率 10.00% 计算重大融资成分，逐年按实际利率法确认利息。交易价格 1,210,000.00 是合同对价 1,000,000.00 按 10.00% 计息 2 年后的金额，高于合同对价：差额 210,000.00 在 2 年内按实际利率法确认为利息费用，计入合同负债。收入按交易价格 1,210,000.00 确认；融资成分 210,000.00。
+
+会计原理：合同中存在重大融资成分的，按假定客户在取得商品控制权时即以现金支付的应付金额（现销价格）确定交易价格。交易价格与合同对价之间的差额，在合同期间内采用实际利率法摊销，确认为利息收入或利息费用。合同开始日预计客户付款与商品转让的间隔不超过一年的，可以不考虑合同中存在的重大融资成分。本页只计算，不记账。
+== a 回答（en + 原理，1135 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Advance payment (paid first, goods later): consideration 1,000,000.00, interval (years) 2, rate 10.00% a year. Year 1: interest expense 100,000.00, contract liability 1,100,000.00; year 2: interest expense 110,000.00, contract liability 1,210,000.00. An interval of 2 years is over a year: the financing component is measured at 10.00% by the effective interest method. The price 1,210,000.00 is 1,000,000.00 grown at 10.00% for 2 years, above the consideration: the difference 210,000.00 is interest expense over the 2 years, added to the contract liability. Revenue is recognised at the price 1,210,000.00; the financing component is 210,000.00.
+
+Accounting principles: With a significant financing component, the price is the cash selling price when control of the goods passes. The difference between the price and the consideration is spread over the contract by the effective interest method as interest income or expense. If payment and transfer are expected to be a year or less apart, the financing component may be ignored. Nothing is posted.
+== b 回答（zh + 原理，370 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。延期收款（先转让商品，后一次收款）：合同对价 1,210,000.00，间隔 1 年，年折现率 10.00%。间隔 1 年，不超过一年：采用简化处理，不考虑重大融资成分，交易价格即合同对价，不列逐年明细。交易价格 1,210,000.00 等于合同对价 1,210,000.00：不确认融资成分。收入按交易价格 1,210,000.00 确认；融资成分 0.00。
+
+会计原理：合同中存在重大融资成分的，按假定客户在取得商品控制权时即以现金支付的应付金额（现销价格）确定交易价格。交易价格与合同对价之间的差额，在合同期间内采用实际利率法摊销，确认为利息收入或利息费用。合同开始日预计客户付款与商品转让的间隔不超过一年的，可以不考虑合同中存在的重大融资成分。本页只计算，不记账。
+== b 回答（en + 原理，893 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Deferred payment (goods first, paid later): consideration 1,210,000.00, interval (years) 1, rate 10.00% a year. An interval of 1 year is a year or less: the financing component is ignored and the price is the consideration. The price 1,210,000.00 equals the consideration 1,210,000.00: no financing component is recognised. Revenue is recognised at the price 1,210,000.00; the financing component is 0.00.
+
+Accounting principles: With a significant financing component, the price is the cash selling price when control of the goods passes. The difference between the price and the consideration is spread over the contract by the effective interest method as interest income or expense. If payment and transfer are expected to be a year or less apart, the financing component may be ignored. Nothing is posted.
+== c 回答（zh + 原理，438 字符）==
+演示解读：这是演示模式的模板，只把这组数字填进来，不是真实分析。延期收款（先转让商品，后一次收款）：合同对价 1,210,000.00，间隔 2 年，年折现率 0.00%。第 1 年利息收入 0.00，期末摊余成本 1,210,000.00；第 2 年利息收入 0.00，期末摊余成本 1,210,000.00。间隔 2 年，超过一年：按年折现率 0.00% 计算重大融资成分，逐年按实际利率法确认利息。交易价格 1,210,000.00 等于合同对价 1,210,000.00：不确认融资成分。收入按交易价格 1,210,000.00 确认；融资成分 0.00。
+
+会计原理：合同中存在重大融资成分的，按假定客户在取得商品控制权时即以现金支付的应付金额（现销价格）确定交易价格。交易价格与合同对价之间的差额，在合同期间内采用实际利率法摊销，确认为利息收入或利息费用。合同开始日预计客户付款与商品转让的间隔不超过一年的，可以不考虑合同中存在的重大融资成分。本页只计算，不记账。
+== c 回答（en + 原理，1016 字符）==
+Demo interpretation: a template with these numbers filled in, not a real analysis. Deferred payment (goods first, paid later): consideration 1,210,000.00, interval (years) 2, rate 0.00% a year. Year 1: interest income 0.00, amortised cost 1,210,000.00; year 2: interest income 0.00, amortised cost 1,210,000.00. An interval of 2 years is over a year: the financing component is measured at 0.00% by the effective interest method. The price 1,210,000.00 equals the consideration 1,210,000.00: no financing component is recognised. Revenue is recognised at the price 1,210,000.00; the financing component is 0.00.
+
+Accounting principles: With a significant financing component, the price is the cash selling price when control of the goods passes. The difference between the price and the consideration is spread over the contract by the effective interest method as interest income or expense. If payment and transfer are expected to be a year or less apart, the financing component may be ignored. Nothing is posted.
+ALL MATCH
