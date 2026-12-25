@@ -6,7 +6,7 @@
 
 - 场景 152 / 152b（FA-47 合同成本：样例；清空增量取得成本后 ✦ 阻断）、153 / 153b（MA-45 寿命期不同的互斥项目：清空项目 A 原始投资后阻断）、154 / 154b（MA-46 资本结构决策：清空息税前利润后阻断）、155 / 155b（FA-48 重大融资成分：清空合同对价后阻断）；`capture/s88-scenes.mjs`（`s86-scenes.mjs` 原样保留）。
 - 目录行数 90 → 94（`CATALOGUE_ROWS`）；共 218 个场景函数、假浏览器自测 528 张 = 512 + 8 × 2。场景 110 的两组之和须等于 94（预期 FA 48、MA 46）。
-- 选择器与字段 id（`.ccs-/ulp-/csd-/sfc-results-body`、`#ccs-incrementalCost`、`#ulp-investmentA`、`#csd-ebit`、`#sfc-consideration`）与文案来自 `packages/web/src/{contract-costs,unequal-life-projects,capital-structure,significant-financing}`（四页都用共享的 `management/calculator-results.tsx` 骨架）；数字取自用户文档与 PR 正文。**这些选择器与数字尚待真 Chrome 的 browser-dry 证明**。FA-48 没有整组规则，所以它的阻断场景靠清空字段，不靠规则。
+- 选择器与字段 id（`.ccs-/ulp-/csd-/sfc-results-body`、`#ccs-incrementalCost`、`#ulp-investmentA`、`#csd-ebit`、`#sfc-consideration`）与文案来自 `packages/web/src/{contract-costs,unequal-life-projects,capital-structure,significant-financing}`（四页都用共享的 `management/calculator-results.tsx` 骨架）；数字取自用户文档与 PR 正文。**这些选择器与数字已由真 Chrome 的 browser-dry 证明（528 张，exit 0）；slot-run 尚未证明**（见 [../README.md](../README.md)）。FA-48 没有整组规则，所以它的阻断场景靠清空字段，不靠规则。
 - `fake-browser.mjs` 补了：✦ 按钮名与阻断路由、样例链接、演示回答、阻断字段、目录分组计数 48 / 46。
 - 其余逻辑与 v0.56.0 相同（含 D1366 的 `Invoke-Native`）。
 ## v0.56.0 的增量（场景 150–151）

@@ -10,7 +10,7 @@
 
 ## [0.57.0] - 待定
 
-> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo：脚本已就绪，真 Chrome 运行待本地窗口**（结果记入 [Demo 记录](docs/demo/v0.57.0/README.md)）。视觉目检未做。
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 部分证明（端口 4412）**：四个 selftest 文件通过；build 通过；browser-dry 通过（528 张 PNG）；**slot-run 未证明**（本次按 TL 指示跳过，窗口仍进入 slot 并在 preflight 中止，原因是工具树缺 `node_modules`；打 tag 前补证）。结果记入 [Demo 记录](docs/demo/v0.57.0/README.md)）。视觉目检未做。
 >
 > **版本号**：minor（0.56.0 → 0.57.0）：0.x 阶段，有新的用户可见功能（FA-47、MA-45、FA-48、MA-46），**没有数据库迁移**（仍是 039）。本版覆盖 Sprint S87 与 S88。
 >
@@ -52,7 +52,7 @@
 
 ### 已知限制 / 未证明
 
-- 未做实时浏览器走查（见 QA 说明）；Demo 的 browser-dry 与 slot-run、视觉目检尚未证明，见 [Demo 记录](docs/demo/v0.57.0/README.md)。
+- 未做实时浏览器走查（见 QA 说明）；Demo 的 slot-run（打 tag 前补证）与视觉目检未证明；build 与 browser-dry（528 张）已证明，见 [Demo 记录](docs/demo/v0.57.0/README.md)。
 - v0.56.0 的 slot-run 补证仍等用户批准停 4393；4393 被 SR-C2 计数同样会影响本版 slot-run。
 - v0.57.0 的 Release 说明草稿：[docs/release/v0.57.0-release-notes.md](docs/release/v0.57.0-release-notes.md)。
 ## [0.56.0] - 待定
