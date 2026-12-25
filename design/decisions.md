@@ -1396,4 +1396,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1364 | 表 | FAMA-98 FA-48 合同中存在的重大融资成分：交易价格与实际利率法（S88 ①）（TL 分配编号 | [design/tasks/FAMA-98-significant-financing.md:515](tasks/FAMA-98-significant-financing.md)；[design/tasks/S88.md:7](tasks/S88.md) |
 | D1365 | 表 | FAMA-99 MA-46 资本结构决策：资本成本比较法与企业价值比较法（S88 ②）（TL 分配编号 | [design/tasks/FAMA-99-capital-structure.md:411](tasks/FAMA-99-capital-structure.md)；[design/tasks/S88.md:8](tasks/S88.md) |
 | D1366 | 表 | Demo 脚本 stderr 容错（TL 决定）：`window-commands.ps1` 的三个原生步骤（build… | [design/tasks/S86.md:96](tasks/S86.md) |
-| D1367 | 表 | FA-48 表 2 横向内边距个案（TL 裁定，批准 A）：Full 51807280623 中，CI 字体（Linux… | [design/tasks/S88.md:114](tasks/S88.md) |
+| D1367 | 表 | FA-48 表 2 横向内边距个案（TL 裁定，两次批准 A）：Full 51807280623 中，CI 字体（Lin… | [design/tasks/S88.md:114](tasks/S88.md) |
