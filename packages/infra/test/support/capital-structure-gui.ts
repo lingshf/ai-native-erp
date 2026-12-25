@@ -135,6 +135,30 @@ export async function expectResult(page: Page, language: Language, contrast: Ma4
   assert.ok(notes.includes(t["csd.rounding"]), `${at}: the rounding footnote`);
 }
 
+/**
+ * D1343 / D1344, at 390 px: with the sample no plan table scrolls sideways inside its frame; with
+ * the extreme inputs (`extremes`) a table may, but only inside its scroll-hint frame.
+ */
+export async function expectTableFrames(page: Page, at: string, extremes: boolean) {
+  const frames = await page.locator(".csd-table").evaluateAll((tables) =>
+    tables.map((table) => {
+      const wrap = table.closest(".grid-wrap") as HTMLElement;
+      return {
+        scroll: wrap.scrollWidth,
+        client: wrap.clientWidth,
+        hint: wrap.classList.contains("scroll-hint"),
+        overflowX: getComputedStyle(wrap).overflowX,
+      };
+    }),
+  );
+  assert.equal(frames.length, 3, `${at}: the three table frames`);
+  for (const frame of frames) {
+    const json = JSON.stringify(frame);
+    if (!extremes) assert.ok(frame.scroll <= frame.client, `${at}: a table scrolls ${json}`);
+    else assert.ok(frame.hint && /auto|scroll/.test(frame.overflowX), `${at}: a frame ${json}`);
+  }
+}
+
 /** ✦'s blocked reason naming `name`: the first marked field (`fix`) or the first empty one. */
 export function fieldReason(language: Language, kind: "fix" | "missing", name: Ma46Field) {
   const t = csdTexts[language];
