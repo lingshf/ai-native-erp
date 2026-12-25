@@ -125,6 +125,7 @@ import type {
   GradualSupplyContext,
   ContractCostsContext,
   UnequalLifeProjectsContext,
+  CapitalStructureContext,
 } from "./contexts.ts";
 
 export type * from "./contexts.ts";
@@ -279,7 +280,8 @@ export type AiInterpretContext =
   | SalesWithRightOfReturnContext
   | GradualSupplyContext
   | ContractCostsContext
-  | UnequalLifeProjectsContext;
+  | UnequalLifeProjectsContext
+  | CapitalStructureContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {
   checkedCode(input.company);

@@ -164,6 +164,7 @@ export const navigation: readonly NavGroup[] = [
           { to: "/management/short-term-financing" },
           { to: "/management/working-capital-financing" },
           { to: "/management/financial-leverage" },
+          { to: "/management/capital-structure" },
           { to: "/management/convertible-bond" },
           { to: "/management/dividend-policy" },
           { to: "/management/funding-need-forecast" },

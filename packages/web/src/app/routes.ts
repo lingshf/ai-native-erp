@@ -95,6 +95,7 @@ export const pageRoutes: readonly PageRoute[] = [
   ["/management/short-term-financing", Page.ShortTermFinancing],
   ["/management/working-capital-financing", Page.WorkingCapitalFinancing],
   ["/management/financial-leverage", Page.FinancialLeverage],
+  ["/management/capital-structure", Page.CapitalStructure],
   ["/management/convertible-bond", Page.ConvertibleBond],
   ["/management/dividend-policy", Page.DividendPolicy],
   ["/management/funding-need-forecast", Page.FundingNeedForecast],

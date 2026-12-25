@@ -90,6 +90,7 @@ import { customerLoyaltyPointsInputSchema } from "./customer-loyalty-points-sche
 import { gradualSupplyInputSchema } from "./gradual-supply-schema.ts";
 import { contractCostsInputSchema } from "./contract-costs-schema.ts";
 import { unequalLifeProjectsInputSchema } from "./unequal-life-projects-schema.ts";
+import { capitalStructureInputSchema } from "./capital-structure-schema.ts";
 import { safetyStockInputSchema } from "./safety-stock-schema.ts";
 import { salesWithRightOfReturnInputSchema } from "./sales-with-right-of-return-schema.ts";
 import { stockValuationInputSchema } from "./stock-valuation-schema.ts";
@@ -253,6 +254,7 @@ const dimensionConfigScopeSchema = z
 // FAMA-95 (D1353) swaps `gradualSupply`.
 // FAMA-96 (D1361) swaps `contractCosts`.
 // FAMA-97 (D1362) swaps `unequalLifeProjects`.
+// FAMA-99 (D1365) swaps `capitalStructure`.
 // AI-25 (D1088) holds `ledgerAccount` to the ledger query's codes, a paired dimension and value
 // ("~" is unassigned) and both snapshot numbers, which are required.
 // AI-28 (D1105) holds `fxRate` to the rate list's own key rules; a shown correction is later.
@@ -452,6 +454,10 @@ const strictScopes = [
   z.strictObject({
     kind: z.literal("unequalLifeProjects"),
     input: unequalLifeProjectsInputSchema,
+  }),
+  z.strictObject({
+    kind: z.literal("capitalStructure"),
+    input: capitalStructureInputSchema,
   }),
 ] as const;
 const strictKinds: ReadonlySet<string> = new Set(

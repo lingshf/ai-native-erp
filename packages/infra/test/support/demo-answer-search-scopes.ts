@@ -200,6 +200,9 @@ import {
   type UnequalLifeProjectsInput,
   calculateUnequalLifeProjects,
   unequalLifeProjectsContextResult,
+  type CapitalStructureInput,
+  calculateCapitalStructure,
+  capitalStructureContextResult,
 } from "@erp/core/application";
 import type { SearchEntry } from "./demo-answer-search.ts";
 import { fa11SignGroupOf } from "../../../core/test/support/fa11-sign-inputs.ts";
@@ -496,6 +499,12 @@ const contractCostsClaims = (input: ContractCostsInput) => {
 /** MA-45's two enum claims, decided inside the calculation (FAMA-97, D1362). */
 const unequalLifeProjectsClaims = (input: UnequalLifeProjectsInput) => {
   const calculated = calculateUnequalLifeProjects(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** MA-46's two enum claims, decided inside the calculation (FAMA-99, D1365). */
+const capitalStructureClaims = (input: CapitalStructureInput) => {
+  const calculated = calculateCapitalStructure(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -876,6 +885,15 @@ export const searchEntries: readonly SearchEntry[] = [
     ),
     claim: unequalLifeProjectsClaims,
   },
+  {
+    ...reshaped(
+      "capitalStructure",
+      "input",
+      calculateCapitalStructure,
+      capitalStructureContextResult,
+    ),
+    claim: capitalStructureClaims,
+  },
 ];
 
 /**
@@ -983,6 +1001,9 @@ export const splitSearchScopes = {
     "safetyStock",
     // Backlog 47 moved this in from slow-4.
     "stockValuation",
+    // FAMA-99 (D1365): slow-6 took the least time in both latest D1179-valid samples, runs
+    // 51799209727 (2.6 s) and 51545491983 (4.2 s), so MA-46 joins it.
+    "capitalStructure",
   ],
 } as const satisfies Record<string, readonly string[]>;
 export type SearchFile = keyof typeof splitSearchScopes | "main";

@@ -125,6 +125,8 @@ export const textbookSampleSchema = z.strictObject({
     "/management/working-capital-financing",
     // FAMA-65 (D1258): MA-27's page alone; appended after MA-26.
     "/management/financial-leverage",
+    // FAMA-99 (D1365): MA-46 joins MA-27's group; after MA-27's page.
+    "/management/capital-structure",
     // FAMA-68 (D1265): MA-28's page alone; appended after MA-27.
     "/management/dividend-policy",
     // FAMA-70 (D1278): MA-29's page alone; appended after MA-28.

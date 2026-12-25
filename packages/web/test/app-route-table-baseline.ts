@@ -481,6 +481,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-99 (D1365): appended after financial-leverage.
+  [
+    "/management/capital-structure",
+    "/management/capital-structure",
+    "../src/capital-structure/CapitalStructure.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-85 (D1327): appended after financial-leverage.
   [
     "/management/convertible-bond",
@@ -1102,6 +1110,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     "shell.nav.budgeting",
     "shell.financialLeverage",
     "/management/financial-leverage",
+    false,
+  ],
+  [
+    "shell.nav.management",
+    "shell.nav.budgeting",
+    "shell.capitalStructure",
+    "/management/capital-structure",
     false,
   ],
   [

@@ -676,6 +676,24 @@ export {
 } from "./ma45-unequal-life-projects.ts";
 export { ma45Contrasts } from "./ma45-unequal-life-projects-contrasts.ts";
 export { ma45Figures } from "./figures-ma45.ts";
+export type * from "./capital-structure-types.ts";
+export {
+  type Ma46Change,
+  type Ma46Plan,
+  ma46AfterTaxEbit,
+  ma46CapitalStructure,
+  ma46Claims,
+  ma46Contrast,
+  ma46Expectation,
+  ma46FieldErrors,
+  ma46Inputs,
+  ma46Plan,
+  ma46RuleBreaks,
+  ma46SamplePlans,
+  withMa46,
+} from "./ma46-capital-structure.ts";
+export { ma46Contrasts } from "./ma46-capital-structure-contrasts.ts";
+export { ma46Figures } from "./figures-ma46.ts";
 export type * from "./share-based-payment-types.ts";
 export {
   type Fa29ExerciseRow,
