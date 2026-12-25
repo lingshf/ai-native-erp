@@ -9,7 +9,7 @@
 - 样例按钮统一措辞：“载入教学样例 FA-48” / “Load teaching sample FA-48”。
 - **结构照 FA-47**（[FAMA-96](FAMA-96-contract-costs.md)，`packages/web/src/contract-costs/`、`packages/core/src/contracts/contract-costs-*.ts`、`packages/infra/src/demo-ai-contract-costs.ts`）：不带符号的两位小数字段与整数字段、两张结果表、两个精确论断、舍入脚注。**凡本文没写的做法，一律照 FAMA-96 的对应小节与 FA-47 的实现**：字段规范化、20 字符规则、隐私断言、状态与异步事件表、规则 28 布局、D990 登记方式、三端措辞验收、复算脚本入库、bundle 取证、PR 正文写法、教学样例 E2E 与 FA 走查写法。**与 FA-47 不同的三处**：多一个二选一字段（照 FA-43，见“输入”）；**没有整组规则**（见“计算”）；表 2 是逐年明细（行数随年数变化，见“宽度”）。
 - **先例只说明做法，不代替批准**（S85 回顾行动项 2，`design/tasks/S85.md:103`）：FA-45 的 D1350、FA-46 的 D1359 都是 TL 对个案的批准；本项照做任何放宽（内边距、预算、措辞、上限）前都须先报 TL/PO，未经批准的放宽评审判阻塞。
-- **页面骨架只用共享骨架**（Backlog 45，D1349）：`packages/web/src/management/calculator-results.tsx` 的 `CalculatorResults`（组件 `:91` 起）、`calculatorBlockedReason`（`:41` 起）与 `answeredKey`（`:57` 起）；换公司重置由骨架内的 `useResetOnCompanyChange`（`:103`）完成，✦ 为骨架内的 `InterpretButton`（`:115` 起）。用法照 FA-47：`packages/web/src/contract-costs/ContractCosts.tsx:7` 导入，`:58`–`:72` 以 `scope={{ kind: "contractCosts", input: { ...state.form } }}`（`:63`）调用。样例深链用 `packages/web/src/management/calculator-page.ts:35` 的 `useSampleDeepLink`。本页目录中不得出现自写的 `blockedReason`、`answeredKey`、`Workspace`；**不改** `calculator-results.tsx` 与 `calculator-page.ts`，接口不够用时停下报 PO。
+- **页面骨架只用共享骨架**（Backlog 45，D1349）：`packages/web/src/management/calculator-results.tsx` 的 `CalculatorResults`（组件 `:91` 起）、`calculatorBlockedReason`（`:41` 起）与 `answeredKey`（`:57` 起）；换公司重置由骨架内的 `useResetOnCompanyChange`（`:103`）完成，✦ 为骨架内的 `InterpretButton`（`:115` 起）。用法照 FA-47：`packages/web/src/contract-costs/ContractCosts.tsx:7` 导入，`:58`–`:72` 以 `scope={{ kind: "contractCosts", input: { ...state.form } }}`（`:63`）调用。样例深链用 `packages/web/src/management/calculator-page.ts:35` 的 `useSampleDeepLink`。本页目录中不得出现自写的 `blockedReason`、`answeredKey`；**不改** `calculator-results.tsx` 与 `calculator-page.ts`，接口不够用时停下报 PO。若实现中有名为 `XxxWorkspace` 的薄包装组件，PR 须说明它**只渲染 `CalculatorResults`**，不含状态与判断（Backlog 49-3，`design/tasks/S88.md:65`；#1248 评审 N1）。
 - **登记顺序**：`unequalLifeProjects`（S87 ②）是 `a4c10d45` 上各登记处的末项（如 `packages/core/src/contracts/ai-interpret.ts:507`–`:511`）。本项 `significantFinancing` 追加在它之后，② 的 `capitalStructure` 再排在本项之后。② 先合并时，本项 rebase 插到 `unequalLifeProjects` 与 ② 之间。
 - FA-48 加入 FA 节已有的“收入”组（FA-47 之后），**FA 组数不变，仍为 29**。
 
@@ -344,10 +344,10 @@
 | P3′ | `git grep -n -I -e "toHaveLength(116)" <rev> -- packages/infra/test` | 范围数 +1 | **19 行**（见 rebase 自查） |
 | P4 | `git grep -n -I -e "contract-costs" -e "deferred-tax" <rev> -- packages/core/src/textbook packages/core/src/contracts/demo-textbook.ts packages/web/src/app` | 目录、导航、图标位置 | PR 逐文件回应 |
 | P5 | `git grep -n -I -w -e "FA-47" -e "FA-37" <rev> -- packages/infra/test` | 顺序串、路由表、分组表、来源表、FA 走查 | PR 逐文件回应 |
-| P6 | `git grep -n -I -E -e "function \w*([Bb]lockedReason\|[Aa]nsweredKey\|Workspace)\b" <rev> -- packages/core/src/contracts/significant-financing* packages/web/src/significant-financing` | 不新增骨架函数 | head 上 0 行 |
+| P6 | `git grep -n -I -E -e "function \w*([Bb]lockedReason\|[Aa]nsweredKey\|Workspace)\b" <rev> -- packages/core/src/contracts/significant-financing* packages/web/src/significant-financing` | 不新增骨架函数 | head 上 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace`（只渲染 `CalculatorResults`） |
 
 - **P6 用加宽的正则**（照 `design/tasks/FAMA-97-unequal-life-projects.md:262`）：同时抓 `calculatorBlockedReason` 式的前缀命名与 `XxxWorkspace`。
-  - head 上应为 0 行。若实现确需一个名为 `XxxWorkspace` 的薄包装，PR 须逐个说明它只渲染 `CalculatorResults`、不含阻断或答案判定（Backlog 49-3，`design/tasks/S88.md:65`）；否则评审判阻塞。
+  - head 上应为 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace`。若实现确需一个名为 `XxxWorkspace` 的薄包装，PR 须逐个说明它只渲染 `CalculatorResults`、不含阻断或答案判定（Backlog 49-3，`design/tasks/S88.md:65`）；否则评审判阻塞。
 
 | 计数 | `a4c10d45` | 只有本项合并 | ①② 都合并 | 位置 / 命令 |
 | --- | --- | --- | --- | --- |
@@ -401,7 +401,7 @@ PR 正文附 `git grep -n -e "calculateSignificantFinancing(" -e "significantFin
 照 FAMA-96“代码可读性”：
 - 函数 ≤ 80 行、嵌套 ≤ 3 层；新文件 ≤ 250 行（figures 另立 `figures-fa48.ts`）；计算、论断、句子、字段、schema 分文件。
 - **测试文件 ≤ 250 行**，按 FA-47 实测预计超 200 行的开工即拆；注释行 ≤ 100 列。
-- 共享骨架只导入（P6 为 0 行）；舍入与格式化复用 `roundedUnits`、`fixed`、`hundredths`（`packages/core/src/contracts/job-costing-field-rule.ts:6`）。
+- 共享骨架只导入（P6 为 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace`）；舍入与格式化复用 `roundedUnits`、`fixed`、`hundredths`（`packages/core/src/contracts/job-costing-field-rule.ts:6`）。
 - 命名前缀 `significantFinancing` / `SignificantFinancing`，文件 `significant-financing*`，键 `sfc.`，id `sfc-`。
 - 常量只定义一次（1 年的简化处理界限与 30.00% 的折现率上限只在本页契约中定义）。
 - 论断只用 bigint / 精确分数：PR 附 `git grep -n -E "toFixed|parseFloat|Math\.round|Math\.pow|\*\*|Number\(" <head> -- packages/core/src/contracts/significant-financing*` 为 0 行（幂用 bigint 逐次相乘）。
@@ -448,7 +448,7 @@ PR 正文附 `git grep -n -e "calculateSignificantFinancing(" -e "significantFin
 | 4 | **三端措辞**：只含“说”；**禁词检查覆盖回答全文，页面论断检查只覆盖论断句，两者分开断言**；Claim 清单、方法句、事实句、收尾句、`sfc.scheduleNote` 与脚注中英逐字同本书与复算脚本 | 组件测试、演示测试 |
 | 5 | **✦ 与 HTTP**：新范围后 117 项（①② 都合并后 118），P3′ 19 行同步；严格 4 键；字段错误 → 400，模型调用 0 次；`result` 白名单 7 键（`applied` 时 4 个年度键为 `null`）；隐私断言；隐私摘要与 `summary` 逐字同步 | HTTP 测试、组件测试 |
 | 6 | **D990**：6 个组合；四个上界精确断言（391 / 547 / 759 / 1,164）；合法实测最大长度在最终 head 上产出并分列；搜索文件按最近两个 D1179 有效样本选，PR 写出加入前后 CI 耗时，超 12 s 报 TL | D990 测试、PR 正文 |
-| 7 | **状态与键盘**：异步事件表 a–i 与 a′、合法修改、第 i 行；Tab 顺序与单选组方向键；2 个 `decimal`、1 个 `numeric`；✦ 阻断顺序由共享骨架给出，无手写 `disabled`；P6（加宽正则）为 0 行 | 组件测试、PR 正文 |
+| 7 | **状态与键盘**：异步事件表 a–i 与 a′、合法修改、第 i 行；Tab 顺序与单选组方向键；2 个 `decimal`、1 个 `numeric`；✦ 阻断顺序由共享骨架给出，无手写 `disabled`；P6（加宽正则）为 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace` | 组件测试、PR 正文 |
 | 8 | **换公司重置**：共享骨架内的 hook；自有延迟加载往返用例 | 组件测试 |
 | 9 | **✦ 入口与 AI 解读**（“AI 能力在界面上的体现”1–6）：<br>• 可见 ✦（Tab 可达、Enter 打开）；隐私摘要、演示 AI 徽标、回答、教学原理段随开关出现与消失；<br>• 样例回答引用 1,000,000.00、210,000.00、100,000.00、110,000.00；<br>• 步骤 4 改输入后论断与回答随之变化；步骤 5 阻断可见；<br>• 中文 / 红、英文 / 绿两个教学样例 E2E 用例全部通过 | CI 链接 |
 | 10 | **教材共享面**：样例、分组、顺序串、来源表、路由表、导航数与用户文档按合并时实际值同步；T1/T2、P3–P6 逐条回应；rebase 自查清单 6 条逐条核对 | 契约测试、PR 正文 |

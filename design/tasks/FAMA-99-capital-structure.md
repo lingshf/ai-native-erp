@@ -277,7 +277,7 @@
 | P3′ | `git grep -n -I -e "toHaveLength(116)" <rev> -- packages/infra/test` | 范围数 +1 | **19 行**（见 rebase 自查） |
 | P4 | `git grep -n -I -e "financial-leverage" -e "convertible-bond" <rev> -- packages/core/src/textbook packages/core/src/contracts/demo-textbook.ts packages/web/src/app` | 目录、导航、图标位置 | PR 逐文件回应 |
 | P5 | `git grep -n -I -w -e "MA-45" -e "MA-27" -e "FA-37" <rev> -- packages/infra/test` | 顺序串、路由表、分组表、来源表、MA 走查 | PR 逐文件回应 |
-| P6 | `git grep -n -I -E -e "function \w*([Bb]lockedReason|[Aa]nsweredKey|Workspace)\b" -e "cost-of-capital-calc" -e "capmCost" <rev> -- packages/core/src/contracts/capital-structure* packages/web/src/capital-structure` | 不新增骨架函数；不导入 MA-23 的 `capmCost`（Ks 不先舍入） | head 上 0 行；若有 `XxxWorkspace` 薄包装，PR 说明它只渲染 `CalculatorResults` |
+| P6 | `git grep -n -I -E -e "function \w*([Bb]lockedReason\|[Aa]nsweredKey\|Workspace)\b" -e "cost-of-capital-calc" -e "capmCost" <rev> -- packages/core/src/contracts/capital-structure* packages/web/src/capital-structure` | 不新增骨架函数；不导入 MA-23 的 `capmCost`（Ks 不先舍入） | head 上 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace`（只渲染 `CalculatorResults`） |
 
 | 计数 | `a4c10d45` | 只有本项合并 | ①② 都合并 | 位置 / 命令 |
 | --- | --- | --- | --- | --- |
@@ -325,7 +325,7 @@ PR 正文附 `git grep -n -e "calculateCapitalStructure(" -e "capitalStructureCl
 
 ### 代码可读性（验收 #17）
 
-照 FAMA-97“代码可读性”：函数 ≤ 80 行、嵌套 ≤ 3 层；新文件 ≤ 250 行（figures 另立 `figures-ma46.ts`）；计算、论断、句子、字段、schema 分文件；**测试文件 ≤ 250 行**，按 MA-45 实测预计超 200 行的（HTTP 主文件、字段组件测试、页面主测试、`-races`、`-state`）开工即拆；注释行 ≤ 100 列。共享骨架只导入（P6 为 0 行）；舍入与格式化复用 `roundedUnits`、`fixed`、`hundredths`（`packages/core/src/contracts/job-costing-field-rule.ts:6`）与 `packages/web/src/management/page-text.ts:24` 的 `decimalText`；Ks 只在本页 `-calc.ts` 定义一次（不导入 `capmCost`）；命名前缀 `capitalStructure` / `CapitalStructure`，文件 `capital-structure*`，键 `csd.`，id `csd-`；论断与规则只用 bigint / 精确分数（PR 附 `git grep -n -E "toFixed|parseFloat|Math\.round|Math\.pow|Number\(" <head> -- packages/core/src/contracts/capital-structure*` 为 0 行）。热点文件只追加。
+照 FAMA-97“代码可读性”：函数 ≤ 80 行、嵌套 ≤ 3 层；新文件 ≤ 250 行（figures 另立 `figures-ma46.ts`）；计算、论断、句子、字段、schema 分文件；**测试文件 ≤ 250 行**，按 MA-45 实测预计超 200 行的（HTTP 主文件、字段组件测试、页面主测试、`-races`、`-state`）开工即拆；注释行 ≤ 100 列。共享骨架只导入（P6 为 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace`）；舍入与格式化复用 `roundedUnits`、`fixed`、`hundredths`（`packages/core/src/contracts/job-costing-field-rule.ts:6`）与 `packages/web/src/management/page-text.ts:24` 的 `decimalText`；Ks 只在本页 `-calc.ts` 定义一次（不导入 `capmCost`）；命名前缀 `capitalStructure` / `CapitalStructure`，文件 `capital-structure*`，键 `csd.`，id `csd-`；论断与规则只用 bigint / 精确分数（PR 附 `git grep -n -E "toFixed|parseFloat|Math\.round|Math\.pow|Number\(" <head> -- packages/core/src/contracts/capital-structure*` 为 0 行）。热点文件只追加。
 
 ## 冲突域
 
@@ -352,7 +352,7 @@ PR 正文附 `git grep -n -e "calculateCapitalStructure(" -e "capitalStructureCl
 | 4 | **三端措辞**：只含“说”；**禁词检查覆盖回答全文，页面论断检查只覆盖论断句，两者分开断言**；Claim 清单（含 4 种并列点名）、方法句、事实句、收尾句与脚注中英逐字同复算脚本 | 组件测试、演示测试 |
 | 5 | **✦ 与 HTTP**：新范围后 117 项（①② 都合并后 118），P3′ 19 行同步；严格 13 键；字段错误 → 400、整组规则 → 200 与 `invalid`，模型调用 0 次；`result` 白名单（6 个顶层键，三个方案各 4 键）；隐私断言；隐私摘要与 `summary` 逐字同步 | HTTP 测试、组件测试 |
 | 6 | **D990**：8 个组合；四个上界精确断言（433 / 575 / 753 / 1,146）；合法实测最大长度在最终 head 上产出并分列；搜索文件按最近两个 D1179 有效样本选，PR 写出加入前后 CI 耗时，超 12 s 报 TL | D990 测试、PR 正文 |
-| 7 | **状态与键盘**：异步事件表 a–i 与 a′、合法修改、第 i 行；Tab 顺序；13 个 `decimal`；✦ 阻断顺序由共享骨架给出，无手写 `disabled`；P6 为 0 行，薄包装按 49-3 说明 | 组件测试、PR 正文 |
+| 7 | **状态与键盘**：异步事件表 a–i 与 a′、合法修改、第 i 行；Tab 顺序；13 个 `decimal`；✦ 阻断顺序由共享骨架给出，无手写 `disabled`；P6 为 0 行，或只命中已在 PR 中逐个说明的 `XxxWorkspace`（49-3） | 组件测试、PR 正文 |
 | 8 | **换公司重置**：共享骨架内的 hook；自有延迟加载往返用例 | 组件测试 |
 | 9 | **✦ 入口与 AI 解读**（“AI 能力在界面上的体现”1–6）：可见 ✦（Tab 可达、Enter 打开）；隐私摘要、演示 AI 徽标、回答、教学原理段随开关出现与消失；样例回答引用 34,722,222.22、38,125,000.00、37,045,454.55、9.84%、3,402,777.78、3,750,000.00；步骤 4 改输入后论断与回答随之变化；步骤 5、6 阻断可见；中文 / 红、英文 / 绿两个教学样例 E2E 用例全部通过 | CI 链接 |
 | 10 | **教材共享面**：样例、分组、顺序串、来源表、路由表、导航数与用户文档按合并时实际值同步；T1/T2、P3–P6 逐条回应；rebase 自查清单 6 条逐条核对 | 契约测试、PR 正文 |
