@@ -6,8 +6,54 @@
 
 ## [Unreleased]
 
-`5c2e5a22`（[#1242](https://github.com/lingshf/ai-native-erp/pull/1242)）之后尚无新的产品合并；其后只有 S87 计划文档（[#1246](https://github.com/lingshf/ai-native-erp/pull/1246)，`bd551ab9`）。
+`a43bb3b0`（[#1253](https://github.com/lingshf/ai-native-erp/pull/1253)）之后尚无新的产品合并。
 
+## [0.57.0] - 待定
+
+> **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 部分证明（端口 4412）**：四个 selftest 文件通过；build 通过；browser-dry 通过（528 张 PNG）；**slot-run 未证明**（本次按 TL 指示跳过，窗口仍进入 slot 并在 preflight 中止，原因是工具树缺 `node_modules`；打 tag 前补证）。结果记入 [Demo 记录](docs/demo/v0.57.0/README.md)。视觉目检未做。
+>
+> **版本号**：minor（0.56.0 → 0.57.0）：0.x 阶段，有新的用户可见功能（FA-47、MA-45、FA-48、MA-46），**没有数据库迁移**（仍是 039）。本版覆盖 Sprint S87 与 S88。
+>
+> **范围**：自 v0.56.0 产品终点 `5c2e5a22` 到 `a43bb3b0`。
+>
+> | PR | 项 | 提交 |
+> | --- | --- | --- |
+> | [#1250](https://github.com/lingshf/ai-native-erp/pull/1250) | Backlog 48 S86 评审小问题清扫（无用户可见变化） | `7e90d459` |
+> | [#1247](https://github.com/lingshf/ai-native-erp/pull/1247) | FAMA-96 FA-47 合同取得成本与合同履约成本（D1361） | `b23065d3` |
+> | [#1248](https://github.com/lingshf/ai-native-erp/pull/1248) | FAMA-97 MA-45 寿命期不同的互斥项目（D1362） | `a4c10d45` |
+> | [#1252](https://github.com/lingshf/ai-native-erp/pull/1252) | Backlog 49 S87 小问题清扫（合同成本范围说明“合计”改“累计”） | `f0d7a94d` |
+> | [#1254](https://github.com/lingshf/ai-native-erp/pull/1254) | FAMA-99 MA-46 资本结构决策（D1365） | `48f1a6c1` |
+> | [#1253](https://github.com/lingshf/ai-native-erp/pull/1253) | FAMA-98 FA-48 合同中存在的重大融资成分（D1364、D1367） | `a43bb3b0` |
+>
+> 另有文档 PR（计划、复盘、v0.56.0 RC）：[#1246](https://github.com/lingshf/ai-native-erp/pull/1246)、[#1251](https://github.com/lingshf/ai-native-erp/pull/1251)（D1363）、[#1255](https://github.com/lingshf/ai-native-erp/pull/1255)、[#1249](https://github.com/lingshf/ai-native-erp/pull/1249)。
+>
+> **迁移与依赖**：**没有数据库迁移**（核对：`git diff --name-only 5c2e5a22 a43bb3b0 -- packages/infra/migrations` 无输出）。
+>
+> **QA 说明**：各 PR 的评审 APPROVE：[#1247](https://github.com/lingshf/ai-native-erp/pull/1247#pullrequestreview-6493072302)、[#1248](https://github.com/lingshf/ai-native-erp/pull/1248#pullrequestreview-6493529046)、[#1250](https://github.com/lingshf/ai-native-erp/pull/1250#pullrequestreview-6492978400)、[#1252](https://github.com/lingshf/ai-native-erp/pull/1252#pullrequestreview-6508458759)、[#1254](https://github.com/lingshf/ai-native-erp/pull/1254#pullrequestreview-6508848567)、[#1253](https://github.com/lingshf/ai-native-erp/pull/1253#pullrequestreview-6509088973)。#1247、#1253、#1254 的评审含评审者在自己构建上的独立 UI QA；**本 RC 未做实时浏览器走查**。可引用的 CI：#1247 Full 运行 51534639098；#1248 Full 运行 51539716313；首屏 135,242 B 来自 Bundle 运行 51812725364（head）。
+>
+> **tag 目标（建议，TL 定）**：产品终点 `a43bb3b0`（`git log -1 -- packages` 为 `a43bb3b0`）。若本 RC 的文档 PR 合并前 main 又有 `packages/*/src` 改动，则按 D1345 的方法改用本 PR 的 head，并保留分支 `lingshf-v0.57.0-rc`。打 tag 等用户授权。
+
+### Added（用户可见）
+
+四个新页面都只在浏览器里计算，不读账簿、不生成凭证；每页有 ✦ 解读（阻断态下不调用模型）和教学样例，改输入后提示“输入已更改”。数字来自用户文档与 PR 正文，不是本 RC 重新测量。
+
+- **合同取得成本与合同履约成本 FA-47**（[#1247](https://github.com/lingshf/ai-native-erp/pull/1247)，D1361）：财务会计专题 → 收入、所得税与坏账（`#/contract-costs`），在附退货条款的销售之后、递延所得税之前。8 个输入分三组（取得合同、履行合同、摊销与减值测试），按摊销期逐月直线摊销并做合并减值测试；整组规则：已摊销月数不超过摊销期，否则 ✦ 阻断。样例：资本化金额 120,000 + 360,000 = 480,000，减去 12 个月累计摊销 96,000，减值前账面价值合计 384,000.00；剩余对价 − 估计将要发生的成本 = 300,000.00，减值 84,000.00；每月摊销 2,000 / 6,000（取得成本 / 履约成本）。
+- **寿命期不同的互斥项目 MA-45**（[#1248](https://github.com/lingshf/ai-native-erp/pull/1248)，D1362）：管理会计 → 预算与规划（`#/management/unequal-life-projects`），在投资项目敏感分析之后。7 个输入；按共同年限法和等额年金法比较；两个寿命相同时只显示规则说明（✦ 阻断）。样例：净现值 11,908.34 / 14,210.43，等额年金 4,788.52 / 3,262.82，共同年限净现值 20,855.25；选择项目 A。
+- **资本结构决策 MA-46**（[#1254](https://github.com/lingshf/ai-native-erp/pull/1254)，D1365）：管理会计 → 预算与规划（`#/management/capital-structure`），在财务杠杆与无差别点之后。13 个输入，比较三个债务方案的企业价值与加权平均资本成本；整组规则：市场平均报酬率须高于无风险报酬率、各方案利息须低于息税前利润。样例：企业价值 34,722,222.22 / 38,125,000.00 / 37,045,454.55，加权平均资本成本 10.80% / 9.84% / 10.12%，选方案二。
+- **合同中存在的重大融资成分 FA-48**（[#1253](https://github.com/lingshf/ai-native-erp/pull/1253)，D1364、D1367）：财务会计专题 → 收入、所得税与坏账（`#/significant-financing`），在合同成本之后。4 个输入（付款方式单选、合同对价、间隔年数、折现率），交易价格表与实际利率法逐年明细（间隔 1 年时采用简化处理，不显示明细）；**没有整组规则**。样例（延期收款，1,210,000，2 年，10%）：交易价格 1,000,000.00，融资成分 210,000.00，利息收入 100,000.00 与 110,000.00。D1367：表 2（逐年明细）单元格横向内边距 12→4 px（`var(--space-1)`，无条件规则，不限宽度，仅此一表）。
+- **教学样例与计数**（核对自代码与测试，以及用户文档）：样例 90 → 94（FA 46 → 48、MA 44 → 46），✦ 范围 114 → 118，导航 110 → 114。
+- **用户文档与流程图**：[财务会计总账](docs/user/ledger.md)、[管理会计](docs/user/management-accounting.md)、[教学样例](docs/user/teaching-samples.md)、[界面指南](docs/user/ui-guide.md)、[AI 功能](docs/user/ai.md)已随各 PR 更新；新增流程图[总览](docs/flows/s88-calculators-overview.md)、[财务会计一页](docs/flows/s88-fa-calculator-flow.md)、[管理会计一页](docs/flows/s88-ma-calculator-flow.md)。
+
+### 内部（无用户可见变化）
+
+- Backlog 48（#1250）：S86 评审的小问题清扫。
+- Backlog 49（#1252）：S87 的小问题清扫（测试文件头与注释换行为主；含一处 FA-47 文案“合计”→“累计”，FA-47 本版才首次发布，对已发布内容无可见变化）。
+
+### 已知限制 / 未证明
+
+- 未做实时浏览器走查（见 QA 说明）；Demo 的 slot-run（打 tag 前补证）与视觉目检未证明；build 与 browser-dry（528 张）已证明，见 [Demo 记录](docs/demo/v0.57.0/README.md)。
+- v0.56.0 的 slot-run 补证仍等用户批准停 4393；4393 被 SR-C2 计数同样会影响本版 slot-run。
+- v0.57.0 的 Release 说明草稿：[docs/release/v0.57.0-release-notes.md](docs/release/v0.57.0-release-notes.md)。
 ## [0.56.0] - 待定
 
 > **状态：候选（未打 tag、未发 Release）。** 拟定发布日待定。**Demo 部分证明（D1366 修复后的正式窗口，端口 4412）**：四个 selftest 文件（capture 94、screen 22、shoot-guard 3、window-commands 24）通过；build 通过；browser-dry 通过（512 张 PNG）。**slot-run 未证明**：precheck 15 分钟超时，原因是 4393 部署被门禁按 SR-C2 计数（SR-C2 规则不改）；打 tag 前补证。结果记入 [Demo 记录](docs/demo/v0.56.0/README.md)。视觉目检未做。
