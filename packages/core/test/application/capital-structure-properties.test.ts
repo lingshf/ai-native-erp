@@ -6,8 +6,8 @@
 // S = (EBIT − D × Kd)(1 − T) ÷ Ks, V = D + S and WACC = Kd(1 − T) × D ÷ V + Ks × S ÷ V. Every
 // value is rounded once, half away from zero; WACC × V is exactly EBIT(1 − T), so the plan with
 // the highest value is the one with the lowest cost; the claims are judged on exact fractions and
-// every figure fits the task book's widths (宽度). The claims module is also checked directly
-// where values tie or differ only beyond any display.
+// every figure fits the task book's widths (宽度). The claims on hand-made exact values are in
+// capital-structure-claims.test.ts.
 import {
   calculateCapitalStructure as calculate,
   type CapitalStructureInput,
@@ -16,7 +16,6 @@ import {
 } from "@erp/core/contracts/capital-structure";
 import { describe, expect, it } from "vitest";
 import { capitalStructurePlanExact } from "../../src/contracts/capital-structure-calc.ts";
-import { capitalStructureClaims } from "../../src/contracts/capital-structure-claims.ts";
 import { capitalStructureUnits } from "../../src/contracts/capital-structure-fields.ts";
 import { groupedDecimal } from "../../src/contracts/grouped-decimal.ts";
 import { seededGenerator, twoPlaces } from "../support/seeded-generator.ts";
@@ -73,18 +72,30 @@ function asInput({ plans, ...market }: Drawn): CapitalStructureInput {
   return Object.fromEntries(texts) as CapitalStructureInput;
 }
 
-/** One plan's exact values: Ks and WACC in 0.01%, S and V in cents. */
+const times = ([a, b]: Fraction, [c, d]: Fraction): Fraction => [a * c, b * d];
+const plus = ([a, b]: Fraction, [c, d]: Fraction): Fraction => [a * d + c * b, b * d];
+
+/**
+ * One plan's exact values: Ks and WACC in 0.01%, S and V in cents. WACC is weighted,
+ * Kd(1 − T) × D ÷ V + Ks × S ÷ V, not the calculation's EBIT(1 − T) ÷ V.
+ */
 function planOf(v: Drawn, { debt, debtRate, beta }: DrawnPlan) {
   const k = 100n * v.riskFree + beta * (v.marketReturn - v.riskFree);
   const netIncome = (R * v.ebit - debt * debtRate) * (R - v.taxRate);
   const value: Fraction = [debt * 100n * k + netIncome, 100n * k];
-  const costs = debt * debtRate * (R - v.taxRate) + netIncome;
+  const costOfEquity: Fraction = [k, 100n];
+  const afterTaxDebtCost: Fraction = [debtRate * (R - v.taxRate), R];
+  const debtWeight: Fraction = [debt * value[1], value[0]];
+  const equityWeight: Fraction = [netIncome, value[0]];
   return {
     debt,
-    costOfEquity: [k, 100n] as Fraction,
+    costOfEquity,
     equityValue: [netIncome, 100n * k] as Fraction,
     enterpriseValue: value,
-    weightedAverageCost: [costs * 100n * k, R * value[0]] as Fraction,
+    weightedAverageCost: plus(
+      times(afterTaxDebtCost, debtWeight),
+      times(costOfEquity, equityWeight),
+    ),
   };
 }
 type Plan = ReturnType<typeof planOf>;
@@ -196,100 +207,5 @@ describe("MA-46 properties", () => {
     const pairs = planNames.flatMap((plan) => [`${plan} adds`, `${plan} none`]);
     const rules = ["market_not_above_risk_free", "interest_not_below_ebit"];
     expect([...seen]).toEqual(expect.arrayContaining([...pairs, ...rules]));
-  });
-});
-
-describe("MA-46 claims on exact values", () => {
-  /** A plan's debt and enterprise value `value ÷ below`, in cents. */
-  type Basis = readonly [debt: bigint, value: bigint, below?: bigint];
-  const basis = ([debt, value, below = 1n]: Basis) => ({
-    debt,
-    enterpriseValue: { numerator: value, denominator: below },
-  });
-  const decide = ([plan1, plan2, plan3]: readonly [Basis, Basis, Basis]) =>
-    capitalStructureClaims({ plan1: basis(plan1), plan2: basis(plan2), plan3: basis(plan3) });
-  const third = 333_333_333n;
-  const billion = 1_000_000_000n;
-
-  it.each([
-    [
-      "three equal values",
-      [
-        [0n, 5n],
-        [1n, 5n],
-        [2n, 5n],
-      ],
-      planNames,
-      "tie",
-      "none",
-    ],
-    [
-      "two least-debt plans",
-      [
-        [0n, 5n],
-        [0n, 7n],
-        [9n, 6n],
-      ],
-      ["plan2"],
-      "plan2",
-      "none",
-    ],
-    [
-      "a tie above the base",
-      [
-        [0n, 1n],
-        [5n, 2n],
-        [9n, 2n],
-      ],
-      ["plan2", "plan3"],
-      "tie",
-      "adds",
-    ],
-    [
-      "the base plan ties",
-      [
-        [3n, 4n],
-        [5n, 4n],
-        [7n, 1n],
-      ],
-      ["plan1", "plan2"],
-      "tie",
-      "none",
-    ],
-    [
-      "values apart only beyond any display",
-      [
-        [0n, 1n, 3n],
-        [5n, third, billion],
-        [9n, 0n],
-      ],
-      ["plan1"],
-      "plan1",
-      "none",
-    ],
-    [
-      "the most-debt plan ahead only beyond any display",
-      [
-        [0n, third, billion],
-        [5n, 0n],
-        [9n, 1n, 3n],
-      ],
-      ["plan3"],
-      "plan3",
-      "adds",
-    ],
-  ] as const)("%s", (_, bases, bestPlans, best, leverage) => {
-    const decision = decide(bases);
-    expect(decision.claims).toEqual({ best, leverage });
-    expect(decision.bestPlans).toEqual(bestPlans);
-  });
-
-  it("the gain is exact: 1 above a tied base, 1 ÷ 3,000,000,000 beyond any display", () => {
-    const gainOf = (...bases: [Basis, Basis, Basis]) => {
-      const { numerator, denominator } = decide(bases).leverageGain;
-      return [numerator, denominator];
-    };
-    expect(gainOf([0n, 1n], [5n, 2n], [9n, 2n])).toEqual([1n, 1n]);
-    expect(gainOf([0n, third, billion], [5n, 0n], [9n, 1n, 3n])).toEqual([1n, 3n * billion]);
   });
 });

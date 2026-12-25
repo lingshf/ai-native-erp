@@ -1522,6 +1522,7 @@
   "packages/core/test/application/capital-structure.test.ts": 18,
   "packages/core/test/application/capital-structure-fields.test.ts": 12,
   "packages/core/test/application/capital-structure-properties.test.ts": 1500,
+  "packages/core/test/application/capital-structure-claims.test.ts": 10,
   "packages/core/test/application/capital-structure-interpret.test.ts": 10,
   "packages/core/test/application/capital-structure-claim-text.test.ts": 8,
   "packages/infra/test/demo-ai-capital-structure.test.ts": 14,
