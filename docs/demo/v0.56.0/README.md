@@ -7,9 +7,11 @@
 
 ## 已证明与未证明
 
-- **已证明（本地）**：四个 selftest 文件通过（capture 94、screen 22、shoot-guard 3、window-commands 22）。
+- **已证明（本地）**：四个 selftest 文件通过（capture 94、screen 22、shoot-guard 3、window-commands 24；D1366 加了 2 个用例）。
 - **未证明**：真 Chrome 的 browser-dry 与 slot-run（512 张）、视觉目检。结果将在窗口运行后追加到本文，失败如实记录。
 - 应用树取 `5c2e5a22`，工具树取本 RC 分支。
+
+D1363–D1365 是 S88 预留的决定号，本 PR 不使用；本 PR 只登记 D1366（见 `design/tasks/S86.md`）。
 
 ## 窗口记录（2026-12-24 至 25，端口 4412，应用树 `5c2e5a22`）
 
