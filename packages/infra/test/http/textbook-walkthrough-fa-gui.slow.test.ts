@@ -32,6 +32,7 @@
 // FAMA-92 (D1347): FA-45 opens a tenth case before FA-2 (D1134), so FA-44 now ends the ninth.
 // FAMA-94 (D1352): FA-46 opens an eleventh case before FA-2 (D1134), so FA-45 now ends the tenth.
 // FAMA-96 (D1361): FA-47 opens a twelfth case before FA-2 (D1134), so FA-46 now ends the eleventh.
+// FAMA-98 (D1364): FA-48 opens a thirteenth case before FA-2 (D1134); FA-47 now ends the twelfth.
 import type { Page } from "playwright";
 import { test } from "vitest";
 import { runCase, type T } from "../support/business-events-gui.ts";
@@ -198,9 +199,15 @@ walkthroughCase("walkthrough-fa-11", "FA-46", async (page, _t, writes) => {
   await expectTheme(page, "red");
 });
 
-walkthroughCase("walkthrough-fa-12", "FA-47, FA-2", async (page, t, writes) => {
+walkthroughCase("walkthrough-fa-12", "FA-47", async (page, _t, writes) => {
   const { address, hosts } = suite;
   await samples.walkFa47(page, writes, { address, host: hosts["FA-2"] });
+  await expectTheme(page, "red");
+});
+
+walkthroughCase("walkthrough-fa-13", "FA-48, FA-2", async (page, t, writes) => {
+  const { address, hosts } = suite;
+  await samples.walkFa48(page, writes, { address, host: hosts["FA-2"] });
   await expectTheme(page, "red");
   await fillFa2(page, t, writes, hosts["FA-2"]);
 });

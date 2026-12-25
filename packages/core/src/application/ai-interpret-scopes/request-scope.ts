@@ -160,4 +160,5 @@ export type AiInterpretScope =
   | { readonly kind: "gradualSupply"; readonly input: unknown }
   | { readonly kind: "contractCosts"; readonly input: unknown }
   | { readonly kind: "unequalLifeProjects"; readonly input: unknown }
+  | { readonly kind: "significantFinancing"; readonly input: unknown }
   | { readonly kind: "capitalStructure"; readonly input: unknown };

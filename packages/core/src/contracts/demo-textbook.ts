@@ -175,6 +175,8 @@ export const textbookSampleSchema = z.strictObject({
     "/sales-with-right-of-return",
     // FAMA-96 (D1361): FA-47's page, after FA-46 in group 收入.
     "/contract-costs",
+    // FAMA-98 (D1364): FA-48's page, after FA-47 in group 收入.
+    "/significant-financing",
     // FAMA-77 (D1311): MA-34's page, opening the long-term financing group; appended after FA-38.
     "/management/lease-or-buy",
     // FAMA-85 (D1327): MA-39's page, in MA-34's long-term financing group; after MA-34's page.

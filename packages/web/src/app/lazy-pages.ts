@@ -212,6 +212,9 @@ export const SalesWithRightOfReturn = lazy(
   () => import("../sales-with-right-of-return/SalesWithRightOfReturn.tsx"),
 );
 export const ContractCosts = lazy(() => import("../contract-costs/ContractCosts.tsx"));
+export const SignificantFinancing = lazy(
+  () => import("../significant-financing/SignificantFinancing.tsx"),
+);
 export const WorkingCapitalFinancing = lazy(
   () => import("../working-capital-financing/WorkingCapitalFinancing.tsx"),
 );

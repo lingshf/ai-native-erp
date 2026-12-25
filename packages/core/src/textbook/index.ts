@@ -971,4 +971,20 @@ export {
 } from "./fa47-contract-costs.ts";
 export { fa47Contrasts } from "./fa47-contract-costs-contrasts.ts";
 export { fa47Figures } from "./figures-fa47.ts";
+export type * from "./significant-financing-types.ts";
+export {
+  type Fa48Change,
+  type Fa48Claims,
+  type Fa48PriceTable,
+  type Fa48Year,
+  fa48Contrast,
+  fa48Expectation,
+  fa48FieldErrors,
+  fa48Inputs,
+  fa48Schedule,
+  fa48SignificantFinancing,
+  withFa48,
+} from "./fa48-significant-financing.ts";
+export { fa48Contrasts } from "./fa48-significant-financing-contrasts.ts";
+export { fa48Figures } from "./figures-fa48.ts";
 export { fa37EmployeeCompensation } from "./fa37-employee-compensation.ts";

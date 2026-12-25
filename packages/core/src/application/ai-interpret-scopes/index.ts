@@ -125,6 +125,7 @@ import type {
   GradualSupplyContext,
   ContractCostsContext,
   UnequalLifeProjectsContext,
+  SignificantFinancingContext,
   CapitalStructureContext,
 } from "./contexts.ts";
 
@@ -281,6 +282,7 @@ export type AiInterpretContext =
   | GradualSupplyContext
   | ContractCostsContext
   | UnequalLifeProjectsContext
+  | SignificantFinancingContext
   | CapitalStructureContext;
 
 export function checkedInterpretRequest(input: AiInterpretRequest): ScopeEntry {

@@ -113,7 +113,7 @@ function expectPrivate(
 
 it("optionValuation is the 97th interpret scope, right after leaseOrBuy", () => {
   const kinds = aiInterpretScopeSchema.options.map((option) => option.shape.kind.value);
-  expect(kinds).toHaveLength(117);
+  expect(kinds).toHaveLength(118);
   expect(kinds[96]).toBe("optionValuation");
   expect(kinds[95]).toBe("leaseOrBuy");
 });

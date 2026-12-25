@@ -75,6 +75,7 @@ import { salesWithRightOfReturnInstructions } from "./sales-with-right-of-return
 import { gradualSupplyInstructions } from "./gradual-supply.ts";
 import { contractCostsInstructions } from "./contract-costs.ts";
 import { unequalLifeProjectsInstructions } from "./unequal-life-projects.ts";
+import { significantFinancingInstructions } from "./significant-financing.ts";
 import { capitalStructureInstructions } from "./capital-structure.ts";
 import { stockValuationInstructions } from "./stock-valuation.ts";
 
@@ -164,6 +165,7 @@ export function calculatorBaseInstructions(sharedRules: readonly string[]) {
     gradualSupply: joined(gradualSupplyInstructions),
     contractCosts: joined(contractCostsInstructions),
     unequalLifeProjects: joined(unequalLifeProjectsInstructions),
+    significantFinancing: joined(significantFinancingInstructions),
     capitalStructure: joined(capitalStructureInstructions),
   };
 }

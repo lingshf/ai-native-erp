@@ -125,4 +125,5 @@ export type { SalesWithRightOfReturnContext } from "./sales-with-right-of-return
 export type { GradualSupplyContext } from "./gradual-supply.ts";
 export type { ContractCostsContext } from "./contract-costs.ts";
 export type { UnequalLifeProjectsContext } from "./unequal-life-projects.ts";
+export type { SignificantFinancingContext } from "./significant-financing.ts";
 export type { CapitalStructureContext } from "./capital-structure.ts";

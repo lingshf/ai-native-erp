@@ -1,0 +1,127 @@
+/* FAMA-98 (D1364): the significant financing page. Shared looks live in components.css; this lays
+ * out the payment choice, the numbers and the two result tables, and keeps every figure on one
+ * line; each table sits in its own .grid-wrap.scroll-hint. At 390 px the sample's tables never
+ * scroll; only an extreme input (w) may scroll a table there. */
+.sfc,
+.sfc-inputs,
+.sfc-results,
+.sfc-results-body {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.sfc h3,
+.sfc h4,
+.sfc-note,
+.sfc-note p,
+.sfc-claim {
+  margin: 0;
+}
+.sfc-note {
+  color: var(--color-text-muted);
+}
+.sfc-scope {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.sfc-group,
+.sfc-timing {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sfc-group {
+  display: grid;
+  gap: var(--space-2);
+}
+.sfc-group legend {
+  padding: 0;
+  font-weight: 600;
+}
+/* FA-43's choice: the two options side by side, each on its own line at 390 px. */
+.sfc-timing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.sfc-timing legend {
+  float: left;
+  inline-size: 100%;
+  margin-block-end: var(--space-2);
+  font-weight: 400;
+}
+.sfc-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+/* The numbers sit side by side where they fit, one per row when too narrow. */
+.sfc-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.sfc-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.sfc-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Every figure stays on one line (rule 28); a row's name wraps instead, between words only:
+   main's inherited overflow-wrap: anywhere would otherwise split it into letters at 390 px
+   (D1253 ①). Column headers wrap between words too (D1343). Only table 1's item column keeps
+   8rem: table 2's year column takes its content's width, or the sample would scroll at 390 px. */
+.sfc-table th,
+.sfc-table td {
+  white-space: nowrap;
+}
+.sfc-table tbody th,
+.sfc-table thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.sfc-table-price tbody th {
+  min-inline-size: 8rem;
+}
+/* Table 2 only, D1367 (TL-approved; precedent D1350/D1359): in CI's fonts the sample's
+   schedule overflowed a 356 px card with the shared 12 px (zh 381 in Full 51807280623) and
+   with 8 px (en 375 in Full 51810541544). */
+.grid.sfc-table-schedule :is(th, td) {
+  padding-inline: var(--space-1);
+}
+.sfc-strong :is(th, td) {
+  font-weight: 700;
+}
+.sfc .ui-error-text {
+  display: block;
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.sfc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.sfc-claim,
+.sfc-stale {
+  font-weight: 600;
+}
+.sfc-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.sfc-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
