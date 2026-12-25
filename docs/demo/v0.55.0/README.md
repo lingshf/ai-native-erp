@@ -1,6 +1,6 @@
-# v0.55.0 Demo（selftest 与 dry 504 张通过；slot-run 504 张未证明）
+# v0.55.0 Demo（selftest、dry 与 slot-run 各 504 张均通过；仅视觉目检未做）
 
-脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**RC 文档提交时没有运行 Demo；之后两次规则 16 窗口（2026-12-23）的结果见文末记录**：selftest 与 browser-dry 通过，slot-run 失败 3 次，失败如实记录。TL 在 D1357 接受 dry 通过，slot 补证放在打 tag 之前、全机静默窗口里进行。上一版的运行记录见 [v0.54.0 Demo](../v0.54.0/README.md)。
+脚本在 `scripts/`（见 [scripts/README.md](scripts/README.md)）。**RC 文档提交时没有运行 Demo；之后三次规则 16 窗口（2026-12-23）的结果见文末记录**：selftest 与 browser-dry 通过；slot-run 前 3 次失败（如实记录），第 4 次在整机静默窗口通过。TL 在 D1357 接受 dry 通过，slot 补证放在打 tag 之前。上一版的运行记录见 [v0.54.0 Demo](../v0.54.0/README.md)。
 
 ## 范围
 
@@ -27,7 +27,8 @@ node --input-type=module -e "import('./packages/core/src/textbook/catalogue.ts')
 ## 已证明与未证明
 
 - **已证明**：四个 selftest 文件（capture、screen、shoot-guard、window-commands）；真 Chrome browser-dry 504 张（新场景 146–149b 的选择器、数字和阻断态，以及场景 01 / 110 的目录 88 行）。
-- **未证明**：slot-run 504 张（3 次失败，见下）；视觉目检（截图不入库）。
+- **slot-run 已补证**：504 张 PNG，exit 0（见“第 3 次窗口记录”）。前 3 次失败见下，不删。
+- **未做**：视觉目检（截图不入库，没有 QA 目检）。
 
 ## 第 1 次窗口记录（2026-12-23，端口 4412，应用树 836feb54，工具树 62bab1a6）
 
@@ -44,6 +45,14 @@ node --input-type=module -e "import('./packages/core/src/textbook/catalogue.ts')
 - 4393 已按原 env 恢复（新 pid 51208），HTTP 200；4412 无监听。
 - slot-run 504 张仍未证明。
 
+## 第 3 次窗口记录（slot-run 补证，2026-12-23，整机静默，端口 4412）
+
+- 条件：当时没有开发会话在岗；本机唯一的 node 进程是 4393（pid 51208），经 TL 批准按进程号停止；浏览器里用户的 Chrome 不计入 SR-C2。应用树 `app55`（`836feb54`，`npm ci` 已做），工具树 `rc55`（`b7a296a7`），设 `ERP_DEMO_PORT=4412`。
+- 调用：`slot-run.ps1 -OutDir C:\GithubCopilot\demo55-out4\slot -StepsFile docs/demo/v0.55.0/scripts/steps-v0.55.0.ps1 -Ports 4412 -BaseRoot <rc55>`。
+- 结果：**exit 0**，约 53 分钟，**504 张 PNG**，`step demo-v0.55.0 exit=0 counted-after=0`，`runner done head=836feb54… status=[]`，门快照 `errors=0`。证据目录 `C:\GithubCopilot\demo55-out4`（本机，不入库）。
+- 收尾：4393 按原 env 重启（新 pid 69180），HTTP 200；4412 无监听。
+- 仍未做：视觉目检。
+
 ## 决定
 
-D1357（TL）：#1239 接受 dry 通过；slot 未证明，打 tag 前在全机静默窗口补证（登记在 `design/tasks/S86.md`）。
+D1357（TL）：#1239 接受 dry 通过；slot 未证明，打 tag 前在全机静默窗口补证（登记在 `design/tasks/S86.md`）。该补证已完成（上节）。TL 另定 v0.55.0 的 tag 目标为 `b7a296a7`（按 D1345 同法，保留分支 `lingshf-v0.55.0-rc`）。
