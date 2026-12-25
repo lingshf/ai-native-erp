@@ -1321,11 +1321,11 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1289 | 表 | S75 ⑤ 有符号字段手机键盘：① `ec52483` 上清扫出 11 页（S74 已修 3 页除外），按 D1283 … | [design/tasks/S75-signed-inputmode.md:139](tasks/S75-signed-inputmode.md)；[design/tasks/S75.md:161](tasks/S75.md) |
 | D1290 | 表 | FAMA-72 MA-31 股票价值评估（S75 ③）：<br>① **范围**：股利零增长或固定增长、永续持有的普通股 | [design/tasks/FAMA-72-stock-valuation.md:381](tasks/FAMA-72-stock-valuation.md)；[design/tasks/S75.md:160](tasks/S75.md) |
 | D1291 | 表 | PR CI 的 Affected tests 超时的过渡处理（TL 裁定，Backlog 26 修好之前有效）：<br>… | [design/tasks/S75.md:159](tasks/S75.md)；[design/tasks/S76.md:207](tasks/S76.md) |
-| D1292 | 表 | UI-23 站点图标与菜单图标（PO 提议 | [design/tasks/UI-23-site-and-nav-icons.md:432](tasks/UI-23-site-and-nav-icons.md) |
-| D1293 | 表 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+4… | [design/tasks/UI-23-site-and-nav-icons.md:431](tasks/UI-23-site-and-nav-icons.md) |
-| D1294 | 表 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowanc`… | [design/tasks/UI-23-site-and-nav-icons.md:430](tasks/UI-23-site-and-nav-icons.md) |
-| D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:429](tasks/UI-23-site-and-nav-icons.md) |
-| D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:266](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:428](tasks/UI-23-site-and-nav-icons.md) |
+| D1292 | 表 | UI-23 站点图标与菜单图标（PO 提议 | [design/tasks/UI-23-site-and-nav-icons.md:433](tasks/UI-23-site-and-nav-icons.md) |
+| D1293 | 表 | UI-23b 预算与 favicon（TL 代定，PO 记录）：<br>① 23b 首屏预算由 +300 改为 **+4… | [design/tasks/UI-23-site-and-nav-icons.md:432](tasks/UI-23-site-and-nav-icons.md) |
+| D1294 | 表 | UI-23c 七个图标重绘与盲认验收（TL 裁定，PO 记录）：<br>① 重画 `/bad-debt-allowanc`… | [design/tasks/UI-23-site-and-nav-icons.md:431](tasks/UI-23-site-and-nav-icons.md) |
+| D1295 | 表 | UI-23c 盲认改为组内判定（TL 裁定，PO 记录）：<br>① 验收 c5 改为组内盲认：测试者只拿到该图标所在分… | [design/tasks/UI-23-site-and-nav-icons.md:430](tasks/UI-23-site-and-nav-icons.md) |
+| D1296 | 表 | UI-23c 结论（TL 裁定，PO 记录）：#1148 关闭，现行图标保留，进一步改进归 Backlog 28，用真实… | [design/tasks/S76.md:266](tasks/S76.md)；[design/tasks/UI-23-site-and-nav-icons.md:429](tasks/UI-23-site-and-nav-icons.md) |
 | D1297 | 表 | S76 目标、范围与顺序（TL 已裁定 | [design/tasks/S76.md:265](tasks/S76.md) |
 | D1298 | 表 | S76 ①a MA 计算器骨架 helper（TL 已批准）：<br>① 新模块 `packages/web/src/m`… | [design/tasks/S76-ma-calculator-skeleton.md:186](tasks/S76-ma-calculator-skeleton.md)；[design/tasks/S76.md:264](tasks/S76.md) |
 | D1299 | 表 | FAMA-73 MA-32 企业价值评估（S76 ①）（TL 已批准）：<br>① **范围**：实体现金流量折现模型，… | [design/tasks/FAMA-73-enterprise-valuation.md:412](tasks/FAMA-73-enterprise-valuation.md)；[design/tasks/S76.md:263](tasks/S76.md) |
@@ -1396,3 +1396,4 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1364 | 表 | FAMA-98 FA-48 合同中存在的重大融资成分：交易价格与实际利率法（S88 ①）（TL 分配编号 | [design/tasks/FAMA-98-significant-financing.md:515](tasks/FAMA-98-significant-financing.md)；[design/tasks/S88.md:7](tasks/S88.md) |
 | D1365 | 表 | FAMA-99 MA-46 资本结构决策：资本成本比较法与企业价值比较法（S88 ②）（TL 分配编号 | [design/tasks/FAMA-99-capital-structure.md:411](tasks/FAMA-99-capital-structure.md)；[design/tasks/S88.md:8](tasks/S88.md) |
 | D1366 | 表 | Demo 脚本 stderr 容错（TL 决定）：`window-commands.ps1` 的三个原生步骤（build… | [design/tasks/S86.md:96](tasks/S86.md) |
+| D1367 | 表 | FA-48 表 2 横向内边距个案（TL 裁定，批准 A）：Full 51807280623 中，CI 字体（Linux… | [design/tasks/S88.md:114](tasks/S88.md) |

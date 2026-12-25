@@ -253,6 +253,9 @@ const domainContracts = [
   "contract-costs-schema",
   "unequal-life-projects",
   "unequal-life-projects-schema",
+  "significant-financing",
+  "significant-financing-claims",
+  "significant-financing-schema",
   "capital-structure",
   "capital-structure-schema",
 ];

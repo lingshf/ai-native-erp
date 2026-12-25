@@ -509,6 +509,11 @@ export const aiInterpretScopeSchema = z.discriminatedUnion("kind", [
     kind: z.literal("unequalLifeProjects"),
     input: z.record(z.string(), z.unknown()),
   }),
+  // FAMA-98 (D1364): FA-48's four significant financing inputs; the server swaps in its schema.
+  z.strictObject({
+    kind: z.literal("significantFinancing"),
+    input: z.record(z.string(), z.unknown()),
+  }),
   // FAMA-99 (D1365): MA-46's thirteen capital structure inputs; the server swaps in its schema.
   z.strictObject({
     kind: z.literal("capitalStructure"),

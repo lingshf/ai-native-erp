@@ -250,6 +250,9 @@
     "./contracts/contract-costs-schema": "./src/contracts/contract-costs-schema.ts",
     "./contracts/unequal-life-projects": "./src/contracts/unequal-life-projects.ts",
     "./contracts/unequal-life-projects-schema": "./src/contracts/unequal-life-projects-schema.ts",
+    "./contracts/significant-financing": "./src/contracts/significant-financing.ts",
+    "./contracts/significant-financing-claims": "./src/contracts/significant-financing-claims.ts",
+    "./contracts/significant-financing-schema": "./src/contracts/significant-financing-schema.ts",
     "./contracts/capital-structure": "./src/contracts/capital-structure.ts",
     "./contracts/capital-structure-schema": "./src/contracts/capital-structure-schema.ts",
     "./textbook": "./src/textbook/index.ts"

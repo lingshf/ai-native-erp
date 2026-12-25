@@ -200,6 +200,9 @@ import {
   type UnequalLifeProjectsInput,
   calculateUnequalLifeProjects,
   unequalLifeProjectsContextResult,
+  type SignificantFinancingInput,
+  calculateSignificantFinancing,
+  significantFinancingContextResult,
   type CapitalStructureInput,
   calculateCapitalStructure,
   capitalStructureContextResult,
@@ -499,6 +502,12 @@ const contractCostsClaims = (input: ContractCostsInput) => {
 /** MA-45's two enum claims, decided inside the calculation (FAMA-97, D1362). */
 const unequalLifeProjectsClaims = (input: UnequalLifeProjectsInput) => {
   const calculated = calculateUnequalLifeProjects(input);
+  return calculated.status === "calculated" ? calculated.claims : undefined;
+};
+
+/** FA-48's two enum claims, decided inside the calculation (FAMA-98, D1364). */
+const significantFinancingClaims = (input: SignificantFinancingInput) => {
+  const calculated = calculateSignificantFinancing(input);
   return calculated.status === "calculated" ? calculated.claims : undefined;
 };
 
@@ -887,6 +896,15 @@ export const searchEntries: readonly SearchEntry[] = [
   },
   {
     ...reshaped(
+      "significantFinancing",
+      "input",
+      calculateSignificantFinancing,
+      significantFinancingContextResult,
+    ),
+    claim: significantFinancingClaims,
+  },
+  {
+    ...reshaped(
       "capitalStructure",
       "input",
       calculateCapitalStructure,
@@ -976,6 +994,9 @@ export const splitSearchScopes = {
     // FAMA-97 (D1362, S85 action 5): MA-45 joins slow-4, the least two-sample sum (8.5 s)
     // in the two latest D1179-valid samples, runs 51542617397 and 51541233586.
     "unequalLifeProjects",
+    // FAMA-98 (D1364, S85 action 5): the two latest D1179-valid samples disagree (slow-6 least in
+    // 51799209727, slow-4 in 51539682682), so FA-48 joins slow-4, the least sum (5.30 + 3.95 s).
+    "significantFinancing",
   ],
   // Backlog 47 (D1354–D1356): slow-5 and slow-6 take scopes moved out of slow-1 to slow-4,
   // chosen by each scope's median CI search time.

@@ -294,6 +294,9 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/contract-costs-schema": "contracts",
   "@erp/core/contracts/unequal-life-projects": "contracts",
   "@erp/core/contracts/unequal-life-projects-schema": "contracts",
+  "@erp/core/contracts/significant-financing": "contracts",
+  "@erp/core/contracts/significant-financing-claims": "contracts",
+  "@erp/core/contracts/significant-financing-schema": "contracts",
   "@erp/core/contracts/capital-structure": "contracts",
   "@erp/core/contracts/capital-structure-schema": "contracts",
 });
@@ -532,6 +535,9 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/contract-costs-schema",
   "@erp/core/contracts/unequal-life-projects",
   "@erp/core/contracts/unequal-life-projects-schema",
+  "@erp/core/contracts/significant-financing",
+  "@erp/core/contracts/significant-financing-claims",
+  "@erp/core/contracts/significant-financing-schema",
   "@erp/core/contracts/capital-structure",
   "@erp/core/contracts/capital-structure-schema",
 ]);

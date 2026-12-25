@@ -143,6 +143,7 @@ import { salesWithRightOfReturnScope } from "./sales-with-right-of-return.ts";
 import { gradualSupplyScope } from "./gradual-supply.ts";
 import { contractCostsScope } from "./contract-costs.ts";
 import { unequalLifeProjectsScope } from "./unequal-life-projects.ts";
+import { significantFinancingScope } from "./significant-financing.ts";
 import { capitalStructureScope } from "./capital-structure.ts";
 import { stockValuationScope } from "./stock-valuation.ts";
 
@@ -378,5 +379,6 @@ export const interpretScopes: Record<AiInterpretScope["kind"], ScopeEntry> = {
   gradualSupply: gradualSupplyScope,
   contractCosts: contractCostsScope,
   unequalLifeProjects: unequalLifeProjectsScope,
+  significantFinancing: significantFinancingScope,
   capitalStructure: capitalStructureScope,
 };

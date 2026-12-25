@@ -173,7 +173,9 @@ export type TextbookRoute =
   // FAMA-94 (D1352): FA-46 joins group 收入 after FA-45.
   | "/sales-with-right-of-return"
   // FAMA-96 (D1361): FA-47 joins group 收入 after FA-46.
-  | "/contract-costs";
+  | "/contract-costs"
+  // FAMA-98 (D1364): FA-48 joins group 收入 after FA-47.
+  | "/significant-financing";
 /** The samples the generator posts, one company each (D880 table; FA-37 the fourth, D1304). */
 export type TextbookHostSample = "FA-1" | "FA-2" | "MA-3" | "FA-37";
 export interface TextbookStepSummary {
@@ -289,6 +291,7 @@ const order = [
   "MA-44",
   "FA-47",
   "MA-45",
+  "FA-48",
   "MA-46",
   "FA-37",
 ];

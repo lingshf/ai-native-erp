@@ -1,7 +1,7 @@
 // FAMA-99 (D1365) AC 4 and 5: the interpret scope's whitelist (six keys: plan1 to plan3, each its
 // four values, afterTaxEbit, leverageGain and claims — no status, the thirteen inputs only in
 // `input`), the whole-set rules x1–x5 refused before the model is asked (200 with invalid, no
-// model call), the request-scope wiring (registry right after `unequalLifeProjects`; server
+// model call), the request-scope wiring (registry right after `significantFinancing`; server
 // schema; request check), the claims instruction carrying the method, claim and closing
 // sentences, and each claim value's words against the 三端措辞 table — what it says and what it
 // never says (the 23-word NEVER list), over every fixed case, facts, close and teaching included.
@@ -185,11 +185,11 @@ describe("MA-46 interpret scope (D1365)", () => {
 });
 
 describe("MA-46 request-scope wiring (D1365)", () => {
-  it("the registry's capitalStructure entry is this scope, right after unequalLifeProjects", () => {
+  it("the registry's capitalStructure entry is this scope, right after significantFinancing", () => {
     expect(interpretScopes.capitalStructure).toBe(scope);
     expect(checkedInterpretRequest(request(ma46.inputs) as never)).toBe(scope);
     const kinds = Object.keys(interpretScopes);
-    expect(kinds.indexOf("capitalStructure")).toBe(kinds.indexOf("unequalLifeProjects") + 1);
+    expect(kinds.indexOf("capitalStructure")).toBe(kinds.indexOf("significantFinancing") + 1);
   });
 
   it("the request check refuses a field issue, a number or an extra key", () => {

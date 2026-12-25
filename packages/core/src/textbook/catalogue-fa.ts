@@ -48,6 +48,7 @@ import { fa44VariableConsideration as fa44 } from "./fa44-variable-consideration
 import { fa45CustomerLoyaltyPoints as fa45 } from "./fa45-customer-loyalty-points.ts";
 import { fa46SalesWithRightOfReturn as fa46 } from "./fa46-sales-with-right-of-return.ts";
 import { fa47ContractCosts as fa47 } from "./fa47-contract-costs.ts";
+import { fa48SignificantFinancing as fa48 } from "./fa48-significant-financing.ts";
 import { fa37EmployeeCompensation as fa37 } from "./fa37-employee-compensation.ts";
 import { fa9Figures } from "./figures-fa9.ts";
 import { fa10Figures } from "./figures-fa10.ts";
@@ -87,6 +88,7 @@ import { fa44Figures } from "./figures-fa44.ts";
 import { fa45Figures } from "./figures-fa45.ts";
 import { fa46Figures } from "./figures-fa46.ts";
 import { fa47Figures } from "./figures-fa47.ts";
+import { fa48Figures } from "./figures-fa48.ts";
 import {
   fa1Figures,
   fa2Figures,
@@ -332,6 +334,12 @@ export const financialEntries: readonly TextbookCatalogueEntry[] = [
     ...calculator,
     route: "/contract-costs",
     figures: fa47Figures(fa47),
+  },
+  {
+    ...about(fa48),
+    ...calculator,
+    route: "/significant-financing",
+    figures: fa48Figures(fa48),
   },
   {
     ...about(fa37),

@@ -44,11 +44,11 @@ const expected = (prompt: string): AiCall => ({
   },
 });
 
-it("capitalStructure is the 117th interpret scope, right after unequalLifeProjects", () => {
+it("capitalStructure is the 118th interpret scope, right after significantFinancing", () => {
   const kinds = aiInterpretScopeSchema.options.map((scope) => scope.shape.kind.value);
-  expect(kinds).toHaveLength(117);
-  expect(kinds[116]).toBe("capitalStructure");
-  expect(kinds[115]).toBe("unequalLifeProjects");
+  expect(kinds).toHaveLength(118);
+  expect(kinds[117]).toBe("capitalStructure");
+  expect(kinds[116]).toBe("significantFinancing");
 });
 
 for (const mode of ["demo", "copilot"] as const)

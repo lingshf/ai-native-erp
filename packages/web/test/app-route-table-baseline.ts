@@ -263,6 +263,14 @@ export const routes = [
     "default",
     "preferences",
   ],
+  // FAMA-98 (D1364): appended after unequal-life-projects.
+  [
+    "/significant-financing",
+    "/significant-financing",
+    "../src/significant-financing/SignificantFinancing.tsx",
+    "default",
+    "preferences",
+  ],
   // FAMA-43 (D1129): appended after revenue-recognition.
   [
     "/intangible-assets",
@@ -967,6 +975,13 @@ export const sidebar: readonly (readonly [Heading, Heading, LabelKey, string, bo
     false,
   ],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.contractCosts", "/contract-costs", false],
+  [
+    "shell.nav.topics",
+    "shell.nav.revenueTax",
+    "shell.significantFinancing",
+    "/significant-financing",
+    false,
+  ],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.deferredTax", "/deferred-tax", false],
   ["shell.nav.topics", "shell.nav.revenueTax", "shell.badDebt", "/bad-debt-allowance", false],
   [
