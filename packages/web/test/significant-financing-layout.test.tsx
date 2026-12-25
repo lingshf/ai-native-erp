@@ -26,7 +26,7 @@ const pageCss = () =>
   source(`${pageDir}/significant-financing.css`).replace(/\/\*[\s\S]*?\*\//gu, "");
 
 describe("FAMA-98 significant financing layout, sources and English", () => {
-  it("at 390 px wraps labels and heads only between words, keeps figures on one line", () => {
+  it("at 390 px wraps labels and heads only between words, keeps figures on one line, pads table 2 4 px", () => {
     const css = pageCss();
     expect(css).toMatch(/\.sfc-table th,\s*\.sfc-table td \{\s*white-space: nowrap;\s*\}/u);
     expect(css).toMatch(
@@ -40,7 +40,11 @@ describe("FAMA-98 significant financing layout, sources and English", () => {
     expect(css).toMatch(/\.sfc-table-price tbody th \{\s*min-inline-size: 8rem;\s*\}/u);
     expect(css).not.toMatch(/\.sfc-table(?:-schedule)? tbody th \{\s*min-inline-size/u);
     expect(css).toMatch(/\.sfc-strong :is\(th, td\) \{\s*font-weight: 700;\s*\}/u);
-    expect(css).not.toMatch(/padding-inline: var\(--space-1\)/u);
+    // D1367: only table 2's cells narrow their inline padding, to --space-1.
+    const narrowed =
+      /\.grid\.sfc-table-schedule :is\(th, td\) \{\s*padding-inline: var\(--space-1\);\s*\}/u;
+    expect(css).toMatch(narrowed);
+    expect(css.replace(narrowed, "")).not.toMatch(/padding-inline:/u);
   });
 
   it("tells the two tables apart by class: price, then schedule", async () => {
