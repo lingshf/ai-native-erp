@@ -104,6 +104,7 @@ import { demoSalesWithRightOfReturn } from "./demo-ai-sales-with-right-of-return
 import { demoGradualSupply } from "./demo-ai-gradual-supply.ts";
 import { demoContractCosts } from "./demo-ai-contract-costs.ts";
 import { demoUnequalLifeProjects } from "./demo-ai-unequal-life-projects.ts";
+import { demoCapitalStructure } from "./demo-ai-capital-structure.ts";
 import { demoStockValuation } from "./demo-ai-stock-valuation.ts";
 import { demoDeferralSchedule } from "./demo-ai-deferral-schedule.ts";
 import { demoCloseAnswer } from "./demo-ai-close.ts";
@@ -257,6 +258,7 @@ function scopeScript(context: AiInterpretContext): DemoInterpretScript {
   if (context.scope === "gradualSupply") return demoGradualSupply(context);
   if (context.scope === "contractCosts") return demoContractCosts(context);
   if (context.scope === "unequalLifeProjects") return demoUnequalLifeProjects(context);
+  if (context.scope === "capitalStructure") return demoCapitalStructure(context);
   if (context.scope === "deferralSchedule") return demoDeferralSchedule(context);
   const kind = typeof context.scope === "string" ? context.scope : "";
   return (

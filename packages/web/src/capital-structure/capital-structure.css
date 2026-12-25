@@ -1,0 +1,111 @@
+/* FAMA-99 (D1365): the capital structure page. Shared looks live in components.css; this lays
+ * out the four field groups and the three plan tables, and keeps every figure on one line: each
+ * table sits in its own .grid-wrap.scroll-hint (D1343, D1344, as MA-42's), side by side when
+ * they fit and stacked at 390 px. Like MA-45 its cells keep the shared padding. */
+.csd,
+.csd-inputs,
+.csd-results,
+.csd-results-body,
+.csd-plan {
+  display: grid;
+  /* minmax(0, 1fr): a wide table scrolls in its wrapper instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+.csd-plan {
+  gap: var(--space-2);
+}
+.csd-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.csd h3,
+.csd h4,
+.csd-ebit,
+.csd-note,
+.csd-note p,
+.csd-claim,
+.csd .ui-error-text {
+  margin: 0;
+}
+.csd-note {
+  color: var(--color-text-muted);
+}
+.csd-simplified {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.csd-group {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.csd-group legend {
+  padding: 0;
+  margin-block-end: var(--space-2);
+  font-weight: 600;
+}
+.csd-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+.csd-field {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+.csd-field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-align: end;
+}
+/* Figures stay on one line (rule 28); a row's label wraps instead, between words only and never
+   narrower than 8rem (D1253 ①). Column heads may wrap between words. */
+.csd-table td {
+  white-space: nowrap;
+}
+.csd-table tbody th {
+  min-inline-size: 8rem;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.csd .ui-error-text {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-danger);
+}
+.csd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* The enterprise value and the weighted average cost of capital, rows 4 and 5, are bold. */
+.csd-claim,
+.csd-stale,
+.csd-table tbody tr:is(:nth-child(4), :nth-child(5)) :is(th, td) {
+  font-weight: 600;
+}
+.csd-stale:empty {
+  display: none;
+}
+/* The ✦ label may be longer than 390 px allows: let it wrap within the page. */
+.csd-head .ai-interpret-open {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+/* A broken whole-set rule replaces the result: one line, never a table. */
+.csd-rules {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-primary);
+  font-weight: 600;
+}

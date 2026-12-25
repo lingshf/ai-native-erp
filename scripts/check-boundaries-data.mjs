@@ -294,6 +294,8 @@ export const coreEntries = Object.assign(Object.create(null), {
   "@erp/core/contracts/contract-costs-schema": "contracts",
   "@erp/core/contracts/unequal-life-projects": "contracts",
   "@erp/core/contracts/unequal-life-projects-schema": "contracts",
+  "@erp/core/contracts/capital-structure": "contracts",
+  "@erp/core/contracts/capital-structure-schema": "contracts",
 });
 // FAMA-12 (D903): MA-5's pure calculation lives in a contract so the browser can run it; the
 // application's interpret scope recomputes with the same code, and may import only these.
@@ -530,6 +532,8 @@ export const applicationContracts = new Set([
   "@erp/core/contracts/contract-costs-schema",
   "@erp/core/contracts/unequal-life-projects",
   "@erp/core/contracts/unequal-life-projects-schema",
+  "@erp/core/contracts/capital-structure",
+  "@erp/core/contracts/capital-structure-schema",
 ]);
 // REFAC-46b (D800): lazy routes must pull only the contract domains they use.
 export const webForbidden = new Set(["@erp/core/contracts", "@erp/core/contracts/openapi"]);

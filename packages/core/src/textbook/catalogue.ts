@@ -112,6 +112,8 @@ export type TextbookRoute =
   | "/management/working-capital-financing"
   // FAMA-65 (D1258): MA-27 alone; appended after MA-26.
   | "/management/financial-leverage"
+  // FAMA-99 (D1365): MA-46 joins MA-27's group; after MA-27's page.
+  | "/management/capital-structure"
   // FAMA-68 (D1265): MA-28 alone; appended after MA-27.
   | "/management/dividend-policy"
   // FAMA-70 (D1278): MA-29 alone; appended after MA-28.
@@ -287,6 +289,7 @@ const order = [
   "MA-44",
   "FA-47",
   "MA-45",
+  "MA-46",
   "FA-37",
 ];
 const entries = new Map([...financialEntries, ...managementEntries].map((e) => [e.id, e]));

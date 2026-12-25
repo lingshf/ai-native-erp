@@ -72,7 +72,7 @@ describe("/api/v1/demo/textbook", () => {
     const order =
       "FA-1 FA-2 FA-3 MA-1 MA-2 MA-3 MA-4 FA-4 MA-5 MA-6 FA-5 MA-7 FA-6 MA-8 FA-7 MA-9 FA-8";
     const later =
-      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 MA-33 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-38 MA-34 MA-35 FA-39 MA-36 MA-37 FA-40 MA-38 FA-41 MA-39 FA-42 MA-40 FA-43 MA-41 FA-44 MA-42 FA-45 MA-43 FA-46 MA-44 FA-47 MA-45 FA-37";
+      "MA-10 FA-9 MA-11 MA-12 FA-10 MA-13 MA-14 FA-11 MA-15 FA-12 FA-13 FA-14 FA-15 FA-16 FA-17 FA-18 FA-19 FA-20 MA-16 FA-21 MA-17 FA-22 MA-18 FA-23 MA-19 FA-24 MA-20 FA-25 MA-21 MA-22 FA-26 FA-27 FA-28 MA-23 MA-24 MA-25 MA-26 MA-27 MA-28 MA-29 MA-30 MA-31 MA-32 MA-33 FA-29 FA-30 FA-31 FA-32 FA-33 FA-34 FA-35 FA-36 FA-38 MA-34 MA-35 FA-39 MA-36 MA-37 FA-40 MA-38 FA-41 MA-39 FA-42 MA-40 FA-43 MA-41 FA-44 MA-42 FA-45 MA-43 FA-46 MA-44 FA-47 MA-45 MA-46 FA-37";
     expect(samples.map((item: { id: string }) => item.id)).toEqual(`${order} ${later}`.split(" "));
     expect(samples[0]).toEqual({
       id: "FA-1",
@@ -191,6 +191,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA-44", "/management/gradual-supply"],
       ["FA-47", "/contract-costs"],
       ["MA-45", "/management/unequal-life-projects"],
+      ["MA-46", "/management/capital-structure"],
     ];
     // FA-37 (D1304), a ledger sample, follows the calculators.
     const first = -tail.length - 1;
@@ -206,7 +207,7 @@ describe("/api/v1/demo/textbook", () => {
     expect(catalogue.samples.map(({ id }) => id)).toEqual(textbookCatalogue.map(({ id }) => id));
     // When adding a sample, change only this count and the sample-count line in
     // docs/user/teaching-samples.md (FAMA-45, D1134).
-    expect(catalogue.samples).toHaveLength(92);
+    expect(catalogue.samples).toHaveLength(93);
     const host = catalogue.hosts.find(({ company }) => company === fa1);
     expect(host?.samples).toEqual(fa1HostSamples);
     expect(host?.samples).toContain("FA-4");
@@ -267,7 +268,7 @@ describe("/api/v1/demo/textbook", () => {
       ["MA", "营运资本管理", ["MA-20", "MA-25", "MA-26", "MA-37", "MA-42", "MA-43", "MA-44"]],
       ["MA", "成本性态分析", ["MA-21"]],
       ["MA", "资本成本", ["MA-23"]],
-      ["MA", "资本结构", ["MA-27"]],
+      ["MA", "资本结构", ["MA-27", "MA-46"]],
       ["MA", "股利分配、股票分割与股票回购", ["MA-28"]],
       ["MA", "财务报表分析和财务预测", ["MA-29", "MA-36", "MA-41"]],
       ["MA", "债券、股票价值评估", ["MA-30", "MA-31"]],
@@ -286,7 +287,7 @@ describe("/api/v1/demo/textbook", () => {
       ]),
     ).toEqual([
       ["FA", 47, 29],
-      ["MA", 45, 21],
+      ["MA", 46, 21],
     ]);
   }, 30_000);
 
@@ -527,6 +528,7 @@ describe("/api/v1/demo/textbook", () => {
     ["FA-47", "/contract-costs", "/contract", "FAMA-96"],
     ["MA-44", "/management/gradual-supply", "/management/gradual", "FAMA-95"],
     ["MA-45", "/management/unequal-life-projects", "/management/unequal", "FAMA-97"],
+    ["MA-46", "/management/capital-structure", "/management/capital", "FAMA-99"],
   ])("accepts %s's route %s and still rejects any other (%s)", (id, route, other) => {
     const listed = { id, title: "t", month: "2026-01", kind: "calculator", steps: 0 };
     const parse = (route: string) =>

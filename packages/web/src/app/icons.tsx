@@ -168,6 +168,7 @@ export const navIcons: Readonly<Record<string, string>> = {
   "/management/working-capital-financing":
     "M3 20h18M5 20v-6h14v6M5 14v-3h14v3M5 11c2.5-3 4.5 2 7 0s4.5-3 7 0", // 分层资金
   "/management/financial-leverage": "M3 15L21 9M12 12L9 19L15 19Z", // 杠杆与支点
+  "/management/capital-structure": "M4 21h16M9 21V14h6v7M9 14V7h6v7M12 3.5h.01", // 上下叠放的两段竖条与顶端峰值点
   "/management/convertible-bond":
     "M3 6h8v12H3zM5.5 10h3M5.5 14h3M12 12h3M13.5 10.5 15 12l-1.5 1.5M16.5 18l2-5 1.5 2 1.5-6", // 债券凭证经箭头变为上涨股价线
   "/management/dividend-policy":

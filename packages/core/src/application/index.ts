@@ -173,6 +173,7 @@ export * from "./sales-with-right-of-return.ts";
 export * from "./gradual-supply.ts";
 export * from "./contract-costs.ts";
 export * from "./unequal-life-projects.ts";
+export * from "./capital-structure.ts";
 export * from "./bank-statements.ts";
 export type * from "./bank-statement-repository.ts";
 export type * from "./bank-match-repository.ts";

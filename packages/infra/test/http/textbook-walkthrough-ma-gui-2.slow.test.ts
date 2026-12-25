@@ -25,6 +25,8 @@
 // walkthrough-ma-15 (D1134); 390 px w zh green, w2 en red, the sample and n3 in both.
 // FAMA-97 (D1362): MA-45, the unequal-life projects, by keyboard in its own case walkthrough-ma-16
 // (D1134); 390 px w zh green, w″ en red, the sample and n3 in both.
+// FAMA-99 (D1365): MA-46, the capital structure decision, by keyboard in its own case
+// walkthrough-ma-17 (D1134); 390 px w zh green, w en red, the sample and n3 in both.
 import * as samples from "../support/textbook-walkthrough-samples.ts";
 import { maWalkthrough } from "../support/textbook-walkthrough-ma-case.ts";
 
@@ -76,4 +78,8 @@ walkthroughCase("walkthrough-ma-15", "MA-44", async (page, writes) => {
 
 walkthroughCase("walkthrough-ma-16", "MA-45", async (page, writes) => {
   await samples.walkMa45(page, writes, companies());
+});
+
+walkthroughCase("walkthrough-ma-17", "MA-46", async (page, writes) => {
+  await samples.walkMa46(page, writes, companies());
 });
