@@ -30,9 +30,9 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 
 | 编号 | 类型 | 摘要（仅表行） | 位置 |
 | --- | --- | --- | --- |
-| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) 等 5 处 |
-| D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:203](roadmap.md)；[design/roadmap.md:223](roadmap.md) 等 4 处 |
-| D3 | 表 | 4173 原账套不动 | [design/reviews/M0.md:37](reviews/M0.md)；[design/roadmap.md:204](roadmap.md)；[design/roadmap.md:224](roadmap.md) 等 4 处 |
+| D1 | 表 | 一个总账模型，结账方式作为公司设置 | [design/reviews/M0.md:35](reviews/M0.md)；[design/roadmap.md:202](roadmap.md)；[design/roadmap.md:222](roadmap.md) 等 6 处 |
+| D2 | 表 | Dependabot | [design/reviews/M0.md:36](reviews/M0.md)；[design/roadmap.md:203](roadmap.md)；[design/roadmap.md:223](roadmap.md) 等 5 处 |
+| D3 | 表 | 4173 原账套不动 | [design/reviews/M0.md:37](reviews/M0.md)；[design/roadmap.md:204](roadmap.md)；[design/roadmap.md:224](roadmap.md) 等 5 处 |
 | D4 | 表 | 存储与迁移版本 | [design/reviews/M0.md:38](reviews/M0.md) |
 | D5 | 表 | 维度组合统一采用 subset 口径：组合未列的维度不限制，必填、禁止仍独立校验 | [design/reviews/M0-decisions.md:11](reviews/M0-decisions.md)；[design/reviews/M0.md:39](reviews/M0.md) |
 | D6 | 表 | 历史反向逐行精确镜像同公司原已过账行，不按当前配置重跑默认或派生 | [design/reviews/M0-decisions.md:12](reviews/M0-decisions.md)；[design/reviews/M0.md:40](reviews/M0.md) |
@@ -1019,7 +1019,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D987 | 表 | S45 有序 Backlog（PO 起草，待 TL 确认）：⓪ AI-LEN-01（演示解读回答长度表测，前置）、① A… | [design/tasks/S45.md:187](tasks/S45.md) |
 | D988 | 表 | S45 并行与派发：同时最多 3 个开发（含仍在岗的 LEGACY-LOAD-01） | [design/tasks/S45.md:188](tasks/S45.md)；[design/tasks/S45.md:273](tasks/S45.md) |
 | D989 | 表 | 常设规则：**PR 保留 QA 证据原件**（S43 回顾第 1 条，S44 回顾重提） | [design/tasks/S45.md:189](tasks/S45.md)；[design/roadmap.md:98](roadmap.md)；[design/roadmap.md:123](roadmap.md) 等 5 处 |
-| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 68 处 |
+| D990 | 表 | 常设规则：**演示 AI 回答有长度上限测试**（S43 回顾第 2 条） | [design/tasks/S45.md:190](tasks/S45.md)；[design/roadmap.md:99](roadmap.md)；[design/tasks/AUDIT-12-premise-absent-fa-ma-p2c.md:70](tasks/AUDIT-12-premise-absent-fa-ma-p2c.md) 等 72 处 |
 | D991 | 表 | APP-ROUTES-01 `App.tsx` 纯重构：懒加载注册、路由表与侧栏导航分组改为数据模块，各路由的 `Sus`… | [design/tasks/S45.md:191](tasks/S45.md) |
 | D992 | 表 | FAMA-24..25 共同规则：沿用 D978、D957 与 D946 全部条款 | [design/tasks/S45.md:192](tasks/S45.md) |
 | D993 | 表 | MA-12 限制资源下的产品组合：计算器 `/management/product-mix`，1–8 个产品（名称、单价… | [design/tasks/S45.md:193](tasks/S45.md) |
@@ -1353,7 +1353,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1321 | 表 | FAMA-82 FA-40 公允价值计量：主要市场与最有利市场（S80 ①）（待评审）：<br>① **范围**：一项资… | [design/tasks/FAMA-82-fair-value-measurement.md:383](tasks/FAMA-82-fair-value-measurement.md) |
 | D1322 | 表 | FAMA-83 MA-38 投资组合的风险与报酬：两种证券组合的预期报酬率、标准差与风险分散（S80 ②）（TL 分配编… | [design/tasks/FAMA-83-portfolio-risk.md:371](tasks/FAMA-83-portfolio-risk.md) |
 | D1323 | 表 | 月份一律按浏览器本地日期取“本月” | [design/tasks/S81.md:86](tasks/S81.md) |
-| D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:362](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-96-contract-costs.md:363](tasks/FAMA-96-contract-costs.md) 等 4 处 |
+| D1324 | 表 | 首屏单项预算：每个页面项 gzip Δ ≤ +200 B 且原始 Δ ≤ +600 B | [design/tasks/S81.md:87](tasks/S81.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:362](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-96-contract-costs.md:363](tasks/FAMA-96-contract-costs.md) 等 6 处 |
 | D1325 | 表 | S81 目标、范围与顺序：① FA-41 设定受益计划（D1326）∥ ② MA-39 可转换债券筹资（D1327）∥ … | [design/tasks/S81.md:88](tasks/S81.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:341](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1326 | 表 | FAMA-84 FA-41 设定受益计划（S81 ①）（TL 分配编号 | [design/tasks/FAMA-84-defined-benefit-plan.md:414](tasks/FAMA-84-defined-benefit-plan.md) |
 | D1327 | 表 | FAMA-85 MA-39 可转换债券筹资：底线价值、转换或赎回与税前筹资成本的可接受区间（S81 ②）（TL 分配编号 | [design/tasks/FAMA-85-convertible-bond.md:433](tasks/FAMA-85-convertible-bond.md)；[design/tasks/FAMA-84-defined-benefit-plan.md:340](tasks/FAMA-84-defined-benefit-plan.md) |
@@ -1378,7 +1378,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1346 | 表 | S85 范围（TL 代 PO 决定，依据本文“S85 候选”）：① FA-45 客户额外购买选择权（奖励积分）的交易价格… | [design/tasks/S84.md:116](tasks/S84.md) |
 | D1347 | 表 | FAMA-92 FA-45 客户额外购买选择权（奖励积分）：交易价格分摊与积分收入（S85 ①）（TL 分配编号 | [design/tasks/FAMA-92-customer-loyalty-points.md:481](tasks/FAMA-92-customer-loyalty-points.md) |
 | D1348 | 表 | FAMA-93 MA-43 保险储备：缺货成本与储存成本的权衡（S85 ②）（TL 分配编号 | [design/tasks/FAMA-93-safety-stock.md:495](tasks/FAMA-93-safety-stock.md) |
-| D1349 | 表 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk… | [design/tasks/BL-45-interpret-page-skeleton.md:248](tasks/BL-45-interpret-page-skeleton.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:11](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-95-gradual-supply-eoq.md:13](tasks/FAMA-95-gradual-supply-eoq.md) 等 5 处 |
+| D1349 | 表 | Backlog 45 的打包预算（TL 代 PO 决定，取代本书“性能·预算”原定的“迁移页 route 与 chunk… | [design/tasks/BL-45-interpret-page-skeleton.md:248](tasks/BL-45-interpret-page-skeleton.md)；[design/tasks/FAMA-94-sales-with-right-of-return.md:11](tasks/FAMA-94-sales-with-right-of-return.md)；[design/tasks/FAMA-95-gradual-supply-eoq.md:13](tasks/FAMA-95-gradual-supply-eoq.md) 等 7 处 |
 | D1350 | 表 | 追认 FA-45 分摊表的窄屏内边距（TL 代 PO 决定）：`.grid.clp-allocation` 的单元格左右… | [design/tasks/S85.md:28](tasks/S85.md) |
 | D1351 | 表 | S86 目标、范围与顺序（TL 代 PO 定号）：首位为教材场景——① FA-46 附有销售退回条款的销售（FAMA-9… | [design/tasks/S86.md:89](tasks/S86.md) |
 | D1352 | 表 | FAMA-94 FA-46 附有销售退回条款的销售：应付退货款、应收退货成本与退货结算（S86 ①）（TL 分配编号 | [design/tasks/FAMA-94-sales-with-right-of-return.md:401](tasks/FAMA-94-sales-with-right-of-return.md) |
@@ -1392,7 +1392,7 @@ D1 起的全部决定编号各占一行，列出它记录在仓库哪里（D562�
 | D1360 | 表 | S87 计划（TL 批准，不做替换）：① FA-47 合同取得成本与合同履约成本（D1361，`FAMA-96-cont`… | [design/tasks/S87.md:117](tasks/S87.md)；[design/tasks/S87.md:6](tasks/S87.md) |
 | D1361 | 表 | FAMA-96 FA-47 合同取得成本与合同履约成本：资本化、摊销与减值测试（S87 ①）（TL 分配编号 | [design/tasks/FAMA-96-contract-costs.md:403](tasks/FAMA-96-contract-costs.md)；[design/tasks/S87.md:7](tasks/S87.md) |
 | D1362 | 表 | FAMA-97 MA-45 寿命期不同的互斥项目：共同年限法与等额年金法（S87 ②）（TL 分配编号 | [design/tasks/FAMA-97-unequal-life-projects.md:393](tasks/FAMA-97-unequal-life-projects.md)；[design/tasks/S87.md:8](tasks/S87.md) |
-| D1363 | 提及 | | [docs/demo/v0.56.0/README.md](../docs/demo/v0.56.0/README.md) |
-| D1364 | 无 | | |
-| D1365 | 提及 | | [docs/demo/v0.56.0/README.md](../docs/demo/v0.56.0/README.md) |
+| D1363 | 表 | S88 计划（TL 批准）：① FA-48 合同中存在的重大融资成分（D1364，`FAMA-98-significan`… | [design/tasks/S88.md:113](tasks/S88.md)；[design/tasks/S88.md:6](tasks/S88.md) |
+| D1364 | 表 | FAMA-98 FA-48 合同中存在的重大融资成分：交易价格与实际利率法（S88 ①）（TL 分配编号 | [design/tasks/FAMA-98-significant-financing.md:515](tasks/FAMA-98-significant-financing.md)；[design/tasks/S88.md:7](tasks/S88.md) |
+| D1365 | 表 | FAMA-99 MA-46 资本结构决策：资本成本比较法与企业价值比较法（S88 ②）（TL 分配编号 | [design/tasks/FAMA-99-capital-structure.md:411](tasks/FAMA-99-capital-structure.md)；[design/tasks/S88.md:8](tasks/S88.md) |
 | D1366 | 表 | Demo 脚本 stderr 容错（TL 决定）：`window-commands.ps1` 的三个原生步骤（build… | [design/tasks/S86.md:96](tasks/S86.md) |
